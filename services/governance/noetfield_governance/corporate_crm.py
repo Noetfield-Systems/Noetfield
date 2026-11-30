@@ -299,7 +299,7 @@ async def import_intake(settings: object, *, intake_id: str, offer: str, owner: 
         meta=json_obj(row["metadata"])
         if row["vector"] == "work-with-us":
             from types import SimpleNamespace
-            if inbound_offer(SimpleNamespace(**dict(row))) is None:
+            if inbound_offer(SimpleNamespace(**{**dict(row), "metadata": meta})) is None:
                 raise CorporateCRMError("NON_COMMERCIAL_COLLABORATION_INTAKE")
         org=required(row["organization"],200,"SOURCE_ORGANIZATION")
         # Existing source is never copied into Fieldwork or a venture contact route.
