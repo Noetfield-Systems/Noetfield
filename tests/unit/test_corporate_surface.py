@@ -455,3 +455,26 @@ def test_company_os_ai_sales_pilot_has_real_intake_and_bounded_scope() -> None:
     assert 'new URLSearchParams(location.search)' in forms
     assert 'data-nf-intake-form' in contact
     assert "written scope before payment" in company_os
+
+
+def test_commercial_catalog_showcase_and_quote_intake() -> None:
+    corporate = json.loads(read(ROOT / "solutions" / "catalog.json"))
+    engineering = json.loads(read(ROOT / "work-with-us" / "engineering" / "catalog.json"))
+    assert len(corporate["offers"]) == len({o["id"] for o in corporate["offers"]}) == 22
+    assert len(engineering["offers"]) == 10
+    prices = {o["id"]: o["price"] for o in corporate["offers"]}
+    assert all(prices[o["id"]] == o["price"] for o in engineering["offers"])
+    assert prices["agent-ready-api"] == 2490 and prices["white-label-sprint"] == 4900
+    js = read(ROOT / "assets" / "noetfield-collaboration-entry.js")
+    assert all('"' + offer_id + '"' in js for offer_id in prices)
+    assert "proposalField.value=" not in js
+    assert "setCustomValidity" in js
+    assert 'fetch("/solutions/catalog.json"' in js
+    page = read(ROOT / "work-with-us" / "engineering" / "index.html")
+    assert 'id="nfEngineeringRoi"' in page and "initRoi" in js
+    assert "No data is transmitted" in page and "not a forecast" in page
+    form = read(ROOT / "work-with-us" / "index.html")
+    assert 'id="nfSelectedEngineeringOffer"' in form
+    assert "collaboration-entry.js?v=4" in page and "collaboration-entry.js?v=4" in form
+    assert form.index("noetfield-intake-core.js") < form.index("noetfield-collaboration-entry.js")
+    assert 'class="specialist-offers"' in page
