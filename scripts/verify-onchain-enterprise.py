@@ -57,6 +57,16 @@ def main() -> int:
                         key = route.split("/")[-2]
                         assert page.locator(".nf-nav a[aria-current='page']").count() == 1
                         assert page.locator(".nf-proof-card").count() == 3
+                        if key == "rwa":
+                            assert page.locator(".nf-rwa-sector-card").count() == 5
+                            page.locator('#rwa-scope-form select[name="sector"]').select_option("real-estate")
+                            page.locator('#rwa-scope-form select[name="goal"]').select_option("platform")
+                            page.locator('#rwa-scope-form select[name="market"]').select_option("us")
+                            page.locator('#rwa-scope-form button[type="submit"]').click()
+                            brief = json.loads(page.locator("#rwa-scope-result").inner_text())
+                            assert brief["offer"] == "rwa-platform" and brief["priceUSD"] == 30000
+                            assert page.locator("#rwa-scope-download").is_enabled()
+                            assert "offer=rwa-platform" in page.locator("#rwa-scope-request").get_attribute("href")
                         assert page.locator(".nf-capability").count() == 4
                         assert page.locator(".nf-step").count() == 4
                         assert page.locator(".nf-qa").count() == 3
