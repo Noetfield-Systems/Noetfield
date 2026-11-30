@@ -1,0 +1,88 @@
+{
+  "schema": "noetfield.executive-collaboration.v1",
+  "operator": "Noetfield Systems Inc.",
+  "status": "collaboration_interests_not_funded_vacancies",
+  "roles": [
+    {
+      "id": "managing-director",
+      "title": "Managing Director / CEO",
+      "metric": "Commercial execution, company cadence and resource allocation",
+      "mandate": "Prioritize revenue and oversee delivery; translate corporate strategy into accountable owners.",
+      "profile": "Operating leadership and B2B growth",
+      "model": "Fractional or negotiated executive appointment"
+    },
+    {
+      "id": "commercial-director",
+      "title": "Chief Commercial Officer / Commercial Director",
+      "metric": "Qualified pipeline, signed contracts and collected cash",
+      "mandate": "Define target accounts, run sales, negotiate scope and track collected revenue.",
+      "profile": "Enterprise technology sales or agency growth",
+      "model": "Fractional, contract or negotiated performance component"
+    },
+    {
+      "id": "cto",
+      "title": "CTO / Principal Architect",
+      "metric": "Product reliability, technical roadmap and unit cost",
+      "mandate": "Industrialize runtime, builder and reusable architecture with test and release evidence.",
+      "profile": "Production systems, AI infrastructure and engineering leadership",
+      "model": "Fractional or negotiated executive appointment"
+    },
+    {
+      "id": "delivery",
+      "title": "Technical Delivery Director",
+      "metric": "Accepted client work and project margin",
+      "mandate": "Translate SOW into work packages, manage delivery and acceptance, protect scope and margin.",
+      "profile": "Technical consulting, engineering delivery and QA",
+      "model": "Project or fractional engagement"
+    },
+    {
+      "id": "rwa",
+      "title": "Head of RWA Engineering",
+      "metric": "Paid asset infrastructure engagements and verified technical delivery",
+      "mandate": "Develop asset modeling, issuer and investor workflows, integrations and industry relationships.",
+      "profile": "FinTech, tokenization and asset servicing technology",
+      "model": "Project or fractional engagement"
+    },
+    {
+      "id": "partnerships",
+      "title": "Head of Global Partnerships",
+      "metric": "Qualified partner pipeline and signed cooperation",
+      "mandate": "Develop delivery, distribution and market access agreements across the US, Canada and global markets.",
+      "profile": "B2B partnerships, cross-border market entry",
+      "model": "Fractional or contract engagement"
+    },
+    {
+      "id": "corpdev",
+      "title": "Corporate Development Lead",
+      "metric": "Strategic diligence, licensing and capital relationships",
+      "mandate": "Prepare evidence, develop qualified strategic conversations and support Founder-directed negotiation.",
+      "profile": "Investment diligence, corporate strategy and technology commercialization",
+      "model": "Fractional or contract engagement"
+    },
+    {
+      "id": "growth",
+      "title": "Growth & Marketing Director",
+      "metric": "Qualified demand and measurable conversion",
+      "mandate": "Run buyer-specific campaigns, proof-led content, funnel tests and acquisition economics.",
+      "profile": "B2B technical marketing and demand generation",
+      "model": "Fractional or project engagement"
+    },
+    {
+      "id": "specialists",
+      "title": "AI/ML & Localization Specialists",
+      "metric": "Accepted engineering work and reproducible evaluations",
+      "mandate": "Deliver scoped projects with tests, evidence and handoff.",
+      "profile": "AI/ML, i18n, multilingual engineering",
+      "model": "Project-based engagement"
+    },
+    {
+      "id": "finance",
+      "title": "Finance & Operations Lead",
+      "metric": "Reconciled cash, invoices, costs and contract economics",
+      "mandate": "Maintain auditable quote-to-cash and delivery economics using existing systems.",
+      "profile": "Financial operations and commercial accounting",
+      "model": "Fractional or contract engagement"
+    }
+  ],
+  "intake": "https://www.noetfield.com/work-with-us/#collab-apply"
+}
