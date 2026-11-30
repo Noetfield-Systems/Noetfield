@@ -800,5 +800,203 @@
     "assuranceOffer": "agent-reliability",
     "otherOffers": "Available by specialist request or as scoped add-ons; not mandatory prerequisites.",
     "deliveryModel": "Scoped engineering services, not claims of prebuilt production-ready modules."
+  },
+  "marketTracks": {
+    "rwa": {
+      "url": "/onchain/rwa/#global-markets",
+      "sectors": [
+        {
+          "id": "private-credit",
+          "name": "Private credit & SME finance",
+          "buyer": "Private credit managers, alternative lenders and origination platforms",
+          "scope": "Loan and collateral records, eligibility, repayment schedules, exception handling and servicing reconciliation.",
+          "acceptance": "One loan workflow with synthetic or approved sample data; test scheduled repayment, exception and reconciliation.",
+          "entryOffer": "rwa-feasibility",
+          "expansionOffer": "rwa-platform"
+        },
+        {
+          "id": "real-estate",
+          "name": "Real estate & asset-backed vehicles",
+          "buyer": "Sponsors, fund administrators and property technology providers",
+          "scope": "Asset and entity records, beneficial interests, document workflows, investor reporting and authorized transfer rules.",
+          "acceptance": "One asset or vehicle model; test ownership and reporting states and permitted transfers in a sandbox.",
+          "entryOffer": "tokenization-prototype",
+          "expansionOffer": "rwa-platform"
+        },
+        {
+          "id": "trade-finance",
+          "name": "Trade finance & receivables",
+          "buyer": "Receivables financiers, trade platforms and factoring technology providers",
+          "scope": "Invoice and receivable records, verification, lifecycle tracking and reconciliation with existing systems.",
+          "acceptance": "One receivables flow with duplicate detection, status changes and reconciliation tests.",
+          "entryOffer": "rwa-feasibility",
+          "expansionOffer": "financial-infrastructure"
+        },
+        {
+          "id": "asset-management",
+          "name": "Asset management & fund operations",
+          "buyer": "Fund managers, asset administrators and private-market platforms",
+          "scope": "Investor data, entitlement records, reporting, integration and operational controls.",
+          "acceptance": "One agreed reporting or entitlement workflow with reproducible data lineage and exception tests.",
+          "entryOffer": "investor-pilot",
+          "expansionOffer": "financial-infrastructure"
+        },
+        {
+          "id": "issuer-investor",
+          "name": "Issuer & investor platforms",
+          "buyer": "Issuers, fintech product teams and authorized distribution providers",
+          "scope": "Asset onboarding, document rooms, investor workflows and integration to approved providers.",
+          "acceptance": "One scoped portal release with tenant and role tests and documented handoff.",
+          "entryOffer": "rwa-platform",
+          "expansionOffer": "financial-infrastructure"
+        },
+        {
+          "id": "servicing",
+          "name": "Asset lifecycle & servicing",
+          "buyer": "Loan servicers, transfer technology providers and asset operators",
+          "scope": "Lifecycle events, payment schedules, entitlement calculations, exception queues and reporting.",
+          "acceptance": "One agreed lifecycle with reproducible event transitions, reversals and reconciliation evidence.",
+          "entryOffer": "rwa-feasibility",
+          "expansionOffer": "financial-infrastructure"
+        },
+        {
+          "id": "digital-capital",
+          "name": "Digital capital infrastructure",
+          "buyer": "Financial technology integrators and infrastructure providers",
+          "scope": "API integrations, permissioned transfer policy, settlement-event records and reconciliation.",
+          "acceptance": "One integration in an agreed sandbox with authorized calls and recorded error cases.",
+          "entryOffer": "financial-infrastructure",
+          "expansionOffer": "tokenization-prototype"
+        }
+      ],
+      "partnerCategories": [
+        {
+          "id": "issuers",
+          "name": "Asset owners & originators"
+        },
+        {
+          "id": "legal",
+          "name": "Legal and structuring professionals"
+        },
+        {
+          "id": "identity",
+          "name": "Identity and eligibility providers"
+        },
+        {
+          "id": "custody",
+          "name": "Authorized custody and settlement providers"
+        },
+        {
+          "id": "servicers",
+          "name": "Servicing and fund administrators"
+        },
+        {
+          "id": "integrators",
+          "name": "Technology and delivery partners"
+        }
+      ],
+      "existingSprint": {
+        "name": "RWA / Policy-to-Execution Technical Sprint",
+        "price": 950,
+        "deposit": 475,
+        "currency": "USD",
+        "url": "/onchain/?solution=rwa#project",
+        "terms": "Existing fixed scope; deposit after accepted written SOW. No new payment link."
+      }
+    },
+    "representation": {
+      "url": "/work-with-us/#global-representation",
+      "services": [
+        {
+          "id": "market-entry",
+          "name": "North American market entry",
+          "outcome": "Validate a US or Canadian target segment and turn an existing technology offer into a buyer-ready market entry engagement.",
+          "deliverable": "Buyer profile, named account research with sources, channel mapping, localized commercial proposal and agreed introduction plan.",
+          "acceptance": "Agreed target segment and documented account/channel evidence delivered; no guaranteed sales.",
+          "pricing": "Fixed project quote; proposed starting reference US$5,000."
+        },
+        {
+          "id": "technology-representation",
+          "name": "Technology representation",
+          "outcome": "Develop a qualified commercial pipeline for an established technology supplier.",
+          "deliverable": "Agreed territory and product mandate, prospect qualification, authorized communications, meeting coordination and transparent opportunity records.",
+          "acceptance": "Documented agreed activity and real opportunity receipts; no promised contracts or exclusivity by default.",
+          "pricing": "Negotiated monthly retainer; proposed starting reference US$2,500/month."
+        },
+        {
+          "id": "local-delivery",
+          "name": "Local technical delivery & channel partnership",
+          "outcome": "Deliver or integrate the supplier's product under an agreed customer or partner contract.",
+          "deliverable": "Defined technical work package, acceptance tests, handoff and responsibility boundaries.",
+          "acceptance": "Contract-defined tested delivery; no implied distribution rights.",
+          "pricing": "Project SOW or existing White-label Sprint from US$4,900."
+        }
+      ],
+      "pricing": "Proposed quote references, not checkout or guaranteed revenue."
+    },
+    "executive": {
+      "url": "/careers/",
+      "roles": [
+        {
+          "id": "managing-director",
+          "name": "Managing Director / CEO",
+          "evidence": "Evidence of operating a business or P&L, commercial outcomes and resource decisions."
+        },
+        {
+          "id": "commercial-director",
+          "name": "Commercial Director",
+          "evidence": "Evidence of qualified pipeline, negotiation, signed work and revenue outcomes."
+        },
+        {
+          "id": "technical-delivery",
+          "name": "Technical Delivery Lead",
+          "evidence": "Evidence of shipping scoped work, estimating delivery and obtaining acceptance."
+        },
+        {
+          "id": "partnerships",
+          "name": "Head of Partnerships",
+          "evidence": "Evidence of partner sourcing, joint delivery or channel activation."
+        },
+        {
+          "id": "rwa-engineering",
+          "name": "Head of RWA Engineering",
+          "evidence": "Evidence of financial systems, asset workflows, integration or controls delivery."
+        },
+        {
+          "id": "cto",
+          "name": "CTO / Principal Architect",
+          "evidence": "Evidence of production architecture, incident recovery, tests and technical ownership."
+        },
+        {
+          "id": "growth",
+          "name": "Growth & Marketing Lead",
+          "evidence": "Evidence of qualified acquisition, conversion and measurement."
+        },
+        {
+          "id": "corporate-development",
+          "name": "Corporate Development Lead",
+          "evidence": "Evidence of diligence, strategic deals, licensing or capital discussions."
+        },
+        {
+          "id": "ai-localization",
+          "name": "AI/ML & Localization Specialists",
+          "evidence": "Evidence of model evaluation, multilingual engineering or software delivery."
+        },
+        {
+          "id": "finance-operations",
+          "name": "Finance / Operations Lead",
+          "evidence": "Evidence of contract economics, accounting operations and reconciliation."
+        }
+      ],
+      "terms": "Collaboration interests; not funded vacancies."
+    },
+    "capital": {
+      "url": "/investors/#capital-conversations",
+      "focus": [
+        "equity",
+        "licensing",
+        "joint-venture"
+      ]
+    }
   }
 }
