@@ -108,7 +108,8 @@
     "onchain_capabilities": "https://www.noetfield.com/onchain/capabilities.json",
     "onchain_ecosystem": "https://www.noetfield.com/onchain/ecosystem.json",
     "service_catalog": "https://www.noetfield.com/solutions/catalog.json",
-    "careers": "https://www.noetfield.com/careers/"
+    "careers": "https://www.noetfield.com/careers/",
+    "offer_details": "https://www.noetfield.com/solutions/catalog.json"
   },
   "agent_actions": [
     {

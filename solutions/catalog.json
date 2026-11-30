@@ -96,7 +96,16 @@
       "paymentTerms": "USD 4,900 base sprint: USD 2,450 at signed SOW/kickoff and USD 2,450 on acceptance.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
       "changeControl": "Additional effort or changes exceeding capacity require written quote and agreement.",
-      "presentation": "featured"
+      "presentation": "featured",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/white-label-sprint/",
+      "commercialProfile": {
+        "buyer": "Digital agencies, software consultancies and systems integrators",
+        "buyingSignal": "An agency has signed or near-signed client work but lacks specialist AI/API delivery capacity.",
+        "inputs": "Authorized repository/sandbox access, prioritized backlog, acceptance owner, agreed client communication, confidentiality and IP terms.",
+        "illustrativeOutput": "Illustrative deliverable structure: Implementation, source changes, automated tests, deployment instructions, partner-branded handoff if agreed, and a technical readout.",
+        "expansion": "Managed delivery from US$7,500/month for up to 60 hours of agreed capacity, subject to availability; extra capacity separately quoted.",
+        "payment": "USD 4,900 base sprint: USD 2,450 at signed SOW/kickoff and USD 2,450 on acceptance."
+      }
     },
     {
       "id": "agent-ready-api",
@@ -121,7 +130,16 @@
       "paymentTerms": "USD 2,490 base scope: USD 1,245 at signed SOW/kickoff and USD 1,245 on acceptance; invoice via existing corporate billing.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
       "changeControl": "One consolidated review round; added endpoints, custom auth, write tools or target clients require written scope and price agreement.",
-      "presentation": "featured"
+      "presentation": "featured",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/agent-ready-api/",
+      "commercialProfile": {
+        "buyer": "SaaS CTOs, product/platform teams and API owners",
+        "buyingSignal": "Customers request AI integrations or the product has a useful API but no agent interface.",
+        "inputs": "Valid OpenAPI/Swagger or equivalent reviewed API documentation, working sandbox credentials, example responses and a named acceptance owner. Existing supported auth only; custom identity federation, legacy authentication repair and undocumented endpoints require a separate quote.",
+        "illustrativeOutput": "Illustrative deliverable structure: MCP server source, typed tool schemas, agreed authentication integration, error handling, test fixtures, deployment and client setup instructions.",
+        "expansion": "Production-oriented integration from US$4,500 with agreed auth, hosting and additional compatibility scope; managed support quoted separately.",
+        "payment": "USD 2,490 base scope: USD 1,245 at signed SOW/kickoff and USD 1,245 on acceptance; invoice via existing corporate billing."
+      }
     },
     {
       "id": "agent-reliability",
@@ -145,7 +163,16 @@
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
       "changeControl": "Remediation, extra integrations and additional scenarios are separately scoped.",
-      "presentation": "featured"
+      "presentation": "featured",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/agent-reliability/",
+      "commercialProfile": {
+        "buyer": "AI SaaS founders, platform leads and enterprise AI teams",
+        "buyingSignal": "Agent failures, tool errors, unpredictable outputs or upcoming release.",
+        "inputs": "One accessible agent version and approved sandbox or read-only traces, representative test cases, rubric, permissions and named acceptance owner.",
+        "illustrativeOutput": "Illustrative deliverable structure: Evaluation harness, categorized failure evidence, task-success/cost/latency baseline, prioritized fixes and technical readout.",
+        "expansion": "Scoped remediation and recurring regression evaluation.",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "locale-ready",
@@ -170,7 +197,16 @@
       "next": "LocOps Connect or scoped remediation.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/locale-ready/",
+      "commercialProfile": {
+        "buyer": "SaaS product and localization teams",
+        "buyingSignal": "A new locale is scheduled but release risks and remediation effort are unknown.",
+        "inputs": "Repository or staging access, target locales and representative screens.",
+        "illustrativeOutput": "Example deliverable: screen-level defect register with reproduction steps, severity and remediation proposal.",
+        "expansion": "Extended readiness: from US$1,200 for an additional locale or agreed expanded screen coverage.",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "language-benchmark",
@@ -194,7 +230,16 @@
       "next": "Global AI Pilot or remediation.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/language-benchmark/",
+      "commercialProfile": {
+        "buyer": "AI product and ML teams",
+        "buyingSignal": "Quality complaints or launch uncertainty across languages.",
+        "inputs": "Approved sample prompts, expected outputs and language-specific rubric.",
+        "illustrativeOutput": "Example deliverable: reproducible evaluation cases, results and limitations.",
+        "expansion": "Continuous evaluation or Global AI Pilot",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "locops-connect",
@@ -219,7 +264,16 @@
       "next": "Managed localization engineering.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/locops-connect/",
+      "commercialProfile": {
+        "buyer": "Localization providers and globalization teams",
+        "buyingSignal": "Translation changes require manual file transfers or recurring engineering intervention.",
+        "inputs": "Repository, approved TMS sandbox credentials, CI and sample terminology.",
+        "illustrativeOutput": "Example deliverable: integration map, configured workflow and acceptance checks.",
+        "expansion": "Expanded implementation: from US$3,500 for agreed added terminology checks, retries and CI coverage.",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "global-ai-pilot",
@@ -243,7 +297,16 @@
       "next": "Scoped implementation and monitoring.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/global-ai-pilot/",
+      "commercialProfile": {
+        "buyer": "AI and SaaS product teams",
+        "buyingSignal": "A multilingual assistant or search feature needs evidence before release.",
+        "inputs": "Approved content, target locales, sample questions and model access.",
+        "illustrativeOutput": "Example deliverable: bounded pilot and evaluation findings.",
+        "expansion": "Production integration",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "applied-ai-build",
@@ -267,7 +330,16 @@
       "next": "White-label delivery or enterprise implementation.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/applied-ai-build/",
+      "commercialProfile": {
+        "buyer": "Founders and product engineering teams",
+        "buyingSignal": "A funded feature is blocked on AI implementation or integration.",
+        "inputs": "Feature brief, accessible codebase, API documentation and agreed test data.",
+        "illustrativeOutput": "Example deliverable: working scoped component, tests and runbook.",
+        "expansion": "Custom Enterprise AI System",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "agent-workflow",
@@ -292,7 +364,16 @@
       "next": "Multi-workflow implementation or managed operations.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/agent-workflow/",
+      "commercialProfile": {
+        "buyer": "Operations and engineering teams",
+        "buyingSignal": "Staff spend repeated time transferring information, triaging requests or producing reports.",
+        "inputs": "Workflow owner, sample tasks, baseline time, tool sandbox and permitted actions.",
+        "illustrativeOutput": "Example deliverable: execution trace, test cases and operating runbook.",
+        "expansion": "Expanded pilot: from US$3,500 for agreed added test coverage, operational runbook and handoff.",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "inference-tune",
@@ -317,7 +398,16 @@
       "next": "Managed optimization or broader infrastructure integration.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/inference-tune/",
+      "commercialProfile": {
+        "buyer": "ML infrastructure and AI application teams",
+        "buyingSignal": "Inference spending or latency is rising and quality cannot regress.",
+        "inputs": "Representative workload, current cost/latency logs, model access and quality rubric.",
+        "illustrativeOutput": "Example deliverable: baseline and candidate comparison with repeatable test procedure.",
+        "expansion": "Optimization implementation: from US$2,500 for an agreed configuration change and measured validation. Optional shared savings only by separate written agreement.",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "model-evaluation",
@@ -336,7 +426,16 @@
       "next": "Agent Reliability Audit.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/model-evaluation/",
+      "commercialProfile": {
+        "buyer": "AI vendor CTO / evaluation lead",
+        "buyingSignal": "A model release or vendor change needs a repeatable quality baseline.",
+        "inputs": "Approved workflow, test cases, scoring rubric and model access.",
+        "illustrativeOutput": "Example deliverable: reproducible results and limitations, not certification.",
+        "expansion": "Continuous evaluation",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "governance-assessment",
@@ -355,7 +454,16 @@
       "next": "Contracted controls implementation.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/governance-assessment/",
+      "commercialProfile": {
+        "buyer": "Institutional AI owner / risk technology lead",
+        "buyingSignal": "A buyer needs traceable controls before a rollout or internal review.",
+        "inputs": "Workflow description, approved policy set, logs and responsible owner.",
+        "illustrativeOutput": "Example deliverable: control mapping, findings and remediation scope.",
+        "expansion": "Verification and implementation",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "investor-pilot",
@@ -374,7 +482,16 @@
       "next": "Financial infrastructure engineering.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/investor-pilot/",
+      "commercialProfile": {
+        "buyer": "Family office / institutional research lead",
+        "buyingSignal": "A financial team needs a consistent research, reporting or data-room workflow.",
+        "inputs": "Approved data sources, sample records and reporting requirements.",
+        "illustrativeOutput": "Example deliverable: sample research workspace and data quality checks.",
+        "expansion": "Custom investor platform",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "rwa-feasibility",
@@ -393,7 +510,16 @@
       "next": "Existing US$950 bounded RWA technical sprint where appropriate, or directly scoped prototype and platform implementation.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/rwa-feasibility/",
+      "commercialProfile": {
+        "buyer": "Asset owner / private credit originator / platform CTO",
+        "buyingSignal": "An asset owner or financial platform is evaluating tokenized lifecycle or investor infrastructure.",
+        "inputs": "Non-confidential asset description, intended lifecycle, counsel-provided assumptions and target systems.",
+        "illustrativeOutput": "Example deliverable: asset data model, lifecycle, integration architecture and assumptions.",
+        "expansion": "Tokenization Prototype or RWA Platform Development",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "tokenization-prototype",
@@ -412,7 +538,16 @@
       "next": "RWA platform development with authorized partners.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/tokenization-prototype/",
+      "commercialProfile": {
+        "buyer": "Issuer engineering lead / FinTech CTO",
+        "buyingSignal": "An issuer or technology provider needs to demonstrate an asset lifecycle before production investment.",
+        "inputs": "Agreed asset model, testnet requirements, lifecycle rules and authorized test data.",
+        "illustrativeOutput": "Example deliverable: testnet lifecycle and documented evidence.",
+        "expansion": "RWA Platform Development",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "enterprise-ai",
@@ -427,7 +562,16 @@
       "currency": "USD",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/enterprise-ai/",
+      "commercialProfile": {
+        "buyer": "Enterprise CTO / transformation lead",
+        "buyingSignal": "Defined AI implementation requirement",
+        "inputs": "Agree one use case, integrations, permissions and acceptance.",
+        "illustrativeOutput": "Example deliverable: implemented feature, tests and handoff.",
+        "expansion": "Managed operation or expanded deployment",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "agentic-os",
@@ -442,7 +586,16 @@
       "currency": "USD",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/agentic-os/",
+      "commercialProfile": {
+        "buyer": "Enterprise operations director / CTO",
+        "buyingSignal": "Need to coordinate tools, people and agent execution",
+        "inputs": "Agree bounded operating domain, roles, interfaces and controls.",
+        "illustrativeOutput": "Example deliverable: configured workflows, failure handling and acceptance evidence.",
+        "expansion": "Managed operations or licensing",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "financial-infrastructure",
@@ -457,7 +610,16 @@
       "currency": "USD",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/financial-infrastructure/",
+      "commercialProfile": {
+        "buyer": "FinTech CTO / financial operations lead",
+        "buyingSignal": "Integration or reconciliation requirement",
+        "inputs": "Agree software scope, permitted systems and sample transactions.",
+        "illustrativeOutput": "Example deliverable: integration test and reconciliation evidence.",
+        "expansion": "Maintenance or further integrations",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "rwa-platform",
@@ -472,7 +634,16 @@
       "currency": "USD",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/rwa-platform/",
+      "commercialProfile": {
+        "buyer": "Asset platform CTO / issuer technology lead",
+        "buyingSignal": "Funded platform or servicing implementation scope",
+        "inputs": "Agree platform release, asset lifecycle, integration interfaces and acceptance.",
+        "illustrativeOutput": "Example deliverable: deployed scoped modules and lifecycle tests.",
+        "expansion": "Infrastructure servicing",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "dedicated-capacity",
@@ -492,7 +663,16 @@
       "next": "Renew by accepted work and agreed capacity.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/dedicated-capacity/",
+      "commercialProfile": {
+        "buyer": "Agency delivery director / CTO",
+        "buyingSignal": "A funded backlog exceeds the team's engineering capacity.",
+        "inputs": "Backlog, repository access, delivery cadence and acceptance owner.",
+        "illustrativeOutput": "Example deliverable: accepted work package and delivery report.",
+        "expansion": "Managed partner delivery from US$7,500/month for an agreed capacity and backlog; not unlimited work or a guaranteed named team.",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "runtime-license",
@@ -507,7 +687,16 @@
       "currency": "USD",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/runtime-license/",
+      "commercialProfile": {
+        "buyer": "AI platform CTO / infrastructure team",
+        "buyingSignal": "Need for execution infrastructure or API integration",
+        "inputs": "Agree capability, supported environment, workload and service terms.",
+        "illustrativeOutput": "Example deliverable: integration acceptance and license scope.",
+        "expansion": "Usage-based or managed service",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     },
     {
       "id": "marketplace-build",
@@ -522,7 +711,16 @@
       "currency": "USD",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/marketplace-build/",
+      "commercialProfile": {
+        "buyer": "Marketplace operator / product lead",
+        "buyingSignal": "Defined multi-sided marketplace release",
+        "inputs": "Agree participant journeys, data, authorized transaction interfaces and release scope.",
+        "illustrativeOutput": "Example deliverable: scoped platform modules and test evidence.",
+        "expansion": "Ongoing platform engineering",
+        "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
+      }
     }
   ],
   "engagementModes": [
