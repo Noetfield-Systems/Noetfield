@@ -612,7 +612,26 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <url><loc>https://www.noetfield.com/work-with-us/engineering/</loc></url>
-  <url><loc>https://www.noetfield.com/solutions/</loc></url>
-  <url><loc>https://www.noetfield.com/careers/</loc></url>
+  <url><loc>https://www.noetfield.com/work-with-us/engineering/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/careers/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/locale-ready/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/language-benchmark/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/locops-connect/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/global-ai-pilot/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/applied-ai-build/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/agent-workflow/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/inference-tune/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/model-evaluation/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/governance-assessment/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/investor-pilot/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/rwa-feasibility/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/tokenization-prototype/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/enterprise-ai/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/agentic-os/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/financial-infrastructure/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/rwa-platform/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/dedicated-capacity/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/runtime-license/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/solutions/offers/marketplace-build/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

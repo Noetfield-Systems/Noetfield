@@ -283,6 +283,139 @@
       "expected_status": 200,
       "owner": "website-platform",
       "purpose": "Corporate B2B engineering services"
+    },
+    {
+      "path": "/solutions/offers/locale-ready/",
+      "source": "solutions/offers/locale-ready/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/language-benchmark/",
+      "source": "solutions/offers/language-benchmark/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/locops-connect/",
+      "source": "solutions/offers/locops-connect/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/global-ai-pilot/",
+      "source": "solutions/offers/global-ai-pilot/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/applied-ai-build/",
+      "source": "solutions/offers/applied-ai-build/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/agent-workflow/",
+      "source": "solutions/offers/agent-workflow/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/inference-tune/",
+      "source": "solutions/offers/inference-tune/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/model-evaluation/",
+      "source": "solutions/offers/model-evaluation/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/governance-assessment/",
+      "source": "solutions/offers/governance-assessment/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/investor-pilot/",
+      "source": "solutions/offers/investor-pilot/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/rwa-feasibility/",
+      "source": "solutions/offers/rwa-feasibility/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/tokenization-prototype/",
+      "source": "solutions/offers/tokenization-prototype/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/enterprise-ai/",
+      "source": "solutions/offers/enterprise-ai/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/agentic-os/",
+      "source": "solutions/offers/agentic-os/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/financial-infrastructure/",
+      "source": "solutions/offers/financial-infrastructure/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/rwa-platform/",
+      "source": "solutions/offers/rwa-platform/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/dedicated-capacity/",
+      "source": "solutions/offers/dedicated-capacity/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/runtime-license/",
+      "source": "solutions/offers/runtime-license/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/marketplace-build/",
+      "source": "solutions/offers/marketplace-build/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
     }
   ],
   "known_missing_decisions": []

@@ -13,7 +13,7 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 - Financial Intelligence & Investor Systems: Custom investor OS, opportunity research, deal flow, data rooms, portfolio reporting, due diligence and financial workflow software. (scoped_enquiry)
 - Digital Platforms, Marketplaces & Venture Engineering: Digital platforms, multi-sided marketplaces, Web3 products, white-label systems and commercial applications. (scoped_enquiry)
 - [Canonical service catalog](https://www.noetfield.com/solutions/catalog.json): quote-only proposals; existing intake.
-- [Corporate solutions](https://www.noetfield.com/solutions/)
+- [Corporate solutions](https://www.noetfield.com/solutions/): Each catalog offer has a detailUrl, buyer profile, scope, acceptance and commissioning instructions. Quote-only; use existing corporate intake.
 - [Executive and specialist collaboration](https://www.noetfield.com/careers/)
 
 ## Corporate and commercial discovery

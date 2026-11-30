@@ -88,7 +88,16 @@
       "originalIndicativeCAD": 950,
       "division": "engineering",
       "currency": "USD",
-      "availability": "quote_only"
+      "availability": "quote_only",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/locale-ready/",
+      "commercialProfile": {
+        "buyer": "Globalization lead / SaaS product lead",
+        "buyingSignal": "New locale launch, internationalization backlog or localization defects",
+        "inputs": "Provide approved repository or staging access, target locales and representative screens.",
+        "illustrativeOutput": "Example deliverable: screen-level defect register with reproduction steps, severity and remediation proposal.",
+        "expansion": "LocOps Connect or managed localization",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "language-benchmark",
@@ -105,7 +114,16 @@
       "originalIndicativeCAD": 1500,
       "division": "assurance",
       "currency": "USD",
-      "availability": "quote_only"
+      "availability": "quote_only",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/language-benchmark/",
+      "commercialProfile": {
+        "buyer": "AI product lead / evaluation lead",
+        "buyingSignal": "Multilingual model failure or inconsistent output across languages",
+        "inputs": "Agree language pairs, task definition and authorized evaluation samples.",
+        "illustrativeOutput": "Example deliverable: reproducible evaluation cases, results and limitations.",
+        "expansion": "Continuous evaluation or Global AI Pilot",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "locops-connect",
@@ -122,7 +140,16 @@
       "originalIndicativeCAD": 3500,
       "division": "engineering",
       "currency": "USD",
-      "availability": "quote_only"
+      "availability": "quote_only",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/locops-connect/",
+      "commercialProfile": {
+        "buyer": "Localization engineering manager / LSP delivery director",
+        "buyingSignal": "Manual localization handoffs or release backlog",
+        "inputs": "Agree repository, locale workflow and translation-system access.",
+        "illustrativeOutput": "Example deliverable: integration map, configured workflow and acceptance checks.",
+        "expansion": "Managed localization",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "global-ai-pilot",
@@ -139,7 +166,16 @@
       "originalIndicativeCAD": 4500,
       "division": "engineering",
       "currency": "USD",
-      "availability": "quote_only"
+      "availability": "quote_only",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/global-ai-pilot/",
+      "commercialProfile": {
+        "buyer": "AI product lead / enterprise technology team",
+        "buyingSignal": "Multilingual AI workflow opportunity",
+        "inputs": "Agree one workflow, target languages and evaluation cases.",
+        "illustrativeOutput": "Example deliverable: bounded pilot and evaluation findings.",
+        "expansion": "Production integration",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "applied-ai-build",
@@ -156,7 +192,16 @@
       "originalIndicativeCAD": 4000,
       "division": "engineering",
       "currency": "USD",
-      "availability": "quote_only"
+      "availability": "quote_only",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/applied-ai-build/",
+      "commercialProfile": {
+        "buyer": "SaaS CTO / product owner",
+        "buyingSignal": "Defined AI feature with buyer demand",
+        "inputs": "Agree one feature, data boundary and integration environment.",
+        "illustrativeOutput": "Example deliverable: working scoped component, tests and runbook.",
+        "expansion": "Custom Enterprise AI System",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "agent-workflow",
@@ -173,7 +218,16 @@
       "originalIndicativeCAD": 3500,
       "division": "agentic",
       "currency": "USD",
-      "availability": "quote_only"
+      "availability": "quote_only",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/agent-workflow/",
+      "commercialProfile": {
+        "buyer": "COO / enterprise CTO",
+        "buyingSignal": "Repeated manual workflow with measurable cost",
+        "inputs": "Agree workflow, authorized integrations and failure behavior.",
+        "illustrativeOutput": "Example deliverable: execution trace, test cases and operating runbook.",
+        "expansion": "Agentic OS Implementation",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "inference-tune",
@@ -190,7 +244,16 @@
       "originalIndicativeCAD": 1800,
       "division": "runtime",
       "currency": "USD",
-      "availability": "quote_only"
+      "availability": "quote_only",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/inference-tune/",
+      "commercialProfile": {
+        "buyer": "AI infrastructure lead / CTO",
+        "buyingSignal": "High model spend, latency or unstable inference",
+        "inputs": "Provide authorized baseline workload and cost/latency constraints.",
+        "illustrativeOutput": "Example deliverable: baseline and candidate comparison with repeatable test procedure.",
+        "expansion": "Infrastructure Licensing or managed optimization",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "model-evaluation",
@@ -202,7 +265,16 @@
       "acceptance": "Reproducible score and failure examples",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/model-evaluation/",
+      "commercialProfile": {
+        "buyer": "AI vendor CTO / evaluation lead",
+        "buyingSignal": "Procurement evidence or model quality problem",
+        "inputs": "Agree model versions, test cases and evaluation rubric.",
+        "illustrativeOutput": "Example deliverable: reproducible results and limitations, not certification.",
+        "expansion": "Continuous evaluation",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "governance-assessment",
@@ -214,7 +286,16 @@
       "acceptance": "Documented policy tests and findings",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/governance-assessment/",
+      "commercialProfile": {
+        "buyer": "Institutional AI owner / risk technology lead",
+        "buyingSignal": "Policy change, assurance request or buyer control questionnaire",
+        "inputs": "Agree policy scope, relevant system artifacts and expected controls.",
+        "illustrativeOutput": "Example deliverable: control mapping, findings and remediation scope.",
+        "expansion": "Verification and implementation",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "investor-pilot",
@@ -226,7 +307,16 @@
       "acceptance": "Agreed data and reporting test",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/investor-pilot/",
+      "commercialProfile": {
+        "buyer": "Family office / institutional research lead",
+        "buyingSignal": "Fragmented deal data, diligence or portfolio reporting",
+        "inputs": "Agree one decision-support workflow and authorized data sources.",
+        "illustrativeOutput": "Example deliverable: sample research workspace and data quality checks.",
+        "expansion": "Custom investor platform",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "rwa-feasibility",
@@ -238,7 +328,16 @@
       "acceptance": "Reviewable architecture and assumptions",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/rwa-feasibility/",
+      "commercialProfile": {
+        "buyer": "Asset owner / private credit originator / platform CTO",
+        "buyingSignal": "Asset digitization mandate or planned issuer/servicing integration",
+        "inputs": "Provide asset type, intended lifecycle and technical constraints; no sensitive records in intake.",
+        "illustrativeOutput": "Example deliverable: asset data model, lifecycle, integration architecture and assumptions.",
+        "expansion": "Tokenization Prototype or RWA Platform Development",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "tokenization-prototype",
@@ -250,7 +349,16 @@
       "acceptance": "Recorded tests; no live issuance",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/tokenization-prototype/",
+      "commercialProfile": {
+        "buyer": "Issuer engineering lead / FinTech CTO",
+        "buyingSignal": "Need to test asset lifecycle and platform assumptions",
+        "inputs": "Agree representative asset model, test environment and acceptance fixtures.",
+        "illustrativeOutput": "Example deliverable: testnet lifecycle and documented evidence.",
+        "expansion": "RWA Platform Development",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "enterprise-ai",
@@ -262,7 +370,16 @@
       "acceptance": "SOW acceptance tests",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/enterprise-ai/",
+      "commercialProfile": {
+        "buyer": "Enterprise CTO / transformation lead",
+        "buyingSignal": "Defined AI implementation requirement",
+        "inputs": "Agree one use case, integrations, permissions and acceptance.",
+        "illustrativeOutput": "Example deliverable: implemented feature, tests and handoff.",
+        "expansion": "Managed operation or expanded deployment",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "agentic-os",
@@ -274,7 +391,16 @@
       "acceptance": "Verified scoped execution and failure handling",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/agentic-os/",
+      "commercialProfile": {
+        "buyer": "Enterprise operations director / CTO",
+        "buyingSignal": "Need to coordinate tools, people and agent execution",
+        "inputs": "Agree bounded operating domain, roles, interfaces and controls.",
+        "illustrativeOutput": "Example deliverable: configured workflows, failure handling and acceptance evidence.",
+        "expansion": "Managed operations or licensing",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "financial-infrastructure",
@@ -286,7 +412,16 @@
       "acceptance": "Agreed integration tests; no funds custody",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/financial-infrastructure/",
+      "commercialProfile": {
+        "buyer": "FinTech CTO / financial operations lead",
+        "buyingSignal": "Integration or reconciliation requirement",
+        "inputs": "Agree software scope, permitted systems and sample transactions.",
+        "illustrativeOutput": "Example deliverable: integration test and reconciliation evidence.",
+        "expansion": "Maintenance or further integrations",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "rwa-platform",
@@ -298,7 +433,16 @@
       "acceptance": "SOW test and deployment acceptance",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/rwa-platform/",
+      "commercialProfile": {
+        "buyer": "Asset platform CTO / issuer technology lead",
+        "buyingSignal": "Funded platform or servicing implementation scope",
+        "inputs": "Agree platform release, asset lifecycle, integration interfaces and acceptance.",
+        "illustrativeOutput": "Example deliverable: deployed scoped modules and lifecycle tests.",
+        "expansion": "Infrastructure servicing",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "dedicated-capacity",
@@ -310,7 +454,16 @@
       "acceptance": "Agreed work and acceptance",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/dedicated-capacity/",
+      "commercialProfile": {
+        "buyer": "Agency delivery director / CTO",
+        "buyingSignal": "Project backlog or capacity need",
+        "inputs": "Agree work packages, engineering capacity, ownership and cadence.",
+        "illustrativeOutput": "Example deliverable: accepted work package and delivery report.",
+        "expansion": "Recurring delivery retainer",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "runtime-license",
@@ -322,7 +475,16 @@
       "acceptance": "Contract-defined availability and tests",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/runtime-license/",
+      "commercialProfile": {
+        "buyer": "AI platform CTO / infrastructure team",
+        "buyingSignal": "Need for execution infrastructure or API integration",
+        "inputs": "Agree capability, supported environment, workload and service terms.",
+        "illustrativeOutput": "Example deliverable: integration acceptance and license scope.",
+        "expansion": "Usage-based or managed service",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     },
     {
       "id": "marketplace-build",
@@ -334,7 +496,16 @@
       "acceptance": "SOW acceptance tests",
       "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
       "availability": "quote_only",
-      "currency": "USD"
+      "currency": "USD",
+      "detailUrl": "https://www.noetfield.com/solutions/offers/marketplace-build/",
+      "commercialProfile": {
+        "buyer": "Marketplace operator / product lead",
+        "buyingSignal": "Defined multi-sided marketplace release",
+        "inputs": "Agree participant journeys, data, authorized transaction interfaces and release scope.",
+        "illustrativeOutput": "Example deliverable: scoped platform modules and test evidence.",
+        "expansion": "Ongoing platform engineering",
+        "payment": "Written scope and authorized corporate invoice or payment instructions; no payment taken by this page."
+      }
     }
   ],
   "engagementModes": [
