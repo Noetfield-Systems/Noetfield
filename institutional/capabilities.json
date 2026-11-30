@@ -2,144 +2,74 @@
   "schema": "noetfield.institutional.capabilities.v1",
   "operator": "Noetfield Systems Inc.",
   "public_url": "https://www.noetfield.com/institutional/",
-  "market_focus": [
+  "solutions": [
     {
-      "region": "Washington DC / National Capital Region",
-      "type": "target_market"
-    },
-    {
-      "region": "New York",
-      "type": "target_market"
-    },
-    {
-      "region": "Vancouver, Canada",
-      "type": "corporate_base"
-    }
-  ],
-  "markets": [
-    {
-      "name": "AI assurance & governance",
-      "scope": "Model and agent evaluation, replayable decision evidence, test design and bounded assurance pilots."
-    },
-    {
-      "name": "Enterprise agentic infrastructure",
-      "scope": "Workflow orchestration, controlled tools, human authority, integrations and operational recovery."
-    },
-    {
-      "name": "Cybersecurity & digital trust",
-      "scope": "Identity, authorization, audit trails and security-control engineering with specialist partners."
-    },
-    {
-      "name": "Development finance",
-      "scope": "Evidence-linked investment mapping, project pipelines and institutional reporting."
-    },
-    {
-      "name": "GovTech & RegTech",
-      "scope": "Decision support, policy workflows, case operations and accountable public-sector software."
-    },
-    {
-      "name": "Procurement technology",
-      "scope": "Opportunity discovery, bid evidence, supplier workflows and contract delivery tracking."
-    },
-    {
-      "name": "Financial infrastructure & digital assets",
-      "scope": "Investor and issuer systems, financial workflows, RWA readiness and authorized provider integrations."
-    },
-    {
-      "name": "Economic & policy intelligence",
-      "scope": "Source-linked economic research, policy analysis and structured risk signals."
-    },
-    {
-      "name": "Critical infrastructure",
-      "scope": "Project intelligence, scenario analysis and investment readiness for energy, transport and infrastructure."
-    },
-    {
-      "name": "Lawful dual-use technology",
-      "scope": "Non-classified software, cyber resilience and decision support; engagement subject to applicable procurement and export requirements."
-    }
-  ],
-  "initiatives": [
-    {
-      "name": "AEGIS",
-      "focus": "AI assurance & verification",
-      "scope": "Scoped evaluation pilots, test evidence and risk-control workflows",
-      "maturity": "pilot enquiries",
+      "category": "AI & assurance",
+      "name": "AI evaluation and decision assurance",
+      "scope": "Test AI behavior, define acceptance criteria and produce reviewable execution evidence.",
       "capability_url": "https://www.noetfield.com/assurance/",
-      "ownership": "not_asserted"
+      "availability": "scoped enquiry"
     },
     {
-      "name": "TrustField",
-      "focus": "Digital trust & security",
-      "scope": "Authorized access, evidence and case operations",
-      "maturity": "independent venture; demo and scoped enquiries",
-      "capability_url": "https://www.noetfield.com/applications/trustfield/",
-      "ownership": "not_asserted"
-    },
-    {
-      "name": "Noetfield",
-      "focus": "Enterprise agentic infrastructure",
-      "scope": "Custom engineering, integrated workflows and execution verification",
-      "maturity": "scoped engineering and evolving pilots",
-      "capability_url": "https://www.noetfield.com/company-os/",
-      "ownership": "not_asserted"
-    },
-    {
-      "name": "SignalForge",
-      "focus": "Institutional intelligence",
-      "scope": "Source-linked research, monitoring and analysis",
-      "maturity": "development direction; scoped enquiry",
-      "capability_url": "https://www.noetfield.com/intelligence/",
-      "ownership": "not_asserted"
-    },
-    {
-      "name": "VeridCode",
-      "focus": "Autonomous software engineering",
-      "scope": "Software development, testing and publishing workflows",
-      "maturity": "development direction; scoped enquiry",
+      "category": "Engineering",
+      "name": "Enterprise AI and software engineering",
+      "scope": "Integrate systems, build custom software and automate operational workflows.",
       "capability_url": "https://www.noetfield.com/work-with-us/engineering/",
-      "ownership": "not_asserted"
+      "availability": "scoped enquiry"
     },
     {
-      "name": "REALBRIDGE",
-      "focus": "Global investment infrastructure",
-      "scope": "Investor and project workflows, opportunity mapping and investment readiness",
-      "maturity": "development direction; scoped enquiry",
+      "category": "Digital trust",
+      "name": "Security and trusted operations",
+      "scope": "Design authorization, case workflows, audit trails and evidence controls.",
+      "capability_url": "https://www.noetfield.com/applications/trustfield/",
+      "availability": "scoped enquiry"
+    },
+    {
+      "category": "Intelligence",
+      "name": "Research and decision support",
+      "scope": "Build source-linked research workflows, structured analysis and decision tools.",
+      "capability_url": "https://www.noetfield.com/intelligence/",
+      "availability": "scoped enquiry"
+    },
+    {
+      "category": "Finance",
+      "name": "Financial and investment infrastructure",
+      "scope": "Develop investor workflows, asset readiness assessments and financial system integrations.",
       "capability_url": "https://www.noetfield.com/real-world-capital/",
-      "ownership": "not_asserted"
+      "availability": "scoped enquiry"
     },
     {
-      "name": "VELTARIS",
-      "focus": "Financial intelligence",
-      "scope": "Scenario modeling, financial analysis and risk simulation",
-      "maturity": "development direction; scoped enquiry",
-      "capability_url": "https://www.noetfield.com/solutions/#finance",
-      "ownership": "not_asserted"
+      "category": "Operations",
+      "name": "Agentic operations",
+      "scope": "Connect people, AI agents and business systems through defined workflows and checks.",
+      "capability_url": "https://www.noetfield.com/company-os/",
+      "availability": "scoped enquiry"
     }
   ],
-  "development_directions": [
+  "industries": [
     {
-      "name": "Development Finance Infrastructure",
-      "buyers": "Development banks, project sponsors and advisory firms",
-      "scope": "Project pipelines, investment mapping and evidence-linked reporting",
-      "status": "exploration"
+      "name": "Enterprise & technology",
+      "scope": "Software companies, enterprise teams and technology integrators."
     },
     {
-      "name": "Institutional Decision Infrastructure",
-      "buyers": "Regulators, financial institutions and public-sector teams",
-      "scope": "Traceable decisions, review workflows and evidence replay",
-      "status": "exploration"
+      "name": "Financial services",
+      "scope": "Financial institutions, investment teams and asset infrastructure providers."
     },
     {
-      "name": "Cross-Border Procurement Execution",
-      "buyers": "Prime contractors, suppliers and development consultancies",
-      "scope": "Opportunity qualification, bid evidence and delivery workflows",
-      "status": "exploration"
+      "name": "Public sector & regulatory technology",
+      "scope": "Accountable case operations, policy workflows and decision support."
     },
     {
-      "name": "Critical Infrastructure Intelligence",
-      "buyers": "Energy, transport, engineering and PPP specialists",
-      "scope": "Investment readiness, project intelligence and scenario analysis",
-      "status": "exploration"
+      "name": "International development",
+      "scope": "Investment mapping, project intelligence and institutional reporting."
+    },
+    {
+      "name": "Energy & critical infrastructure",
+      "scope": "Project analysis, investment readiness and operational decision support."
+    },
+    {
+      "name": "Procurement & supply chains",
+      "scope": "Supplier research, evidence management and contract delivery workflows."
     }
   ],
   "engagements": [
@@ -156,8 +86,7 @@
     "investor": "https://www.noetfield.com/connect/?intent=capital&source=institutional-markets"
   },
   "boundaries": [
-    "No claim of US office, awarded contract, government affiliation or established partner agreement.",
-    "Independent venture identities preserved; no common legal ownership asserted.",
-    "No production-readiness or revenue claim based on this directory."
+    "Engagement scope and availability are established in a written proposal.",
+    "Independent venture identities and contracting arrangements remain separate."
   ]
 }
