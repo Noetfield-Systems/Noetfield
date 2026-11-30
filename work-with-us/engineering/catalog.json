@@ -1,5 +1,5 @@
 {
-  "version": "1.2",
+  "version": "1.4",
   "brand": "Noetfield Engineering",
   "provider": "Noetfield Systems Inc.",
   "category": "B2B AI and software engineering outsourcing",
@@ -284,14 +284,59 @@
   },
   "presentation": {
     "featuredOffers": [
+      "applied-ai-build",
+      "agent-workflow",
+      "inference-tune",
       "agent-ready-api",
-      "white-label-sprint",
-      "agent-reliability"
+      "locale-ready",
+      "locops-connect",
+      "language-benchmark",
+      "global-ai-pilot",
+      "agent-reliability",
+      "white-label-sprint"
     ],
-    "primaryOffer": "agent-ready-api",
-    "secondaryOffer": "white-label-sprint",
+    "primaryOffer": null,
+    "secondaryOffer": null,
     "assuranceOffer": "agent-reliability",
-    "otherOffers": "Available by specialist request or as scoped add-ons; not mandatory prerequisites.",
-    "deliveryModel": "Scoped engineering services, not claims of prebuilt production-ready modules."
+    "otherOffers": "All scoped services presented by engineering practice; custom project enquiries are independent of package selection.",
+    "deliveryModel": "Scoped engineering services, not claims of prebuilt production-ready modules.",
+    "buyerFirst": true,
+    "customProjectIntake": "https://www.noetfield.com/work-with-us/#collab-apply",
+    "practices": [
+      {
+        "id": "ai-ml",
+        "name": "AI & machine learning engineering",
+        "offerIds": [
+          "applied-ai-build",
+          "agent-workflow",
+          "inference-tune",
+          "agent-ready-api"
+        ]
+      },
+      {
+        "id": "localization",
+        "name": "Localization & multilingual engineering",
+        "offerIds": [
+          "locale-ready",
+          "locops-connect",
+          "language-benchmark",
+          "global-ai-pilot"
+        ]
+      },
+      {
+        "id": "assurance",
+        "name": "AI evaluation & reliability",
+        "offerIds": [
+          "agent-reliability"
+        ]
+      },
+      {
+        "id": "partner-delivery",
+        "name": "Engineering partnerships",
+        "offerIds": [
+          "white-label-sprint"
+        ]
+      }
+    ]
   }
 }
