@@ -262,6 +262,27 @@
       "owner": "website-platform",
       "purpose": "Bounded one-workflow commercial review landing",
       "source": "tools/workflow-review/index.html"
+    },
+    {
+      "path": "/solutions/",
+      "source": "solutions/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Corporate specialist practices and scoped services"
+    },
+    {
+      "path": "/careers/",
+      "source": "careers/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Executive and specialist collaboration"
+    },
+    {
+      "path": "/work-with-us/engineering/",
+      "source": "work-with-us/engineering/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Corporate B2B engineering services"
     }
   ],
   "known_missing_decisions": []

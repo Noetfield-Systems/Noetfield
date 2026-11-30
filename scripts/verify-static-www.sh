@@ -38,7 +38,7 @@ check_absent() {
 
 # NOETFIELD_DOMAIN_CANONICAL_V2 protected corporate surfaces.
 check_file "protected corporate homepage" index.html \
-  '<title>Noetfield | AI Software & Business Automation</title>' \
+  '<title>Noetfield | Advanced Technology, AI & Intelligent Infrastructure</title>' \
   '<link rel="canonical" href="https://www.noetfield.com/" />' \
   '<body class="nf-corp nf-home">' '<main id="main">' \
   '/assets/noetfield-corporate-v1.css?v=5' \
@@ -47,7 +47,7 @@ check_file "protected corporate homepage" index.html \
   'Build, inspect, improve and publish with Noetfield.' \
   'APP ACCESS · ALPHA' \
   'Make your next move operational.' \
-  '/assets/product/noetfield-app-live.jpg' \
+  '/assets/visuals/noetfield-output.svg' \
   'EXPLORE THE PRODUCT WORKSPACE' \
   'DELIVERY PATH · STEP THROUGH' \
   'SAMPLE ARTIFACT · SHAPE ONLY' 'NO INVENTED SHAS OR PASS CLAIMS' \
@@ -67,7 +67,7 @@ check_file "protected corporate homepage" index.html \
   '/assets/noetfield-home-v2.css'
 # P0 customer-facing language: three buying paths and wallet-free community intake.
 check_file "market-language homepage and primary navigation" index.html \
-  'Build software.' 'Automate your work.' 'Build with AI.' \
+  'Build software.' 'Automate your work.' 'Engineering intelligence.' 'href="/solutions/"' \
   'Build Software with AI' 'Automate Your Business' \
   'Real-World Assets &amp; Digital Capital' \
   'href="/community/"' 'Open the AI Software Builder' \
@@ -128,7 +128,7 @@ check_absent "protected homepage has no private or unsupported conversion" index
 check_file "protected ecosystem and investor surface" investors/index.html \
   '<title>Investors / Ecosystem — Noetfield Systems</title>' \
   '<link rel="canonical" href="https://www.noetfield.com/investors/" />' \
-  'Company thesis and partnerships' \
+  'Investment thesis and strategic partnerships' \
   'opportunities for partners across software' \
   'TrustField' 'independent venture in formation' 'technical evidence' \
   'href="/contact/?topic=program-funding"' 'href="/proof/"' \
@@ -245,7 +245,7 @@ check_absent "recovered frontier page has no workspace conversion" frontier-syst
 
 check_file "about corporate positioning and TrustField boundary" about/index.html \
   'Noetfield Systems Inc.' 'Sina Kazemnezhad' 'Corporate boundaries' \
-  'software engineering, AI execution' \
+  'advanced technology, engineering and intelligent infrastructure company' 'Eight connected specialist practices.' \
   'TrustField' 'independent venture supported' 'href="https://trustfield.ca/"' \
   'Explore our work'
 check_absent "about has no SourceB catalogue" about/index.html 'SourceB'
