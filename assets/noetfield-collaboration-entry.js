@@ -34,7 +34,7 @@
   var offer=offerIds.includes(qs("offer"))?qs("offer"):"";
   var engagement=engagementIds.includes(qs("engagement"))?qs("engagement"):"";
   if(division==="rwa")area.value="onchain";
-  var focusByTrack={"rwa":["private-credit","real-estate","trade-finance","asset-management","issuer-investor","servicing","digital-capital"],"rwa-partner":["issuers","legal","identity","custody","servicers","integrators"],"representation":["market-entry","technology-representation","local-delivery"],"executive":["managing-director","commercial-director","technical-delivery","partnerships","rwa-engineering","cto","growth","corporate-development","ai-localization","finance-operations"],"capital":["equity","licensing","joint-venture"]};
+  var focusByTrack={"rwa":["private-credit","real-estate","sme","equipment","trade-finance","asset-management","issuer-investor","servicing","digital-capital"],"rwa-partner":["issuers","legal","identity","custody","servicers","integrators"],"representation":["market-entry","technology-representation","local-delivery"],"executive":["managing-director","commercial-director","technical-delivery","partnerships","rwa-engineering","cto","growth","corporate-development","ai-localization","finance-operations"],"capital":["equity","licensing","joint-venture"]};
   var track=Object.prototype.hasOwnProperty.call(focusByTrack,qs("track"))?qs("track"):"";
   var focus=track&&focusByTrack[track].includes(qs("focus"))?qs("focus"):"";
   if(track==="rwa"||track==="rwa-partner")area.value="onchain";
