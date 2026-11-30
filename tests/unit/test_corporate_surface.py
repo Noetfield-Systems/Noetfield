@@ -476,4 +476,5 @@ def test_commercial_catalog_showcase_and_quote_intake() -> None:
     form = read(ROOT / "work-with-us" / "index.html")
     assert 'id="nfSelectedEngineeringOffer"' in form
     assert "collaboration-entry.js?v=4" in page and "collaboration-entry.js?v=4" in form
+    assert form.index("noetfield-intake-core.js") < form.index("noetfield-collaboration-entry.js")
     assert 'class="specialist-offers"' in page
