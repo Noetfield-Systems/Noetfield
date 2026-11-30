@@ -26,7 +26,8 @@ try:
             assert response.status==200,response.status
             page.locator(".nf-v3-live-image").wait_for()
             title=page.locator("h1#hero-title").inner_text()
-            assert "build with ai" in title.lower() and "move business forward" in title.lower(),title
+            assert "engineering intelligence" in title.lower() and "building what" in title.lower(),title
+            assert page.locator("a[href='/solutions/']").count()>0
             lead=page.locator(".nf-v3-hero .nf-ins-lead").inner_text()
             assert "build software." in lead.lower() and "automate your work." in lead.lower(),lead
             assert page.locator("#choose-your-path .nf-ins-path-card > .nf-v5-card-photo").count()==3

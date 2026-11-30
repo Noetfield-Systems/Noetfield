@@ -22,8 +22,10 @@
     "proof/lab/case-009-run-receipt.json",
     "proof/noetfield.json",
     "research-packs/catalog.json",
+    "solutions/catalog.json",
     "version.json",
-    "work-with-us/contribute/agent-intake.json"
+    "work-with-us/contribute/agent-intake.json",
+    "work-with-us/engineering/catalog.json"
   ],
   "build_generated_static_files": [
     "version.json"
@@ -156,6 +158,7 @@
     "b95a0174d1700dbf1591a18e5772b196.txt",
     "bank-pilot/index.html",
     "banner/index.html",
+    "careers/index.html",
     "community/index.html",
     "company-os/index.html",
     "config/gate-ai-factory-design.json",
@@ -359,6 +362,8 @@
     "services/never-miss-a-call/index.html",
     "signup/index.html",
     "sitemap.xml",
+    "solutions/catalog.json",
+    "solutions/index.html",
     "start/index.html",
     "status/index.html",
     "system/index.html",
@@ -400,6 +405,8 @@
     "version.json",
     "work-with-us/contribute/agent-intake.json",
     "work-with-us/contribute/index.html",
+    "work-with-us/engineering/catalog.json",
+    "work-with-us/engineering/index.html",
     "work-with-us/index.html",
     "workflows/index.html"
   ],
