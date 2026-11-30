@@ -352,11 +352,13 @@ def inbound_offer(record: object) -> tuple[str, str, int] | None:
         role = meta.get("role")
         focus = meta.get("commercial_focus", "")
         if track == "rwa" and role == "client" and focus in {
-                "private-credit", "real-estate", "trade-finance", "asset-management",
+                "private-credit", "real-estate", "sme", "equipment", "trade-finance", "asset-management",
                 "issuer-investor", "servicing", "digital-capital"}:
             # Do not assume a fixed-price sprint or a signed quote.
             return ("asset_administration", "usd", 0)
-        if track in ("representation", "rwa-partner") and role in ("technology", "strategic"):
+        partner_focus = {"representation": {"market-entry", "technology-representation", "local-delivery"},
+                         "rwa-partner": {"issuers", "legal", "identity", "custody", "servicers", "integrators"}}
+        if track in partner_focus and role in ("technology", "strategic") and focus in partner_focus[track]:
             return ("strategic_partnership", "usd", 0)
         if track == "" and role == "client":
             return ("other", "usd", 0)
