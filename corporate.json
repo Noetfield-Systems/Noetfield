@@ -16,24 +16,7 @@
       "Real Business & People",
       "Intelligent Engineering & Operations",
       "Real-World Assets & Digital Economy"
-    ],
-    "institutional_market_focus": {
-      "url": "https://www.noetfield.com/institutional/",
-      "regions": [
-        {
-          "region": "Washington DC / National Capital Region",
-          "type": "target_market"
-        },
-        {
-          "region": "New York",
-          "type": "target_market"
-        },
-        {
-          "region": "Vancouver, Canada",
-          "type": "corporate_base"
-        }
-      ]
-    }
+    ]
   },
   "offerings": [
     {
