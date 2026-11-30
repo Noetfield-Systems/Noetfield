@@ -112,7 +112,8 @@
     "offer_details": "https://www.noetfield.com/solutions/catalog.json",
     "market_access": "https://www.noetfield.com/partners/market-access.json",
     "executive_mandates": "https://www.noetfield.com/careers/roles.json",
-    "rwa_project_scope": "https://www.noetfield.com/onchain/rwa/#global-industries"
+    "rwa_project_scope": "https://www.noetfield.com/onchain/rwa/#global-industries",
+    "institutional_markets": "https://www.noetfield.com/institutional/capabilities.json"
   },
   "agent_actions": [
     {

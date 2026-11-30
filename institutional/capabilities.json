@@ -1,0 +1,92 @@
+{
+  "schema": "noetfield.institutional.capabilities.v1",
+  "operator": "Noetfield Systems Inc.",
+  "public_url": "https://www.noetfield.com/institutional/",
+  "solutions": [
+    {
+      "category": "AI & assurance",
+      "name": "AI evaluation and decision assurance",
+      "scope": "Test AI behavior, define acceptance criteria and produce reviewable execution evidence.",
+      "capability_url": "https://www.noetfield.com/assurance/",
+      "availability": "scoped enquiry"
+    },
+    {
+      "category": "Engineering",
+      "name": "Enterprise AI and software engineering",
+      "scope": "Integrate systems, build custom software and automate operational workflows.",
+      "capability_url": "https://www.noetfield.com/work-with-us/engineering/",
+      "availability": "scoped enquiry"
+    },
+    {
+      "category": "Digital trust",
+      "name": "Security and trusted operations",
+      "scope": "Design authorization, case workflows, audit trails and evidence controls.",
+      "capability_url": "https://www.noetfield.com/applications/trustfield/",
+      "availability": "scoped enquiry"
+    },
+    {
+      "category": "Intelligence",
+      "name": "Research and decision support",
+      "scope": "Build source-linked research workflows, structured analysis and decision tools.",
+      "capability_url": "https://www.noetfield.com/intelligence/",
+      "availability": "scoped enquiry"
+    },
+    {
+      "category": "Finance",
+      "name": "Financial and investment infrastructure",
+      "scope": "Develop investor workflows, asset readiness assessments and financial system integrations.",
+      "capability_url": "https://www.noetfield.com/real-world-capital/",
+      "availability": "scoped enquiry"
+    },
+    {
+      "category": "Operations",
+      "name": "Agentic operations",
+      "scope": "Connect people, AI agents and business systems through defined workflows and checks.",
+      "capability_url": "https://www.noetfield.com/company-os/",
+      "availability": "scoped enquiry"
+    }
+  ],
+  "industries": [
+    {
+      "name": "Enterprise & technology",
+      "scope": "Software companies, enterprise teams and technology integrators."
+    },
+    {
+      "name": "Financial services",
+      "scope": "Financial institutions, investment teams and asset infrastructure providers."
+    },
+    {
+      "name": "Public sector & regulatory technology",
+      "scope": "Accountable case operations, policy workflows and decision support."
+    },
+    {
+      "name": "International development",
+      "scope": "Investment mapping, project intelligence and institutional reporting."
+    },
+    {
+      "name": "Energy & critical infrastructure",
+      "scope": "Project analysis, investment readiness and operational decision support."
+    },
+    {
+      "name": "Procurement & supply chains",
+      "scope": "Supplier research, evidence management and contract delivery workflows."
+    }
+  ],
+  "engagements": [
+    "technical assessment",
+    "paid pilot",
+    "development contract",
+    "enterprise deployment",
+    "annual licensing",
+    "OEM and technology licensing"
+  ],
+  "enquiry_urls": {
+    "buyer": "https://www.noetfield.com/connect/?intent=business&source=institutional-markets",
+    "partner": "https://www.noetfield.com/connect/?intent=partnership&source=institutional-markets",
+    "investor": "https://www.noetfield.com/connect/?intent=capital&source=institutional-markets"
+  },
+  "boundaries": [
+    "Engagement scope and availability are established in a written proposal.",
+    "Independent venture identities and contracting arrangements remain separate."
+  ]
+}
