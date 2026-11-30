@@ -239,7 +239,7 @@ sha256_url() {{
 }}
 {function}
 compare_release_content https://immutable.example https://canonical.example {SHA}
-test "$(cat "$counter")" -eq 7
+test "$(cat "$counter")" -eq 9
 """
     result = subprocess.run(
         ["bash", "-c", script, "bash", str(counter)],
@@ -249,7 +249,8 @@ test "$(cat "$counter")" -eq 7
     )
     assert result.returncode == 0, result.stderr
     assert "release content pending path=/" in result.stdout
-    assert result.stdout.count("release content match path=") == 3
+    assert result.stdout.count("release content match path=") == 4
+    assert "release content match path=/engineering/" in result.stdout
 
 
 def test_content_comparison_remains_fail_closed_after_retry_budget(
