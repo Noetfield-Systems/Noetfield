@@ -285,6 +285,27 @@
       "purpose": "Corporate B2B engineering services"
     },
     {
+      "path": "/solutions/offers/white-label-sprint/",
+      "source": "solutions/offers/white-label-sprint/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/agent-ready-api/",
+      "source": "solutions/offers/agent-ready-api/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/solutions/offers/agent-reliability/",
+      "source": "solutions/offers/agent-reliability/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
       "path": "/solutions/offers/locale-ready/",
       "source": "solutions/offers/locale-ready/index.html",
       "expected_status": 200,

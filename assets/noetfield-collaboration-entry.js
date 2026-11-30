@@ -27,12 +27,13 @@
   buttons.forEach(function(button){button.setAttribute("aria-pressed","false");button.addEventListener("click",function(){selectRole(button.getAttribute("data-collab-role"),true)})});
   role.addEventListener("change",function(){selectRole(role.value,false)});
   var pre=qs("role")||qs("participant");if(roles.includes(pre))selectRole(pre,false);
-  var offerIds=["locale-ready","language-benchmark","locops-connect","global-ai-pilot","applied-ai-build","agent-workflow","inference-tune","model-evaluation","governance-assessment","investor-pilot","rwa-feasibility","tokenization-prototype","enterprise-ai","agentic-os","financial-infrastructure","rwa-platform","dedicated-capacity","runtime-license","marketplace-build"];
+  var offerIds=["white-label-sprint","agent-ready-api","agent-reliability","locale-ready","language-benchmark","locops-connect","global-ai-pilot","applied-ai-build","agent-workflow","inference-tune","model-evaluation","governance-assessment","investor-pilot","rwa-feasibility","tokenization-prototype","enterprise-ai","agentic-os","financial-infrastructure","rwa-platform","dedicated-capacity","runtime-license","marketplace-build"];
   var divisionIds=["engineering","products","agentic","runtime","assurance","rwa","finance","platforms"];
   var division=divisionIds.includes(qs("division"))?qs("division"):"";
   var engagementIds=["direct","subcontract","white-label","augmentation","managed","partner"];
   var offer=offerIds.includes(qs("offer"))?qs("offer"):"";
   var engagement=engagementIds.includes(qs("engagement"))?qs("engagement"):"";
+  if(division==="rwa")area.value="onchain";
   if(offer||engagement||division){var proposalField=form.elements.namedItem("proposal");var context=document.createElement("p");context.textContent="Selected: "+(offer||division||"custom")+" · "+(engagement||"direct enquiry")+". Describe your project below.";proposalField.parentNode.insertBefore(context,proposalField);}
   event("collaboration_page_view",{entry:qs("utm_source")||"direct"});
   form.addEventListener("submit",function(e){
