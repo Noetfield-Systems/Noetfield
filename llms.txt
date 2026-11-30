@@ -84,3 +84,7 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 - [Technology representation](https://www.noetfield.com/partners/#market-access) and [offer profiles](https://www.noetfield.com/partners/market-access.json): scoped proposals via existing corporate intake.
 - [Executive mandates](https://www.noetfield.com/careers/roles.json): collaboration interests, not funded vacancies.
 - [Capital dialogue](https://www.noetfield.com/investors/#investment-dialogue): qualified investor conversations, not a securities offering.
+
+## Institutional technology and venture development
+- [Institutional Markets](https://www.noetfield.com/institutional/): Washington DC, New York and Canadian market direction, ten sectors, seven initiatives, four exploratory venture directions and commercial pathways.
+- [Institutional capability directory](https://www.noetfield.com/institutional/capabilities.json): machine-readable market focus, maturity, boundaries and authorized enquiry links.
