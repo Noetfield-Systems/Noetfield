@@ -1,5 +1,5 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "brand": "Noetfield Engineering",
   "provider": "Noetfield Systems Inc.",
   "category": "B2B AI and software engineering outsourcing",
@@ -284,75 +284,59 @@
   },
   "presentation": {
     "featuredOffers": [
-      "white-label-sprint",
       "applied-ai-build",
+      "agent-workflow",
+      "inference-tune",
+      "agent-ready-api",
       "locale-ready",
       "locops-connect",
-      "agent-reliability",
       "language-benchmark",
-      "agent-workflow",
       "global-ai-pilot",
-      "inference-tune",
-      "agent-ready-api"
+      "agent-reliability",
+      "white-label-sprint"
     ],
-    "primaryOffer": "white-label-sprint",
-    "secondaryOffer": "applied-ai-build",
+    "primaryOffer": null,
+    "secondaryOffer": null,
     "assuranceOffer": "agent-reliability",
-    "otherOffers": "All ten scoped offers have direct detail links; bespoke projects can be requested without choosing a package.",
+    "otherOffers": "All scoped services presented by engineering practice; custom project enquiries are independent of package selection.",
     "deliveryModel": "Scoped engineering services, not claims of prebuilt production-ready modules.",
     "buyerFirst": true,
-    "customProjectIntake": "https://www.noetfield.com/work-with-us/#collab-apply"
-  },
-  "buyerPaths": [
-    {
-      "problem": "A client deadline is at risk.",
-      "description": "Take a funded work package off your backlog, without committing to permanent headcount.",
-      "offerIds": [
-        "white-label-sprint"
-      ],
-      "section": null
-    },
-    {
-      "problem": "Your AI feature is not shipping.",
-      "description": "Implement a defined AI use case, fix integration blockers or commission a production engineering project.",
-      "offerIds": [
-        "applied-ai-build",
-        "agent-workflow"
-      ],
-      "section": null
-    },
-    {
-      "problem": "Your next market is blocked by localization.",
-      "description": "Resolve internationalization, automate translation handoffs and test multilingual releases.",
-      "offerIds": [
-        "locale-ready",
-        "locops-connect",
-        "language-benchmark",
-        "global-ai-pilot"
-      ],
-      "section": "localization"
-    },
-    {
-      "problem": "Your AI is not reliable enough to release.",
-      "description": "Reproduce failures, establish an evaluation baseline and agree measurable remediation.",
-      "offerIds": [
-        "agent-reliability"
-      ],
-      "section": "agent-reliability"
-    },
-    {
-      "problem": "Inference costs or latency are rising.",
-      "description": "Benchmark a representative workload before changing runtime configuration.",
-      "offerIds": [
-        "inference-tune"
-      ],
-      "section": "inference-tune"
-    },
-    {
-      "problem": "You need a project built or rescued.",
-      "description": "Commission software, ML production, enterprise integration or a specialized work package around your requirements.",
-      "offerIds": [],
-      "section": null
-    }
-  ]
+    "customProjectIntake": "https://www.noetfield.com/work-with-us/#collab-apply",
+    "practices": [
+      {
+        "id": "ai-ml",
+        "name": "AI & machine learning engineering",
+        "offerIds": [
+          "applied-ai-build",
+          "agent-workflow",
+          "inference-tune",
+          "agent-ready-api"
+        ]
+      },
+      {
+        "id": "localization",
+        "name": "Localization & multilingual engineering",
+        "offerIds": [
+          "locale-ready",
+          "locops-connect",
+          "language-benchmark",
+          "global-ai-pilot"
+        ]
+      },
+      {
+        "id": "assurance",
+        "name": "AI evaluation & reliability",
+        "offerIds": [
+          "agent-reliability"
+        ]
+      },
+      {
+        "id": "partner-delivery",
+        "name": "Engineering partnerships",
+        "offerIds": [
+          "white-label-sprint"
+        ]
+      }
+    ]
+  }
 }
