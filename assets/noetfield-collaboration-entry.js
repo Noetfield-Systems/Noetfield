@@ -16,6 +16,7 @@
   var status=document.getElementById("nfCorporateCollaborationStatus");
   var role=form.elements.namedItem("role"),area=form.elements.namedItem("area"),buttons=document.querySelectorAll("[data-collab-role]");
   var pending=false;
+  form.elements.namedItem("proposal").addEventListener("input",function(){this.setCustomValidity("")});
   function selectRole(next,scroll){
    if(!roles.includes(next))return;
    role.value=next;
@@ -34,11 +35,12 @@
   var offer=offerIds.includes(qs("offer"))?qs("offer"):"";
   var engagement=engagementIds.includes(qs("engagement"))?qs("engagement"):"";
   if(division==="rwa")area.value="onchain";
-  if(offer||engagement||division){var proposalField=form.elements.namedItem("proposal");if(!proposalField.value)proposalField.value="Division: "+(division||"to be agreed")+"\nEngineering offer: "+(offer||"custom")+"\nEngagement model: "+(engagement||"to be agreed")+"\nProject requirements: ";}
+  if(offer){var selection=document.getElementById("nfSelectedEngineeringOffer");if(selection){selection.hidden=false;selection.textContent="Selected engineering offer: "+offer.replace(/-/g," ")+". Describe your own project below.";fetch("/solutions/catalog.json",{credentials:"same-origin"}).then(function(res){if(!res.ok)throw Error("catalog");return res.json()}).then(function(c){var found=Array.isArray(c.offers)&&c.offers.find(function(o){return o.id===offer});if(found){selection.textContent=found.name+(Number.isFinite(found.price)?" — from US$"+found.price.toLocaleString("en-US"):" — custom quote")+". No payment is taken here.";}}).catch(function(){})}}
   event("collaboration_page_view",{entry:qs("utm_source")||"direct"});
   form.addEventListener("submit",function(e){
    e.preventDefault();
    if(pending||!form.reportValidity())return;
+   var brief=form.elements.namedItem("proposal");if(String(brief.value||"").trim().length<24){brief.setCustomValidity("Please enter at least 24 characters describing your actual project.");brief.reportValidity();return;}
    var val=function(name){return String(form.elements.namedItem(name).value||"").trim()};
    var selected=val("role"),scope=val("area"),name=val("name"),email=val("email"),org=val("organization"),proposal=val("proposal"),evidence=val("evidence");
    if(!roles.includes(selected)||!form.elements.namedItem("consent").checked)return;
@@ -57,5 +59,5 @@
    }).then(function(data){if(data&&data.intake_persisted===false){pending=false;var submit=form.querySelector('button[type="submit"]');if(submit){submit.disabled=false;submit.textContent="Retry to save request"}}}).catch(function(){pending=false});
   });
  }
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+ function initRoi(){var root=document.getElementById("nfEngineeringRoi");if(!root)return;var result=document.getElementById("nfEngineeringRoiResult");var read=function(name){var input=root.querySelector('[name="'+name+'"]');if(!input||input.value===""||!input.checkValidity())return NaN;return Number(input.value)};var money=function(n){return n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0})};function calculate(){var values=["opportunities","conversion","contribution","running","fee"].map(read);if(values.some(function(v){return !Number.isFinite(v)})){result.textContent="Enter valid nonnegative values within the displayed input limits.";return;}var net=values[0]*values[1]/100*values[2]-values[3];result.textContent=money(net)+" estimated net monthly contribution; "+(net>0?(values[4]/net).toFixed(1)+" months theoretical payback.":"no positive payback under these assumptions.");}root.addEventListener("input",calculate);calculate();}function start(){initRoi();init()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 })();
