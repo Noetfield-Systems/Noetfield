@@ -163,7 +163,10 @@ async def recover_intakes(settings: object, *, execute: bool = False, limit: int
              FROM noetfield.public_intakes i
              WHERE ((i.vector='onchain-project' AND i.metadata->>'form_id'='nfCapitalIntake')
                OR (i.vector='external-opportunities' AND i.metadata->>'form_id'='nfConnectWizard'
-                   AND i.metadata->>'initiative'='noetfield'))
+                   AND i.metadata->>'initiative'='noetfield')
+               OR (i.vector='work-with-us' AND i.metadata->>'form_id'='nfCorporateCollaborationForm'
+                   AND i.metadata->>'role' IN ('client','technology','strategic')
+                   AND COALESCE(i.metadata->>'commercial_track','') IN ('','rwa','rwa-partner','representation')))
                AND NOT EXISTS (
                  SELECT 1 FROM noetfield.corp_crm_deals d
                   WHERE d.source_intake_id=i.intake_id)
