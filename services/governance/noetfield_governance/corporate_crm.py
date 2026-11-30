@@ -35,7 +35,7 @@ EVIDENCE_ACTIVITY = frozenset({"EMAIL_SENT_REPORTED", "REPLY_REPORTED",
     "MEETING_BOOKED_REPORTED", "MEETING_HELD", "SCOPE_SIGNED",
     "REFERRAL_ACCEPTED", "DELIVERY_ACCEPTED"})
 SOURCE_VECTORS = frozenset({"onchain-project", "external-opportunities", "contact",
-                             "web-intake", "enterprise", "ai-value-governance-os", "general"})
+                             "web-intake", "enterprise", "ai-value-governance-os", "general", "work-with-us"})
 INTAKE_RE = re.compile(r"^INT-[A-Z0-9]{12}$")
 EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -296,11 +296,22 @@ async def import_intake(settings: object, *, intake_id: str, offer: str, owner: 
                 contact_email,metadata,vector FROM noetfield.public_intakes
                 WHERE intake_id=$1""",source_id)
         validate_intake(row)
+        meta=json_obj(row["metadata"])
+        if row["vector"] == "work-with-us":
+            from types import SimpleNamespace
+            if inbound_offer(SimpleNamespace(**{**dict(row), "metadata": meta})) is None:
+                raise CorporateCRMError("NON_COMMERCIAL_COLLABORATION_INTAKE")
         org=required(row["organization"],200,"SOURCE_ORGANIZATION")
         # Existing source is never copied into Fieldwork or a venture contact route.
         account=await account_create(settings,name=org,owner=owner,
-                kind="asset_originator" if offer=="rwa_technical_sprint" else "buyer",
-                sector="private_credit" if offer=="rwa_technical_sprint" else "professional_services")
+                kind=("asset_originator" if offer=="rwa_technical_sprint" else
+                      "delivery_partner" if offer=="strategic_partnership" else "buyer"),
+                sector=("private_credit" if offer=="rwa_technical_sprint" else
+                        {"private-credit":"private_credit","real-estate":"real_estate",
+                         "trade-finance":"financial_services","asset-management":"financial_services",
+                         "issuer-investor":"financial_services","servicing":"financial_services",
+                         "digital-capital":"financial_services"}.get(str(meta.get("commercial_focus") or ""),
+                            "professional_services")))
         person=None
         if row["contact_name"] and row["contact_email"]:
             person=await person_create(settings,account_id=account["id"],
@@ -310,7 +321,11 @@ async def import_intake(settings: object, *, intake_id: str, offer: str, owner: 
                 person_id=person["id"] if person else "",source_intake_id=source_id,
                 offer=offer,owner=owner,next_action=next_action,currency=currency,
                 estimated_minor=estimated_minor,next_date=next_date,
-                source_channel="noetfield_connect",summary="Imported canonical Noetfield customer enquiry")
+                source_channel="noetfield_connect",summary=("Imported canonical Noetfield customer enquiry"
+                    + ("; track=" + str(meta.get("commercial_track") or "")[:40]
+                       + "; focus=" + str(meta.get("commercial_focus") or "")[:60]
+                       + "; offer=" + str(meta.get("engineering_offer") or "")[:80]
+                       if row["vector"]=="work-with-us" else "")))
         return {"account":account,"person":person,"deal":deal,"imported_from":source_id,
                 "outreach_sent":False,"payment_verified":False}
     finally:
@@ -325,6 +340,31 @@ def inbound_offer(record: object) -> tuple[str, str, int] | None:
     if not isinstance(meta, dict) or is_test_intake(metadata=meta, request_id=rid, contact_email=email):
         return None
     vector = str(getattr(record, "vector", "") or "")
+    if vector == "work-with-us":
+        # Only the first-party corporate enquiry form, with contact consent.
+        # Recruitment and capital conversations stay in canonical intake, not sales pipeline.
+        if (meta.get("form_id") != "nfCorporateCollaborationForm"
+                or meta.get("page") != "/work-with-us/"
+                or meta.get("consent") is not True
+                or meta.get("initiative", "") not in ("", "noetfield")):
+            return None
+        track = meta.get("commercial_track", "")
+        role = meta.get("role")
+        focus = meta.get("commercial_focus", "")
+        if track == "rwa" and role == "client" and focus in {
+                "private-credit", "real-estate", "sme", "equipment", "trade-finance", "asset-management",
+                "issuer-investor", "servicing", "digital-capital"}:
+            # Do not assume a fixed-price sprint or a signed quote.
+            return ("asset_administration", "usd", 0)
+        partner_focus = {"representation": {"market-entry", "technology-representation", "local-delivery"},
+                         "rwa-partner": {"issuers", "legal", "identity", "custody", "servicers", "integrators"}}
+        if track in partner_focus and role in ("technology", "strategic") and focus in partner_focus[track]:
+            return ("strategic_partnership", "usd", 0)
+        if track == "" and role == "client":
+            return ("other", "usd", 0)
+        if track == "" and role in ("technology", "strategic"):
+            return ("strategic_partnership", "usd", 0)
+        return None
     if (vector == "onchain-project" and meta.get("form_id") == "nfTokenLaunchIntake"
             and meta.get("page") == "/token-launch/" and meta.get("initiative", "noetfield") in ("", "noetfield")):
         return ("token_launch_engineering", "usd", 0)

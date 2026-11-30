@@ -275,3 +275,29 @@ def test_corporate_bootstrap_disabled_in_tests_never_connects_to_database(monkey
         asyncio.run(_bootstrap_corporate_crm())
         assert not connection.await_count
         assert app.state.corporate_crm_ready is False
+
+
+def test_corporate_collaboration_is_routed_without_invented_revenue() -> None:
+    from types import SimpleNamespace
+    from noetfield_governance.corporate_crm import inbound_offer
+    def record(**overrides):
+        meta = {"form_id": "nfCorporateCollaborationForm", "page": "/work-with-us/",
+                "consent": True, "role": "client", "commercial_track": "rwa",
+                "commercial_focus": "private-credit", "engineering_offer": "rwa-feasibility"}
+        meta.update(overrides)
+        return SimpleNamespace(vector="work-with-us", metadata=meta,
+                               request_id="RID-REAL-123456", contact_email="buyer@business.org")
+    assert inbound_offer(record()) == ("asset_administration", "usd", 0)
+    assert inbound_offer(record(commercial_focus="sme")) == ("asset_administration", "usd", 0)
+    assert inbound_offer(record(commercial_focus="equipment")) == ("asset_administration", "usd", 0)
+    assert inbound_offer(record(role="strategic", commercial_track="representation", commercial_focus="unknown")) is None
+    assert inbound_offer(record(commercial_focus="real-estate")) == ("asset_administration", "usd", 0)
+    assert inbound_offer(record(role="strategic", commercial_track="representation", commercial_focus="market-entry")) == ("strategic_partnership", "usd", 0)
+    assert inbound_offer(record(commercial_track="", commercial_focus="")) == ("other", "usd", 0)
+    assert inbound_offer(record(role="specialist", commercial_track="executive")) is None
+    assert inbound_offer(record(role="investor", commercial_track="capital")) is None
+    assert inbound_offer(record(consent=False)) is None
+    assert inbound_offer(record(initiative="veltaris")) is None
+    assert inbound_offer(record(commercial_focus="unknown")) is None
+    assert inbound_offer(record(page="/other/")) is None
+    assert inbound_offer(record(intake_kind="test")) is None
