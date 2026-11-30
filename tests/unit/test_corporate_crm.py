@@ -288,6 +288,9 @@ def test_corporate_collaboration_is_routed_without_invented_revenue() -> None:
         return SimpleNamespace(vector="work-with-us", metadata=meta,
                                request_id="RID-REAL-123456", contact_email="buyer@business.org")
     assert inbound_offer(record()) == ("asset_administration", "usd", 0)
+    assert inbound_offer(record(commercial_focus="sme")) == ("asset_administration", "usd", 0)
+    assert inbound_offer(record(commercial_focus="equipment")) == ("asset_administration", "usd", 0)
+    assert inbound_offer(record(role="strategic", commercial_track="representation", commercial_focus="unknown")) is None
     assert inbound_offer(record(commercial_focus="real-estate")) == ("asset_administration", "usd", 0)
     assert inbound_offer(record(role="strategic", commercial_track="representation", commercial_focus="market-entry")) == ("strategic_partnership", "usd", 0)
     assert inbound_offer(record(commercial_track="", commercial_focus="")) == ("other", "usd", 0)
