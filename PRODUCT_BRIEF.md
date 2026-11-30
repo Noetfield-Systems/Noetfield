@@ -4,8 +4,10 @@
 **App product SSOT:** `Noetfield-Systems/NOETFIELD-RUNWAY/docs/NOETFIELD_FOUNDER_PRODUCT_SSOT_V4_2026-11-13.md`  
 **Status rule:** Strategic intent and source code do not prove production, real users or collected revenue.
 
+**Updated corporate scope:** [Corporate Blueprint V2](docs/strategy/NOETFIELD_CORPORATE_BLUEPRINT_V2.md). Eight specialist practices supplement, not replace, the existing App V4 product SSOT and governance family.
+
 ## Corporate definition
-Noetfield Systems Inc. is a technology operating company developing intelligent digital business infrastructure. It brings together real software engineering, human talent, agentic execution, independent verification and practical pathways between conventional business operations, RWA and onchain systems. The corporation is **not exclusively Web3, solely governance/audit, a CRM-first platform, or a collection of unrelated SaaS landing pages**. Its public site must explain concrete outcomes and route customers, developers, investors, collaborators and asset operators into working pathways.
+Noetfield Systems Inc. is an advanced technology, engineering and intelligent infrastructure company developing AI software, proprietary runtimes, agentic operating systems, governance and verification, financial and investor systems, real-world asset technology and global digital platforms. It brings together real software engineering, human talent, agentic execution, independent verification and practical pathways between conventional business operations, RWA and onchain systems. The corporation is **not exclusively Web3, solely governance/audit, a CRM-first platform, or a collection of unrelated SaaS landing pages**. Its public site must explain concrete outcomes and route customers, developers, investors, collaborators and asset operators into working pathways.
 
 ## Main company products and capabilities
 - **Noetfield App** at `https://app.noetfield.com/`: universal AI software builder in active development. Intended flow: describe -> editable source -> isolated run/test -> preview -> revise -> publish -> operate. The latest App V4 SSOT and manifest define completion tests, NOT proof of parity with competing platforms.
@@ -38,3 +40,13 @@ Past release evidence includes a successful Pages deploy with failed matched Run
 - Proof: https://proof.noetfield.com/
 - Corporate relationships: https://www.noetfield.com/connect/
 - Contact: operations@noetfield.com
+
+## Eight specialist practices
+- **Advanced Software & AI Engineering:** AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering.
+- **AI Products & Software Development Platforms:** AI-native software creation, coding, isolated execution, testing, preview, publishing and lifecycle tools.
+- **Agentic Operating Systems & Intelligent Operations:** Company OS, agent and workforce coordination, workflow execution, commercial, financial and onchain operations.
+- **Proprietary AI Runtime & Agent Infrastructure:** Model-independent execution, inference optimization, orchestration, sandboxes, MCP/A2A, tools, memory and workflow APIs.
+- **AI Governance, Assurance & Verification:** Policy enforcement, AI evaluation, model and agent verification, decision traces, execution assurance and policy-to-code.
+- **RWA, Tokenization & Onchain Infrastructure:** Real-to-onchain engineering bridge: feasibility, asset modeling, issuance technology, investor and issuer portals, lifecycle, marketplaces and authorized provider integrations.
+- **Financial Intelligence & Investor Systems:** Custom investor OS, opportunity research, deal flow, data rooms, portfolio reporting, due diligence and financial workflow software.
+- **Digital Platforms, Marketplaces & Venture Engineering:** Digital platforms, multi-sided marketplaces, Web3 products, white-label systems and commercial applications.

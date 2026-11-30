@@ -2,6 +2,8 @@
 **Effective:** 2026-11-13 · **Status:** Founder-directed corporate strategy, pending integration review · **Owner:** Noetfield Systems Inc.
 **Purpose:** One parent-company strategy connecting business development, products, human and agent workforce, engineering, RWA, verification, capital, users and real revenue. Not a declaration of completed outcomes.
 
+**Corporate scope update:** [Corporate Blueprint V2](NOETFIELD_CORPORATE_BLUEPRINT_V2.md) extends the parent-company definition, offerings and prioritization while preserving this document's operating architecture, App V4 and financial authorization boundaries.
+
 ## 1. Company thesis and public proposition
 Noetfield Systems Inc. is a technology company that builds and operates intelligent digital business infrastructure. We develop software, agentic execution and independent verification technologies, and apply them to new digital products, existing real-world businesses and real-world asset/onchain transitions. We combine human expertise, software engineering and bounded AI execution. We **do not** position the parent corporation as exclusively a crypto platform, a holding company that automatically owns every adjacent venture, a governance-only consultancy, a generic SaaS directory, or a set of speculative investor claims.
 

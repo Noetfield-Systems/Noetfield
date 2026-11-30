@@ -1,5 +1,8 @@
 # Product truth (single sentence)
 
+> **Corporate scope V2 — Founder-directed update:** [Corporate Blueprint V2](docs/strategy/NOETFIELD_CORPORATE_BLUEPRINT_V2.md) defines the parent company's eight practices. This document's historical governance restrictions, existing commercial checkout identifiers and real financial-effect controls continue to apply to that product family. They are not a prohibition on lawful scoped software engineering, AI infrastructure, investor systems or RWA technical services through appropriate providers. Existing checkout SKUs remain unchanged; additional services use custom SOW and general corporate intake. No custody, payment routing or regulated authority is granted.
+
+
 **Noetfield is a Governance Execution & AI Policy Enforcement Infrastructure for regulated organizations.**
 
 ---

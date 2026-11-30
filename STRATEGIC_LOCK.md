@@ -1,5 +1,8 @@
 # Strategic lock
 
+> **Corporate scope V2 — Founder-directed update:** [Corporate Blueprint V2](docs/strategy/NOETFIELD_CORPORATE_BLUEPRINT_V2.md) defines the parent company's eight practices. This document's historical governance restrictions, existing commercial checkout identifiers and real financial-effect controls continue to apply to that product family. They are not a prohibition on lawful scoped software engineering, AI infrastructure, investor systems or RWA technical services through appropriate providers. Existing checkout SKUs remain unchanged; additional services use custom SOW and general corporate intake. No custody, payment routing or regulated authority is granted.
+
+
 **Status:** Binding for product, engineering, public copy, and partner materials.  
 **Supremacy:** GCIP v4 (L0) on conflict with any other document.
 
@@ -26,9 +29,9 @@
 
 ## Narrative lock
 
-- **One product line:** Governance Execution & AI Policy Enforcement Infrastructure  
+- **Governance product line:** Governance Execution & AI Policy Enforcement Infrastructure  
 - **One sentence:** See [PRODUCT_TRUTH.md](PRODUCT_TRUTH.md)  
-- **Three offerings only:** See [OFFERINGS_LOCKED.md](OFFERINGS_LOCKED.md)  
+- **Three existing governance checkout/contract offerings:** See [OFFERINGS_LOCKED.md](OFFERINGS_LOCKED.md)  
 
 ---
 
