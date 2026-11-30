@@ -197,7 +197,7 @@ compare_release_content() {
   local observed_base="$2"
   local expected_sha="$3"
   local path attempt expected_hash observed_hash matched
-  for path in / /assets/noetfield-corporate-v1.css /noetfield-favicon-512.png; do
+  for path in / /engineering/ /assets/noetfield-corporate-v1.css /noetfield-favicon-512.png; do
     expected_hash=""
     observed_hash=""
     matched=0
