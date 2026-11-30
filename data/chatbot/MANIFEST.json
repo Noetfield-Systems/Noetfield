@@ -37,7 +37,7 @@
   "plans_open": 58,
   "full_register": "docs/ops/CHATBOT_KNOWLEDGE_UPGRADE_LOCKED_v1.md#10-phases--100-plans-full-register",
   "deploy_required": "platform.noetfield.com governance service",
-  "distilled_at": "2026-11-16T00:00:00Z",
+  "distilled_at": "2026-11-29T00:00:00Z",
   "schema_version": "noetfield-chatbot-manifest-v2",
   "runtime_contract": "manifest_allowlist_fresh_public_sources_only",
   "public_sources": [
@@ -116,9 +116,9 @@
       "visibility": "public",
       "source_label": "Public offerings context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-16T00:00:00Z",
-      "valid_until": "2026-12-16T00:00:00Z",
-      "content_hash": "31580e35ad5d2637fc8564681303f22cb8e5f4406b15b5481a1e99b342f97dc9",
+      "updated_at": "2026-11-29T00:00:00Z",
+      "valid_until": "2026-12-29T00:00:00Z",
+      "content_hash": "3e153b7d7cb420584b1200b95701b3612256c61ca04d3c1e9043470f505c6ec6",
       "superseded": false
     },
     {
@@ -136,9 +136,9 @@
       "visibility": "public",
       "source_label": "Public positioning context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-16T00:00:00Z",
-      "valid_until": "2026-12-16T00:00:00Z",
-      "content_hash": "81da50f6dc760b95449fba08cb8975b500ab91df1de8d92781ecfbe6f3611f7a",
+      "updated_at": "2026-11-29T00:00:00Z",
+      "valid_until": "2026-12-29T00:00:00Z",
+      "content_hash": "04fe1857d2df865548f85b975980fc884c8d188cadda7ecfb5332de6e60219df",
       "superseded": false
     },
     {
@@ -156,9 +156,9 @@
       "visibility": "public",
       "source_label": "Public site map",
       "source_url": "/faq/",
-      "updated_at": "2026-11-16T00:00:00Z",
-      "valid_until": "2026-12-16T00:00:00Z",
-      "content_hash": "d2e49b9d32a96172fcc5becf1f538897d92a14e338a5d5a00c265569ad3f186f",
+      "updated_at": "2026-11-29T00:00:00Z",
+      "valid_until": "2026-12-29T00:00:00Z",
+      "content_hash": "6f9e7325e0806f1ad40d7a5f87d1be6caf9764793c67980534a8213dff21ced7",
       "superseded": false
     },
     {
@@ -176,9 +176,9 @@
       "visibility": "public",
       "source_label": "Public product brief",
       "source_url": "/",
-      "updated_at": "2026-11-13T22:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
-      "content_hash": "7a46558d61afd255b16e53a04702666dcabc75ace427b368fa5456a7455df5dc",
+      "updated_at": "2026-11-29T00:00:00Z",
+      "valid_until": "2026-12-29T00:00:00Z",
+      "content_hash": "cc194801ac6de3382f319b5626383fcba6ee312e9a9d8ce2e4516a552c78b581",
       "superseded": false
     },
     {
@@ -186,11 +186,11 @@
       "visibility": "public",
       "source_label": "Public offerings",
       "source_url": "/",
-      "updated_at": "2026-11-06T00:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
-      "content_hash": "8c5bdf203294fc93815ac80aa759e9ddaba06bfb9901223da6b6ab40db65c98d",
+      "updated_at": "2026-11-29T00:00:00Z",
+      "valid_until": "2026-12-29T00:00:00Z",
+      "content_hash": "5bab8fd3c7960253fc590a7778c4e5e6b3ef0174d4f55dae850becf6a90366b4",
       "superseded": false
     }
   ],
-  "reviewed_at": "2026-11-16T00:00:00Z"
+  "reviewed_at": "2026-11-29T00:00:00Z"
 }
