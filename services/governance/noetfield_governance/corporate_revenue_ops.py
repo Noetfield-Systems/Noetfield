@@ -16,7 +16,7 @@ import asyncpg
 
 from noetfield_governance.commercial_pipeline import _database_url
 from noetfield_governance.corporate_crm import (
-    CorporateCRMError, dashboard, import_intake, inbound_offer, schema, validate_intake,
+    CorporateCRMError, dashboard, import_intake, inbound_offer, json_obj, schema, validate_intake,
 )
 
 _VANCOUVER = ZoneInfo("America/Vancouver")
@@ -180,6 +180,7 @@ async def recover_intakes(settings: object, *, execute: bool = False, limit: int
         record = dict(item)
         try:
             validate_intake(record)
+            record["metadata"] = json_obj(record["metadata"])
             offer = inbound_offer(SimpleNamespace(**record))
             if not offer:
                 rejected += 1
