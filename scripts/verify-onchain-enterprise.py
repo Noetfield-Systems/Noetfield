@@ -57,7 +57,14 @@ def main() -> int:
                         key = route.split("/")[-2]
                         assert page.locator(".nf-nav a[aria-current='page']").count() == 1
                         assert page.locator(".nf-proof-card").count() == 3
-                        assert page.locator(".nf-capability").count() == 4
+                        assert page.locator("#capabilities .nf-capability").count() == 4, "four core capabilities required"
+                        if key == "rwa":
+                            assert page.locator("#global-markets .nf-capability").count() == 7
+                            assert page.locator("#industry-partners .nf-capability").count() == 6
+                            assert page.locator('#global-markets a[href*="track=rwa&"]').count() == 7
+                            assert page.locator('#industry-partners a[href*="track=rwa-partner&"]').count() == 6
+                        else:
+                            assert page.locator(".nf-capability").count() == 4
                         assert page.locator(".nf-step").count() == 4
                         assert page.locator(".nf-qa").count() == 3
                         assert page.locator(f'a[href="/onchain/?solution={key}#project"]').count() >= 2
