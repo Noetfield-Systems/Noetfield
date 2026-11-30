@@ -19,7 +19,7 @@
  <link rel="stylesheet" href="/assets/noetfield-print.css?v=42" media="print" />
 
  <link rel="stylesheet" href="/assets/noetfield-collaboration-entry.css?v=1" />
- <script src="/assets/noetfield-collaboration-entry.js?v=3" defer></script>
+ <script src="/assets/noetfield-collaboration-entry.js?v=4" defer></script>
  <script src="/assets/noetfield-shell.js?v=42" defer></script>
  <script src="/assets/noetfield-intake-core.js?v=42" defer></script>
  <script src="/assets/noetfield-forms.js?v=42" defer></script>
@@ -71,6 +71,7 @@
 </section>
 <section class="nf-ecosystem-section nf-ecosystem-apply" id="collab-apply" aria-labelledby="collab-apply-title">
  <div class="nf-ecosystem-apply-intro"><p class="nf-ecosystem-overline">DIRECT APPLICATION / NO ACCOUNT REQUIRED</p><h2 id="collab-apply-title">Tell us what we could build together.</h2><p>Share the opportunity, your contribution and the first result you want to achieve. You can use this proposal form or <a href="/connect/?source=work-with-us">start a guided introduction</a>. Both lead into the existing Noetfield collaboration intake.</p><p class="nf-ecosystem-small">For early product updates and participation opportunities, <a href="/community/">join the founding community</a>.</p></div>
+ <p id="nfSelectedEngineeringOffer" class="nf-ecosystem-small" hidden aria-live="polite"></p>
  <form id="nfCorporateCollaborationForm" class="nf-ecosystem-form" aria-label="Corporate collaboration application">
   <div class="nf-ecosystem-form-row">
    <label>Participation route <select name="role" required><option value="">Select your role</option><option value="founder">Founder or cofounder</option><option value="specialist">Human specialist</option><option value="agent">AI agent with responsible operator</option><option value="startup">Startup team</option><option value="client">Commercial client</option><option value="technology">Technology partner</option><option value="strategic">Strategic or commercial partner</option><option value="investor">Investor or ecosystem contributor</option></select></label>
@@ -78,10 +79,10 @@
   </div>
   <div class="nf-ecosystem-form-row"><label>Your name / responsible operator <input type="text" name="name" maxlength="120" autocomplete="name" required placeholder="Full name or accountable operator"></label><label>Work email <input type="email" name="email" maxlength="254" autocomplete="email" required placeholder="you@company.com"></label></div>
   <label>Organization, team or agent name <input type="text" name="organization" maxlength="150" required placeholder="Company, team, or agent with operator"></label>
-  <label>What do you offer or need? <textarea name="proposal" rows="5" minlength="24" maxlength="4000" required placeholder="Describe a specific problem, contribution or proposal, desired result and what a first step would look like."></textarea></label>
-  <label>Public evidence / portfolio URL (optional) <input name="evidence" type="url" maxlength="600" placeholder="https://..."></label>
+  <label>What do you offer or need? <textarea name="proposal" rows="5" minlength="24" maxlength="4000" required placeholder="Describe your project, current system, desired result and target date. Do not include credentials."></textarea></label>
+  <label>Public API documentation / project evidence / portfolio URL (optional) <input name="evidence" type="url" maxlength="600" placeholder="https://..."></label>
   <label class="nf-ecosystem-consent"><input type="checkbox" name="consent" required><span>I authorize Noetfield Systems Inc. to use these details to review and respond to this request. I will not provide credentials, regulated personal records or confidential third-party data. <a href="/privacy/">Privacy notice</a>.</span></label>
-  <div class="nf-ecosystem-submit-row"><button class="nf-ecosystem-btn nf-ecosystem-btn-primary" type="submit">Send proposal</button><span>Start with a clear proposal. Commercial terms are discussed if there is a fit.</span></div>
+  <div class="nf-ecosystem-submit-row"><button class="nf-ecosystem-btn nf-ecosystem-btn-primary" type="submit">Send proposal</button><span>A scoped request is not a charge. After mutual agreement, Noetfield issues a corporate invoice using its existing billing process.</span></div>
   <div id="nfCorporateCollaborationStatus" class="nf-intake-async-status" hidden aria-live="polite" role="status"></div>
  </form>
 </section>
