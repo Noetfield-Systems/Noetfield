@@ -78,3 +78,9 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 - [Agent Infrastructure](https://www.noetfield.com/onchain/agents/): bounded AI execution and verification.
 - [Noetfield Network Hub](https://www.noetfield.com/onchain/hub/): signed-wallet Season 0 and server-recorded XP.
 - [Onchain Ecosystem Paper](https://www.noetfield.com/onchain/whitepaper/): v0.2 research, token boundaries and technical architecture.
+
+## Global growth and institutional collaboration
+- [RWA technical scope builder](https://www.noetfield.com/onchain/rwa/#global-industries): locally generated project briefs; no issuance, transaction or submitted data.
+- [Technology representation](https://www.noetfield.com/partners/#market-access) and [offer profiles](https://www.noetfield.com/partners/market-access.json): scoped proposals via existing corporate intake.
+- [Executive mandates](https://www.noetfield.com/careers/roles.json): collaboration interests, not funded vacancies.
+- [Capital dialogue](https://www.noetfield.com/investors/#investment-dialogue): qualified investor conversations, not a securities offering.

@@ -109,7 +109,10 @@
     "onchain_ecosystem": "https://www.noetfield.com/onchain/ecosystem.json",
     "service_catalog": "https://www.noetfield.com/solutions/catalog.json",
     "careers": "https://www.noetfield.com/careers/",
-    "offer_details": "https://www.noetfield.com/solutions/catalog.json"
+    "offer_details": "https://www.noetfield.com/solutions/catalog.json",
+    "market_access": "https://www.noetfield.com/partners/market-access.json",
+    "executive_mandates": "https://www.noetfield.com/careers/roles.json",
+    "rwa_project_scope": "https://www.noetfield.com/onchain/rwa/#global-industries"
   },
   "agent_actions": [
     {

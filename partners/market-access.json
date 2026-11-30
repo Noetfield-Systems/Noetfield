@@ -1,0 +1,46 @@
+{
+  "schema": "noetfield.market-access.v1",
+  "operator": "Noetfield Systems Inc.",
+  "status": "scoped_enquiry",
+  "currency": "USD",
+  "markets": [
+    "United States",
+    "Washington DC / institutional",
+    "Canada",
+    "Global"
+  ],
+  "offers": [
+    {
+      "id": "market-fit",
+      "name": "North American Market Fit Sprint",
+      "priceUSD": 2500,
+      "duration": "10 business days",
+      "buyer": "International B2B technology companies with a working product",
+      "scope": "One product and one North American buyer segment; competitor and channel mapping, positioning, 15 source-linked target accounts, outreach brief and market-entry recommendation.",
+      "acceptance": "Delivery of 15 relevant source-linked account profiles, buyer hypothesis, competitive summary and reviewed recommendation.",
+      "payment": "50% at kickoff; balance at acceptance; proposed quote terms."
+    },
+    {
+      "id": "market-launch",
+      "name": "Market Access Launch",
+      "priceUSD": 7500,
+      "duration": "4 weeks",
+      "buyer": "Technology companies ready to pursue qualified North American buyers",
+      "scope": "One segment; market fit, sales materials, qualified account research, approved outreach and meeting coordination; handoff to the client's authorized sales owner.",
+      "acceptance": "Agreed messaging and source-backed target pipeline, documented authorized activity and next actions; meetings and sales are not guaranteed.",
+      "payment": "50% at kickoff; balance at acceptance; proposed quote terms."
+    },
+    {
+      "id": "representation",
+      "name": "Fractional Commercial Representation",
+      "priceUSD": 4500,
+      "duration": "Monthly retainer",
+      "buyer": "Export-ready technology firms needing an accountable local commercial contact",
+      "scope": "Agreed territory, product, buyer segment, pipeline ownership, meeting coordination, partner discovery and monthly account review.",
+      "acceptance": "Agreed activity, pipeline quality and reporting deliverables; commission only under a written contract for eligible commercial sales.",
+      "payment": "Monthly fee in advance under written scope; separately agreed success compensation."
+    }
+  ],
+  "intake": "https://www.noetfield.com/work-with-us/#collab-apply",
+  "note": "Proposed commercial terms; no fixed checkout, guaranteed meetings or existing partner affiliation."
+}
