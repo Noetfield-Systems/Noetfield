@@ -10,6 +10,7 @@
 A first-time visitor must understand (1) what the product is, (2) who it serves, and (3) what they can do next in five seconds. Prioritize the vocabulary buyers already use, not bespoke architecture nouns. A term can remain in source code, SDKs, contracts, API routes and advanced technical docs even if it disappears from top-level marketing.
 
 ## Corporate and product hierarchy
+- **Corporate solutions:** Eight specialist practices defined in [Corporate Blueprint V2](../strategy/NOETFIELD_CORPORATE_BLUEPRINT_V2.md). Lead with buyer-recognizable service or product, not architecture names. Corporate engineering, investor systems and RWA implementation use specific scoped offers. Preserve English-only and truthful maturity labels.
 - **Noetfield Systems:** Canadian technology company; AI software creation, business automation and real-world asset infrastructure. No implied enterprise customer count or licensing.
 - **Noetfield App:** **AI Software Builder** / **AI App Development Platform** — the Founder-locked core customer product for creating, editing, testing and publishing software; accurately distinguish shipping capabilities from roadmap.
 - **Company OS:** **AI Business Operations Platform** — a commercial service/product layer for workflows, AI agents, existing systems and managed operations. Product name may remain secondary.

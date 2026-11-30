@@ -3,6 +3,19 @@
 
 Noetfield Systems Inc. is a Canadian technology company developing an AI software builder, business operations services and digital asset technology for real-world organizations. The App, Company OS and Real-World Capital are distinct customer experiences. TrustField, BuildRelay and Cairn retain separate venture boundaries. Public demos and products have different maturity levels.
 
+## Eight specialist practices
+- Advanced Software & AI Engineering: AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering. (scoped_enquiry)
+- AI Products & Software Development Platforms: AI-native software creation, coding, isolated execution, testing, preview, publishing and lifecycle tools. (active_development)
+- Agentic Operating Systems & Intelligent Operations: Company OS, agent and workforce coordination, workflow execution, commercial, financial and onchain operations. (evolving_pilot)
+- Proprietary AI Runtime & Agent Infrastructure: Model-independent execution, inference optimization, orchestration, sandboxes, MCP/A2A, tools, memory and workflow APIs. (bounded_demonstrations)
+- AI Governance, Assurance & Verification: Policy enforcement, AI evaluation, model and agent verification, decision traces, execution assurance and policy-to-code. (bounded_demonstrations_and_scoped_enquiry)
+- RWA, Tokenization & Onchain Infrastructure: Real-to-onchain engineering bridge: feasibility, asset modeling, issuance technology, investor and issuer portals, lifecycle, marketplaces and authorized provider integrations. (public_demo_and_scoped_enquiry)
+- Financial Intelligence & Investor Systems: Custom investor OS, opportunity research, deal flow, data rooms, portfolio reporting, due diligence and financial workflow software. (scoped_enquiry)
+- Digital Platforms, Marketplaces & Venture Engineering: Digital platforms, multi-sided marketplaces, Web3 products, white-label systems and commercial applications. (scoped_enquiry)
+- [Canonical service catalog](https://www.noetfield.com/solutions/catalog.json): quote-only proposals; existing intake.
+- [Corporate solutions](https://www.noetfield.com/solutions/)
+- [Executive and specialist collaboration](https://www.noetfield.com/careers/)
+
 ## Corporate and commercial discovery
 - [Canonical corporate manifest](https://www.noetfield.com/corporate.json): Legal operating identity, ownership boundaries, availability, action semantics and status claims
 - [Build a Business / Work With Us](https://www.noetfield.com/work-with-us/): Founder, human expert, AI-agent operator, commercial client and investor participation. Real persisted intake only when confirmed by API

@@ -19,6 +19,9 @@ DIST = ROOT / "www-pages-dist"
 ROUTES = {
     "/": "index.html",
     "/about/": "about/index.html",
+    "/solutions/": "solutions/index.html",
+    "/careers/": "careers/index.html",
+    "/work-with-us/engineering/": "work-with-us/engineering/index.html",
     "/investors/": "investors/index.html",
     "/proof/": "proof/index.html",
     "/enterprise/": "enterprise/index.html",

@@ -2,6 +2,18 @@
 
 **Intelligence for the Real Economy.** Noetfield builds intelligent infrastructure for real businesses: software creation, AI business operations and real-world asset technology services. The company connects engineering, human teams and AI execution to scoped business outcomes.
 
+## Corporate V2 scope
+
+Noetfield Systems Inc. is an advanced technology, engineering and intelligent infrastructure company developing AI software, proprietary runtimes, agentic operating systems, governance and verification, financial and investor systems, real-world asset technology and global digital platforms. Engineering the infrastructure of tomorrow's economy. The initial commercial focus is the United States, with Canadian operating base and international delivery. Eight practices:
+- Advanced Software & AI Engineering: AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering.
+- AI Products & Software Development Platforms: AI-native software creation, coding, isolated execution, testing, preview, publishing and lifecycle tools.
+- Agentic Operating Systems & Intelligent Operations: Company OS, agent and workforce coordination, workflow execution, commercial, financial and onchain operations.
+- Proprietary AI Runtime & Agent Infrastructure: Model-independent execution, inference optimization, orchestration, sandboxes, MCP/A2A, tools, memory and workflow APIs.
+- AI Governance, Assurance & Verification: Policy enforcement, AI evaluation, model and agent verification, decision traces, execution assurance and policy-to-code.
+- RWA, Tokenization & Onchain Infrastructure: Real-to-onchain engineering bridge: feasibility, asset modeling, issuance technology, investor and issuer portals, lifecycle, marketplaces and authorized provider integrations.
+- Financial Intelligence & Investor Systems: Custom investor OS, opportunity research, deal flow, data rooms, portfolio reporting, due diligence and financial workflow software.
+- Digital Platforms, Marketplaces & Venture Engineering: Digital platforms, multi-sided marketplaces, Web3 products, white-label systems and commercial applications.
+
 ## Primary commercial platforms
 
 1. **Company OS / AI Business Operations:** help operators connect sales, support and other repeatable processes to bounded AI workflows. Published AI Sales OS pilot: CAD $750 for one lead-to-follow-up workflow after scope acceptance. Entry: /company-os/.

@@ -37,3 +37,10 @@
 ## Operational contact
 
 Use non-confidential intake. Operations: operations@noetfield.com. Sensitive diligence follows the authorized process. Do not infer real users, signed contracts or completed transactions from page availability.
+
+## Corporate V2 destinations
+
+- /solutions/ — eight practices and commercial packages; /solutions/catalog.json — machine-readable service catalog.
+- /work-with-us/engineering/ — B2B outsourcing and delivery partnerships.
+- /careers/ — executive and specialist collaboration interests, not confirmed funded vacancies.
+- /work-with-us/ — shared corporate intake; a recorded enquiry is not a signed contract.

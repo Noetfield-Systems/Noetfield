@@ -52,6 +52,8 @@ assert.match(home,/Discuss a Project/);
 assert.match(home,/href="\/work-with-us\/"/);
 assert.match(home,/href="\/community\/"/);
 assert.match(about,/Our two commercial platforms/);
+assert.match(about,/Eight connected specialist practices/);
+assert.match(home,/Explore eight specialist practices and commercial services/);
 assert.match(about,/Real-World Capital/);
 assert.match(community,/Join the Founding List/);
 assert.match(community,/early-access-collaborator/);

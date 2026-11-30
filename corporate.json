@@ -1,6 +1,6 @@
 {
   "schema": "https://www.noetfield.com/corporate.json",
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "published": "2026-11-13",
   "operator": {
     "legal_name": "Noetfield Systems Inc.",
@@ -10,8 +10,8 @@
     "contact": "https://www.noetfield.com/connect/"
   },
   "positioning": {
-    "primary": "Building the next generation of intelligent businesses.",
-    "description": "We combine human expertise, software engineering, agentic operations, and verifiable infrastructure to build companies, modernize real businesses, and connect real-world value to the digital economy.",
+    "primary": "Engineering the infrastructure of tomorrow's economy.",
+    "description": "Noetfield Systems Inc. is an advanced technology, engineering and intelligent infrastructure company developing AI software, proprietary runtimes, agentic operating systems, governance and verification, financial and investor systems, real-world asset technology and global digital platforms.",
     "economic_worlds": [
       "Real Business & People",
       "Intelligent Engineering & Operations",
@@ -42,6 +42,14 @@
       "first_deliverable": "RWA readiness or engineering scope",
       "public_url": "https://www.noetfield.com/onchain/",
       "intake_url": "https://www.noetfield.com/connect/?intent=business"
+    },
+    {
+      "id": "specialist-engineering-and-infrastructure",
+      "title": "Advanced technology and engineering solutions",
+      "availability": "scoped_enquiry",
+      "first_deliverable": "Agreed SOW and engineering deliverable",
+      "public_url": "https://www.noetfield.com/solutions/",
+      "intake_url": "https://www.noetfield.com/work-with-us/#collab-apply"
     }
   ],
   "capabilities": [
@@ -98,7 +106,9 @@
     "openapi": "https://www.noetfield.com/openapi.json",
     "proof": "https://www.noetfield.com/proof/",
     "onchain_capabilities": "https://www.noetfield.com/onchain/capabilities.json",
-    "onchain_ecosystem": "https://www.noetfield.com/onchain/ecosystem.json"
+    "onchain_ecosystem": "https://www.noetfield.com/onchain/ecosystem.json",
+    "service_catalog": "https://www.noetfield.com/solutions/catalog.json",
+    "careers": "https://www.noetfield.com/careers/"
   },
   "agent_actions": [
     {
@@ -129,5 +139,72 @@
     "No unauthenticated access to Company OS or private Founder OS.",
     "No guaranteed partner fees, employment, fundraising, token issuance or settlement.",
     "Recorded enquiry is not a signed engagement or sale."
-  ]
+  ],
+  "divisions": [
+    {
+      "id": "engineering",
+      "name": "Advanced Software & AI Engineering",
+      "scope": "AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering.",
+      "buyer": "Software companies, localization providers, enterprises",
+      "url": "/work-with-us/engineering/",
+      "status": "scoped_enquiry"
+    },
+    {
+      "id": "products",
+      "name": "AI Products & Software Development Platforms",
+      "scope": "AI-native software creation, coding, isolated execution, testing, preview, publishing and lifecycle tools.",
+      "buyer": "Developers, founders, agencies",
+      "url": "https://app.noetfield.com/",
+      "status": "active_development"
+    },
+    {
+      "id": "agentic",
+      "name": "Agentic Operating Systems & Intelligent Operations",
+      "scope": "Company OS, agent and workforce coordination, workflow execution, commercial, financial and onchain operations.",
+      "buyer": "Enterprise operations and product teams",
+      "url": "/company-os/",
+      "status": "evolving_pilot"
+    },
+    {
+      "id": "runtime",
+      "name": "Proprietary AI Runtime & Agent Infrastructure",
+      "scope": "Model-independent execution, inference optimization, orchestration, sandboxes, MCP/A2A, tools, memory and workflow APIs.",
+      "buyer": "AI builders and technology partners",
+      "url": "/runways/",
+      "status": "bounded_demonstrations"
+    },
+    {
+      "id": "assurance",
+      "name": "AI Governance, Assurance & Verification",
+      "scope": "Policy enforcement, AI evaluation, model and agent verification, decision traces, execution assurance and policy-to-code.",
+      "buyer": "AI companies, financial institutions, enterprises",
+      "url": "/assurance/",
+      "status": "bounded_demonstrations_and_scoped_enquiry"
+    },
+    {
+      "id": "rwa",
+      "name": "RWA, Tokenization & Onchain Infrastructure",
+      "scope": "Real-to-onchain engineering bridge: feasibility, asset modeling, issuance technology, investor and issuer portals, lifecycle, marketplaces and authorized provider integrations.",
+      "buyer": "Asset owners, issuers, FinTechs, private-credit teams",
+      "url": "/onchain/",
+      "status": "public_demo_and_scoped_enquiry"
+    },
+    {
+      "id": "finance",
+      "name": "Financial Intelligence & Investor Systems",
+      "scope": "Custom investor OS, opportunity research, deal flow, data rooms, portfolio reporting, due diligence and financial workflow software.",
+      "buyer": "Family offices, investors, asset managers, financial institutions",
+      "url": "/solutions/#finance",
+      "status": "scoped_enquiry"
+    },
+    {
+      "id": "platforms",
+      "name": "Digital Platforms, Marketplaces & Venture Engineering",
+      "scope": "Digital platforms, multi-sided marketplaces, Web3 products, white-label systems and commercial applications.",
+      "buyer": "Enterprises, founders, platform operators",
+      "url": "/solutions/#platforms",
+      "status": "scoped_enquiry"
+    }
+  ],
+  "service_catalog": "https://www.noetfield.com/solutions/catalog.json"
 }
