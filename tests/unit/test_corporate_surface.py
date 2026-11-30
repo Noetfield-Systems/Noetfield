@@ -455,3 +455,24 @@ def test_company_os_ai_sales_pilot_has_real_intake_and_bounded_scope() -> None:
     assert 'new URLSearchParams(location.search)' in forms
     assert 'data-nf-intake-form' in contact
     assert "written scope before payment" in company_os
+
+
+def test_global_commercial_tracks_use_existing_intake_and_offers() -> None:
+    catalog = json.loads(read(ROOT / "solutions" / "catalog.json"))
+    tracks = catalog["marketTracks"]
+    offers = {o["id"] for o in catalog["offers"]}
+    rwa = read(ROOT / "onchain" / "rwa" / "index.html")
+    js = read(ROOT / "assets" / "noetfield-collaboration-entry.js")
+    assert len(tracks["rwa"]["sectors"]) == 7
+    for sector in tracks["rwa"]["sectors"]:
+        assert sector["entryOffer"] in offers and sector["expansionOffer"] in offers
+        assert 'id="market-' + sector["id"] + '"' in rwa
+        assert 'focus=' + sector["id"] in rwa
+        assert '"' + sector["id"] + '"' in js
+    assert tracks["rwa"]["existingSprint"]["deposit"] == 475
+    assert 'id="global-representation"' in read(ROOT / "work-with-us" / "index.html")
+    assert 'id="capital-conversations"' in read(ROOT / "investors" / "index.html")
+    career = read(ROOT / "careers" / "index.html")
+    assert all('focus=' + role["id"] in career for role in tracks["executive"]["roles"])
+    assert "commercial_track:track,commercial_focus:focus" in js
+    assert "focusByTrack[track].includes" in js
