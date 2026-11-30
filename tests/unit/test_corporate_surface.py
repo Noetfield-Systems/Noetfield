@@ -478,3 +478,19 @@ def test_commercial_catalog_showcase_and_quote_intake() -> None:
     assert "collaboration-entry.js?v=6" in page and "collaboration-entry.js?v=6" in form
     assert form.index("noetfield-intake-core.js") < form.index("noetfield-collaboration-entry.js")
     assert 'class="specialist-offers"' in page
+
+
+def test_reconciled_commercial_routes_preserve_existing_surfaces() -> None:
+    rwa = read(ROOT / "onchain" / "rwa" / "index.html")
+    scope = read(ROOT / "onchain" / "rwa-scope.js")
+    intake = read(ROOT / "assets" / "noetfield-collaboration-entry.js")
+    assert 'id="global-industries"' in rwa and 'id="rwa-scope-form"' in rwa
+    assert rwa.count('class="nf-rwa-sector-card"') == 9
+    for focus in ("private-credit", "real-estate", "sme", "equipment", "asset-management", "trade-finance", "issuer-investor", "servicing", "digital-capital"):
+        assert 'focus=' + focus in rwa
+        assert '"' + focus + '"' in intake
+    assert '&track=rwa&focus=' in scope
+    assert "commercial_track:track,commercial_focus:focus" in intake
+    assert 'focus=market-entry' in read(ROOT / "partners" / "index.html")
+    assert 'focus=licensing' in read(ROOT / "investors" / "index.html")
+    assert 'focus=technical-delivery' in read(ROOT / "careers" / "index.html")
