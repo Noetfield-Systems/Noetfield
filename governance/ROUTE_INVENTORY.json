@@ -437,6 +437,13 @@
       "expected_status": 200,
       "owner": "website-platform",
       "purpose": "Scoped buyer journey from canonical corporate catalog"
+    },
+    {
+      "path": "/engineering/",
+      "source": "engineering/index.html",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Standalone B2B engineering services and customer project intake"
     }
   ],
   "known_missing_decisions": []
