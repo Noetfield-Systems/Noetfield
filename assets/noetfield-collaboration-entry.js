@@ -27,6 +27,11 @@
   buttons.forEach(function(button){button.setAttribute("aria-pressed","false");button.addEventListener("click",function(){selectRole(button.getAttribute("data-collab-role"),true)})});
   role.addEventListener("change",function(){selectRole(role.value,false)});
   var pre=qs("role")||qs("participant");if(roles.includes(pre))selectRole(pre,false);
+  var offerIds=["locale-ready","language-benchmark","locops-connect","global-ai-pilot","applied-ai-build","agent-workflow","inference-tune"];
+  var engagementIds=["direct","subcontract","white-label","augmentation","managed","partner"];
+  var offer=offerIds.includes(qs("offer"))?qs("offer"):"";
+  var engagement=engagementIds.includes(qs("engagement"))?qs("engagement"):"";
+  if(offer||engagement){var proposalField=form.elements.namedItem("proposal");if(!proposalField.value)proposalField.value="Engineering offer: "+(offer||"custom")+"\nEngagement model: "+(engagement||"to be agreed")+"\nProject requirements: ";}
   event("collaboration_page_view",{entry:qs("utm_source")||"direct"});
   form.addEventListener("submit",function(e){
    e.preventDefault();
@@ -38,7 +43,7 @@
    pending=true;event("collaboration_submit_started",{role:selected,area:scope});
    window.NFIntakeCore.submitAsync({
     organization:org,contact_name:name,contact_email:email,message:msg,vector:"work-with-us",sku:"general",
-    metadata:{page:location.pathname,form_id:"nfCorporateCollaborationForm",program_lane:selected,role:selected,area:scope,evidence_url:evidence,consent:true,consent_purpose:"respond_to_corporate_collaboration_request",utm_source:qs("utm_source"),utm_medium:qs("utm_medium"),utm_campaign:qs("utm_campaign"),referral_code:qs("ref"),intake_status:"REVIEW_REQUESTED"},
+    metadata:{page:location.pathname,form_id:"nfCorporateCollaborationForm",program_lane:selected,role:selected,area:scope,engineering_offer:offer,engagement_model:engagement,evidence_url:evidence,consent:true,consent_purpose:"respond_to_corporate_collaboration_request",utm_source:qs("utm_source"),utm_medium:qs("utm_medium"),utm_campaign:qs("utm_campaign"),referral_code:qs("ref"),intake_status:"REVIEW_REQUESTED"},
     submitBtn:form.querySelector('button[type="submit"]'),statusEl:status,
     labels:{idle:"Send proposal",loading:"Recording request…",done:"Request recorded"},
     successCopy:{headline:"Your proposal was recorded",detail:"The existing Noetfield intake system returned a persisted reference. A responsible operator can assess the next step. This is not a contract or an automated work assignment."},
