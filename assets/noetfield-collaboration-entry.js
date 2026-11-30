@@ -27,11 +27,13 @@
   buttons.forEach(function(button){button.setAttribute("aria-pressed","false");button.addEventListener("click",function(){selectRole(button.getAttribute("data-collab-role"),true)})});
   role.addEventListener("change",function(){selectRole(role.value,false)});
   var pre=qs("role")||qs("participant");if(roles.includes(pre))selectRole(pre,false);
-  var offerIds=["locale-ready","language-benchmark","locops-connect","global-ai-pilot","applied-ai-build","agent-workflow","inference-tune"];
+  var offerIds=["locale-ready","language-benchmark","locops-connect","global-ai-pilot","applied-ai-build","agent-workflow","inference-tune","model-evaluation","governance-assessment","investor-pilot","rwa-feasibility","tokenization-prototype","enterprise-ai","agentic-os","financial-infrastructure","rwa-platform","dedicated-capacity","runtime-license","marketplace-build"];
+  var divisionIds=["engineering","products","agentic","runtime","assurance","rwa","finance","platforms"];
+  var division=divisionIds.includes(qs("division"))?qs("division"):"";
   var engagementIds=["direct","subcontract","white-label","augmentation","managed","partner"];
   var offer=offerIds.includes(qs("offer"))?qs("offer"):"";
   var engagement=engagementIds.includes(qs("engagement"))?qs("engagement"):"";
-  if(offer||engagement){var proposalField=form.elements.namedItem("proposal");if(!proposalField.value)proposalField.value="Engineering offer: "+(offer||"custom")+"\nEngagement model: "+(engagement||"to be agreed")+"\nProject requirements: ";}
+  if(offer||engagement||division){var proposalField=form.elements.namedItem("proposal");if(!proposalField.value)proposalField.value="Division: "+(division||"to be agreed")+"\nEngineering offer: "+(offer||"custom")+"\nEngagement model: "+(engagement||"to be agreed")+"\nProject requirements: ";}
   event("collaboration_page_view",{entry:qs("utm_source")||"direct"});
   form.addEventListener("submit",function(e){
    e.preventDefault();
@@ -39,11 +41,11 @@
    var val=function(name){return String(form.elements.namedItem(name).value||"").trim()};
    var selected=val("role"),scope=val("area"),name=val("name"),email=val("email"),org=val("organization"),proposal=val("proposal"),evidence=val("evidence");
    if(!roles.includes(selected)||!form.elements.namedItem("consent").checked)return;
-   var msg="Noetfield corporate collaboration request\nRole: "+selected+"\nArea: "+scope+"\nResponsible contact: "+name+" <"+email+">\nOrganization: "+org+"\nProposal: "+proposal+"\nPublic evidence URL: "+(evidence||"None")+"\nContact consent: yes";
+   var msg="Noetfield corporate collaboration request\nRole: "+selected+"\nArea: "+scope+"\nCorporate division: "+(division||"unspecified")+"\nOffer: "+(offer||"custom")+"\nEngagement: "+(engagement||"unspecified")+"\nResponsible contact: "+name+" <"+email+">\nOrganization: "+org+"\nProposal: "+proposal+"\nPublic evidence URL: "+(evidence||"None")+"\nContact consent: yes";
    pending=true;event("collaboration_submit_started",{role:selected,area:scope});
    window.NFIntakeCore.submitAsync({
     organization:org,contact_name:name,contact_email:email,message:msg,vector:"work-with-us",sku:"general",
-    metadata:{page:location.pathname,form_id:"nfCorporateCollaborationForm",program_lane:selected,role:selected,area:scope,engineering_offer:offer,engagement_model:engagement,evidence_url:evidence,consent:true,consent_purpose:"respond_to_corporate_collaboration_request",utm_source:qs("utm_source"),utm_medium:qs("utm_medium"),utm_campaign:qs("utm_campaign"),referral_code:qs("ref"),intake_status:"REVIEW_REQUESTED"},
+    metadata:{page:location.pathname,form_id:"nfCorporateCollaborationForm",program_lane:selected,role:selected,area:scope,engineering_offer:offer,engagement_model:engagement,corporate_division:division,evidence_url:evidence,consent:true,consent_purpose:"respond_to_corporate_collaboration_request",utm_source:qs("utm_source"),utm_medium:qs("utm_medium"),utm_campaign:qs("utm_campaign"),referral_code:qs("ref"),intake_status:"REVIEW_REQUESTED"},
     submitBtn:form.querySelector('button[type="submit"]'),statusEl:status,
     labels:{idle:"Send proposal",loading:"Recording request…",done:"Request recorded"},
     successCopy:{headline:"Your proposal was recorded",detail:"The existing Noetfield intake system returned a persisted reference. A responsible operator can assess the next step. This is not a contract or an automated work assignment."},

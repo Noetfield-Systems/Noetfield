@@ -1,0 +1,400 @@
+{
+  "version": "2.0",
+  "provider": "Noetfield Systems Inc.",
+  "definition": "Noetfield Systems Inc. is an advanced technology, engineering and intelligent infrastructure company developing AI software, proprietary runtimes, agentic operating systems, governance and verification, financial and investor systems, real-world asset technology and global digital platforms.",
+  "tagline": "Engineering the infrastructure of tomorrow's economy.",
+  "currency": "USD",
+  "market": "US-first; international delivery",
+  "priceType": "Indicative starting quote, subject to SOW, capacity, taxes and external costs; not checkout",
+  "divisions": [
+    {
+      "id": "engineering",
+      "name": "Advanced Software & AI Engineering",
+      "scope": "AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering.",
+      "buyer": "Software companies, localization providers, enterprises",
+      "url": "/work-with-us/engineering/",
+      "status": "scoped_enquiry"
+    },
+    {
+      "id": "products",
+      "name": "AI Products & Software Development Platforms",
+      "scope": "AI-native software creation, coding, isolated execution, testing, preview, publishing and lifecycle tools.",
+      "buyer": "Developers, founders, agencies",
+      "url": "https://app.noetfield.com/",
+      "status": "active_development"
+    },
+    {
+      "id": "agentic",
+      "name": "Agentic Operating Systems & Intelligent Operations",
+      "scope": "Company OS, agent and workforce coordination, workflow execution, commercial, financial and onchain operations.",
+      "buyer": "Enterprise operations and product teams",
+      "url": "/company-os/",
+      "status": "evolving_pilot"
+    },
+    {
+      "id": "runtime",
+      "name": "Proprietary AI Runtime & Agent Infrastructure",
+      "scope": "Model-independent execution, inference optimization, orchestration, sandboxes, MCP/A2A, tools, memory and workflow APIs.",
+      "buyer": "AI builders and technology partners",
+      "url": "/runways/",
+      "status": "bounded_demonstrations"
+    },
+    {
+      "id": "assurance",
+      "name": "AI Governance, Assurance & Verification",
+      "scope": "Policy enforcement, AI evaluation, model and agent verification, decision traces, execution assurance and policy-to-code.",
+      "buyer": "AI companies, financial institutions, enterprises",
+      "url": "/assurance/",
+      "status": "bounded_demonstrations_and_scoped_enquiry"
+    },
+    {
+      "id": "rwa",
+      "name": "RWA, Tokenization & Onchain Infrastructure",
+      "scope": "Real-to-onchain engineering bridge: feasibility, asset modeling, issuance technology, investor and issuer portals, lifecycle, marketplaces and authorized provider integrations.",
+      "buyer": "Asset owners, issuers, FinTechs, private-credit teams",
+      "url": "/onchain/",
+      "status": "public_demo_and_scoped_enquiry"
+    },
+    {
+      "id": "finance",
+      "name": "Financial Intelligence & Investor Systems",
+      "scope": "Custom investor OS, opportunity research, deal flow, data rooms, portfolio reporting, due diligence and financial workflow software.",
+      "buyer": "Family offices, investors, asset managers, financial institutions",
+      "url": "/solutions/#finance",
+      "status": "scoped_enquiry"
+    },
+    {
+      "id": "platforms",
+      "name": "Digital Platforms, Marketplaces & Venture Engineering",
+      "scope": "Digital platforms, multi-sided marketplaces, Web3 products, white-label systems and commercial applications.",
+      "buyer": "Enterprises, founders, platform operators",
+      "url": "/solutions/#platforms",
+      "status": "scoped_enquiry"
+    }
+  ],
+  "offers": [
+    {
+      "id": "locale-ready",
+      "practice": "localization",
+      "name": "LocaleReady Audit",
+      "price": 750,
+      "duration": "5 business days",
+      "buyer": "SaaS product and localization teams",
+      "scope": "One web application, one repository, up to 10 representative screens and two target locales.",
+      "deliverable": "Prioritized i18n findings, pseudo-localization and RTL checks, remediation roadmap.",
+      "acceptance": "Reproducible findings with severity, affected surface and proposed fix.",
+      "exclusions": "Translation, remediation and production rollout.",
+      "outcome": "Know what must change before entering a new market.",
+      "originalIndicativeCAD": 950,
+      "division": "engineering",
+      "currency": "USD",
+      "availability": "quote_only"
+    },
+    {
+      "id": "language-benchmark",
+      "practice": "evaluation",
+      "name": "LanguageBench",
+      "price": 1200,
+      "duration": "7 business days",
+      "buyer": "AI product and ML teams",
+      "scope": "One text AI workflow, two target languages, up to 50 agreed test cases.",
+      "deliverable": "Evaluation dataset, reproducible scoring harness, quality baseline and failure analysis.",
+      "acceptance": "Run results by locale and documented scoring rubric.",
+      "exclusions": "Native-linguist validation, retraining and third-party usage charges.",
+      "outcome": "Find where AI quality drops across languages.",
+      "originalIndicativeCAD": 1500,
+      "division": "assurance",
+      "currency": "USD",
+      "availability": "quote_only"
+    },
+    {
+      "id": "locops-connect",
+      "practice": "locops",
+      "name": "LocOps Connect",
+      "price": 2750,
+      "duration": "2–3 weeks",
+      "buyer": "Localization providers and globalization teams",
+      "scope": "One repository, one supported TMS or translation API, one CI workflow.",
+      "deliverable": "Working integration, terminology checks, error handling and runbook.",
+      "acceptance": "A test change flows through the agreed integration with recorded result.",
+      "exclusions": "TMS licenses, translation fees and additional integrations.",
+      "outcome": "Replace repetitive localization handoffs with a tested pipeline.",
+      "originalIndicativeCAD": 3500,
+      "division": "engineering",
+      "currency": "USD",
+      "availability": "quote_only"
+    },
+    {
+      "id": "global-ai-pilot",
+      "practice": "multilingual",
+      "name": "Global AI Pilot",
+      "price": 3500,
+      "duration": "3 weeks",
+      "buyer": "AI and SaaS product teams",
+      "scope": "One text assistant or search workflow, one data source and two locales.",
+      "deliverable": "Multilingual prototype, retrieval and evaluation baseline, deployment handoff.",
+      "acceptance": "Agreed test questions executed in both locales with documented results.",
+      "exclusions": "Production SLA, dataset licensing and custom model training.",
+      "outcome": "Validate a multilingual AI experience before scaling.",
+      "originalIndicativeCAD": 4500,
+      "division": "engineering",
+      "currency": "USD",
+      "availability": "quote_only"
+    },
+    {
+      "id": "applied-ai-build",
+      "practice": "ai-ml",
+      "name": "Applied AI Build",
+      "price": 3100,
+      "duration": "2–3 weeks",
+      "buyer": "Founders and product engineering teams",
+      "scope": "One bounded AI use case, one model provider and one data source.",
+      "deliverable": "Working application integration, tests and deployment instructions.",
+      "acceptance": "Demonstrated agreed use case with recorded test results.",
+      "exclusions": "Model training, ongoing hosting and additional workflows.",
+      "outcome": "Turn a defined AI use case into working software.",
+      "originalIndicativeCAD": 4000,
+      "division": "engineering",
+      "currency": "USD",
+      "availability": "quote_only"
+    },
+    {
+      "id": "agent-workflow",
+      "practice": "agents",
+      "name": "Agent Workflow Pilot",
+      "price": 2750,
+      "duration": "2–3 weeks",
+      "buyer": "Operations and engineering teams",
+      "scope": "One workflow with up to two authorized tool integrations.",
+      "deliverable": "Agent execution path, scoped permissions, failure handling and acceptance tests.",
+      "acceptance": "Successful test execution with trace and controlled failure case.",
+      "exclusions": "Unbounded autonomy, enterprise SLAs and additional connectors.",
+      "outcome": "Connect AI to an actual operational task.",
+      "originalIndicativeCAD": 3500,
+      "division": "agentic",
+      "currency": "USD",
+      "availability": "quote_only"
+    },
+    {
+      "id": "inference-tune",
+      "practice": "inference",
+      "name": "InferenceTune",
+      "price": 1400,
+      "duration": "7 business days",
+      "buyer": "ML infrastructure and AI application teams",
+      "scope": "One model workload and one agreed target hardware or hosting environment.",
+      "deliverable": "Baseline latency, memory and cost metrics; tuned configuration and reproducible comparison.",
+      "acceptance": "Repeatable before-and-after measurement under the same workload.",
+      "exclusions": "Hardware, provider charges and guaranteed performance gains.",
+      "outcome": "Identify practical cost and performance improvements.",
+      "originalIndicativeCAD": 1800,
+      "division": "runtime",
+      "currency": "USD",
+      "availability": "quote_only"
+    },
+    {
+      "id": "model-evaluation",
+      "division": "assurance",
+      "name": "AI Model Evaluation Sprint",
+      "price": 1500,
+      "scope": "One AI workflow and agreed test set",
+      "deliverable": "Evaluation harness, baseline, failure analysis",
+      "acceptance": "Reproducible score and failure examples",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "governance-assessment",
+      "division": "assurance",
+      "name": "AI Governance Assessment",
+      "price": 2000,
+      "scope": "One bounded AI workflow and policy set",
+      "deliverable": "Control map, gaps, testable remediation plan",
+      "acceptance": "Documented policy tests and findings",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "investor-pilot",
+      "division": "finance",
+      "name": "Custom Investor Intelligence Pilot",
+      "price": 5000,
+      "scope": "One investor research or reporting workflow",
+      "deliverable": "Data integration prototype and decision-support workspace",
+      "acceptance": "Agreed data and reporting test",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "rwa-feasibility",
+      "division": "rwa",
+      "name": "RWA Feasibility & Architecture",
+      "price": 5000,
+      "scope": "One asset class or project",
+      "deliverable": "Technical feasibility, lifecycle, architecture and provider dependency map",
+      "acceptance": "Reviewable architecture and assumptions",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "tokenization-prototype",
+      "division": "rwa",
+      "name": "Tokenization Prototype",
+      "price": 10000,
+      "scope": "One asset model and test environment",
+      "deliverable": "Testnet contracts and lifecycle demonstration",
+      "acceptance": "Recorded tests; no live issuance",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "enterprise-ai",
+      "division": "engineering",
+      "name": "Custom Enterprise AI System",
+      "price": 15000,
+      "scope": "One scoped enterprise use case",
+      "deliverable": "Integrated system, tests and handoff",
+      "acceptance": "SOW acceptance tests",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "agentic-os",
+      "division": "agentic",
+      "name": "Agentic OS Implementation",
+      "price": 20000,
+      "scope": "One bounded company workflow or operating domain",
+      "deliverable": "Configured orchestration, tool integration and verification",
+      "acceptance": "Verified scoped execution and failure handling",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "financial-infrastructure",
+      "division": "finance",
+      "name": "Financial Infrastructure Engineering",
+      "price": 25000,
+      "scope": "One defined financial software integration",
+      "deliverable": "Software integration and reconciliation evidence",
+      "acceptance": "Agreed integration tests; no funds custody",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "rwa-platform",
+      "division": "rwa",
+      "name": "RWA Platform Development",
+      "price": 30000,
+      "scope": "One scoped platform release",
+      "deliverable": "Asset, issuer or investor software modules and documented interfaces",
+      "acceptance": "SOW test and deployment acceptance",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "dedicated-capacity",
+      "division": "engineering",
+      "name": "Dedicated Engineering Capacity",
+      "price": null,
+      "scope": "Agreed engineering capacity and duration",
+      "deliverable": "Scoped delivery capacity and reporting",
+      "acceptance": "Agreed work and acceptance",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "runtime-license",
+      "division": "runtime",
+      "name": "Infrastructure Licensing",
+      "price": null,
+      "scope": "Agreed runtime/API capability and environment",
+      "deliverable": "License and supported integration scope",
+      "acceptance": "Contract-defined availability and tests",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    },
+    {
+      "id": "marketplace-build",
+      "division": "platforms",
+      "name": "Marketplace Development",
+      "price": null,
+      "scope": "One scoped marketplace release",
+      "deliverable": "Platform modules, participant workflows, testing and handoff",
+      "acceptance": "SOW acceptance tests",
+      "exclusions": "External provider costs, uncontracted scope and regulated activity not explicitly authorized.",
+      "availability": "quote_only",
+      "currency": "USD"
+    }
+  ],
+  "engagementModes": [
+    {
+      "id": "direct",
+      "name": "Direct project delivery",
+      "scope": "Scoped assessment, implementation and verified handoff."
+    },
+    {
+      "id": "subcontract",
+      "name": "Subcontract engineering",
+      "scope": "Take ownership of an agreed technical work package within a partner's contract."
+    },
+    {
+      "id": "white-label",
+      "name": "White-label delivery",
+      "scope": "Deliver behind the partner brand under agreed confidentiality and client boundaries."
+    },
+    {
+      "id": "augmentation",
+      "name": "Dedicated engineering capacity",
+      "scope": "Embed an agreed engineer or delivery capacity in an existing team, subject to availability."
+    },
+    {
+      "id": "managed",
+      "name": "Managed engineering",
+      "scope": "Ongoing scoped development, localization or AI evaluation with agreed service levels."
+    },
+    {
+      "id": "partner",
+      "name": "Technology partnership",
+      "scope": "Joint delivery, integration or commercial collaboration under a separate agreement."
+    }
+  ],
+  "intake": {
+    "url": "/work-with-us/#collab-apply",
+    "endpoint": "/api/intake",
+    "vector": "work-with-us",
+    "sku": "general",
+    "persistedSuccess": "intake_persisted=true and intake_id"
+  },
+  "existingGovernanceOffers": [
+    {
+      "name": "Copilot Governance Pack",
+      "url": "/copilot/pilot/",
+      "publishedCheckoutUSD": 2000
+    },
+    {
+      "name": "Trust Brief",
+      "url": "/trust-brief/",
+      "publishedCheckoutUSD": 10000
+    },
+    {
+      "name": "Bank Pilot",
+      "url": "/bank-pilot/",
+      "price": "custom"
+    }
+  ],
+  "boundaries": [
+    "No unlicensed financial services, custody, fund routing or guarantee of token issuance.",
+    "No claim of production readiness, employment, partnership, financing or revenue without evidence."
+  ]
+}
