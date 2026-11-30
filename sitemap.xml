@@ -637,4 +637,10 @@
   <url><loc>https://www.noetfield.com/solutions/offers/dedicated-capacity/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.noetfield.com/solutions/offers/runtime-license/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://www.noetfield.com/solutions/offers/marketplace-build/</loc><lastmod>2026-11-29</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url>
+    <loc>https://www.noetfield.com/institutional/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
