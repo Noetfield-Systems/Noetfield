@@ -50,3 +50,29 @@ def test_engineering_proposal_survives_canonical_projection_without_false_qualif
     assert result["email_sent_by_mission"] is False
     assert _plain({**row,"review_status":"DO_NOT_CONTACT"})["draft"] is None
     assert _plain({**row,"promoted_deal_id":"deal","send_status":"PROVIDER_ACCEPTED"})["draft"] is None
+
+def capture():
+    return {"capture_id":"TEST-1","stream":"CS-02","customer":"Synthetic buyer",
+            "award_id":"synthetic","award_date":"2026-12-01","parent_award_usd":20000000,
+            "amount_kind":"CEILING","obligated_usd":None,"target_min_usd":100000,
+            "target_max_usd":300000,"counterevidence":"No allocation confirmed",
+            "next_action":"Identify funded external scope"}
+
+def test_contract_capture_preserves_unknown_and_separates_values():
+    proposal=item()
+    proposal["proposed_price_usd"]=150000
+    proposal["contract_capture"]=capture()
+    result=validate_proposal(proposal)
+    assert result["contract_capture"]["obligated_usd"] is None
+    assert result["contract_capture"]["parent_award_usd"] == 20000000
+    assert proposal_draft(result)["status"]=="DRAFT_ONLY_NOT_SENT"
+
+def test_contract_capture_rejects_invalid_range_and_stream():
+    import pytest
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    proposal=item()
+    proposal["proposed_price_usd"]=150000
+    for key,bad in [("stream","CS-99"),("target_max_usd",1),("parent_award_usd",True),("target_min_usd",200000)]:
+        proposal["contract_capture"]={**capture(),key:bad}
+        with pytest.raises(CorporateCRMError):
+            validate_proposal(proposal)
