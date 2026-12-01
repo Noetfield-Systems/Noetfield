@@ -307,7 +307,7 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
            JOIN noetfield.corp_crm_accounts a ON a.id=d.account_id
            WHERE d.stage IN ('NEW','QUALIFYING','DISCOVERY','SCOPE_SENT','NEGOTIATING')
-             AND d.source_channel='FIELDWORK_OPERATOR_QUALIFIED'
+             AND d.source_channel IN ('CORPORATE_RESEARCH_QUALIFIED','FIELDWORK_OPERATOR_QUALIFIED')
              AND d.offer IN ('rwa_technical_sprint','ai_sales_os_pilot',
                              'strategic_partnership')
              AND r.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')
