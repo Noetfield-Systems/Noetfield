@@ -1,9 +1,7 @@
-"""Fieldwork CORPORATE original-source readback into Noetfield research staging.
+"""Native corporate research and qualification, with optional Fieldwork source import.
 
-The Fieldwork source database remains canonical. Staging contains public
-organization evidence, not private Fieldwork contacts or verified customers.
-Only explicitly qualified sourced organizations are promoted to existing
-Noetfield Corporate CRM accounts/person/deals; no automatic outreach.
+Corporate CRM owns its corporate records; imported public evidence retains source
+provenance. No private Fieldwork contacts or automatic outreach.
 """
 from __future__ import annotations
 
@@ -234,17 +232,26 @@ async def promote_corporate_source(settings: object, *, source_key: str,
     db=await asyncpg.connect(_database_url(settings))
     try:
         await _schema(db)
-        # Serialize promotion for a single source while the existing CRM helpers
-        # write the canonical account/contact/deal in their own DB transactions.
-        await db.execute("SELECT pg_advisory_lock(hashtext($1))",source_key)
-        try:
+        # One native transaction: any failure rolls back account/contact/deal
+        # changes as well as the promotion pointer. No Fieldwork request.
+        async with db.transaction():
+            await db.execute("SELECT pg_advisory_xact_lock(hashtext($1))",source_key)
             row=await db.fetchrow("""SELECT * FROM noetfield.corp_research_sources
-                                    WHERE source_key=$1""",source_key)
+                                    WHERE source_key=$1 FOR UPDATE""",source_key)
             if row is None:
-                raise CorporateCRMError("UNKNOWN_FIELDWORK_SOURCE")
+                raise CorporateCRMError("UNKNOWN_FIELDWORK_SOURCE")  # legacy error code
             if row["promoted_deal_id"]:
+                persisted=await db.fetchrow("""SELECT d.id,d.account_id,d.person_id
+                    FROM noetfield.corp_crm_deals d
+                    JOIN noetfield.corp_crm_accounts a ON a.id=d.account_id
+                    JOIN noetfield.corp_crm_people p ON p.id=d.person_id AND p.account_id=a.id
+                    WHERE d.id=$1""",row["promoted_deal_id"])
+                if not persisted:
+                    raise CorporateCRMError("NATIVE_PROMOTION_INCONSISTENT")
                 return {"promoted":False,"idempotent":True,
-                        "deal_id":str(row["promoted_deal_id"]),"outreach_sent":False}
+                        "deal_id":str(persisted["id"]),"account_id":str(persisted["account_id"]),
+                        "person_id":str(persisted["person_id"]),"source_key":source_key,
+                        "outreach_sent":False,"payment_verified":False}
             if row["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"}:
                 raise CorporateCRMError("SOURCE_SUPPRESSED")
             from noetfield_governance.corporate_engineering_proposals import proposal_from_row
@@ -254,14 +261,14 @@ async def promote_corporate_source(settings: object, *, source_key: str,
             account=await account_create(settings,name=row["organization"],
                   kind="asset_originator" if row["lane"]=="RWA" else "buyer",
                   sector="private_credit" if row["lane"]=="RWA" else "professional_services",
-                  owner=owner,website=row["website"],notes="Source research: "+row["original_url"])
+                  owner=owner,website=row["website"],notes="Source research: "+row["original_url"],_db=db)
             person=await person_create(settings,account_id=account["id"],
                   full_name=contact_name,email=contact_email,
-                  role="Business contact",source_ref=proof,consent_marketing=False)
+                  role="Business contact",source_ref=proof,consent_marketing=False,_db=db)
             deal=await deal_create(settings,account_id=account["id"],person_id=person["id"],
                   offer=offer,owner=owner,next_action=next_action,
                   currency="usd" if engineering or row["lane"]=="RWA" else "cad",
-                  estimated_minor=0,source_channel="FIELDWORK_OPERATOR_QUALIFIED",
+                  estimated_minor=0,source_channel="CORPORATE_RESEARCH_QUALIFIED",_db=db,
                   summary=("Engineering "+engineering["offer_id"]+" | Proposed USD "+str(engineering["proposed_price_usd"])+" | "+engineering["proposal_scope"][:500]+" | " if engineering else "")+"Source: "+row["original_url"]+" · Contact basis: "+contact_basis)
             await db.execute("""UPDATE noetfield.corp_research_sources SET
                  promoted_deal_id=$2,contact_basis=$3,contact_evidence=$4,
@@ -270,9 +277,7 @@ async def promote_corporate_source(settings: object, *, source_key: str,
                  WHERE source_key=$1""",source_key,uuid.UUID(deal["id"]),contact_basis,proof,
                  role_relevance.strip()[:500],publication_no_solicitation is True)
             return {"promoted":True,"deal_id":deal["id"],"account_id":account["id"],
-                    "source_key":source_key,"contact_basis":contact_basis,"outreach_sent":False,
+                    "person_id":person["id"],"source_key":source_key,"contact_basis":contact_basis,"outreach_sent":False,
                     "payment_verified":False}
-        finally:
-            await db.execute("SELECT pg_advisory_unlock(hashtext($1))",source_key)
     finally:
         await db.close()
