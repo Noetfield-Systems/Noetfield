@@ -66,7 +66,7 @@ def test_real_qualification_persists_account_person_deal_and_is_idempotent():
                 assert record["contact_basis"]=="PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL"
                 assert record["publication_no_solicitation_confirmed"] is True
                 assert record["contact_evidence"]==source
-                assert record["source_channel"]=="FIELDWORK_OPERATOR_QUALIFIED"
+                assert record["source_channel"]=="CORPORATE_RESEARCH_QUALIFIED"
                 assert record["stage"]=="NEW" and record["estimated_minor"]==0
                 assert record["offer"]=="ai_sales_os_pilot"
                 assert await db.fetchval(
