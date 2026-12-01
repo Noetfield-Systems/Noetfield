@@ -532,3 +532,15 @@ def test_founder_ui_shows_ai_as_unverified_hypothesis_not_sale():
     assert 'id="founder-ai-status"' in html
     assert "AI hypothesis, not a verified customer" in html
     assert "/api/corporate-crm/founder/ai/run" in html
+
+
+def test_buyer_first_scoped_workers_ai_receipt():
+    import hashlib,json
+    from noetfield_governance import corporate_founder_ai as ai
+    source=ai._model_input({"organization":"Fixture","site_title":"Software delivery","site_description":"Engineering services for clients."})
+    payload={"schema":"noetfield.agent-fabric.founder-crm-analysis.v1","state":"SUCCEEDED","source_signature":"sig","source_key":"key","task_id":"task","authority":"UNVERIFIED_ADVISORY_MODEL_OUTPUT","external_actions_executed":False,"provider":"cloudflare_workers_ai","model":"actual-model","input_tokens":100,"output_tokens":30,"analysis":{"fit_label":"INSUFFICIENT_EVIDENCE","evidence_phrase":"","reason":"No purchase evidence.","buyer_role":"Operations Lead","next_move":"Research external delivery obligations."}}
+    payload["artifact_sha256"]=hashlib.sha256(json.dumps(payload,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    result=ai._read_fabric_result(payload,source,signature="sig",source_key="key",task_id="task")
+    assert result["model_route"]=="AGENT_FABRIC_CLOUDFLARE_WORKERS_AI"
+    assert result["cost_usd"] is None
+    assert "Only discuss Noetfield" not in ai._SYSTEM
