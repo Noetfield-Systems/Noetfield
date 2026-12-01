@@ -217,7 +217,9 @@ async def promote_corporate_source(settings: object, *, source_key: str,
                         "deal_id":str(row["promoted_deal_id"]),"outreach_sent":False}
             if row["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"}:
                 raise CorporateCRMError("SOURCE_SUPPRESSED")
-            offer="rwa_technical_sprint" if row["lane"]=="RWA" else "ai_sales_os_pilot"
+            proposal_raw=row["engineering_proposal_json"]
+            proposal=json.loads(proposal_raw) if isinstance(proposal_raw,str) else proposal_raw
+            offer="other" if proposal else ("rwa_technical_sprint" if row["lane"]=="RWA" else "ai_sales_os_pilot")
             account=await account_create(settings,name=row["organization"],
                   kind="asset_originator" if row["lane"]=="RWA" else "buyer",
                   sector="private_credit" if row["lane"]=="RWA" else "professional_services",
@@ -227,9 +229,10 @@ async def promote_corporate_source(settings: object, *, source_key: str,
                   role="Business contact",source_ref=proof,consent_marketing=False)
             deal=await deal_create(settings,account_id=account["id"],person_id=person["id"],
                   offer=offer,owner=owner,next_action=next_action,
-                  currency="usd" if row["lane"]=="RWA" else "cad",
-                  estimated_minor=0,source_channel="FIELDWORK_OPERATOR_QUALIFIED",
-                  summary="Source: "+row["original_url"]+" · Contact basis: "+contact_basis)
+                  currency="usd" if proposal or row["lane"]=="RWA" else "cad",
+                  estimated_minor=int(proposal["indicative_fee_usd"])*100 if proposal else 0,source_channel="FIELDWORK_OPERATOR_QUALIFIED",
+                  summary=("Source: "+row["original_url"]+" · Contact basis: "+contact_basis
+                           + (" · Engineering: "+proposal["offer_id"]+" · "+proposal["deliverable"] if proposal else ""))[:2000])
             await db.execute("""UPDATE noetfield.corp_research_sources SET
                  promoted_deal_id=$2,contact_basis=$3,contact_evidence=$4,
                  outreach_role_relevance=$5,publication_no_solicitation_confirmed=$6,
