@@ -35,7 +35,7 @@ def prepare_proposal(item, offers=None):
     data={}
     for key,limit in limits.items():
         v=item[key]
-        if not isinstance(v,str) or not v.strip() or len(v)>limit:
+        if not isinstance(v,str) or (not v.strip() and key!="website") or len(v)>limit:
             raise CorporateCRMError("INVALID_ENGINEERING_PROPOSAL_"+key.upper())
         data[key]=v.strip()
     source_url(data["website"]);source_url(data["evidence_url"])
@@ -93,7 +93,7 @@ async def import_proposals(settings, *, items):
                 if len(matches)>1:
                     result.append({"organization":org,"state":"EXISTING_DUPLICATES_REVIEW",
                         "source_keys":[m["source_key"] for m in matches]});continue
-                if matches and matches[0]["website"] and urlsplit(matches[0]["website"]).hostname!=urlsplit(website).hostname:
+                if matches and website and matches[0]["website"] and urlsplit(matches[0]["website"]).hostname!=urlsplit(website).hostname:
                     result.append({"organization":org,"state":"IDENTITY_MATCH_REVIEW"});continue
                 body=json.dumps(proposal,ensure_ascii=False,sort_keys=True)
                 if matches:
