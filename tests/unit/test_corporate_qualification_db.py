@@ -44,12 +44,22 @@ def test_real_qualification_persists_account_person_deal_and_is_idempotent():
                  patch("noetfield_governance.corporate_crm._database_url",return_value=url):
                 with pytest.raises(CorporateCRMError,match="PUBLICATION_NO_SOLICITATION"):
                     await promote_corporate_source(object(),**{**kwargs,"publication_no_solicitation":False})
+                # Failure after account/contact creation must leave no partial CRM record.
+                with patch("noetfield_governance.corporate_discovery.deal_create",side_effect=RuntimeError("injected fixture failure")):
+                    with pytest.raises(RuntimeError,match="injected fixture failure"):
+                        await promote_corporate_source(object(),**kwargs)
+                async with pool.acquire() as db:
+                    assert await db.fetchval("SELECT count(*) FROM noetfield.corp_crm_accounts WHERE name=$1",org)==0
+                    assert await db.fetchval("SELECT count(*) FROM noetfield.corp_crm_people WHERE email=$1",email)==0
+                    assert await db.fetchval("SELECT promoted_deal_id FROM noetfield.corp_research_sources WHERE source_key=$1",key) is None
                 result=await promote_corporate_source(object(),**kwargs)
                 assert result["promoted"] is True and result["outreach_sent"] is False
                 assert result["payment_verified"] is False and result["deal_id"]
                 retry=await promote_corporate_source(object(),**kwargs)
                 assert retry["promoted"] is False and retry["idempotent"] is True
                 assert retry["deal_id"]==result["deal_id"]
+                assert retry["account_id"]==result["account_id"]
+                assert retry["person_id"]==result["person_id"]
             async with pool.acquire() as db:
                 record=await db.fetchrow("""SELECT s.promoted_deal_id,s.contact_evidence,
                   s.contact_basis,s.publication_no_solicitation_confirmed,
