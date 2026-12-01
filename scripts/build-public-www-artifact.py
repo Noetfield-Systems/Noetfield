@@ -200,7 +200,7 @@ def validate_relative_path(rel: str, *, function: bool = False) -> None:
         raise ValueError(f"unsafe artifact path: {rel}")
     if not path.parts:
         raise ValueError("empty artifact path")
-    if any(part.startswith(".") for part in path.parts):
+    if rel != ".well-known/uhail.json" and any(part.startswith(".") for part in path.parts):
         raise ValueError(f"dot-path is not public: {rel}")
     if not function:
         if rel in FORBIDDEN_ROOT_FILES:

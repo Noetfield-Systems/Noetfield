@@ -1,0 +1,66 @@
+{
+  "uhailVersion": "1.0.0",
+  "product": {
+    "id": "noetfield",
+    "name": "Noetfield Systems",
+    "description": "Public corporate information and commercial intake readiness; existing human intake remains available.",
+    "url": "https://www.noetfield.com/"
+  },
+  "human": {
+    "entry": "https://www.noetfield.com/"
+  },
+  "agent": {
+    "docs": "https://www.noetfield.com/openapi.json",
+    "interfaces": [
+      {
+        "protocol": "openapi",
+        "url": "https://www.noetfield.com/openapi.json"
+      }
+    ]
+  },
+  "profiles": [
+    "core"
+  ],
+  "capabilities": [
+    {
+      "id": "corporate.discover",
+      "description": "Explore corporate services and commercial paths",
+      "operation": "getCorporateManifest",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
+    },
+    {
+      "id": "intake.status",
+      "description": "Check commercial intake availability",
+      "operation": "getIntakeHealth",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
+    },
+    {
+      "id": "onchain.capabilities",
+      "description": "Explore onchain engineering capabilities",
+      "operation": "getOnchainCapabilities",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
+    },
+    {
+      "id": "onchain.ecosystem",
+      "description": "Read ecosystem program status",
+      "operation": "getOnchainEcosystem",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
+    }
+  ]
+}
