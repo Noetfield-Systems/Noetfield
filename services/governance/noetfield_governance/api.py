@@ -484,6 +484,15 @@ async def _bootstrap_corporate_crm() -> None:
 async def startup_platform() -> None:
     await intake_repository.init_intake_repository(settings)
     await _bootstrap_corporate_crm()
+    capture_batch=os.getenv("NF_CORPORATE_CAPTURE_IMPORT_JSON","").strip()
+    if capture_batch and app.state.corporate_crm_ready:
+        # A bounded operator import, not an autonomous recurring job.
+        from noetfield_governance.corporate_engineering_proposals import import_configured_capture_batch
+        try:
+            receipt=await asyncio.wait_for(import_configured_capture_batch(settings,capture_batch),timeout=45)
+            logging.getLogger("uvicorn.error").warning("CORPORATE_CAPTURE_IMPORT_RECEIPT %s",receipt)
+        except Exception as exc:
+            logging.getLogger("uvicorn.error").error("CORPORATE_CAPTURE_IMPORT_FAILED %s",type(exc).__name__)
     await redis_runtime.connect(
         settings.redis_url,
         enabled=settings.redis_sessions_enabled,

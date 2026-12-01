@@ -109,6 +109,25 @@ async def _schema(db: asyncpg.Connection) -> None:
        NOT NULL DEFAULT false""")
     await db.execute("""ALTER TABLE noetfield.corp_research_sources
        ADD COLUMN IF NOT EXISTS engineering_proposal_json jsonb""")
+    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_contract_captures (
+       capture_id text PRIMARY KEY,
+       source_key text NOT NULL REFERENCES noetfield.corp_research_sources(source_key),
+       award_id text NOT NULL,
+       proposal_json jsonb NOT NULL,
+       updated_at timestamptz NOT NULL DEFAULT now(),
+       UNIQUE(source_key,award_id)
+    )""")
+    await db.execute("""CREATE INDEX IF NOT EXISTS corp_contract_captures_source_idx
+       ON noetfield.corp_contract_captures(source_key)""")
+    # Preserve old single-proposal records without erasing their original JSON.
+    await db.execute("""INSERT INTO noetfield.corp_contract_captures
+       (capture_id,source_key,award_id,proposal_json)
+       SELECT engineering_proposal_json->'contract_capture'->>'capture_id',
+       source_key,engineering_proposal_json->'contract_capture'->>'award_id',
+       engineering_proposal_json FROM noetfield.corp_research_sources
+       WHERE engineering_proposal_json->'contract_capture'->>'capture_id' IS NOT NULL
+       AND engineering_proposal_json->'contract_capture'->>'award_id' IS NOT NULL
+       ON CONFLICT DO NOTHING""")
 
 
 async def sync_corporate_research(settings: object, *, limit: int = 100,
@@ -178,7 +197,18 @@ async def research_board(settings: object, *, limit: int=100) -> dict[str,Any]:
                     FROM noetfield.corp_research_sources
                     ORDER BY (promoted_deal_id IS NOT NULL),(engineering_proposal_json IS NOT NULL) DESC,score DESC,imported_at DESC
                     LIMIT $1""",max(1,min(int(limit),100)))
+        captures=await db.fetch("""SELECT c.capture_id,c.source_key,s.organization,s.review_status,
+                    c.proposal_json AS engineering_proposal_json
+                    FROM noetfield.corp_contract_captures c
+                    JOIN noetfield.corp_research_sources s USING(source_key)
+                    WHERE s.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')
+                    ORDER BY c.updated_at DESC,c.capture_id LIMIT $1""",max(1,min(int(limit),100)))
+        capture_total=await db.fetchval("""SELECT count(*)::int FROM noetfield.corp_contract_captures c
+                    JOIN noetfield.corp_research_sources s USING(source_key)
+                    WHERE s.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')""")
         return {"schema":"noetfield.corporate-research.v1",
+          "contract_capture_total":capture_total,
+          "contract_captures":[{**dict(row),"engineering_proposal_json":json.loads(row["engineering_proposal_json"]) if isinstance(row["engineering_proposal_json"],str) else row["engineering_proposal_json"]} for row in captures],
           "items":[{**dict(row),"promoted_deal_id":str(row["promoted_deal_id"]) if row["promoted_deal_id"] else None,
                     "imported_at":row["imported_at"].isoformat(),
                     "engineering_proposal_json":json.loads(row.get("engineering_proposal_json")) if isinstance(row.get("engineering_proposal_json"),str) else row.get("engineering_proposal_json")} for row in rows],
