@@ -132,7 +132,7 @@ const server=http.createServer(async(req,res)=>{
  if(key==="GET /api/corporate-crm/operations/cycle-status"){json(res,{configured:false});return;}
  if(key==="GET /api/corporate-crm/growth/funnel"){json(res,{stages:{research:research.length,paid_live_checkouts:0},evidence_definitions:{},priority_source_review:[]});return;}
  if(key==="GET /api/corporate-crm/deals/"+dealId){json(res,{
-  deal:{id:dealId,account_name:confirmed.organization,stage:"NEW",revision:0,source_channel:"FIELDWORK_OPERATOR_QUALIFIED",
+  deal:{id:dealId,account_name:confirmed.organization,stage:"NEW",revision:0,source_channel:"CORPORATE_RESEARCH_QUALIFIED",
    source_intake_id:"",account_id:"a1111111-1111-4111-8111-111111111111",
    offer:"ai_sales_os_pilot",estimated_minor:0,currency:"cad",owner:"Noetfield Revenue",
    next_action:"Qualify customer scope",summary:"Research source",accepted_scope_url:""},
