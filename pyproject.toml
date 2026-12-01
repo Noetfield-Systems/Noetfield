@@ -15,6 +15,7 @@ dependencies = [
   "opentelemetry-sdk",
   "pydantic",
   "pydantic-settings",
+  "PyJWT[crypto]>=2.10,<3",
   "python-dotenv",
   "redis",
   "sqlalchemy",

@@ -204,7 +204,14 @@ async def research_board(settings: object, *, limit: int=100) -> dict[str,Any]:
         capture_total=await db.fetchval("""SELECT count(*)::int FROM noetfield.corp_contract_captures c
                     JOIN noetfield.corp_research_sources s USING(source_key)
                     WHERE s.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')""")
+        from noetfield_governance.corporate_problem_observations import prepare
+        await prepare(db)
+        problems=await db.fetch("""SELECT p.observation_id,p.source_key,s.organization,p.observation_json
+                  FROM noetfield.corp_problem_observations p JOIN noetfield.corp_research_sources s USING(source_key)
+                  WHERE s.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')
+                  ORDER BY p.recorded_at DESC,p.observation_id LIMIT $1""",max(1,min(int(limit),100)))
         return {"schema":"noetfield.corporate-research.v1",
+          "problem_observations":[{**dict(r),"observation_json":json.loads(r["observation_json"]) if isinstance(r["observation_json"],str) else r["observation_json"]} for r in problems],
           "contract_capture_total":capture_total,
           "contract_captures":[{**dict(row),"engineering_proposal_json":json.loads(row["engineering_proposal_json"]) if isinstance(row["engineering_proposal_json"],str) else row["engineering_proposal_json"]} for row in captures],
           "items":[{**dict(row),"promoted_deal_id":str(row["promoted_deal_id"]) if row["promoted_deal_id"] else None,

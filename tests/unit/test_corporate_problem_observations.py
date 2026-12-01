@@ -1,0 +1,62 @@
+import asyncio
+import hashlib
+from datetime import date,datetime,timezone,timedelta
+import os
+import json
+from unittest.mock import patch
+from uuid import uuid4
+import asyncpg
+import jwt
+import pytest
+from cryptography.hazmat.primitives.asymmetric import rsa
+from noetfield_governance import corporate_problem_observations as m
+from noetfield_governance.corporate_crm import CorporateCRMError
+
+def record():
+    uid=uuid4().hex
+    excerpt="The migration has not started."
+    return {"organization":"Fixture "+uid,"website":"https://"+uid+".example.org",
+            "source_url":"https://"+uid+".example.org/source","source_id":"named:fixture",
+            "signal":"explicit_pending_migration","excerpt":excerpt,"text_sha256":hashlib.sha256(excerpt.encode()).hexdigest(),
+            "event_date":None,"observed_on":date.today().isoformat(),"deadline":(date.today()+timedelta(days=90)).isoformat(),"source_run":"123-1"}
+def test_source_validation():
+    r=record()
+    assert m.validate(r)==r
+    with pytest.raises(CorporateCRMError):m.validate({**r,"excerpt":"tampered"})
+    with pytest.raises(CorporateCRMError):m.validate({**r,"signal":"counterevidence_checkout_moved"})
+    with pytest.raises(CorporateCRMError):m.validate({**r,"website":"https://different.example.org"})
+    with pytest.raises(CorporateCRMError):m.validate({**r,"qualified_buyer":True})
+
+def test_signed_oidc_and_wrong_scope():
+    key=rsa.generate_private_key(public_exponent=65537,key_size=2048)
+    jwk=json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(key.public_key()))
+    jwk.update(kid="test",alg="RS256",use="sig")
+    now=int(datetime.now(timezone.utc).timestamp())
+    claims={"iss":m.ISSUER,"aud":m.AUDIENCE,"sub":"repo:"+m.REPO+":ref:refs/heads/main",
+            "repository":m.REPO,"repository_id":m.REPO_ID,"repository_owner":"Noetfield-Systems",
+            "repository_owner_id":m.OWNER_ID,"ref":"refs/heads/main","workflow_ref":m.WORKFLOW,"event_name":"push","run_id":"123","iat":now,"exp":now+300}
+    def token(c):return "Bearer "+jwt.encode(c,key,algorithm="RS256",headers={"kid":"test"})
+    assert asyncio.run(m.authenticate(token(claims),jwks={"keys":[jwk]}))=="123"
+    for bad in ({"repository_id":"999"},{"workflow_ref":"other"},{"ref":"refs/heads/test"},{"aud":"other"},{"event_name":"pull_request"}):
+        with pytest.raises(CorporateCRMError):asyncio.run(m.authenticate(token({**claims,**bad}),jwks={"keys":[jwk]}))
+
+@pytest.mark.skipif(not os.getenv("CONNECT_TEST_POSTGRES_URL"),reason="CI disposable PostgreSQL required")
+def test_native_readback_replay_suppression():
+    async def scenario():
+        url=os.environ["CONNECT_TEST_POSTGRES_URL"]
+        r=record()
+        with patch.object(m,"_database_url",return_value=url):
+            one=await m.ingest(object(),[r],"123")
+            assert one["verified"]==1 and one["deals_created"]==0
+            two=await m.ingest(object(),[r],"124")
+            assert two["items"][0]["observation_id"]==one["items"][0]["observation_id"]
+            db=await asyncpg.connect(url)
+            try:
+                k=one["items"][0]["source_key"]
+                assert await db.fetchval("SELECT count(*) FROM noetfield.corp_problem_observations WHERE source_key=$1",k)==1
+                assert await db.fetchval("SELECT promoted_deal_id FROM noetfield.corp_research_sources WHERE source_key=$1",k) is None
+                await db.execute("UPDATE noetfield.corp_research_sources SET review_status='DO_NOT_CONTACT' WHERE source_key=$1",k)
+            finally:await db.close()
+            three=await m.ingest(object(),[r],"125")
+            assert three["items"][0]["state"]=="PRESERVE_SUPPRESSION"
+    asyncio.run(scenario())
