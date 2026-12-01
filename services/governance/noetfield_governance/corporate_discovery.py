@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 import os
+import json
 import re
 import uuid
 
@@ -106,6 +107,8 @@ async def _schema(db: asyncpg.Connection) -> None:
     await db.execute("""ALTER TABLE noetfield.corp_research_sources
        ADD COLUMN IF NOT EXISTS publication_no_solicitation_confirmed boolean
        NOT NULL DEFAULT false""")
+    await db.execute("""ALTER TABLE noetfield.corp_research_sources
+       ADD COLUMN IF NOT EXISTS engineering_proposal_json jsonb""")
 
 
 async def sync_corporate_research(settings: object, *, limit: int = 100,
@@ -171,13 +174,14 @@ async def research_board(settings: object, *, limit: int=100) -> dict[str,Any]:
         await _schema(db)
         rows=await db.fetch("""SELECT source_key,organization,lane,original_url,website,
                     evidence_url,review_status,score,provider,reviewed_at,imported_at,
-                    promoted_deal_id
+                    promoted_deal_id,engineering_proposal_json
                     FROM noetfield.corp_research_sources
-                    ORDER BY (promoted_deal_id IS NOT NULL),score DESC,imported_at DESC
+                    ORDER BY (promoted_deal_id IS NOT NULL),(engineering_proposal_json IS NOT NULL) DESC,score DESC,imported_at DESC
                     LIMIT $1""",max(1,min(int(limit),100)))
         return {"schema":"noetfield.corporate-research.v1",
           "items":[{**dict(row),"promoted_deal_id":str(row["promoted_deal_id"]) if row["promoted_deal_id"] else None,
-                    "imported_at":row["imported_at"].isoformat()} for row in rows],
+                    "imported_at":row["imported_at"].isoformat(),
+                    "engineering_proposal_json":json.loads(row["engineering_proposal_json"]) if isinstance(row["engineering_proposal_json"],str) else row["engineering_proposal_json"]} for row in rows],
           "total_staged":await db.fetchval("SELECT count(*)::int FROM noetfield.corp_research_sources"),
           "private_fieldwork_people_imported":0,
           "buyer_relationships_verified_by_research":0}
@@ -213,7 +217,10 @@ async def promote_corporate_source(settings: object, *, source_key: str,
                         "deal_id":str(row["promoted_deal_id"]),"outreach_sent":False}
             if row["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"}:
                 raise CorporateCRMError("SOURCE_SUPPRESSED")
-            offer="rwa_technical_sprint" if row["lane"]=="RWA" else "ai_sales_os_pilot"
+            from noetfield_governance.corporate_engineering_proposals import proposal_from_row
+            engineering=proposal_from_row(dict(row))
+            offer=("strategic_partnership" if engineering else
+                   "rwa_technical_sprint" if row["lane"]=="RWA" else "ai_sales_os_pilot")
             account=await account_create(settings,name=row["organization"],
                   kind="asset_originator" if row["lane"]=="RWA" else "buyer",
                   sector="private_credit" if row["lane"]=="RWA" else "professional_services",
@@ -223,9 +230,9 @@ async def promote_corporate_source(settings: object, *, source_key: str,
                   role="Business contact",source_ref=proof,consent_marketing=False)
             deal=await deal_create(settings,account_id=account["id"],person_id=person["id"],
                   offer=offer,owner=owner,next_action=next_action,
-                  currency="usd" if row["lane"]=="RWA" else "cad",
+                  currency="usd" if engineering or row["lane"]=="RWA" else "cad",
                   estimated_minor=0,source_channel="FIELDWORK_OPERATOR_QUALIFIED",
-                  summary="Source: "+row["original_url"]+" · Contact basis: "+contact_basis)
+                  summary=("Engineering "+engineering["offer_id"]+" | Proposed USD "+str(engineering["proposed_price_usd"])+" | "+engineering["proposal_scope"][:500]+" | " if engineering else "")+"Source: "+row["original_url"]+" · Contact basis: "+contact_basis)
             await db.execute("""UPDATE noetfield.corp_research_sources SET
                  promoted_deal_id=$2,contact_basis=$3,contact_evidence=$4,
                  outreach_role_relevance=$5,publication_no_solicitation_confirmed=$6,
