@@ -23,6 +23,7 @@ from noetfield_governance.commercial_pipeline import _database_url
 from noetfield_governance.corporate_founder_ai import (
     _source_signature,_validate_model_analysis,prepare_ai,
 )
+from noetfield_governance.corporate_engineering_proposals import proposal_from_row,proposal_draft
 from noetfield_governance.corporate_workpacket import prepare_workpackets
 from noetfield_governance.corporate_outbound import _schema as prepare_outreach
 
@@ -137,7 +138,13 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
     else:
         state="CONTACT_RESEARCH_PENDING"
         action="Find a documented business contact path, not an inferred personal email."
-    draft=(compose_review_draft(row,analysis) if state=="INTRO_REVIEW_READY" else None)
+    engineering=proposal_from_row(row)
+    if engineering and state not in _TERMINAL and state in {"SOURCE_RESEARCH_PENDING","AGENT_RESEARCH_PENDING","CONTACT_RESEARCH_PENDING","PEOPLE_RESEARCH_PENDING","INTRO_REVIEW_READY","QUALIFIED_CRM_RECORD","OFFICIAL_SOURCE_NEEDED"}:
+        draft=proposal_draft(engineering,contact)
+        if not promoted:
+            action="Verify the named buyer role, published contact basis and proposal relevance; use the attached engineering proposal, not generic outreach."
+    else:
+        draft=(compose_review_draft(row,analysis) if state=="INTRO_REVIEW_READY" else None)
     score=max(0,min(100,int(row.get("score") or 0)))
     priority=min(100,round(score*.55)+
         (20 if scan not in ("NOT_RESEARCHED","NO_USABLE_WEBSITE","SOURCE_UNAVAILABLE") else 0)+
@@ -146,7 +153,8 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
     return {"source_key":str(row.get("source_key") or ""),
         "organization":str(row.get("organization") or ""),
         "lane":row.get("lane"),"offer":(
-            "rwa_technical_sprint" if row.get("lane")=="RWA" else "ai_sales_os_pilot"),
+            "strategic_partnership" if engineering else "rwa_technical_sprint" if row.get("lane")=="RWA" else "ai_sales_os_pilot"),
+        "engineering_proposal":engineering,
         "state":state,"priority":priority,
         "next_action":action,"source_url":str(row.get("original_url") or ""),
         "contact_evidence_url":str(row.get("channel_evidence_url") or ""),
@@ -208,7 +216,7 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
         await prepare_missions(db)
         rows=await db.fetch("""SELECT
           r.source_key,r.organization,r.lane,r.score,r.original_url,
-          r.review_status,r.promoted_deal_id,r.website,
+          r.review_status,r.promoted_deal_id,r.website,r.engineering_proposal_json,
           s.page_url,s.site_title,s.site_description,s.scan_state,s.scanned_at,
           s.published_general_channel,s.channel_evidence_url,
           s.contact_page_url,s.team_page_url,
@@ -231,7 +239,7 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
             FROM noetfield.corp_outreach_sends t WHERE t.deal_id=d.id
             ORDER BY t.created_at DESC LIMIT 1
           ) msg ON TRUE
-          ORDER BY r.score DESC,r.imported_at ASC LIMIT $1""",limit)
+          ORDER BY (r.promoted_deal_id IS NOT NULL) DESC,(r.engineering_proposal_json IS NOT NULL) DESC,r.score DESC,r.imported_at ASC LIMIT $1""",limit)
         updated=0
         for row in rows:
             mission=_plain(dict(row))

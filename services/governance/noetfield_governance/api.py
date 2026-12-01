@@ -2745,6 +2745,22 @@ async def corporate_research_sync(request: Request)->dict[str,object]:
     return await run_corporate_discovery_once(settings)
 
 
+class EngineeringProposalBatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    items: list[dict] = Field(min_length=1,max_length=100)
+
+
+@app.post("/api/corporate-crm/research/engineering-proposals",tags=["operations"],include_in_schema=False)
+async def corporate_engineering_proposals(body:EngineeringProposalBatchRequest,request:Request)->dict[str,object]:
+    _require_connect_desk_operator(request)
+    from noetfield_governance.corporate_engineering_proposals import import_engineering_proposals
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        return await import_engineering_proposals(settings,body.items)
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
 @app.post("/api/corporate-crm/research/promote",tags=["operations"],include_in_schema=False)
 async def corporate_research_promote(
     body: CorporateResearchPromoteRequest,request: Request,
