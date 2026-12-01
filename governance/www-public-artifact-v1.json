@@ -2,6 +2,7 @@
   "schema": "noetfield-www-public-artifact-allowlist-v1",
   "purpose": "Exact source allowlist for the production Cloudflare Pages artifact.",
   "public_json_files": [
+    ".well-known/uhail.json",
     "assets/noetfield-ecosystem.json",
     "assets/noetfield-stripe-catalog.json",
     "careers/roles.json",
@@ -34,6 +35,7 @@
     "version.json"
   ],
   "static_files": [
+    ".well-known/uhail.json",
     "404.html",
     "BingSiteAuth.xml",
     "_redirects",
@@ -167,6 +169,10 @@
     "company-os/index.html",
     "config/gate-ai-factory-design.json",
     "config/status-ai-factory.json",
+    "connect/ai/connect-ui.mjs",
+    "connect/ai/connect.css",
+    "connect/ai/connect.mjs",
+    "connect/ai/index.html",
     "connect/index.html",
     "connect/respond/index.html",
     "console/index.html",
