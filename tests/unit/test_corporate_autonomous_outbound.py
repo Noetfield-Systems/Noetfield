@@ -67,6 +67,7 @@ def test_unqualified_and_unpaid_sources_are_never_automatically_contacted():
         assert "length(trim(r.outreach_role_relevance)) >= 20" in query
         assert "NOT EXISTS" in query and "corp_outreach_sends" in query
         assert "FIELDWORK_OPERATOR_QUALIFIED" in query
+        assert "CORPORATE_RESEARCH_QUALIFIED" in query
         assert "d.stage IN ('NEW','QUALIFYING','DISCOVERY'" in query
         assert result["research_only_recipients_contacted"]==0
     asyncio.run(run())
