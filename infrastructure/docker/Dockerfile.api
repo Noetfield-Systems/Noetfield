@@ -13,6 +13,7 @@ COPY pyproject.toml README.md OFFERINGS_LOCKED.md PRODUCT_BRIEF.md ./
 COPY packages ./packages
 COPY services ./services
 COPY data/chatbot ./data/chatbot
+COPY work-with-us/engineering/catalog.json ./work-with-us/engineering/catalog.json
 COPY docs/FINAL_PUBLIC_SITE.md ./docs/FINAL_PUBLIC_SITE.md
 COPY scripts/apply_postgres_migrations.py ./scripts/apply_postgres_migrations.py
 COPY infrastructure/supabase/migrations ./infrastructure/supabase/migrations
