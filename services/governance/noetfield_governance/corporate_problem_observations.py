@@ -34,7 +34,7 @@ def verify_claims(claims):
         raise CorporateCRMError("SOURCE_WORKFLOW_TOKEN_AGE")
     return str(claims["run_id"])
 
-async def authenticate(bearer, *, jwks=None):
+async def authenticate(bearer, *, jwks=None, audience=AUDIENCE):
     """Use trusted issuer JWKS, never a token-controlled URL."""
     if not isinstance(bearer,str) or not bearer.startswith("Bearer ") or not 100<=len(bearer)<=14000:
         raise CorporateCRMError("SOURCE_WORKFLOW_AUTH_REQUIRED")
@@ -55,7 +55,7 @@ async def authenticate(bearer, *, jwks=None):
         matches=[x for x in keys if x.get("kid")==kid and x.get("kty")=="RSA" and x.get("alg","RS256")=="RS256" and x.get("use","sig")=="sig"]
         if len(matches)!=1:raise ValueError("key mismatch")
         key=jwt.PyJWK.from_dict(matches[0],algorithm="RS256").key
-        claims=jwt.decode(token,key,algorithms=["RS256"],audience=AUDIENCE,issuer=ISSUER,
+        claims=jwt.decode(token,key,algorithms=["RS256"],audience=audience,issuer=ISSUER,
                           options={"require":["exp","iat","iss","aud","sub"]},leeway=30)
         return verify_claims(claims)
     except CorporateCRMError:raise
