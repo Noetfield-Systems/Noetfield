@@ -88,3 +88,8 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 ## Enterprise and institutional solutions
 - [Institutional technology solutions](https://www.noetfield.com/institutional/): AI assurance, software engineering, digital trust, decision support, financial infrastructure and scoped enterprise engagements.
 - [Institutional capability directory](https://www.noetfield.com/institutional/capabilities.json): machine-readable capabilities, industries and enquiry links.
+
+## Connect your AI
+- [Connection workspace](https://www.noetfield.com/connect/ai/)
+- [UHAIL public read capabilities](https://www.noetfield.com/.well-known/uhail.json)
+Existing consent-bearing enquiries continue via /connect/ and the documented intake endpoint. This read-only discovery profile does not assert scoped write authorization.
