@@ -62,6 +62,9 @@ def compose_review_draft(row:dict[str,Any],analysis:dict[str,Any]) -> dict[str,s
 
 def _plain(row:dict[str,Any])->dict[str,Any]:
     """Evidence-first next move; never promote a hypothetical buyer."""
+    raw_proposal=row.get("engineering_proposal_json")
+    proposal=json.loads(raw_proposal) if isinstance(raw_proposal,str) else raw_proposal
+    proposal=proposal if isinstance(proposal,dict) else None
     raw=row.get("analysis_json")
     analysis:dict[str,Any]={}
     if isinstance(raw,str) and raw:
@@ -115,6 +118,10 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
     elif promoted:
         state="QUALIFIED_CRM_RECORD"
         action="Use the existing CRM deal next action; confirm SOW and payment before dispatch."
+    elif proposal:
+        state="PEOPLE_RESEARCH_PENDING" if not contact else "INTRO_REVIEW_READY"
+        action=("Verify current buyer need, decision-maker and appropriate contact basis; "
+                "use the saved specific engineering proposal, not a generic Sales OS message.")
     elif analysis.get("fit_label")=="OUT_OF_SCOPE":
         state="OUT_OF_SCOPE"
         action="Do not use paid outreach on this source; revisit only if evidence changes."
@@ -138,6 +145,10 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
         state="CONTACT_RESEARCH_PENDING"
         action="Find a documented business contact path, not an inferred personal email."
     draft=(compose_review_draft(row,analysis) if state=="INTRO_REVIEW_READY" else None)
+    if proposal and state=="INTRO_REVIEW_READY":
+        draft={"to_public_business_channel":contact,"subject":proposal["subject"],
+               "body":proposal["body"],"status":"DRAFT_ONLY_NOT_SENT",
+               "send_permission_verified":False,"company_need_verified":False}
     score=max(0,min(100,int(row.get("score") or 0)))
     priority=min(100,round(score*.55)+
         (20 if scan not in ("NOT_RESEARCHED","NO_USABLE_WEBSITE","SOURCE_UNAVAILABLE") else 0)+
@@ -145,7 +156,8 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
         (10 if analysis.get("fit_label") in ("STRONG_FIT","POSSIBLE_FIT") else 0))
     return {"source_key":str(row.get("source_key") or ""),
         "organization":str(row.get("organization") or ""),
-        "lane":row.get("lane"),"offer":(
+        "lane":row.get("lane"),"engineering_proposal":proposal,
+        "offer":(proposal["offer_id"] if proposal else 
             "rwa_technical_sprint" if row.get("lane")=="RWA" else "ai_sales_os_pilot"),
         "state":state,"priority":priority,
         "next_action":action,"source_url":str(row.get("original_url") or ""),
@@ -208,7 +220,7 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
         await prepare_missions(db)
         rows=await db.fetch("""SELECT
           r.source_key,r.organization,r.lane,r.score,r.original_url,
-          r.review_status,r.promoted_deal_id,r.website,
+          r.review_status,r.promoted_deal_id,r.website,r.engineering_proposal_json,
           s.page_url,s.site_title,s.site_description,s.scan_state,s.scanned_at,
           s.published_general_channel,s.channel_evidence_url,
           s.contact_page_url,s.team_page_url,
