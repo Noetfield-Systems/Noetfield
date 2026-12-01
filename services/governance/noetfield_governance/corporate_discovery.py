@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
+import json
 import os
 import re
 import uuid
@@ -102,6 +103,8 @@ async def _schema(db: asyncpg.Connection) -> None:
        promoted_at timestamptz
     )""")
     await db.execute("""ALTER TABLE noetfield.corp_research_sources
+       ADD COLUMN IF NOT EXISTS engineering_proposal_json jsonb""")
+    await db.execute("""ALTER TABLE noetfield.corp_research_sources
        ADD COLUMN IF NOT EXISTS outreach_role_relevance text NOT NULL DEFAULT ''""")
     await db.execute("""ALTER TABLE noetfield.corp_research_sources
        ADD COLUMN IF NOT EXISTS publication_no_solicitation_confirmed boolean
@@ -170,14 +173,15 @@ async def research_board(settings: object, *, limit: int=100) -> dict[str,Any]:
     try:
         await _schema(db)
         rows=await db.fetch("""SELECT source_key,organization,lane,original_url,website,
-                    evidence_url,review_status,score,provider,reviewed_at,imported_at,
+                    evidence_url,review_status,score,provider,reviewed_at,imported_at,engineering_proposal_json,
                     promoted_deal_id
                     FROM noetfield.corp_research_sources
                     ORDER BY (promoted_deal_id IS NOT NULL),score DESC,imported_at DESC
                     LIMIT $1""",max(1,min(int(limit),100)))
         return {"schema":"noetfield.corporate-research.v1",
           "items":[{**dict(row),"promoted_deal_id":str(row["promoted_deal_id"]) if row["promoted_deal_id"] else None,
-                    "imported_at":row["imported_at"].isoformat()} for row in rows],
+                    "imported_at":row["imported_at"].isoformat(),
+                    "engineering_proposal":json.loads(row["engineering_proposal_json"]) if isinstance(row["engineering_proposal_json"],str) else row["engineering_proposal_json"]} for row in rows],
           "total_staged":await db.fetchval("SELECT count(*)::int FROM noetfield.corp_research_sources"),
           "private_fieldwork_people_imported":0,
           "buyer_relationships_verified_by_research":0}
