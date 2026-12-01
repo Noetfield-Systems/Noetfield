@@ -2720,6 +2720,51 @@ class CorporateCustomerAccessRequest(BaseModel):
     revoke: bool = False
 
 
+class CorporateAgentReadbackRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    observation_ids: list[str] = Field(default_factory=list,max_length=20)
+
+
+class CorporateEligibilityInquiryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    message_id: str = Field(min_length=12,max_length=64)
+    organization: str = Field(min_length=2,max_length=200)
+    website: str = Field(min_length=10,max_length=1000)
+    country: str = Field(min_length=2,max_length=80)
+    contact_name: str = Field(min_length=2,max_length=140)
+    contact_email: str = Field(min_length=5,max_length=254)
+    contact_role: str = Field(min_length=2,max_length=140)
+    source_url: str = Field(min_length=10,max_length=1000)
+
+
+@app.post("/api/corporate-crm/agent/readback",tags=["operations"],include_in_schema=False)
+async def corporate_agent_readback(body:CorporateAgentReadbackRequest,request:Request)->dict[str,object]:
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        run=await ops.authorize(request.headers.get("authorization",""))
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=401,detail=str(exc)) from exc
+    try:
+        return {**await ops.readback(settings,body.observation_ids),"workflow_run":run}
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
+@app.post("/api/corporate-crm/agent/eligibility-inquiry",tags=["operations"],include_in_schema=False)
+async def corporate_agent_eligibility_inquiry(body:CorporateEligibilityInquiryRequest,request:Request)->dict[str,object]:
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        run=await ops.authorize(request.headers.get("authorization",""))
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=401,detail=str(exc)) from exc
+    try:
+        return {**await ops.record_eligibility_inquiry(settings,body.model_dump()),"workflow_run":run}
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
 class CorporateResearchPromoteRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     source_key: str = Field(min_length=5,max_length=200)
