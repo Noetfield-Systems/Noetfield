@@ -14,7 +14,10 @@ const research=Array.from({length:22},(_,index)=>({
  lane:index%5===0?"RWA":"CORPORATE",original_url:"https://example.org/sources/"+index,
  review_status:"PROFILE_REVIEWED",score:90-index,promoted_deal_id:null
 }));
-const events={qualify:[],outreach:0,scout:[],ai:[],missionRefresh:0};
+const events={qualify:[],outreach:0,scout:[],ai:[],missionRefresh:0,captureImports:[]};
+const sampleCapture={capture_id:"TEST-1",stream:"CS-02",customer:"Synthetic Buyer",award_id:"synthetic-1",award_date:"2026-12-01",parent_award_usd:20000000,amount_kind:"CEILING",obligated_usd:null,target_min_usd:100000,target_max_usd:300000,counterevidence:"External work not confirmed",next_action:"Identify funded scope"};
+const sampleProposal={contract_capture:sampleCapture,proposal_scope:"Synthetic work package",evidence_url:"https://example.org/award",subject:"Synthetic draft",email_body:"No external send"};
+research[1].engineering_proposal_json=sampleProposal;
 let siteChecks=0;
 const dealId="99771110-1111-4111-8111-111111111111";
 let confirmed=null;
@@ -116,6 +119,13 @@ const server=http.createServer(async(req,res)=>{
   return;
  }
  if(key==="GET /api/corporate-crm/research"){json(res,{items:research,total_staged:research.length});return;}
+ if(key==="POST /api/corporate-crm/research/engineering-proposals"){
+  let raw="";for await(const chunk of req)raw+=chunk;
+  if(req.headers["x-desk-csrf"]!=="test-csrf"){json(res,{detail:"INVALID_SESSION"},403);return;}
+  events.captureImports.push(JSON.parse(raw));
+  research[1].engineering_proposal_json=sampleProposal;
+  json(res,{recorded:1,items:[{source_key:research[1].source_key,state:"ATTACHED_TO_EXISTING_SOURCE"}],emails_sent:0,deals_created:0});return;
+ }
  if(key==="GET /api/corporate-crm/research/status"){json(res,{last:{state:"COMPLETE"}});return;}
  if(key==="GET /api/corporate-crm/outreach/metrics"){json(res,{sending_status:{},provider_verified_replies:0,suppressed_recipients:0});return;}
  if(key==="GET /api/corporate-crm/operations/plan"){json(res,{actions:[],sample_is_complete:true,forecast_estimated_minor_sample:{},matched_paid_checkouts_minor_all:{},due_count_all:0});return;}
@@ -190,6 +200,22 @@ async function run(){
      assert.equal(events.outreach,0,"Mission refresh must never send customer email");
    }
    await page.locator("#operator-tools").evaluate(el=>el.open=true);
+   assert.equal(await page.locator("#capture-items .ops-item").count(),1);
+   assert.ok((await page.locator("#capture-items").textContent()).includes("$20,000,000"));
+   assert.ok((await page.locator("#capture-items").textContent()).includes("Obligated: Unknown"));
+   await page.locator("#capture-stream").selectOption("CS-01");
+   assert.equal(await page.locator("#capture-items .ops-item").count(),0);
+   await page.locator("#capture-stream").selectOption("CS-02");
+   assert.equal(await page.locator("#capture-items .ops-item").count(),1);
+   if(width===390){
+     await page.locator("#capture-file").setInputFiles({name:"test.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({items:[sampleProposal]}))});
+     await page.locator("#capture-import").click();
+     await page.waitForFunction(()=>!document.querySelector("#capture-receipt").hidden);
+     assert.equal(events.captureImports.length,1);
+     assert.equal(events.captureImports[0].items[0].contract_capture.capture_id,"TEST-1");
+     assert.equal(events.outreach,0);
+     assert.ok((await page.locator("#capture-receipt").textContent()).includes("ATTACHED_TO_EXISTING_SOURCE"));
+   }
    await page.getByRole("button",{name:"Qualify for Corporate CRM"}).last().click();
    const dialog=page.locator("#research-qualify-dialog");
    await dialog.waitFor({state:"visible"});
