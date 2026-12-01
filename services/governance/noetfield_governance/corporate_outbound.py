@@ -286,6 +286,8 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
             "verified_replies_inferred":0}
     db=await asyncpg.connect(_database_url(settings))
     try:
+        from noetfield_governance.corporate_discovery import _schema as prepare_research
+        await prepare_research(db)
         await _schema(db)
         # Original qualification is a human-reviewed persistent fact,
         # not a model claim. Explicit reviewed basis and suppression checks.
