@@ -265,7 +265,7 @@ a{color:#215f54}.inline-link{font-size:11px}
     <header class="founder-hero">
       <span class="eyebrow">Founder / Sales Command</span>
       <h2 id="founder-heading">Your next customers, without the busywork.</h2>
-      <p>Fieldwork finds companies. The research worker checks their public websites. Your team follows up with real contacts. You see what moved toward a sale.</p>
+      <p>Corporate CRM holds corporate research and relationships. Research workers check original public evidence; your team follows up with real contacts. Fieldwork is an optional Web3 intelligence source.</p>
     </header>
     <div class="founder-main">
       <div class="founder-stats" aria-label="Actual sourcing progress">
@@ -346,11 +346,11 @@ a{color:#215f54}.inline-link{font-size:11px}
     <div id="capture-items" class="ops-queue"></div>
   </section>
   <section class="panel" id="fieldwork-research" style="margin-bottom:23px">
-    <header class="panel-head"><h2>Corporate discovery · original sources</h2><span class="small" id="fieldwork-status">Checking authenticated Fieldwork source bridge…</span></header>
+    <header class="panel-head"><h2>Corporate discovery · original sources</h2><span class="small" id="fieldwork-status">Loading native Corporate CRM research…</span></header>
     <div class="ops-inner">
-      <p class="ops-note">Source-backed public organization research from Fieldwork CORPORATE / RWA. These are NOT verified buyers, contact permissions or sent outreach. No private Web3 contacts are imported.</p>
+      <p class="ops-note">Source-backed research owned by Corporate CRM. Optional original-source intelligence is not a CRM dependency. These are NOT verified buyers, contact permissions or sent outreach.</p>
       <div class="ops-actions">
-        <button class="primary" type="button" id="fieldwork-sync">Sync original research</button>
+        <button class="primary" type="button" id="fieldwork-sync">Sync optional source intelligence</button>
         <button class="ghost" type="button" id="fieldwork-reload">Refresh research</button>
         <button class="ghost" type="button" id="outreach-reconcile">Verify mailbox replies</button>
       </div>
@@ -888,16 +888,19 @@ $("#capture-import").addEventListener("click",async()=>{
 async function loadFieldworkResearch(){
  const box=$("#fieldwork-items");
  try{
-  const [report,researchStatus]=await Promise.all([
-   api("/api/corporate-crm/research?limit=100"),
-   api("/api/corporate-crm/research/status")
-  ]);
+  const report=await api("/api/corporate-crm/research?limit=100");
   const rows=report.items||[];
   captureRows=Array.isArray(report.contract_captures)?report.contract_captures:rows.filter(x=>x.engineering_proposal_json?.contract_capture);
   $("#capture-status").textContent=captureRows.length+" capture records displayed"+(Number.isInteger(report.contract_capture_total)?" / "+report.contract_capture_total+" unsuppressed research records":" (current page only)")+". Not confirmed deals.";
   renderCapture();
-  $("#fieldwork-status").textContent=report.total_staged+
-   " public organization sources · "+(researchStatus.last?.state||"NOT_RUN");
+  const nativeStatus=report.total_staged+" public organization sources";
+  $("#fieldwork-status").textContent=nativeStatus;
+  // Optional source telemetry cannot delay or invalidate native research.
+  void api("/api/corporate-crm/research/status").then(status=>{
+   if($("#fieldwork-status").textContent===nativeStatus) $("#fieldwork-status").textContent=nativeStatus+" · optional source: "+(status.last?.state||"NOT_RUN");
+  }).catch(()=>{
+   if($("#fieldwork-status").textContent===nativeStatus) $("#fieldwork-status").textContent=nativeStatus+" · optional source status unavailable";
+  });
   box.innerHTML=rows.length?rows.map((item,i)=>
    '<article class="ops-item"><div class="ops-meta"><span class="ops-tag">'+esc(item.lane)+'</span>'+
    '<span>'+esc(item.review_status)+'</span><span>Research score '+esc(item.score)+'</span></div>'+
@@ -907,22 +910,22 @@ async function loadFieldworkResearch(){
     '<span class="small">Promoted to CRM · '+esc(item.promoted_deal_id)+'</span>':
     '<button type="button" data-promote="'+i+'" aria-haspopup="dialog">Qualify for Corporate CRM</button>')+
    '</div></article>'
-  ).join(""):'<div class="empty">No sourced organizations are staged. Check the Fieldwork bridge or sync original research.</div>';
+  ).join(""):'<div class="empty">No corporate research is staged. Import native research or optionally sync original-source intelligence.</div>';
   box.querySelectorAll("[data-promote]").forEach(button=>button.addEventListener("click",()=>{
    openResearchQualification(rows[Number(button.dataset.promote)]);
   }));
  }catch(error){
   captureRows=[];renderCapture();$("#capture-status").textContent="Authenticated research read unavailable; no totals inferred.";
-  $("#fieldwork-status").textContent="Fieldwork source bridge unavailable";
+  $("#fieldwork-status").textContent="Native corporate research unavailable";
   box.innerHTML='<div class="empty">'+esc(error.message)+'. Existing CRM records remain available.</div>';
  }
 }
 $("#fieldwork-sync").addEventListener("click",async()=>{
- const btn=$("#fieldwork-sync");btn.disabled=true;$("#fieldwork-status").textContent="Checking original-source bridge…";
+ const btn=$("#fieldwork-sync");btn.disabled=true;$("#fieldwork-status").textContent="Syncing optional source intelligence…";
  try{const report=await api("/api/corporate-crm/research/sync",{method:"POST",data:{}});
    message("Original source research refreshed: "+(report.created||0)+" new rows; no emails sent.",true);
    await loadFieldworkResearch();
- }catch(err){message("Fieldwork research sync failed: "+err.message)}
+ }catch(err){message("Optional source sync failed; native CRM is unaffected: "+err.message)}
  finally{btn.disabled=false}
 });
 $("#fieldwork-reload").addEventListener("click",()=>loadFieldworkResearch());
