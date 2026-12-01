@@ -83,3 +83,40 @@ def test_real_qualification_persists_account_person_deal_and_is_idempotent():
                     "SELECT count(*)::int FROM noetfield.corp_crm_deals WHERE id=$1",
                     record["promoted_deal_id"])==1
     asyncio.run(scenario())
+
+
+@pytest.mark.skipif(not os.getenv("CONNECT_TEST_POSTGRES_URL"),reason="CI disposable PostgreSQL required")
+def test_native_inquiry_receipt_atomic_retry_and_independent_counts():
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_discovery import _schema
+    from noetfield_governance.corporate_problem_observations import prepare
+    async def scenario():
+        url=os.environ["CONNECT_TEST_POSTGRES_URL"]
+        uid=uuid4().hex
+        item={"message_id":uid,"organization":"Inquiry Test "+uid,
+              "website":"https://example.org","country":"US","contact_name":"Example Contact",
+              "contact_email":uid+"@example.org","contact_role":"Procurement",
+              "source_url":"https://example.org/rfp/"+uid}
+        db=await asyncpg.connect(url)
+        try:
+            await db.execute("CREATE SCHEMA IF NOT EXISTS noetfield")
+            await _schema(db)
+            await prepare(db)
+            with patch.object(ops,"_database_url",return_value=url):
+                with patch.object(ops,"person_create",side_effect=RuntimeError("injected fixture failure")):
+                    with pytest.raises(RuntimeError):
+                        await ops.record_eligibility_inquiry(object(),item)
+                assert await db.fetchval("SELECT count(*) FROM noetfield.corp_crm_accounts WHERE name=$1",item["organization"])==0
+                first=await ops.record_eligibility_inquiry(object(),item)
+                again=await ops.record_eligibility_inquiry(object(),item)
+                assert first["record"]==again["record"] and again["deduped"] is True
+                assert first["record"]["stage"]=="NEW" and first["qualified_buyer"] is False
+                assert first["readback_verified"] is True and first["new_email_sent"] is False
+                with pytest.raises(CorporateCRMError,match="RECEIPT_IDEMPOTENCY_CONFLICT"):
+                    await ops.record_eligibility_inquiry(object(),{**item,"country":"CA"})
+                summary=await ops.readback(object(),[])
+                assert summary["counts"]["accounts"]>=1 and summary["counts"]["settled_payments"] is None
+                assert summary["all_observations_verified"] is True
+        finally:
+            await db.close()
+    asyncio.run(scenario())
