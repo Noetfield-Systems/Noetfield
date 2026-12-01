@@ -222,6 +222,11 @@ a{color:#215f54}.inline-link{font-size:11px}
 @media(max-width:420px){.founder-stats{gap:7px}.founder-stat{padding:11px}.founder-main{padding:14px}
  .founder-prospect{padding:14px}.founder-hero p{font-size:14px}.founder-prospect h4{font-size:16px}
  .founder-row h3{font-size:25px}}
+#contract-capture .ops-inner{grid-template-columns:minmax(0,1fr);min-width:0}
+#contract-capture .ops-actions{min-width:0}
+#contract-capture .ops-actions label{display:grid;gap:5px;flex:1 1 180px;min-width:0;max-width:100%;font-size:11px}
+#contract-capture .ops-actions input,#contract-capture .ops-actions select{display:block;width:100%;max-width:100%;min-width:0}
+#contract-capture pre{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -326,6 +331,20 @@ a{color:#215f54}.inline-link{font-size:11px}
     </article>
   </section>
 
+  <section class="panel" id="contract-capture" style="margin-bottom:23px">
+    <header class="panel-head"><h2>Strategic contract capture</h2><span class="small">Research only · not booked revenue</span></header>
+    <div class="ops-inner">
+      <p class="ops-note">Parent award value, proposed Noetfield work package and actual CRM deal are separate. Import a private proposal batch into existing corporate research. No messages or deals are automatically created.</p>
+      <div class="ops-actions">
+        <label>Contract stream <select id="capture-stream"><option value="">All streams</option></select></label>
+        <label>Import proposal JSON <input type="file" id="capture-file" accept=".json,application/json"></label>
+        <button type="button" class="primary" id="capture-import">Import research batch</button>
+      </div>
+      <p class="ops-note" id="capture-status" role="status" aria-live="polite">Awaiting authenticated CRM read.</p>
+      <pre id="capture-receipt" style="white-space:pre-wrap;overflow-wrap:anywhere" hidden></pre>
+    </div>
+    <div id="capture-items" class="ops-queue"></div>
+  </section>
   <section class="panel" id="fieldwork-research" style="margin-bottom:23px">
     <header class="panel-head"><h2>Corporate discovery · original sources</h2><span class="small" id="fieldwork-status">Checking authenticated Fieldwork source bridge…</span></header>
     <div class="ops-inner">
@@ -835,6 +854,37 @@ async function runFounderAi(){
  }finally{founderAiRunning=false;b.disabled=false;b.textContent=label}
 }
 $("#founder-ai-next").addEventListener("click",runFounderAi);
+const captureStreams={"CS-01":"Enterprise AI Transformation","CS-02":"Government & Institutional Subcontracting","CS-03":"Legacy Modernization & Project Rescue","CS-04":"Managed AI & Engineering Delivery","CS-05":"AI Assurance & Decision Intelligence","CS-06":"OEM, White-label & Technology Licensing","CS-07":"Consortium & Strategic Co-delivery","CS-08":"Business Acquisition & Revenue Sharing","CS-09":"Enterprise Data & Integration Infrastructure","CS-10":"Financial Infrastructure & FinTech Engineering"};
+let captureRows=[];
+const captureSelect=$("#capture-stream");
+Object.entries(captureStreams).forEach(([id,name])=>{const option=document.createElement("option");option.value=id;option.textContent=id+" · "+name;captureSelect.appendChild(option)});
+const captureMoney=value=>Number.isSafeInteger(value)?new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(value):"Unknown";
+function renderCapture(){
+ const filtered=captureRows.filter(x=>!captureSelect.value||x.engineering_proposal_json.contract_capture.stream===captureSelect.value);
+ $("#capture-items").innerHTML=filtered.length?filtered.map(item=>{
+ const p=item.engineering_proposal_json,c=p.contract_capture;
+ return '<article class="ops-item"><div class="ops-meta"><span class="ops-tag">'+esc(c.stream)+'</span><span>'+esc(item.review_status)+'</span></div><strong>'+esc(item.organization)+' / '+esc(c.customer)+'</strong>'+
+ '<p>Parent award: '+esc(captureMoney(c.parent_award_usd))+' ('+esc(c.amount_kind)+') · Obligated: '+esc(captureMoney(c.obligated_usd))+'</p>'+
+ '<p>Indicative Noetfield range: '+esc(captureMoney(c.target_min_usd))+' – '+esc(captureMoney(c.target_max_usd))+' · Not confirmed</p>'+
+ '<p>'+esc(p.proposal_scope)+'</p><p><b>Counterevidence:</b> '+esc(c.counterevidence)+'</p><p><b>Next:</b> '+esc(c.next_action)+'</p>'+
+ '<p><a class="inline-link" rel="noopener noreferrer" target="_blank" href="'+esc(safeURL(p.evidence_url)||"#")+'">Award evidence</a></p>'+
+ '<details><summary>Prepared email (not sent)</summary><p>'+esc(p.subject)+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(p.email_body)+'</pre></details></article>';
+ }).join(""):'<p class="empty">No matching capture records in the current research page.</p>';
+}
+captureSelect.addEventListener("change",renderCapture);
+$("#capture-import").addEventListener("click",async()=>{
+ const button=$("#capture-import"),file=$("#capture-file").files[0],receipt=$("#capture-receipt");
+ if(!file||file.size>2000000){$("#capture-status").textContent="Choose a JSON batch smaller than 2 MB.";return}
+ button.disabled=true;receipt.hidden=true;
+ try{
+ const data=JSON.parse(await file.text());
+ if(!Array.isArray(data.items)||!data.items.length||data.items.length>100||data.items.some(x=>!x.contract_capture))throw new Error("Expected 1–100 proposals with contract_capture metadata");
+ const result=await api("/api/corporate-crm/research/engineering-proposals",{method:"POST",data});
+ receipt.textContent=JSON.stringify(result,null,2);receipt.hidden=false;
+ await loadFieldworkResearch();
+ }catch(error){$("#capture-status").textContent="Import not confirmed: "+String(error.message||error)}
+ finally{button.disabled=false}
+});
 async function loadFieldworkResearch(){
  const box=$("#fieldwork-items");
  try{
@@ -843,6 +893,9 @@ async function loadFieldworkResearch(){
    api("/api/corporate-crm/research/status")
   ]);
   const rows=report.items||[];
+  captureRows=rows.filter(x=>x.engineering_proposal_json?.contract_capture);
+  $("#capture-status").textContent=captureRows.length+" capture records in the current research page (up to 100 sources; not global totals).";
+  renderCapture();
   $("#fieldwork-status").textContent=report.total_staged+
    " public organization sources · "+(researchStatus.last?.state||"NOT_RUN");
   box.innerHTML=rows.length?rows.map((item,i)=>
@@ -859,6 +912,7 @@ async function loadFieldworkResearch(){
    openResearchQualification(rows[Number(button.dataset.promote)]);
   }));
  }catch(error){
+  captureRows=[];renderCapture();$("#capture-status").textContent="Authenticated research read unavailable; no totals inferred.";
   $("#fieldwork-status").textContent="Fieldwork source bridge unavailable";
   box.innerHTML='<div class="empty">'+esc(error.message)+'. Existing CRM records remain available.</div>';
  }

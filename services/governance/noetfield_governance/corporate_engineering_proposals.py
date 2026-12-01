@@ -27,10 +27,60 @@ FIELDS = {
 SOURCE_STATES = {"RECHECKED_PRIMARY", "PRIOR_RESEARCH_NOT_RECHECKED",
                  "PRIMARY_CURRENTLY_INACCESSIBLE"}
 
+CONTRACT_STREAMS = {
+    "CS-01": "Enterprise AI Transformation",
+    "CS-02": "Government & Institutional Subcontracting",
+    "CS-03": "Legacy Modernization & Project Rescue",
+    "CS-04": "Managed AI & Engineering Delivery",
+    "CS-05": "AI Assurance & Decision Intelligence",
+    "CS-06": "OEM, White-label & Technology Licensing",
+    "CS-07": "Consortium & Strategic Co-delivery",
+    "CS-08": "Business Acquisition & Revenue Sharing",
+    "CS-09": "Enterprise Data & Integration Infrastructure",
+    "CS-10": "Financial Infrastructure & FinTech Engineering",
+}
+CONTRACT_FIELDS = {"capture_id", "stream", "customer", "award_id", "award_date",
+                   "parent_award_usd", "amount_kind", "obligated_usd",
+                   "target_min_usd", "target_max_usd", "counterevidence", "next_action"}
+
+def validate_contract_capture(value):
+    """Research metadata only; never promotes a lead or creates booked revenue."""
+    if not isinstance(value, dict) or set(value) != CONTRACT_FIELDS:
+        raise CorporateCRMError("INVALID_CONTRACT_CAPTURE_FIELDS")
+    out = dict(value)
+    for key, limit in {"capture_id":100, "customer":200, "award_id":200,
+                       "counterevidence":1600, "next_action":1200}.items():
+        v = out[key]
+        if not isinstance(v, str) or not v.strip() or len(v) > limit:
+            raise CorporateCRMError("INVALID_CAPTURE_" + key.upper())
+        out[key] = v.strip()
+    if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,100}", out["capture_id"]):
+        raise CorporateCRMError("INVALID_CAPTURE_ID")
+    if not isinstance(out["stream"], str) or out["stream"] not in CONTRACT_STREAMS:
+        raise CorporateCRMError("INVALID_CAPTURE_STREAM")
+    if out["amount_kind"] not in ("ANNOUNCED_VALUE", "CEILING", "POTENTIAL_VALUE", "REPORTED_AWARD", "UNKNOWN"):
+        raise CorporateCRMError("INVALID_PARENT_AMOUNT_KIND")
+    try:
+        if not isinstance(out["award_date"], str):
+            raise ValueError()
+        date.fromisoformat(out["award_date"])
+    except (ValueError, TypeError) as exc:
+        raise CorporateCRMError("INVALID_AWARD_DATE") from exc
+    for key in ("parent_award_usd", "obligated_usd", "target_min_usd", "target_max_usd"):
+        v = out[key]
+        if v is not None and (type(v) is not int or not 0 <= v <= 10**13):
+            raise CorporateCRMError("INVALID_CAPTURE_AMOUNT")
+    lo, hi = out["target_min_usd"], out["target_max_usd"]
+    if (lo is None) != (hi is None) or (lo is not None and (lo < 1 or hi < lo)):
+        raise CorporateCRMError("INVALID_CAPTURE_RANGE")
+    return out
+
 def validate_proposal(item):
-    if not isinstance(item, dict) or set(item) != FIELDS:
+    if not isinstance(item, dict) or not FIELDS <= set(item) or set(item) - FIELDS - {"contract_capture"}:
         raise CorporateCRMError("INVALID_ENGINEERING_PROPOSAL_FIELDS")
     out = dict(item)
+    if "contract_capture" in out:
+        out["contract_capture"] = validate_contract_capture(out["contract_capture"])
     for key,maximum in {
         "organization":180,"website":1000,"evidence_url":1000,
         "evidence_observation":1600,"related_source_url":1000,
@@ -58,6 +108,9 @@ def validate_proposal(item):
     minimum=OFFER_STARTING_USD.get(out["offer_id"])
     if type(price) is not int or minimum is None or not minimum<=price<=1000000:
         raise CorporateCRMError("INVALID_ENGINEERING_INDICATIVE_QUOTE")
+    capture=out.get("contract_capture")
+    if capture and capture["target_min_usd"] is not None and not capture["target_min_usd"]<=price<=capture["target_max_usd"]:
+        raise CorporateCRMError("QUOTE_OUTSIDE_CAPTURE_RANGE")
     link=ENGINEERING_URL+"#"+out["offer_id"]
     if link not in out["email_body"] or len(out["email_body"].split())>115:
         raise CorporateCRMError("ENGINEERING_DRAFT_REQUIRES_OFFER_LINK_AND_CONCISE_COPY")
@@ -107,7 +160,7 @@ async def import_engineering_proposals(settings, items):
         async with db.transaction():
             await db.execute("SELECT pg_advisory_xact_lock(hashtext('corporate-engineering-research-import'))")
             existing=[dict(x) for x in await db.fetch(
-                "SELECT source_key,organization,original_url,website,lane,review_status FROM noetfield.corp_research_sources")]
+                "SELECT source_key,organization,original_url,website,lane,review_status,engineering_proposal_json FROM noetfield.corp_research_sources")]
             for item in clean:
                 matches=matching_sources(existing,item)
                 if len(matches)>1 or (matches and matches[0]["lane"]!="CORPORATE"):
@@ -116,12 +169,22 @@ async def import_engineering_proposals(settings, items):
                 if matches and matches[0]["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"}:
                     outcomes.append({"organization":item["organization"],"state":"PRESERVE_SUPPRESSION"})
                     continue
+                # Never silently replace distinct contract proposals.
+                if matches and matches[0].get("engineering_proposal_json"):
+                    prior = proposal_from_row(matches[0])
+                    old_capture = (prior or {}).get("contract_capture")
+                    new_capture = item.get("contract_capture")
+                    if (old_capture or new_capture) and prior != item:
+                        if not (old_capture and new_capture and old_capture["capture_id"] == new_capture["capture_id"]):
+                            outcomes.append({"organization":item["organization"],"state":"RECONCILE_EXISTING_PROPOSAL","source_key":matches[0]["source_key"]})
+                            continue
                 raw=json.dumps(item,ensure_ascii=False,sort_keys=True)
                 if matches:
                     key=matches[0]["source_key"]
                     await db.execute("""UPDATE noetfield.corp_research_sources
                         SET engineering_proposal_json=$2::jsonb
                         WHERE source_key=$1 AND review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')""",key,raw)
+                    matches[0]["engineering_proposal_json"]=raw
                     state="ATTACHED_TO_EXISTING_SOURCE"
                 else:
                     key="engineering:"+hashlib.sha256((_host(item["website"]) or _identity_name(item["organization"])).encode()).hexdigest()[:32]
@@ -137,7 +200,7 @@ async def import_engineering_proposals(settings, items):
                         continue
                     existing.append({"source_key":key,"organization":item["organization"],
                         "original_url":item["evidence_url"],"website":item["website"],
-                        "lane":"CORPORATE","review_status":"DISCOVERED_ACCOUNT"})
+                        "lane":"CORPORATE","review_status":"DISCOVERED_ACCOUNT","engineering_proposal_json":raw})
                     state="CREATED_RESEARCH_SOURCE"
                 outcomes.append({"organization":item["organization"],"state":state,"source_key":key})
         return {"schema":"noetfield.engineering-research-import.v1","items":outcomes,
