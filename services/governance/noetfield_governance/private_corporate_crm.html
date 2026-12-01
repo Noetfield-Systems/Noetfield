@@ -893,8 +893,8 @@ async function loadFieldworkResearch(){
    api("/api/corporate-crm/research/status")
   ]);
   const rows=report.items||[];
-  captureRows=rows.filter(x=>x.engineering_proposal_json?.contract_capture);
-  $("#capture-status").textContent=captureRows.length+" capture records in the current research page (up to 100 sources; not global totals).";
+  captureRows=Array.isArray(report.contract_captures)?report.contract_captures:rows.filter(x=>x.engineering_proposal_json?.contract_capture);
+  $("#capture-status").textContent=captureRows.length+" capture records displayed"+(Number.isInteger(report.contract_capture_total)?" / "+report.contract_capture_total+" unsuppressed research records":" (current page only)")+". Not confirmed deals.";
   renderCapture();
   $("#fieldwork-status").textContent=report.total_staged+
    " public organization sources · "+(researchStatus.last?.state||"NOT_RUN");

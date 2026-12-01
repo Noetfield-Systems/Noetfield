@@ -169,6 +169,38 @@ async def import_engineering_proposals(settings, items):
                 if matches and matches[0]["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"}:
                     outcomes.append({"organization":item["organization"],"state":"PRESERVE_SUPPRESSION"})
                     continue
+                capture=item.get("contract_capture")
+                if capture:
+                    # One organization source, independent research per award. No
+                    # change to legacy proposal, contact, promotion, or cash state.
+                    raw=json.dumps(item,ensure_ascii=False,sort_keys=True)
+                    if matches:
+                        key=matches[0]["source_key"]
+                        status=await db.fetchval("SELECT review_status FROM noetfield.corp_research_sources WHERE source_key=$1 FOR UPDATE",key)
+                        if status in {"DO_NOT_CONTACT","DISQUALIFIED"}:
+                            outcomes.append({"organization":item["organization"],"state":"PRESERVE_SUPPRESSION","capture_id":capture["capture_id"]})
+                            continue
+                    else:
+                        key="engineering:"+hashlib.sha256((_host(item["website"]) or _identity_name(item["organization"])).encode()).hexdigest()[:32]
+                        inserted=await db.fetchrow("""INSERT INTO noetfield.corp_research_sources
+                           (source_key,organization,lane,original_url,website,evidence_url,review_status,score,provider,reviewed_at)
+                           VALUES($1,$2,'CORPORATE',$3,$4,$3,'DISCOVERED_ACCOUNT',0,'FOUNDER_ENGINEERING_RESEARCH',$5)
+                           ON CONFLICT DO NOTHING RETURNING source_key""",
+                           key,item["organization"],item["evidence_url"],item["website"],item["observed_on"])
+                        if not inserted:
+                            outcomes.append({"organization":item["organization"],"state":"RECONCILE_EXISTING_SOURCE","capture_id":capture["capture_id"]})
+                            continue
+                        existing.append({"source_key":key,"organization":item["organization"],"original_url":item["evidence_url"],"website":item["website"],"lane":"CORPORATE","review_status":"DISCOVERED_ACCOUNT","engineering_proposal_json":None})
+                    row=await db.fetchrow("""INSERT INTO noetfield.corp_contract_captures
+                        (capture_id,source_key,award_id,proposal_json)
+                        VALUES($1,$2,$3,$4::jsonb)
+                        ON CONFLICT(capture_id) DO UPDATE SET proposal_json=EXCLUDED.proposal_json,
+                        updated_at=now() WHERE corp_contract_captures.source_key=EXCLUDED.source_key
+                        AND corp_contract_captures.award_id=EXCLUDED.award_id
+                        RETURNING capture_id""",capture["capture_id"],key,capture["award_id"],raw) if not await db.fetchval(
+                        "SELECT EXISTS(SELECT 1 FROM noetfield.corp_contract_captures WHERE source_key=$1 AND award_id=$2 AND capture_id<>$3)",key,capture["award_id"],capture["capture_id"]) else None
+                    outcomes.append({"organization":item["organization"],"state":"RECORDED_CONTRACT_CAPTURE" if row else "RECONCILE_CONTRACT_IDENTITY","source_key":key,"capture_id":capture["capture_id"]})
+                    continue
                 # Never silently replace distinct contract proposals.
                 if matches and matches[0].get("engineering_proposal_json"):
                     prior = proposal_from_row(matches[0])
@@ -204,7 +236,61 @@ async def import_engineering_proposals(settings, items):
                     state="CREATED_RESEARCH_SOURCE"
                 outcomes.append({"organization":item["organization"],"state":state,"source_key":key})
         return {"schema":"noetfield.engineering-research-import.v1","items":outcomes,
-                "recorded":sum(x["state"] in {"ATTACHED_TO_EXISTING_SOURCE","CREATED_RESEARCH_SOURCE"} for x in outcomes),
+                "recorded":sum(x["state"] in {"ATTACHED_TO_EXISTING_SOURCE","CREATED_RESEARCH_SOURCE","RECORDED_CONTRACT_CAPTURE"} for x in outcomes),
                 "verified_buyers":0,"emails_sent":0,"deals_created":0}
+    finally:
+        await db.close()
+
+async def import_configured_capture_batch(settings, raw):
+    """Opt-in deployment operator batch, digest-ledger idempotency.
+    Caller supplies private environment data. Never print payload or credentials.
+    No sends or deal promotion. Retrying a failed batch is safe.
+    """
+    if not raw:
+        return None
+    if len(raw.encode("utf-8"))>1000000:
+        raise CorporateCRMError("CAPTURE_BATCH_TOO_LARGE")
+    batch=json.loads(raw)
+    if not isinstance(batch,dict) or set(batch)!={"items"} or not isinstance(batch["items"],list):
+        raise CorporateCRMError("INVALID_CAPTURE_BATCH")
+    items=[validate_proposal(x) for x in batch["items"]]
+    if not 1<=len(items)<=100 or any("contract_capture" not in x for x in items):
+        raise CorporateCRMError("INVALID_CAPTURE_BATCH")
+    ids=[x["contract_capture"]["capture_id"] for x in items]
+    if len(ids)!=len(set(ids)):
+        raise CorporateCRMError("DUPLICATE_CAPTURE_ID")
+    digest=hashlib.sha256(json.dumps(items,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+    from noetfield_governance.corporate_discovery import _schema
+    db=await asyncpg.connect(_database_url(settings),timeout=15)
+    try:
+        await _schema(db)
+        await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_capture_import_receipts (
+          digest text PRIMARY KEY, receipt jsonb NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now())""")
+        await db.execute("SELECT pg_advisory_lock(hashtext($1))","capture-import:"+digest)
+        try:
+            cached=await db.fetchval("SELECT receipt FROM noetfield.corp_capture_import_receipts WHERE digest=$1",digest)
+            if cached is None:
+                result=await import_engineering_proposals(settings,items)
+            else:
+                result=json.loads(cached) if isinstance(cached,str) else cached
+            rows=await db.fetch("""SELECT c.capture_id,c.proposal_json FROM noetfield.corp_contract_captures c
+                  JOIN noetfield.corp_research_sources s USING(source_key)
+                  WHERE c.capture_id=ANY($1::text[]) AND s.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')""",ids)
+            expected={x["contract_capture"]["capture_id"]:x for x in items}
+            verified=[]
+            for row in rows:
+                value=row["proposal_json"]
+                value=json.loads(value) if isinstance(value,str) else value
+                if value==expected[row["capture_id"]]:
+                    verified.append(row["capture_id"])
+            receipt={"digest":digest,"expected":len(ids),"verified":len(verified),"verified_ids":sorted(verified),
+                     "unverified_ids":sorted(set(ids)-set(verified)),"recorded":result["recorded"],
+                     "states":[{"capture_id":x.get("capture_id"),"state":x["state"]} for x in result["items"]] if "items" in result else result["states"],
+                     "emails_sent":0,"deals_created":0}
+            if len(verified)==len(ids):
+                await db.execute("INSERT INTO noetfield.corp_capture_import_receipts(digest,receipt) VALUES($1,$2::jsonb) ON CONFLICT DO NOTHING",digest,json.dumps(receipt))
+            return receipt
+        finally:
+            await db.execute("SELECT pg_advisory_unlock(hashtext($1))","capture-import:"+digest)
     finally:
         await db.close()
