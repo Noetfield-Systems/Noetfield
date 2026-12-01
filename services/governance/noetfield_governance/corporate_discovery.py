@@ -181,7 +181,7 @@ async def research_board(settings: object, *, limit: int=100) -> dict[str,Any]:
         return {"schema":"noetfield.corporate-research.v1",
           "items":[{**dict(row),"promoted_deal_id":str(row["promoted_deal_id"]) if row["promoted_deal_id"] else None,
                     "imported_at":row["imported_at"].isoformat(),
-                    "engineering_proposal_json":json.loads(row["engineering_proposal_json"]) if isinstance(row["engineering_proposal_json"],str) else row["engineering_proposal_json"]} for row in rows],
+                    "engineering_proposal_json":json.loads(row.get("engineering_proposal_json")) if isinstance(row.get("engineering_proposal_json"),str) else row.get("engineering_proposal_json")} for row in rows],
           "total_staged":await db.fetchval("SELECT count(*)::int FROM noetfield.corp_research_sources"),
           "private_fieldwork_people_imported":0,
           "buyer_relationships_verified_by_research":0}
