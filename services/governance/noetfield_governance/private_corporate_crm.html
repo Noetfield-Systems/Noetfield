@@ -1148,7 +1148,7 @@ function drawDetail(payload){
      }catch(error){clientAccess.querySelector("#client-access-status").textContent=String(error.message||error)}
    });
  }
- if(d.source_channel==="FIELDWORK_OPERATOR_QUALIFIED"){
+ if(["CORPORATE_RESEARCH_QUALIFIED","FIELDWORK_OPERATOR_QUALIFIED"].includes(d.source_channel)){
    const approved=document.createElement("section");approved.className="commercial-box";
    const messageDraft=revenueOps?.actions?.find(x=>x.deal_id===d.id)?.draft || {
      subject:"Operations workflow discussion",
