@@ -286,6 +286,8 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
     db=await asyncpg.connect(_database_url(settings))
     try:
         await _schema(db)
+        from noetfield_governance.corporate_discovery import _schema as prepare_research
+        await prepare_research(db)
         # Original qualification is a human-reviewed persistent fact,
         # not a model claim. Explicit reviewed basis and suppression checks.
         daily=await db.fetchval("""SELECT count(*)::int
@@ -299,7 +301,7 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
                 "provider_accepted":0,"daily_cap":daily_cap,
                 "unverified_delivery_claims":0,"verified_replies_inferred":0}
         rows=await db.fetch("""SELECT d.id AS deal_id,a.name AS account_name,
-                 d.offer,d.stage,d.owner,d.next_action
+                 d.offer,d.stage,d.owner,d.next_action,r.engineering_proposal_json
            FROM noetfield.corp_research_sources r
            JOIN noetfield.corp_crm_deals d ON d.id=r.promoted_deal_id
            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
@@ -330,7 +332,12 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
     failures=[]
     for record in rows:
         deal_id=str(record["deal_id"])
-        draft=outreach_draft(dict(record))
+        from noetfield_governance.corporate_engineering_proposals import proposal_from_row,proposal_draft
+        engineering=proposal_from_row(dict(record))
+        if record.get('engineering_proposal_json') and not engineering:
+            failures.append({'deal_id':deal_id,'state':'INVALID_SAVED_ENGINEERING_PROPOSAL'})
+            continue
+        draft=proposal_draft(engineering) if engineering else outreach_draft(dict(record))
         try:
             result=await send_sourced_outreach(settings,
                 deal_id=deal_id,subject=draft["subject"],body=draft["body"],
