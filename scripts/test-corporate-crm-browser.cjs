@@ -168,8 +168,15 @@ async function run(){
    const errors=[];page.on("pageerror",error=>errors.push(error.message));
    await page.route("https://fonts.googleapis.com/**",route=>route.abort());
    await page.route("https://fonts.gstatic.com/**",route=>route.abort());
+   // Optional intelligence outage must not hide native CRM research.
+   if(width===390) await page.route("**/api/corporate-crm/research/status",route=>route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({detail:"OPTIONAL_SOURCE_UNAVAILABLE"})}));
    await page.goto(base+"/api/corporate-crm/app",{waitUntil:"domcontentloaded"});
    await page.waitForFunction(()=>document.querySelector("#fieldwork-status")?.textContent?.includes("22 public organization sources"),{timeout:15000});
+   if(width===390){
+     await page.waitForFunction(()=>document.querySelector("#fieldwork-status")?.textContent?.includes("optional source status unavailable"));
+     assert.equal(await page.locator("#fieldwork-items [data-promote]").count(),22);
+     assert.ok((await page.locator("#capture-items").textContent()).includes("Synthetic Buyer"));
+   }
    await page.waitForFunction(()=>document.querySelector("#founder-scout-status")?.textContent?.includes("published contact routes found"));
    await page.waitForFunction(()=>document.querySelector("#founder-missions-status")?.textContent?.includes("source-linked missions"));
    assert.equal(await page.locator("#founder-missions-list .founder-mission").count(),1);
