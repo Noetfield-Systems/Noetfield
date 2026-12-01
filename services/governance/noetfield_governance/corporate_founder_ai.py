@@ -35,7 +35,7 @@ _MAX_DAILY_ATTEMPTS=20
 _MAX_BATCH=2
 # Shared with the Agent Fabric's verified source-task identity. Change the
 # revision when switching provider policy to avoid reusing exhausted tasks.
-_ROUTING_REVISION="paid-first-20261117-v2"
+_ROUTING_REVISION="buyer-first-20261201-v3"
 _ALLOWED_FIT={"STRONG_FIT","POSSIBLE_FIT","INSUFFICIENT_EVIDENCE","OUT_OF_SCOPE"}
 _ALLOWED_ROLES={"Founder / CEO","Head of Sales","Revenue Operations",
                 "Operations Lead","Partnerships Lead","Asset Originator"}
@@ -47,9 +47,7 @@ Your output is a commercial hypothesis ONLY, not a verified buyer, contact,
 purchase intent, validated market need or financial forecast.
 Choose a business role to research next; never invent a person's name,
 email address, actual pain point, budget, outreach consent or successful sale.
-Only discuss Noetfield's two offers:
-- ai_sales_os_pilot: scoped sales workflow and follow-up operations discovery.
-- rwa_technical_sprint: scoped RWA technical feasibility/controls review.
+Investigate plausible paid engineering and delivery needs independently of existing products: delivery gaps, external capacity, rescue, vendor replacement, integration, operating cost and expansion. A website description is not buying intent, urgent pain or budget.
 Prefer insufficient evidence whenever the public snippet lacks clear relevance.
 Return STRICT JSON, with exactly these keys:
 fit_label: STRONG_FIT | POSSIBLE_FIT | INSUFFICIENT_EVIDENCE | OUT_OF_SCOPE
@@ -193,7 +191,7 @@ def _read_fabric_result(payload:dict[str,Any],source:dict[str,str],
             or payload.get("authority")!="UNVERIFIED_ADVISORY_MODEL_OUTPUT"
             or payload.get("external_actions_executed") is not False
             or payload.get("provider") not in (
-                "cloudflare_glm","deepseek_direct",
+                "cloudflare_glm","cloudflare_workers_ai","deepseek_direct",
                 "huggingface_inference","zai_glm_direct")
             or payload.get("artifact_sha256")!=expected_hash):
         raise ValueError("MODEL_FABRIC_RECEIPT_INVALID")
