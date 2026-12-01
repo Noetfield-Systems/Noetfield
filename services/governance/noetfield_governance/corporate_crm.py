@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 import uuid
+from contextlib import asynccontextmanager
 from datetime import UTC, date, datetime
 from typing import Any
 from urllib.parse import urlsplit
@@ -162,16 +163,28 @@ async def schema(db: asyncpg.Connection) -> None:
         ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
 
 
+@asynccontextmanager
+async def _crm_write_connection(settings, existing=None):
+    """Reuse an already schema-initialized native connection inside a transaction."""
+    if existing is not None:
+        yield existing
+        return
+    db = await asyncpg.connect(_database_url(settings))
+    try:
+        await schema(db)
+        yield db
+    finally:
+        await db.close()
+
+
 async def account_create(settings: object, *, name: str, kind: str, sector: str,
                          owner: str, website: str = "", country: str = "",
-                         notes: str = "") -> dict[str, Any]:
+                         notes: str = "", _db=None) -> dict[str, Any]:
     clean_name = required(name, 200, "ACCOUNT_NAME")
     clean_owner = required(owner, 100, "OWNER")
     domain = source_url(website)
     record_id = uuid.uuid4()
-    db = await asyncpg.connect(_database_url(settings))
-    try:
-        await schema(db)
+    async with _crm_write_connection(settings, _db) as db:
         row = await db.fetchrow("""INSERT INTO noetfield.corp_crm_accounts
           (id,normalized_name,name,website,kind,sector,country,owner,notes)
           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)
@@ -182,21 +195,17 @@ async def account_create(settings: object, *, name: str, kind: str, sector: str,
           choices(kind,KIND,"ACCOUNT_KIND"),choices(sector,SECTOR,"SECTOR"),
           bounded(country,80), clean_owner, bounded(notes,2000))
         return as_row(row)
-    finally:
-        await db.close()
 
 
 async def person_create(settings: object, *, account_id: str, full_name: str,
                         email: str = "", role: str = "", source_ref: str = "",
-                        consent_marketing: bool = False) -> dict[str, Any]:
+                        consent_marketing: bool = False, _db=None) -> dict[str, Any]:
     account = uuid.UUID(uuid_text(account_id, "ACCOUNT_ID"))
     person = required(full_name,140,"PERSON_NAME")
     clean_email = bounded(email,254).lower()
     if clean_email and not EMAIL_RE.fullmatch(clean_email):
         raise CorporateCRMError("INVALID_CONTACT_EMAIL")
-    db = await asyncpg.connect(_database_url(settings))
-    try:
-        await schema(db)
+    async with _crm_write_connection(settings, _db) as db:
         if not await db.fetchval("SELECT 1 FROM noetfield.corp_crm_accounts WHERE id=$1",account):
             raise CorporateCRMError("ACCOUNT_NOT_FOUND")
         row = await db.fetchrow("""INSERT INTO noetfield.corp_crm_people
@@ -208,8 +217,6 @@ async def person_create(settings: object, *, account_id: str, full_name: str,
           RETURNING *""", uuid.uuid4(),account,person,clean_email,
           bounded(role,140),bool(consent_marketing),source_url(source_ref))
         return as_row(row)
-    finally:
-        await db.close()
 
 
 async def deal_create(settings: object, *, account_id: str, offer: str,
@@ -217,7 +224,7 @@ async def deal_create(settings: object, *, account_id: str, offer: str,
                       estimated_minor: int = 0, next_date: str = "",
                       person_id: str = "", source_intake_id: str = "",
                       source_channel: str = "manual",
-                      referrer_account_id: str = "", summary: str = "") -> dict[str, Any]:
+                      referrer_account_id: str = "", summary: str = "", _db=None) -> dict[str, Any]:
     account = uuid.UUID(uuid_text(account_id,"ACCOUNT_ID"))
     person = uuid.UUID(uuid_text(person_id,"PERSON_ID")) if person_id else None
     referral = uuid.UUID(uuid_text(referrer_account_id,"REFERRER_ACCOUNT_ID")) if referrer_account_id else None
@@ -228,9 +235,7 @@ async def deal_create(settings: object, *, account_id: str, offer: str,
         raise CorporateCRMError("INVALID_ESTIMATED_AMOUNT")
     if currency not in {"cad","usd"}:
         raise CorporateCRMError("INVALID_CURRENCY")
-    db = await asyncpg.connect(_database_url(settings))
-    try:
-        await schema(db)
+    async with _crm_write_connection(settings, _db) as db:
         existing_account = await db.fetchrow(
             "SELECT id,normalized_name FROM noetfield.corp_crm_accounts WHERE id=$1", account
         )
@@ -264,8 +269,6 @@ async def deal_create(settings: object, *, account_id: str, offer: str,
             required(owner,120,"OWNER"),required(next_action,400,"NEXT_ACTION"),
             date_only(next_date),bounded(source_channel,80),bounded(summary,2200))
         return as_row(row)
-    finally:
-        await db.close()
 
 
 def validate_intake(row: Any) -> None:
