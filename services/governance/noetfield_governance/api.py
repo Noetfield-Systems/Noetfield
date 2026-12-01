@@ -2770,6 +2770,25 @@ async def corporate_engineering_proposals(body:EngineeringProposalBatchRequest,r
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
 
+class ProblemObservationBatchRequest(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    items: list[dict] = Field(min_length=1,max_length=20)
+
+
+@app.post("/api/corporate-crm/research/problem-observations",tags=["operations"],include_in_schema=False)
+async def corporate_problem_observation_ingest(body:ProblemObservationBatchRequest,request:Request)->dict[str,object]:
+    from noetfield_governance import corporate_problem_observations as problems
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        run=await problems.authenticate(request.headers.get("authorization",""))
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=401,detail=str(exc)) from exc
+    try:
+        return await problems.ingest(settings,body.items,run)
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
 @app.post("/api/corporate-crm/research/promote",tags=["operations"],include_in_schema=False)
 async def corporate_research_promote(
     body: CorporateResearchPromoteRequest,request: Request,
