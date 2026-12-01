@@ -40,7 +40,7 @@ def validate_proposal(item):
         "subject":160,"email_body":5000,
     }.items():
         val=out[key]
-        if not isinstance(val,str) or len(val)>maximum or (key!="related_source_url" and not val.strip()):
+        if not isinstance(val,str) or len(val)>maximum or (key not in {"related_source_url","website"} and not val.strip()):
             raise CorporateCRMError("INVALID_ENGINEERING_PROPOSAL_"+key.upper())
         out[key]=val.strip()
     for field in ("website","evidence_url","related_source_url"):
@@ -124,7 +124,7 @@ async def import_engineering_proposals(settings, items):
                         WHERE source_key=$1 AND review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')""",key,raw)
                     state="ATTACHED_TO_EXISTING_SOURCE"
                 else:
-                    key="engineering:"+hashlib.sha256(_host(item["website"]).encode()).hexdigest()[:32]
+                    key="engineering:"+hashlib.sha256((_host(item["website"]) or _identity_name(item["organization"])).encode()).hexdigest()[:32]
                     inserted=await db.fetchrow("""INSERT INTO noetfield.corp_research_sources
                         (source_key,organization,lane,original_url,website,evidence_url,
                         review_status,score,provider,reviewed_at,engineering_proposal_json)
