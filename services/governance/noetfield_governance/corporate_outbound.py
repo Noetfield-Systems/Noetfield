@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import imaplib
 import os
 import re
@@ -299,15 +300,15 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
                 "provider_accepted":0,"daily_cap":daily_cap,
                 "unverified_delivery_claims":0,"verified_replies_inferred":0}
         rows=await db.fetch("""SELECT d.id AS deal_id,a.name AS account_name,
-                 d.offer,d.stage,d.owner,d.next_action
+                 d.offer,d.stage,d.owner,d.next_action,r.engineering_proposal_json
            FROM noetfield.corp_research_sources r
            JOIN noetfield.corp_crm_deals d ON d.id=r.promoted_deal_id
            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
            JOIN noetfield.corp_crm_accounts a ON a.id=d.account_id
            WHERE d.stage IN ('NEW','QUALIFYING','DISCOVERY','SCOPE_SENT','NEGOTIATING')
              AND d.source_channel='FIELDWORK_OPERATOR_QUALIFIED'
-             AND d.offer IN ('rwa_technical_sprint','ai_sales_os_pilot',
-                             'strategic_partnership')
+             AND (d.offer IN ('rwa_technical_sprint','ai_sales_os_pilot','strategic_partnership')
+                  OR (d.offer='other' AND r.engineering_proposal_json IS NOT NULL))
              AND r.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')
              AND nullif(r.contact_evidence,'') IS NOT NULL
              AND nullif(p.email,'') IS NOT NULL
@@ -330,7 +331,10 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
     failures=[]
     for record in rows:
         deal_id=str(record["deal_id"])
-        draft=outreach_draft(dict(record))
+        raw=dict(record).get("engineering_proposal_json")
+        proposal=json.loads(raw) if isinstance(raw,str) else raw
+        draft=({"subject":proposal["subject"],"body":proposal["body"]}
+               if proposal else outreach_draft(dict(record)))
         try:
             result=await send_sourced_outreach(settings,
                 deal_id=deal_id,subject=draft["subject"],body=draft["body"],
