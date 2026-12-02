@@ -22,7 +22,7 @@ def test_prices_and_links_match_public_catalog():
     root=Path(__file__).resolve().parents[2]
     catalog=json.loads((root/"work-with-us/engineering/catalog.json").read_text())
     assert OFFER_STARTING_USD=={x["id"]:x["price"] for x in catalog["offers"]}
-    html=(root/"work-with-us/engineering/index.html").read_text()
+    html=(root/"engineering/index.html").read_text()
     assert all(('id="'+key+'"') in html for key in OFFER_STARTING_USD)
 
 def test_price_and_link_are_not_invented():
@@ -76,3 +76,13 @@ def test_contract_capture_rejects_invalid_range_and_stream():
         proposal["contract_capture"]={**capture(),key:bad}
         with pytest.raises(CorporateCRMError):
             validate_proposal(proposal)
+
+
+def test_legacy_unsent_offer_link_normalizes_without_mutating_input():
+    original=item()
+    original["email_body"]=original["email_body"].replace(ENGINEERING_URL,"https://www.noetfield.com/work-with-us/engineering/")
+    result=validate_proposal(original)
+    assert ENGINEERING_URL+"#agent-ready-api" in result["email_body"]
+    assert "/work-with-us/engineering/" in original["email_body"]
+    assert "/work-with-us/engineering/" not in result["email_body"]
+    assert proposal_draft(result)["offer_url"]==ENGINEERING_URL+"#agent-ready-api"
