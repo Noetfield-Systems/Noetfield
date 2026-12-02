@@ -132,7 +132,14 @@ async function proxyGovRequest(context, match) {{
 }}
 
 export async function onRequest(context) {{
-  const pathname = new URL(context.request.url).pathname;
+  const url = new URL(context.request.url);
+  const pathname = url.pathname;
+  // Exact legacy sales page paths; preserve offer query and browser fragment.
+  if (["/work-with-us/engineering","/work-with-us/engineering/","/work-with-us/engineering/index.html"].includes(pathname)
+      && ["GET","HEAD"].includes(context.request.method)) {{
+    url.pathname = "/engineering/";
+    return Response.redirect(url.toString(), 301);
+  }}
   const gov = matchGovProxy(pathname);
   if (gov) {{
     return proxyGovRequest(context, gov);
