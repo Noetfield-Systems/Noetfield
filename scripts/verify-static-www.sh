@@ -291,7 +291,7 @@ check_file "pilot landing page" copilot/pilot/index.html \
 check_file "corporate collaboration with real shared intake" work-with-us/index.html \
   'noetfield-www.css?v=42' 'Work With Noetfield' 'nfCorporateCollaborationForm' \
   'Founder or cofounder' 'Human specialist' 'AI agent with responsible operator' \
-  'Commercial client' 'Investor or ecosystem contributor' 'nfCorporateCollaborationStatus' \
+  'Investor or ecosystem contributor' 'nfCorporateCollaborationStatus' \
   'noetfield-intake-core.js' 'noetfield-collaboration-entry.js' '/company-os/' \
   'name="consent"' 'Send proposal'
 
@@ -318,6 +318,9 @@ check_file "msp end-client buyer block" msp/index.html \
 
 check_file "status intake health" status/index.html \
   'data-intake-health-host' 'noetfield-intake-status.js' 'Intake delivery' '/next/'
+
+check_file "independent commercial engineering intake" engineering/index.html \
+  'id="engineering-form"' 'NFIntakeCore.postIntake' 'name="engagement"' '#project-enquiry'
 
 check_file "header corporate three-world nav" assets/partials/header.html \
   'href="/"' '/work-with-us/' '/company-os/' '/onchain/' '/proof/' '/developers/' \
