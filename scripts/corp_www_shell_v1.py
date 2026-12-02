@@ -17,6 +17,7 @@ INTAKE_SCRIPTS = (
 NAV_ITEMS = (
     ("system", "/system/", "System"),
     ("applications", "/applications/", "Applications"),
+    ("clinic", "/clinic/", "Technology Clinic"),
     ("evidence", "/proof/", "Evidence"),
     ("program", "/public-interest/", "Program"),
     ("company", "/about/", "Company"),
