@@ -166,6 +166,11 @@ jobs:
       - name: Intake persistence and fallback truth contract
         run: node --test tests/unit/test_intake_persistence_contract.cjs
 
+      - name: Clinic V2 interaction and route contract
+        run: |
+          node --check clinic/diagnostic.js
+          python3 -m pytest -q tests/unit/test_clinic_v2.py
+
       - name: Exact public artifact verification
         run: make verify-static-www
 
