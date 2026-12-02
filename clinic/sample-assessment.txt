@@ -1,0 +1,21 @@
+# NOETFIELD CLINIC — Illustrative assessment deliverable
+
+**Classification:** synthetic example, not customer work. **Status:** draft; not professional certification or completed remediation.
+
+## Executive decision
+Prioritize a review of privileged access enforcement before wider technology changes. A real engagement requires authorized data and independent verification.
+
+## Example finding
+- Control: PR-01 — enforce MFA for privileged accounts.
+- Evidence: LAB-E01, synthetic fixture only.
+- Observed scope: synthetic tenant.
+- Likelihood 4/5; impact 5/5; priority critical (20/25).
+- Proposed action: review privileged MFA policy, implement authorized changes, and retest.
+- Proposed target: 30 days; owner to be confirmed.
+- Acceptance: dated evidence of enforcement and documented exceptions.
+
+## Evidence gaps
+Backup restoration, logging coverage, user lifecycle, technology inventory and other unobserved controls remain unknown. Unknown is not pass.
+
+## Handover
+Agreed scope, evidence register, findings, improvement plan, verification record and customer acceptance are separate deliverables. This example demonstrates report structure only.
