@@ -275,3 +275,19 @@ def test_corporate_bootstrap_disabled_in_tests_never_connects_to_database(monkey
         asyncio.run(_bootstrap_corporate_crm())
         assert not connection.await_count
         assert app.state.corporate_crm_ready is False
+
+
+def test_clinic_inbound_is_corporate_and_unpriced():
+    from noetfield_governance.corporate_crm import inbound_offer
+    from types import SimpleNamespace
+    import json
+    meta={"form_id":"nfClinicIntake","page":"/clinic/contact/","topic":"cybersecurity"}
+    def record(metadata, vector="contact", email="buyer@realcompany.org"):
+        return SimpleNamespace(metadata=metadata,vector=vector,request_id="RID-CUSTOMER-CLINIC",contact_email=email)
+    assert inbound_offer(record(meta)) == ("clinic_technology_assessment","cad",0)
+    assert inbound_offer(record(json.dumps(meta))) == ("clinic_technology_assessment","cad",0)
+    assert "clinic_technology_assessment" in OFFER
+    for blocked in (record({**meta,"initiative":"cairn"}),record({**meta,"page":"/contact/"}),
+                    record({**meta,"intake_kind":"test"}),record(meta,"onchain-project"),
+                    record(meta,email="e2e@noetfield.com"),record("invalid")):
+        assert inbound_offer(blocked) is None

@@ -151,3 +151,23 @@ def test_ui_has_real_source_controls_and_no_fake_execution_claims():
     assert "/api/corporate-crm/operations/plan" in html
     assert "Draft copied. It has not been sent" in html
     assert "Verified Checkout is not the same as bank settlement" in html
+
+
+def test_clinic_recovery_uses_native_intake_and_never_sends():
+    rows=[{"intake_id":"INT-CLINIC123456","request_id":"RID-CUSTOMER-CLINIC","contact_email":"buyer@realcorp.org",
+           "vector":"contact","metadata":{"form_id":"nfClinicIntake","page":"/clinic/contact/","topic":"cybersecurity"}}]
+    async def run():
+        db=AsyncMock()
+        db.fetch.return_value=rows
+        with patch("noetfield_governance.corporate_revenue_ops.asyncpg.connect",new_callable=AsyncMock,return_value=db), \
+             patch("noetfield_governance.corporate_revenue_ops.schema",new_callable=AsyncMock), \
+             patch("noetfield_governance.corporate_revenue_ops.import_intake",new_callable=AsyncMock,return_value={"deal":{"id":str(uuid4())}}) as imported:
+            preview=await recover_intakes(object())
+            assert preview["eligible"]==1 and not imported.called
+            assert "nfClinicIntake" in db.fetch.await_args.args[0]
+            result=await recover_intakes(object(),execute=True)
+            assert result["imported"]==1 and not result["outreach_sent"] and not result["payment_claimed"]
+            assert imported.await_args.kwargs["offer"]=="clinic_technology_assessment"
+            assert imported.await_args.kwargs["estimated_minor"]==0
+    with patch("noetfield_governance.corporate_revenue_ops._database_url",return_value="postgresql://unused"):
+        asyncio.run(run())
