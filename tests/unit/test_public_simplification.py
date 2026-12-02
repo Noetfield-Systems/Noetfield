@@ -47,6 +47,7 @@ PRIMARY_NAV = (
     "/work-with-us/",
     "/company-os/",
     "/onchain/",
+    "/clinic/",
     "/proof/",
     "/about/",
     "/developers/",
@@ -86,7 +87,8 @@ def test_header_primary_nav_items() -> None:
     primary = header.split('class="menuPrimary"', 1)[1].split("</div>", 1)[0]
     for href in PRIMARY_NAV:
         assert href in primary, href
-    assert primary.count("<a ") == 7
+    assert primary.count("<a ") == len(PRIMARY_NAV)
+    assert 'href="/engineering/"' in header
     assert "/directory/" not in header
     assert 'href="/gate/' not in header
     assert "Work with us" not in primary
