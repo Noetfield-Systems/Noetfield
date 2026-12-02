@@ -25,7 +25,7 @@ SECTOR = frozenset({"private_credit", "real_estate", "business_acquisition",
                     "financial_services", "professional_services", "technology",
                     "industry", "other"})
 OFFER = frozenset({"rwa_technical_sprint", "token_launch_engineering", "ai_sales_os_pilot", "asset_administration",
-                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "other"})
+                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "engineering_project", "other"})
 STAGE = frozenset({"NEW", "QUALIFYING", "DISCOVERY", "SCOPE_SENT", "NEGOTIATING",
                    "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"})
 ACTIVITY = frozenset({"NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
@@ -309,13 +309,20 @@ async def import_intake(settings: object, *, intake_id: str, offer: str, owner: 
             person=await person_create(settings,account_id=account["id"],
                     full_name=row["contact_name"],email=row["contact_email"],
                     consent_marketing=False)
+        meta=json_obj(row["metadata"])
+        engineering_summary=""
+        if offer=="engineering_project":
+            if meta.get("form_id")=="engineering-form":
+                engineering_summary="Engineering enquiry | Service: "+str(meta.get("engineering_offer") or "custom")[:60]+" | Engagement: "+str(meta.get("engagement_model") or "")[:60]+" | Budget (unverified): "+str(meta.get("budget") or "")[:120]+" | Timeline: "+str(meta.get("timeline") or "")[:120]
+            else:
+                engineering_summary="Engineering project enquiry"
         deal=await deal_create(settings,account_id=account["id"],
                 person_id=person["id"] if person else "",source_intake_id=source_id,
                 offer=offer,owner=owner,next_action=next_action,currency=currency,
                 estimated_minor=estimated_minor,next_date=next_date,
-                source_channel="noetfield_connect",summary=(
+                source_channel="noetfield_engineering" if offer=="engineering_project" else "noetfield_connect",summary=(
                     "Noetfield Clinic: " + str(json_obj(row["metadata"]).get("topic") or "technology inquiry")[:120]
-                    if offer=="clinic_technology_assessment" else "Imported canonical Noetfield customer enquiry"))
+                    if offer=="clinic_technology_assessment" else engineering_summary or "Imported canonical Noetfield customer enquiry"))
         return {"account":account,"person":person,"deal":deal,"imported_from":source_id,
                 "outreach_sent":False,"payment_verified":False}
     finally:
@@ -333,6 +340,16 @@ def inbound_offer(record: object) -> tuple[str, str, int] | None:
     if not isinstance(meta, dict) or is_test_intake(metadata=meta, request_id=rid, contact_email=email):
         return None
     vector = str(getattr(record, "vector", "") or "")
+    if (vector == "web-intake" and meta.get("form_id") == "engineering-form"
+            and meta.get("page") == "/engineering/"
+            and meta.get("category") == "commercial-client"
+            and meta.get("initiative") in (None, "", "noetfield")
+            and meta.get("consent") is True):
+        from noetfield_governance.corporate_engineering_proposals import OFFER_STARTING_USD
+        if (isinstance(meta.get("engineering_offer"),str) and isinstance(meta.get("engagement_model"),str)
+                and meta.get("engineering_offer") in {"custom", *OFFER_STARTING_USD}
+                and meta.get("engagement_model") in {"direct","subcontract","white-label","augmentation","managed","partner"}):
+            return ("engineering_project", "usd", 0)
     if (vector == "contact" and meta.get("form_id") == "nfClinicIntake"
             and meta.get("page") == "/clinic/contact/"
             and meta.get("initiative") in (None, "", "noetfield")):

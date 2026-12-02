@@ -33,4 +33,4 @@ Single investment thesis: shared intelligent engineering and execution infrastru
 Target US software companies, localization providers, AI teams, enterprise operations, investors and asset owners. Lead with specific problems and deliverables, technical demos and scoped proposals. Qualification -> SOW -> authorized invoice -> verified receipt -> delivery -> acceptance -> renewal. Route to existing corporate intake and operations@noetfield.com. Use consent, applicable marketing rules and actual evidence. Public claims distinguish demo, scoped enquiry, source, staging, live, customer, cash and margin. Internal numeric goals and resource allocations belong in private owner systems, not public marketing.
 
 ## Public discovery
-/solutions/; /solutions/catalog.json; /work-with-us/engineering/; /careers/; /investors/; /partners/; /corporate.json; /llms.txt. All use existing corporate channels. No replacement of App V4 or governance controls.
+/solutions/; /solutions/catalog.json; /engineering/; /careers/; /investors/; /partners/; /corporate.json; /llms.txt. All use existing corporate channels. No replacement of App V4 or governance controls.

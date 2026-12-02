@@ -22,7 +22,7 @@ def test_prices_and_links_match_public_catalog():
     root=Path(__file__).resolve().parents[2]
     catalog=json.loads((root/"work-with-us/engineering/catalog.json").read_text())
     assert OFFER_STARTING_USD=={x["id"]:x["price"] for x in catalog["offers"]}
-    html=(root/"work-with-us/engineering/index.html").read_text()
+    html=(root/"engineering/index.html").read_text()
     assert all(('id="'+key+'"') in html for key in OFFER_STARTING_USD)
 
 def test_price_and_link_are_not_invented():
@@ -76,3 +76,38 @@ def test_contract_capture_rejects_invalid_range_and_stream():
         proposal["contract_capture"]={**capture(),key:bad}
         with pytest.raises(CorporateCRMError):
             validate_proposal(proposal)
+
+
+def test_legacy_unsent_offer_link_normalizes_without_mutating_input():
+    original=item()
+    original["email_body"]=original["email_body"].replace(ENGINEERING_URL,"https://www.noetfield.com/work-with-us/engineering/")
+    result=validate_proposal(original)
+    assert ENGINEERING_URL+"#agent-ready-api" in result["email_body"]
+    assert "/work-with-us/engineering/" in original["email_body"]
+    assert "/work-with-us/engineering/" not in result["email_body"]
+    assert proposal_draft(result)["offer_url"]==ENGINEERING_URL+"#agent-ready-api"
+
+
+def test_engineering_canonical_sales_routes_and_legacy_redirect():
+    root=Path(__file__).resolve().parents[2]
+    page=(root/"engineering/index.html").read_text()
+    assert 'rel="canonical" href="'+ENGINEERING_URL+'"' in page
+    assert 'form_id:"engineering-form"' in page
+    assert 'category:"commercial-client"' in page
+    assert 'data.intake_persisted===true' in page
+    assert 'id="partner-delivery"' in page and 'id="custom-engineering"' in page
+    old=(root/"work-with-us/engineering/index.html").read_text()
+    assert 'location.search+location.hash' in old
+    assert 'rel="canonical" href="'+ENGINEERING_URL+'"' in old
+    redirects=json.loads((root/"governance/www-pages-routes.json").read_text())["redirects"]
+    for source in ("/work-with-us/engineering","/work-with-us/engineering/","/work-with-us/engineering/index.html"):
+        assert any(x["source"]==source and x["destination"]=="/engineering/" and x["statusCode"]==301 for x in redirects)
+    sitemap=(root/"sitemap.xml").read_text()
+    assert "<loc>"+ENGINEERING_URL+"</loc>" in sitemap
+    assert "<loc>https://www.noetfield.com/work-with-us/engineering/</loc>" not in sitemap
+    catalog=json.loads((root/"work-with-us/engineering/catalog.json").read_text())
+    for o in catalog["offers"]:
+        assert o["offerUrl"]==ENGINEERING_URL+"#"+o["id"]
+        assert o["intakeUrl"].startswith(ENGINEERING_URL+"?offer="+o["id"])
+        detail=(root/"solutions/offers"/o["id"]/"index.html").read_text()
+        assert 'href="/engineering/?offer='+o["id"] in detail

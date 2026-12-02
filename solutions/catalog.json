@@ -12,7 +12,7 @@
       "name": "Advanced Software & AI Engineering",
       "scope": "AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering.",
       "buyer": "Software companies, localization providers, enterprises",
-      "url": "/work-with-us/engineering/",
+      "url": "/engineering/",
       "status": "scoped_enquiry"
     },
     {
@@ -105,7 +105,9 @@
         "illustrativeOutput": "Illustrative deliverable structure: Implementation, source changes, automated tests, deployment instructions, partner-branded handoff if agreed, and a technical readout.",
         "expansion": "Managed delivery from US$7,500/month for up to 60 hours of agreed capacity, subject to availability; extra capacity separately quoted.",
         "payment": "USD 4,900 base sprint: USD 2,450 at signed SOW/kickoff and USD 2,450 on acceptance."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#white-label-sprint",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=white-label-sprint&engagement=white-label#project-enquiry"
     },
     {
       "id": "agent-ready-api",
@@ -139,7 +141,9 @@
         "illustrativeOutput": "Illustrative deliverable structure: MCP server source, typed tool schemas, agreed authentication integration, error handling, test fixtures, deployment and client setup instructions.",
         "expansion": "Production-oriented integration from US$4,500 with agreed auth, hosting and additional compatibility scope; managed support quoted separately.",
         "payment": "USD 2,490 base scope: USD 1,245 at signed SOW/kickoff and USD 1,245 on acceptance; invoice via existing corporate billing."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#agent-ready-api",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=agent-ready-api&engagement=direct#project-enquiry"
     },
     {
       "id": "agent-reliability",
@@ -172,7 +176,9 @@
         "illustrativeOutput": "Illustrative deliverable structure: Evaluation harness, categorized failure evidence, task-success/cost/latency baseline, prioritized fixes and technical readout.",
         "expansion": "Scoped remediation and recurring regression evaluation.",
         "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#agent-reliability",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=agent-reliability&engagement=direct#project-enquiry"
     },
     {
       "id": "locale-ready",
@@ -206,7 +212,9 @@
         "illustrativeOutput": "Example deliverable: screen-level defect register with reproduction steps, severity and remediation proposal.",
         "expansion": "Extended readiness: from US$1,200 for an additional locale or agreed expanded screen coverage.",
         "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#locale-ready",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=locale-ready&engagement=direct#project-enquiry"
     },
     {
       "id": "language-benchmark",
@@ -239,7 +247,9 @@
         "illustrativeOutput": "Example deliverable: reproducible evaluation cases, results and limitations.",
         "expansion": "Continuous evaluation or Global AI Pilot",
         "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#language-benchmark",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=language-benchmark&engagement=direct#project-enquiry"
     },
     {
       "id": "locops-connect",
@@ -273,7 +283,9 @@
         "illustrativeOutput": "Example deliverable: integration map, configured workflow and acceptance checks.",
         "expansion": "Expanded implementation: from US$3,500 for agreed added terminology checks, retries and CI coverage.",
         "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#locops-connect",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=locops-connect&engagement=direct#project-enquiry"
     },
     {
       "id": "global-ai-pilot",
@@ -306,7 +318,9 @@
         "illustrativeOutput": "Example deliverable: bounded pilot and evaluation findings.",
         "expansion": "Production integration",
         "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#global-ai-pilot",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=global-ai-pilot&engagement=direct#project-enquiry"
     },
     {
       "id": "applied-ai-build",
@@ -339,7 +353,9 @@
         "illustrativeOutput": "Example deliverable: working scoped component, tests and runbook.",
         "expansion": "Custom Enterprise AI System",
         "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#applied-ai-build",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=applied-ai-build&engagement=direct#project-enquiry"
     },
     {
       "id": "agent-workflow",
@@ -373,7 +389,9 @@
         "illustrativeOutput": "Example deliverable: execution trace, test cases and operating runbook.",
         "expansion": "Expanded pilot: from US$3,500 for agreed added test coverage, operational runbook and handoff.",
         "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#agent-workflow",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=agent-workflow&engagement=direct#project-enquiry"
     },
     {
       "id": "inference-tune",
@@ -407,7 +425,9 @@
         "illustrativeOutput": "Example deliverable: baseline and candidate comparison with repeatable test procedure.",
         "expansion": "Optimization implementation: from US$2,500 for an agreed configuration change and measured validation. Optional shared savings only by separate written agreement.",
         "payment": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW."
-      }
+      },
+      "offerUrl": "https://www.noetfield.com/engineering/#inference-tune",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=inference-tune&engagement=direct#project-enquiry"
     },
     {
       "id": "model-evaluation",

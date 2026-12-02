@@ -278,13 +278,6 @@
       "purpose": "Executive and specialist collaboration"
     },
     {
-      "path": "/work-with-us/engineering/",
-      "source": "work-with-us/engineering/index.html",
-      "expected_status": 200,
-      "owner": "website-platform",
-      "purpose": "Corporate B2B engineering services"
-    },
-    {
       "path": "/solutions/offers/white-label-sprint/",
       "source": "solutions/offers/white-label-sprint/index.html",
       "expected_status": 200,

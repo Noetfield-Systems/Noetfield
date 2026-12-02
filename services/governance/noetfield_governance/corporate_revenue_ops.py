@@ -42,6 +42,11 @@ def outreach_draft(deal: dict[str, Any]) -> dict[str, str]:
         opening = ("Noetfield helps teams assess lead qualification, follow-up "
                    "and sales operations workflows through a bounded AI Sales OS pilot.")
         question = "Would a brief workflow discovery call be relevant?"
+    elif offer == "engineering_project":
+        subject = "Your Noetfield Engineering project enquiry"
+        opening = ("Thank you for submitting your engineering requirements. We can agree "
+                   "a delivery plan, acceptance criteria and a fixed USD proposal based on your brief.")
+        question = "Could we confirm the priority deliverable and target release date?\nhttps://www.noetfield.com/engineering/"
     elif offer == "clinic_technology_assessment":
         subject = "Technology and cybersecurity consultation"
         opening = ("Thank you for your technology inquiry. Noetfield Clinic can discuss "
@@ -154,7 +159,7 @@ async def revenue_plan(settings: object) -> dict[str, Any]:
 async def recover_intakes(settings: object, *, execute: bool = False, limit: int = 80) -> dict[str, Any]:
     """Idempotent backfill; preview by default, never sends customer communications.
 
-    Only historical eligible Noetfield capital, corporate Connect or Clinic inbound is eligible.
+    Only historical eligible Noetfield capital, corporate Connect, Engineering or Clinic inbound is eligible.
     Every proposed record passes the same synthetic/venture/source checks used
     for online intake and remains tied to its canonical INT ID.
     """
@@ -170,7 +175,9 @@ async def recover_intakes(settings: object, *, execute: bool = False, limit: int
                OR (i.vector='external-opportunities' AND i.metadata->>'form_id'='nfConnectWizard'
                    AND i.metadata->>'initiative'='noetfield')
                OR (i.vector='contact' AND i.metadata->>'form_id'='nfClinicIntake'
-                   AND i.metadata->>'page'='/clinic/contact/'))
+                   AND i.metadata->>'page'='/clinic/contact/')
+               OR (i.vector='web-intake' AND i.metadata->>'form_id'='engineering-form'
+                   AND i.metadata->>'page'='/engineering/'))
                AND NOT EXISTS (
                  SELECT 1 FROM noetfield.corp_crm_deals d
                   WHERE d.source_intake_id=i.intake_id)

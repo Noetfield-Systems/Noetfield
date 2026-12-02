@@ -171,3 +171,26 @@ def test_clinic_recovery_uses_native_intake_and_never_sends():
             assert imported.await_args.kwargs["estimated_minor"]==0
     with patch("noetfield_governance.corporate_revenue_ops._database_url",return_value="postgresql://unused"):
         asyncio.run(run())
+
+
+def test_engineering_recovery_reuses_native_intake_without_sending_or_billing():
+    rows=[{"intake_id":"INT-ENGIN1234567","request_id":"RID-CUSTOMER-ENGINEERING","contact_email":"buyer@realcorp.org",
+           "vector":"web-intake","metadata":{"form_id":"engineering-form","page":"/engineering/",
+             "category":"commercial-client","engineering_offer":"agent-ready-api","engagement_model":"direct","consent":True}}]
+    async def run():
+        db=AsyncMock()
+        db.fetch.return_value=rows
+        with patch("noetfield_governance.corporate_revenue_ops.asyncpg.connect",new_callable=AsyncMock,return_value=db), patch(
+            "noetfield_governance.corporate_revenue_ops.schema",new_callable=AsyncMock), patch(
+            "noetfield_governance.corporate_revenue_ops.import_intake",new_callable=AsyncMock,
+            return_value={"deal":{"id":str(uuid4())}}) as imported:
+            preview=await recover_intakes(object())
+            assert preview["eligible"]==1 and not imported.called
+            assert "engineering-form" in db.fetch.await_args.args[0]
+            result=await recover_intakes(object(),execute=True)
+            assert result["imported"]==1 and not result["outreach_sent"] and not result["payment_claimed"]
+            assert imported.await_args.kwargs["offer"]=="engineering_project"
+            assert imported.await_args.kwargs["currency"]=="usd"
+            assert imported.await_args.kwargs["estimated_minor"]==0
+    with patch("noetfield_governance.corporate_revenue_ops._database_url",return_value="postgresql://unused"):
+        asyncio.run(run())

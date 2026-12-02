@@ -794,6 +794,21 @@
       "source": "/apple-touch-icon.png",
       "destination": "/noetfield-favicon-512.png",
       "statusCode": 301
+    },
+    {
+      "source": "/work-with-us/engineering",
+      "destination": "/engineering/",
+      "statusCode": 301
+    },
+    {
+      "source": "/work-with-us/engineering/",
+      "destination": "/engineering/",
+      "statusCode": 301
+    },
+    {
+      "source": "/work-with-us/engineering/index.html",
+      "destination": "/engineering/",
+      "statusCode": 301
     }
   ]
 }

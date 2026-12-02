@@ -372,7 +372,7 @@ a{color:#215f54}.inline-link{font-size:11px}
   <section id="data-view" class="workspace">
    <div class="panel">
     <div class="panel-head"><h2 id="list-title">Commercial opportunities</h2><span class="small" id="records-label">Source-backed and operator-owned</span></div>
-    <div class="filters"><input id="search" type="search" placeholder="Search companies or opportunities" aria-label="Search"><select id="stage-filter" aria-label="Deal stage"><option value="">All stages</option><option>NEW</option><option>QUALIFYING</option><option>DISCOVERY</option><option>SCOPE_SENT</option><option>NEGOTIATING</option><option>SIGNED</option><option>IN_DELIVERY</option><option>DELIVERED</option><option>RETAINED</option><option>LOST</option></select><select id="offer-filter" aria-label="Offer"><option value="">All offers</option><option value="rwa_technical_sprint">RWA Sprint</option><option value="token_launch_engineering">Token Launch Clinic</option><option value="ai_sales_os_pilot">AI Sales OS Pilot</option><option value="asset_administration">Asset Administration</option><option value="business_automation">Automation</option><option value="strategic_partnership">Partnership</option><option value="clinic_technology_assessment">Technology Clinic</option><option value="other">Other</option></select></div>
+    <div class="filters"><input id="search" type="search" placeholder="Search companies or opportunities" aria-label="Search"><select id="stage-filter" aria-label="Deal stage"><option value="">All stages</option><option>NEW</option><option>QUALIFYING</option><option>DISCOVERY</option><option>SCOPE_SENT</option><option>NEGOTIATING</option><option>SIGNED</option><option>IN_DELIVERY</option><option>DELIVERED</option><option>RETAINED</option><option>LOST</option></select><select id="offer-filter" aria-label="Offer"><option value="">All offers</option><option value="rwa_technical_sprint">RWA Sprint</option><option value="token_launch_engineering">Token Launch Clinic</option><option value="ai_sales_os_pilot">AI Sales OS Pilot</option><option value="asset_administration">Asset Administration</option><option value="business_automation">Automation</option><option value="engineering_project">Engineering project</option><option value="strategic_partnership">Partnership</option><option value="clinic_technology_assessment">Technology Clinic</option><option value="other">Other</option></select></div>
     <div id="list-body" class="table-scroll" aria-live="polite"></div>
    </div>
    <div class="panel" id="side-panel"><div class="panel-head"><h2>Relationship details</h2></div><div class="empty">Select an opportunity to open its commercial record and activity history.</div></div>
@@ -407,7 +407,7 @@ a{color:#215f54}.inline-link{font-size:11px}
     <h2>Open a commercial opportunity</h2><p>Value is an estimate until a source-linked Stripe payment exists. Each opportunity has an owner and a next action.</p>
     <form id="deal-form" class="fields">
      <label class="wide">Customer organization<select name="account_id" id="deal-account" required></select></label>
-     <label>Service / mandate<select name="offer"><option value="rwa_technical_sprint">RWA Sprint · US$950</option><option value="ai_sales_os_pilot">AI Sales OS · C$750</option><option value="asset_administration">Asset administration</option><option value="business_automation">Other business automation</option><option value="strategic_partnership">Strategic partnership</option><option value="other">Other</option></select></label>
+     <label>Service / mandate<select name="offer"><option value="rwa_technical_sprint">RWA Sprint · US$950</option><option value="ai_sales_os_pilot">AI Sales OS · C$750</option><option value="asset_administration">Asset administration</option><option value="business_automation">Other business automation</option><option value="engineering_project">Engineering project</option><option value="strategic_partnership">Strategic partnership</option><option value="other">Other</option></select></label>
      <label>Expected currency<select name="currency"><option value="usd">USD</option><option value="cad">CAD</option></select></label>
      <label>Estimated value (major units)<input name="estimated" type="number" min="0" step="0.01" value="950"></label>
      <label>Account owner<input name="owner" required></label>
@@ -422,7 +422,7 @@ a{color:#215f54}.inline-link{font-size:11px}
     <h2>Import a genuine Noetfield enquiry</h2><p>One source ID links the existing public intake, buyer identity and commercial opportunity. Web3 project submissions and synthetic test records are excluded.</p>
     <form id="import-form" class="fields">
      <label class="wide">Canonical intake ID<input name="intake_id" required placeholder="INT-XXXXXXXXXXXX"></label>
-     <label>Offer<select name="offer"><option value="rwa_technical_sprint">RWA Sprint</option><option value="ai_sales_os_pilot">AI Sales OS Pilot</option><option value="asset_administration">Asset administration</option><option value="business_automation">Business automation</option><option value="strategic_partnership">Partnership</option></select></label>
+     <label>Offer<select name="offer"><option value="rwa_technical_sprint">RWA Sprint</option><option value="ai_sales_os_pilot">AI Sales OS Pilot</option><option value="asset_administration">Asset administration</option><option value="business_automation">Business automation</option><option value="engineering_project">Engineering project</option><option value="strategic_partnership">Partnership</option></select></label>
      <label>Currency<select name="currency"><option value="usd">USD</option><option value="cad">CAD</option></select></label>
      <label>Owner<input name="owner" required></label>
      <label>Follow-up date<input name="next_date" type="date"></label>
@@ -516,7 +516,7 @@ $("#signout").addEventListener("click",async()=>{
  catch(err){message("Could not end the session: "+err.message)}
 });
 $("#refresh").addEventListener("click",()=>reload());
-const offerName={rwa_technical_sprint:"RWA Technical Sprint",ai_sales_os_pilot:"AI Sales OS Pilot",asset_administration:"Asset Administration",business_automation:"Business Automation",strategic_partnership:"Strategic Partnership",other:"Other"};
+const offerName={rwa_technical_sprint:"RWA Technical Sprint",ai_sales_os_pilot:"AI Sales OS Pilot",asset_administration:"Asset Administration",business_automation:"Business Automation",engineering_project:"Engineering Project",strategic_partnership:"Strategic Partnership",other:"Other"};
 function setView(view){
  state.view=view;
  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-current",b.dataset.view===view?"page":"false"));
