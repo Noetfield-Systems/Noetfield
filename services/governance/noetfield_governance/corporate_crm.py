@@ -346,7 +346,8 @@ def inbound_offer(record: object) -> tuple[str, str, int] | None:
             and meta.get("initiative") in (None, "", "noetfield")
             and meta.get("consent") is True):
         from noetfield_governance.corporate_engineering_proposals import OFFER_STARTING_USD
-        if (meta.get("engineering_offer") in {"custom", *OFFER_STARTING_USD}
+        if (isinstance(meta.get("engineering_offer"),str) and isinstance(meta.get("engagement_model"),str)
+                and meta.get("engineering_offer") in {"custom", *OFFER_STARTING_USD}
                 and meta.get("engagement_model") in {"direct","subcontract","white-label","augmentation","managed","partner"}):
             return ("engineering_project", "usd", 0)
     if (vector == "contact" and meta.get("form_id") == "nfClinicIntake"
