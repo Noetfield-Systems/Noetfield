@@ -280,9 +280,10 @@
     {
       "path": "/work-with-us/engineering/",
       "source": "work-with-us/engineering/index.html",
-      "expected_status": 200,
+      "expected_status": 301,
       "owner": "website-platform",
-      "purpose": "Corporate B2B engineering services"
+      "purpose": "Legacy Engineering URL; permanent redirect to /engineering/",
+      "destination": "/engineering/"
     },
     {
       "path": "/solutions/offers/white-label-sprint/",
