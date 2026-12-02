@@ -25,7 +25,7 @@ SECTOR = frozenset({"private_credit", "real_estate", "business_acquisition",
                     "financial_services", "professional_services", "technology",
                     "industry", "other"})
 OFFER = frozenset({"rwa_technical_sprint", "token_launch_engineering", "ai_sales_os_pilot", "asset_administration",
-                   "business_automation", "strategic_partnership", "other"})
+                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "other"})
 STAGE = frozenset({"NEW", "QUALIFYING", "DISCOVERY", "SCOPE_SENT", "NEGOTIATING",
                    "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"})
 ACTIVITY = frozenset({"NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
@@ -313,7 +313,9 @@ async def import_intake(settings: object, *, intake_id: str, offer: str, owner: 
                 person_id=person["id"] if person else "",source_intake_id=source_id,
                 offer=offer,owner=owner,next_action=next_action,currency=currency,
                 estimated_minor=estimated_minor,next_date=next_date,
-                source_channel="noetfield_connect",summary="Imported canonical Noetfield customer enquiry")
+                source_channel="noetfield_connect",summary=(
+                    "Noetfield Clinic: " + str(json_obj(row["metadata"]).get("topic") or "technology inquiry")[:120]
+                    if offer=="clinic_technology_assessment" else "Imported canonical Noetfield customer enquiry"))
         return {"account":account,"person":person,"deal":deal,"imported_from":source_id,
                 "outreach_sent":False,"payment_verified":False}
     finally:
@@ -322,12 +324,20 @@ async def import_intake(settings: object, *, intake_id: str, offer: str, owner: 
 
 def inbound_offer(record: object) -> tuple[str, str, int] | None:
     """Only genuine inbound to Noetfield itself; never Web3 or synthetic."""
-    meta = getattr(record, "metadata", None) or {}
+    try:
+        meta = json_obj(getattr(record, "metadata", None))
+    except (ValueError, TypeError):
+        return None
     rid = getattr(record, "request_id", None)
     email = getattr(record, "contact_email", "")
     if not isinstance(meta, dict) or is_test_intake(metadata=meta, request_id=rid, contact_email=email):
         return None
     vector = str(getattr(record, "vector", "") or "")
+    if (vector == "contact" and meta.get("form_id") == "nfClinicIntake"
+            and meta.get("page") == "/clinic/contact/"
+            and meta.get("initiative") in (None, "", "noetfield")):
+        # An inquiry is not a signed scope, fixed price, or payment.
+        return ("clinic_technology_assessment", "cad", 0)
     if (vector == "onchain-project" and meta.get("form_id") == "nfTokenLaunchIntake"
             and meta.get("page") == "/token-launch/" and meta.get("initiative", "noetfield") in ("", "noetfield")):
         return ("token_launch_engineering", "usd", 0)
