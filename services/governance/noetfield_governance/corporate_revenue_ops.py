@@ -170,7 +170,9 @@ async def recover_intakes(settings: object, *, execute: bool = False, limit: int
                OR (i.vector='external-opportunities' AND i.metadata->>'form_id'='nfConnectWizard'
                    AND i.metadata->>'initiative'='noetfield')
                OR (i.vector='contact' AND i.metadata->>'form_id'='nfClinicIntake'
-                   AND i.metadata->>'page'='/clinic/contact/'))
+                   AND i.metadata->>'page'='/clinic/contact/')
+               OR (i.vector='web-intake' AND i.metadata->>'form_id'='engineering-form'
+                   AND i.metadata->>'page'='/engineering/'))
                AND NOT EXISTS (
                  SELECT 1 FROM noetfield.corp_crm_deals d
                   WHERE d.source_intake_id=i.intake_id)
