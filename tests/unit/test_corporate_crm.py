@@ -291,3 +291,18 @@ def test_clinic_inbound_is_corporate_and_unpriced():
                     record({**meta,"intake_kind":"test"}),record(meta,"onchain-project"),
                     record(meta,email="e2e@noetfield.com"),record("invalid")):
         assert inbound_offer(blocked) is None
+
+
+def test_engineering_customer_enquiry_is_native_usd_not_hiring_or_booked_revenue():
+    from noetfield_governance.corporate_crm import inbound_offer
+    meta={"form_id":"engineering-form","page":"/engineering/","category":"commercial-client",
+          "engineering_offer":"agent-ready-api","engagement_model":"direct","consent":True}
+    def enquiry(**changes):
+        return SimpleNamespace(vector="web-intake",request_id="RID-CUSTOMER-ENGINEERING",
+            contact_email="buyer@company.org",metadata={**meta,**changes})
+    assert inbound_offer(enquiry())==("engineering_project","usd",0)
+    assert inbound_offer(enquiry(engineering_offer="custom",engagement_model="white-label"))==("engineering_project","usd",0)
+    for changes in ({"initiative":"trustfield"},{"consent":False},{"engineering_offer":"unknown"},
+                    {"engagement_model":"hire"},{"category":"career"},{"form_id":"career-form"},
+                    {"intake_kind":"test"}):
+        assert inbound_offer(enquiry(**changes)) is None
