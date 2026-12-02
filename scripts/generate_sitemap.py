@@ -57,6 +57,7 @@ PRIORITY = {
     "/developers/": 0.95,
     "/system/": 0.95,
     "/assurance/": 0.9,
+    "/clinic/": 0.9,
     "/tools/": 0.9,
     "/proof/": 0.9,
     "/deterministic-api/": 0.9,
