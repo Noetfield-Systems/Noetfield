@@ -214,12 +214,23 @@ def test_work_with_us_program_page() -> None:
     text = (ROOT / "work-with-us" / "index.html").read_text(encoding="utf-8")
     for marker in (
         "Work With Noetfield", "Founder or cofounder", "Human specialist",
-        "AI agent with responsible operator", "Commercial client",
+        "AI agent with responsible operator",
         "Investor or ecosystem contributor", "nfCorporateCollaborationForm",
         "nfCorporateCollaborationStatus", 'name="consent"',
         "/investors/", "noetfield-collaboration-entry.js", "noetfield-intake-core.js",
     ):
         assert marker in text
+
+
+def test_engineering_and_talent_streams_are_independent() -> None:
+    talent = (ROOT / "work-with-us" / "index.html").read_text(encoding="utf-8")
+    engineering = (ROOT / "engineering" / "index.html").read_text(encoding="utf-8")
+    assert 'data-collab-role="client"' not in talent
+    assert 'data-collab-role="technology"' not in talent
+    assert 'id="engineering-form"' in engineering
+    assert "NFIntakeCore.postIntake" in engineering
+    assert 'name="engagement"' in engineering
+    assert '/engineering/' in talent
 
 
 def test_async_intake_core_wired_on_apply_forms() -> None:
