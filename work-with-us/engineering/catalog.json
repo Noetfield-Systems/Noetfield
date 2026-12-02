@@ -1,5 +1,5 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "brand": "Noetfield Engineering",
   "provider": "Noetfield Systems Inc.",
   "category": "B2B AI and software engineering outsourcing",
@@ -12,9 +12,11 @@
   "priceType": "introductory indicative starting fees; negotiated SOW, not FX conversion",
   "availability": "subject to verified capacity and scope",
   "intake": {
-    "url": "https://www.noetfield.com/work-with-us/#collab-apply",
-    "route": "existing corporate collaboration intake",
-    "sku": "general"
+    "url": "https://www.noetfield.com/engineering/#project-enquiry",
+    "route": "existing public intake to Corporate CRM",
+    "sku": "general",
+    "vector": "web-intake",
+    "form_id": "engineering-form"
   },
   "commercialBoundary": "Custom SOW professional-services engagements; not new self-serve platform checkout SKUs.",
   "engagementModes": [
@@ -73,7 +75,9 @@
       "paymentTerms": "USD 4,900 base sprint: USD 2,450 at signed SOW/kickoff and USD 2,450 on acceptance.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
       "changeControl": "Additional effort or changes exceeding capacity require written quote and agreement.",
-      "presentation": "featured"
+      "presentation": "featured",
+      "offerUrl": "https://www.noetfield.com/engineering/#white-label-sprint",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=white-label-sprint&engagement=white-label#project-enquiry"
     },
     {
       "id": "agent-ready-api",
@@ -98,7 +102,9 @@
       "paymentTerms": "USD 2,490 base scope: USD 1,245 at signed SOW/kickoff and USD 1,245 on acceptance; invoice via existing corporate billing.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
       "changeControl": "One consolidated review round; added endpoints, custom auth, write tools or target clients require written scope and price agreement.",
-      "presentation": "featured"
+      "presentation": "featured",
+      "offerUrl": "https://www.noetfield.com/engineering/#agent-ready-api",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=agent-ready-api&engagement=direct#project-enquiry"
     },
     {
       "id": "agent-reliability",
@@ -122,7 +128,9 @@
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
       "changeControl": "Remediation, extra integrations and additional scenarios are separately scoped.",
-      "presentation": "featured"
+      "presentation": "featured",
+      "offerUrl": "https://www.noetfield.com/engineering/#agent-reliability",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=agent-reliability&engagement=direct#project-enquiry"
     },
     {
       "id": "locale-ready",
@@ -144,7 +152,9 @@
       "next": "LocOps Connect or scoped remediation.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "offerUrl": "https://www.noetfield.com/engineering/#locale-ready",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=locale-ready&engagement=direct#project-enquiry"
     },
     {
       "id": "language-benchmark",
@@ -165,7 +175,9 @@
       "next": "Global AI Pilot or remediation.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "offerUrl": "https://www.noetfield.com/engineering/#language-benchmark",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=language-benchmark&engagement=direct#project-enquiry"
     },
     {
       "id": "locops-connect",
@@ -187,7 +199,9 @@
       "next": "Managed localization engineering.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "offerUrl": "https://www.noetfield.com/engineering/#locops-connect",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=locops-connect&engagement=direct#project-enquiry"
     },
     {
       "id": "global-ai-pilot",
@@ -208,7 +222,9 @@
       "next": "Scoped implementation and monitoring.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "offerUrl": "https://www.noetfield.com/engineering/#global-ai-pilot",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=global-ai-pilot&engagement=direct#project-enquiry"
     },
     {
       "id": "applied-ai-build",
@@ -229,7 +245,9 @@
       "next": "White-label delivery or enterprise implementation.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "offerUrl": "https://www.noetfield.com/engineering/#applied-ai-build",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=applied-ai-build&engagement=direct#project-enquiry"
     },
     {
       "id": "agent-workflow",
@@ -251,7 +269,9 @@
       "next": "Multi-workflow implementation or managed operations.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "offerUrl": "https://www.noetfield.com/engineering/#agent-workflow",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=agent-workflow&engagement=direct#project-enquiry"
     },
     {
       "id": "inference-tune",
@@ -273,7 +293,9 @@
       "next": "Managed optimization or broader infrastructure integration.",
       "paymentTerms": "Proposed 50% at signed scope/kickoff and 50% at acceptance; alternate milestones by SOW.",
       "deliverySupport": "One handoff session; proposed 14-day correction window for in-scope defects, subject to SOW; enhancements separately quoted.",
-      "presentation": "specialist"
+      "presentation": "specialist",
+      "offerUrl": "https://www.noetfield.com/engineering/#inference-tune",
+      "intakeUrl": "https://www.noetfield.com/engineering/?offer=inference-tune&engagement=direct#project-enquiry"
     }
   ],
   "buyerJourney": {
