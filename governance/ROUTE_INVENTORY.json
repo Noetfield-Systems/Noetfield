@@ -444,6 +444,118 @@
       "expected_status": 200,
       "owner": "website-platform",
       "purpose": "Standalone B2B engineering services and customer project intake"
+    },
+    {
+      "path": "/clinic/applied-ai/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/applied-ai/index.html"
+    },
+    {
+      "path": "/clinic/contact/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/contact/index.html"
+    },
+    {
+      "path": "/clinic/continuity/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/continuity/index.html"
+    },
+    {
+      "path": "/clinic/continuous-improvement/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/continuous-improvement/index.html"
+    },
+    {
+      "path": "/clinic/cybersecurity/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/cybersecurity/index.html"
+    },
+    {
+      "path": "/clinic/evidence/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/evidence/index.html"
+    },
+    {
+      "path": "/clinic/identity-cloud/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/identity-cloud/index.html"
+    },
+    {
+      "path": "/clinic/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/index.html"
+    },
+    {
+      "path": "/clinic/industries/businesses/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/industries/businesses/index.html"
+    },
+    {
+      "path": "/clinic/industries/legal/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/industries/legal/index.html"
+    },
+    {
+      "path": "/clinic/industries/nonprofits/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/industries/nonprofits/index.html"
+    },
+    {
+      "path": "/clinic/industries/software/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/industries/software/index.html"
+    },
+    {
+      "path": "/clinic/insights/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/insights/index.html"
+    },
+    {
+      "path": "/clinic/integration/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/integration/index.html"
+    },
+    {
+      "path": "/clinic/methodology/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/methodology/index.html"
+    },
+    {
+      "path": "/clinic/technology-assessment/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Noetfield Clinic — specialist practice",
+      "source": "clinic/technology-assessment/index.html"
     }
   ],
   "known_missing_decisions": []
