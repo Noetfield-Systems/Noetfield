@@ -282,7 +282,7 @@
       "source": "work-with-us/engineering/index.html",
       "expected_status": 200,
       "owner": "website-platform",
-      "purpose": "Corporate B2B engineering services"
+      "purpose": "Legacy redirect to independent Engineering services"
     },
     {
       "path": "/solutions/offers/white-label-sprint/",
