@@ -340,3 +340,8 @@ body.nf-editorial.nf-e-clinic .cv-hero-process li span{font:600 12px/1 ui-monosp
 body.nf-editorial.nf-e-clinic .cv-hero-art img{display:block;width:100%;height:auto;object-fit:contain;filter:none}
 body.nf-editorial.nf-e-clinic .cv-hero-art .cv-art-note{position:static;margin:10px 0 0;color:#536174;font-size:11px}
 @media(max-width:850px){body.nf-editorial.nf-e-clinic .cv-hero{grid-template-columns:minmax(0,1fr)}body.nf-editorial.nf-e-clinic .cv-hero h1{font-size:clamp(38px,8.5vw,64px)}}
+
+/* Keep nested evidence tables inside their mobile grid tracks. */
+.nf-editorial .nf-e-split > *, .nf-editorial .nf-e-panel {min-width:0;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:850px){.nf-editorial.nf-e-cyber .nf-e-split,.nf-editorial.nf-e-developers .nf-e-split{grid-template-columns:minmax(0,1fr)}}
+.nf-editorial.nf-e-cyber #start .nf-e-link{color:#dce5ff!important;white-space:normal}

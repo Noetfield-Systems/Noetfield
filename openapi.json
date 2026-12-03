@@ -3,7 +3,7 @@
   "info": {
     "title": "Noetfield Public Discovery and Intake API",
     "version": "1.1.0",
-    "description": "Read-only public corporate resources plus the existing Noetfield intake contract. Posting a request does not create a contract, agent assignment, payment, investment or completed work."
+    "description": "Read-only public corporate resources plus the existing Noetfield intake contract. Posting a request does not create a contract, agent assignment, payment, investment or completed work. Includes the bounded, free Agent Integration Evidence Check on the native Platform API."
   },
   "paths": {
     "/noetfield-ai-factory-lanes.json": {
@@ -145,6 +145,213 @@
         "responses": {
           "200": {
             "description": "Canonical engineering catalog; not an executed contract or payment authorization"
+          }
+        }
+      }
+    },
+    "/api/agent-integration-evidence-check": {
+      "post": {
+        "operationId": "agentIntegrationEvidenceCheck",
+        "summary": "Measure caller-reported integration acceptance evidence",
+        "description": "Public deterministic assessment; no independent verification of supplied evidence, purchase, or customer record. Maximum request body 4096 bytes, maximum seven distinct observations.",
+        "servers": [
+          {
+            "url": "https://platform.noetfield.com"
+          }
+        ],
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "observed"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "observed": {
+                    "type": "array",
+                    "maxItems": 7,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "passed"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "tool_schema_discovery",
+                            "happy_path",
+                            "invalid_input_case",
+                            "unauthorized_request_case",
+                            "error_handling",
+                            "deployment_instructions",
+                            "client_setup_instructions"
+                          ]
+                        },
+                        "passed": {
+                          "type": "boolean"
+                        },
+                        "evidence_ref": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,119}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "observed": [
+                  {
+                    "id": "happy_path",
+                    "passed": true,
+                    "evidence_ref": "test:01"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Completed assessment of caller-reported evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "operation",
+                    "execution",
+                    "source_commit",
+                    "input_sha256",
+                    "independent_verification",
+                    "result",
+                    "offer_id",
+                    "offer_url",
+                    "pricing_source"
+                  ],
+                  "properties": {
+                    "operation": {
+                      "const": "reference_feature_coverage"
+                    },
+                    "execution": {
+                      "const": "COMPLETED"
+                    },
+                    "source_commit": {
+                      "type": "string"
+                    },
+                    "input_sha256": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "independent_verification": {
+                      "const": false
+                    },
+                    "result": {
+                      "type": "object",
+                      "required": [
+                        "features",
+                        "coverage",
+                        "missing",
+                        "scope"
+                      ],
+                      "properties": {
+                        "features": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "id",
+                              "evidenced",
+                              "evidence_ref"
+                            ],
+                            "properties": {
+                              "id": {
+                                "enum": [
+                                  "tool_schema_discovery",
+                                  "happy_path",
+                                  "invalid_input_case",
+                                  "unauthorized_request_case",
+                                  "error_handling",
+                                  "deployment_instructions",
+                                  "client_setup_instructions"
+                                ]
+                              },
+                              "evidenced": {
+                                "type": "boolean"
+                              },
+                              "evidence_ref": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "coverage": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "missing": {
+                          "type": "array",
+                          "items": {
+                            "enum": [
+                              "tool_schema_discovery",
+                              "happy_path",
+                              "invalid_input_case",
+                              "unauthorized_request_case",
+                              "error_handling",
+                              "deployment_instructions",
+                              "client_setup_instructions"
+                            ]
+                          }
+                        },
+                        "scope": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "offer_id": {
+                      "const": "agent-ready-api"
+                    },
+                    "offer_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "pricing_source": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request too large"
+          },
+          "415": {
+            "description": "JSON required"
+          },
+          "422": {
+            "description": "Invalid or duplicate observations"
           }
         }
       }

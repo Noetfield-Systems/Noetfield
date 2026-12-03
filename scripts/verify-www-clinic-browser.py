@@ -66,6 +66,34 @@ try:
                 assert "2 of 5" in page.locator("#cv-result").inner_text()
                 assert page.locator("#cv-result a").get_attribute("href")=="/clinic/contact/?topic="+focus
                 assert not payloads
+            page.goto(base+"/clinic/cybersecurity/",wait_until="networkidle")
+            assert page.locator("#engagements .nf-e-cell").count()==6
+            assert_no_overflow(page,"cybersecurity",width)
+            page.screenshot(path=str(OUT/f"cybersecurity-{width}.png"),full_page=True)
+            for topic in ("rapid-cyber-diagnostic","cyber-health-assessment","ai-agent-security","mcp-security-sprint","software-security-sprint","white-label-engineering"):
+                link=page.locator(f'#engagements a[href="/clinic/contact/?topic={topic}"]')
+                assert link.is_visible()
+                link.click()
+                page.wait_for_url("**/clinic/contact/?topic="+topic)
+                page.wait_for_function("(topic) => document.querySelector('[name=topic]')?.value === topic",arg=topic)
+                assert page.locator('[name="topic"]').input_value()==topic
+                assert_no_overflow(page,"cyber-"+topic,width)
+                page.go_back(wait_until="networkidle")
+            page.locator('#start a[href*="practice=security-engineering"]').click()
+            page.wait_for_function("() => document.querySelector('#engineering-form')?.dataset.practice === 'security-engineering'")
+            assert page.locator("#engineering-form [name=offer]").input_value()=="custom"
+            assert page.locator("#engineering-form").get_attribute("data-practice")=="security-engineering"
+            page.goto(base+"/developers/#agent-evidence-quickstart",wait_until="networkidle")
+            assert_no_overflow(page,"developer-quickstart",width)
+            assert page.locator("#agent-evidence-http tbody tr").count()==11
+            assert "reference_feature_coverage" in page.locator("#agent-evidence-quickstart").inner_text()
+            assert "agent_integration_evidence_check" in page.locator("#agent-evidence-mcp").inner_text()
+            page.screenshot(path=str(OUT/f"developer-quickstart-{width}.png"),full_page=True)
+            page.locator('#agent-evidence-quickstart a[href="/tools/#agent-integration-evidence-check"]').click()
+            page.locator("#nfAgentEvidence").wait_for(state="visible")
+            assert page.locator("#nfAgentEvidence").is_visible()
+            assert_no_overflow(page,"evidence-check",width)
+            assert not payloads
             page.goto(base+"/clinic/contact/?topic=mcp-security-sprint",wait_until="networkidle")
             assert page.locator('[name="topic"]').input_value()=="mcp-security-sprint"
             assert_no_overflow(page,"consultation",width)
@@ -83,7 +111,7 @@ try:
             assert data["metadata"]["page"]=="/clinic/contact/"
             assert data["metadata"]["topic"]=="mcp-security-sprint"
             assert not errors,errors
-            receipts.append({"width":width,"height":height,"diagnostics":3,"offer_prefill":True,"intercepted_intake":True,"production_write":False})
+            receipts.append({"width":width,"height":height,"diagnostics":3,"cyber_offer_paths":6,"direct_engineering":True,"developer_quickstart":True,"offer_prefill":True,"intercepted_intake":True,"production_write":False})
             context.close()
         browser.close()
 finally:
