@@ -420,6 +420,78 @@
       ],
       "crmOwner": "Noetfield corporate CRM",
       "evidenceStatus": "buyer hypotheses; no new demand or transaction asserted"
+    },
+    {
+      "id": "project-rescue",
+      "name": "Emergency Project Rescue",
+      "owner": "Noetfield Systems Inc.",
+      "commercialRoute": "https://www.noetfield.com/engineering/?practice=project-rescue&offer=custom&engagement=direct#project-enquiry",
+      "offerIds": [
+        "custom"
+      ],
+      "pricing": "Written scoped quote; no new price asserted",
+      "delivery": [
+        "Reproduced failure and prioritized recovery scope",
+        "Scoped fix and regression evidence",
+        "Rollback or recovery runbook and handoff"
+      ],
+      "acceptance": "Agreed scope and recorded reproducible acceptance evidence; no implied guaranteed recovery or savings.",
+      "crmOwner": "Noetfield corporate CRM",
+      "evidenceStatus": "Commercial pathway; no customer outcome asserted"
+    },
+    {
+      "id": "migration-modernization",
+      "name": "Migration and Modernization",
+      "owner": "Noetfield Systems Inc.",
+      "commercialRoute": "https://www.noetfield.com/engineering/?practice=migration-modernization&offer=custom&engagement=direct#project-enquiry",
+      "offerIds": [
+        "custom"
+      ],
+      "pricing": "Written scoped quote; no new price asserted",
+      "delivery": [
+        "Dependency and compatibility inventory",
+        "Scoped migration implementation",
+        "Before/after validation and rollback instructions"
+      ],
+      "acceptance": "Agreed scope and recorded reproducible acceptance evidence; no implied guaranteed recovery or savings.",
+      "crmOwner": "Noetfield corporate CRM",
+      "evidenceStatus": "Commercial pathway; no customer outcome asserted"
+    },
+    {
+      "id": "white-label-delivery",
+      "name": "White-label Engineering Delivery",
+      "owner": "Noetfield Systems Inc.",
+      "commercialRoute": "https://www.noetfield.com/engineering/?practice=white-label-delivery&offer=white-label-sprint&engagement=white-label#project-enquiry",
+      "offerIds": [
+        "white-label-sprint"
+      ],
+      "pricing": "Existing source-owned offer and accepted SOW",
+      "delivery": [
+        "Agreed work package within existing sprint capacity",
+        "Implementation and automated tests",
+        "Partner handoff and acceptance readout"
+      ],
+      "acceptance": "Agreed scope and recorded reproducible acceptance evidence; no implied guaranteed recovery or savings.",
+      "crmOwner": "Noetfield corporate CRM",
+      "evidenceStatus": "Commercial pathway; no customer outcome asserted"
+    },
+    {
+      "id": "infrastructure-cost",
+      "name": "Infrastructure and Inference Cost Reduction",
+      "owner": "Noetfield Systems Inc.",
+      "commercialRoute": "https://www.noetfield.com/engineering/?practice=infrastructure-cost&offer=inference-tune&engagement=direct#project-enquiry",
+      "offerIds": [
+        "inference-tune"
+      ],
+      "pricing": "Existing source-owned offer and accepted SOW",
+      "delivery": [
+        "Comparable cost and performance baseline",
+        "Tuned configuration or agreed scoped changes",
+        "Reproducible measurements and operational handoff"
+      ],
+      "acceptance": "Agreed scope and recorded reproducible acceptance evidence; no implied guaranteed recovery or savings.",
+      "crmOwner": "Noetfield corporate CRM",
+      "evidenceStatus": "Commercial pathway; no customer outcome asserted"
     }
   ]
 }
