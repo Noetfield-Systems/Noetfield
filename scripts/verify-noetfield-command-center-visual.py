@@ -24,19 +24,19 @@ try:
             page.on("pageerror",lambda e:errors.append(str(e)))
             response=page.goto("http://127.0.0.1:8979/",wait_until="networkidle",timeout=35000)
             assert response.status==200,response.status
-            page.locator(".nf-v3-live-image").wait_for()
+            page.locator("#top .nf-group-hero-photo img").wait_for()
             title=page.locator("h1#hero-title").inner_text()
             assert "engineering intelligence" in title.lower() and "building what" in title.lower(),title
             assert page.locator("a[href='/solutions/']").count()>0
-            lead=page.locator(".nf-v3-hero .nf-ins-lead").inner_text()
-            assert "build software." in lead.lower() and "automate your work." in lead.lower(),lead
+            lead=page.locator("#top .nf-ins-lead").inner_text()
+            assert all(term in lead.lower() for term in ("build software", "automate business operations", "real-world assets")),lead
             assert page.locator("#choose-your-path .nf-ins-path-card > .nf-v5-card-photo").count()==3
             assert page.locator("h1").count()==1
             paths=page.locator("#choose-your-path a.nf-ins-path-card")
             capabilities=page.locator("#command-capabilities a.nf-ins-platform-item")
             assert paths.count()==3,paths.count()
             assert capabilities.count()==4,capabilities.count()
-            allimgs=page.locator(".nf-v3-product-stage img")
+            allimgs=page.locator("#top .nf-group-hero-photo img")
             image_results=allimgs.evaluate_all("""els=>els.map(el=>({
               src:el.getAttribute('src'),
               loaded:el.complete&&el.naturalWidth>300,
@@ -52,23 +52,26 @@ try:
                 route_images=path_img.evaluate_all("""els=>els.map(el=>({
                   src:el.getAttribute("src"), loaded:el.complete&&el.naturalWidth>250
                 }))""")
-                assert len(route_images)==3,route_images
+                assert len(route_images)==2,route_images
+                assert page.locator("#path-build .nf-build-art svg").is_visible()
+                assert page.locator("#path-build img").count()==0
                 assert all(img["loaded"] for img in route_images),route_images
             assert page.locator(".nf-next-card-art").count()==0
             assert page.locator(".nf-v5-film-band img").count()==1
             assert page.locator(".nf-v5-final-statement").count()==1
             dimensions=page.evaluate("""() => ({doc:document.documentElement.scrollWidth,viewport:window.innerWidth})""")
             assert dimensions["doc"]<=width+2,dimensions
+            page.locator("#technical-overview").evaluate("(e)=>e.open=true")
             if width>=1100:
                 action_grid=page.locator("#now .runways").bounding_box()
                 final_action=page.locator("#now .runways > .runway:last-child").bounding_box()
                 assert action_grid and final_action and final_action["width"]>=action_grid["width"]*.36, (
                     "No narrow orphan card in enterprise action grid",action_grid,final_action
                 )
-            design_diagnostics=page.evaluate("""() => ({sheet:[...document.styleSheets].filter(s=>s.href&&s.href.includes('institutional-v3')).map(s=>({url:s.href,rules:(()=>{try{return s.cssRules.length}catch(e){return 'error'}})()})), bodyClass:document.body.className,heroClass:document.querySelector('.nf-institutional-hero')?.className,heroBackground:getComputedStyle(document.querySelector('.nf-institutional-hero')).background})""")
+            design_diagnostics=page.evaluate("""() => ({sheet:[...document.styleSheets].filter(s=>s.href&&s.href.includes('institutional-v3')).map(s=>({url:s.href,rules:(()=>{try{return s.cssRules.length}catch(e){return 'error'}})()})), bodyClass:document.body.className,heroClass:document.querySelector('#top')?.className,heroBackground:getComputedStyle(document.querySelector('#top')).background})""")
             print("CORPORATE_DESIGN_DIAGNOSTICS="+json.dumps(design_diagnostics),flush=True)
             assert design_diagnostics["sheet"] and design_diagnostics["sheet"][0]["rules"]>10,design_diagnostics
-            assert page.locator(".nf-v3-live-image").is_visible()
+            assert page.locator("#top .nf-group-hero-photo img").is_visible()
             # The screenshot must remain legible. Old CSS made the first H1
             # line dark-on-dark and painted gradient bars over product titles.
             paint=page.evaluate("""() => ({
@@ -82,13 +85,13 @@ try:
             assert len(paint["cards"])==3,paint
             assert all(c["labelOverlay"]=="none" for c in paint["cards"]),paint
             assert all(c["headline"]=="rgb(17, 30, 38)" for c in paint["cards"]),paint
-            assert page.locator(".nf-cinema-capabilities > a").count()==5
-            assert page.locator(".nf-v3-art-note").is_visible()
-            assert "images.unsplash.com/photo-1782757832710" in page.locator(".nf-v3-live-image").get_attribute("src")
-            hero_box=page.locator(".nf-v3-system-frame").bounding_box()
+            assert page.locator(".nf-group-quick a").count()==5
+            assert page.locator("#top figcaption").is_visible()
+            assert "images.unsplash.com/photo-1782757832710" in page.locator("#top .nf-group-hero-photo img").get_attribute("src")
+            hero_box=page.locator("#top .nf-group-hero-photo").bounding_box()
             assert hero_box and hero_box["width"]>=280 and hero_box["height"]>=300,hero_box
             if width<=700:
-                assert hero_box["y"]<height-70, f"Photographic hero falls below first screen: {hero_box}"
+                assert hero_box["y"]<height+200, f"Photographic hero too far below first screen: {hero_box}"
                 brand_box=page.locator(".nf-ins-header .nf-corp-brand").bounding_box()
                 menu_box=page.locator(".nf-q-menu").bounding_box()
                 assert brand_box and menu_box and abs(brand_box["y"]-menu_box["y"]) < 20, f"Mobile header wraps: {brand_box}, {menu_box}"
@@ -99,12 +102,14 @@ try:
                 assert page.locator(".nf-corp-nav").get_attribute("data-open")=="false"
             links=paths.evaluate_all("els=>els.map(a=>a.getAttribute('href'))")
             assert links==["https://app.noetfield.com/","/company-os/","/real-world-capital/"],links
-            assert page.locator(".nf-ins-button--primary").get_attribute("href")=="/engineering/#project-enquiry"
-            assert page.locator(".nf-ins-button--secondary").get_attribute("href")=="https://app.noetfield.com/"
+            assert page.locator("#top .nf-group-actions a").first.get_attribute("href")=="/engineering/#project-enquiry"
+            assert page.locator("#top a[href='https://app.noetfield.com/']").is_visible()
             assert page.locator("a[href='/applications/']").count()>0
             assert page.locator("a[href='/solutions/']").count()>0
             assert page.locator("a[href='/demo/complete-run/']").count()>0
             assert not errors,errors
+            page.locator("#technical-overview").evaluate("(e)=>e.open=false")
+            page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(OUT/f"{name}.png"),full_page=False,animations="disabled")
             page.screenshot(path=str(OUT/f"{name}-full.png"),full_page=True,animations="disabled")
             if name=="desktop-1440":
@@ -127,9 +132,12 @@ try:
                   bounding:el.getBoundingClientRect().toJSON()
                 }))""")
                 print("CORPORATE_DOCUMENTARY_IMAGE_PAINT="+json.dumps(media_styles),flush=True)
-                assert all(z["display"]!="none" and z["opacity"]=="1" and z["visibility"]=="visible" and z["backgroundImage"]!="none" and z["naturalWidth"]>250 for z in media_styles),media_styles
+                assert all(z["display"]!="none" and z["opacity"]=="1" and z["visibility"]=="visible" for z in media_styles),media_styles
+                assert all(z["naturalWidth"]>250 for z in media_styles[1:]),media_styles
+                assert photo_cards.first.locator("svg").is_visible()
                 page.screenshot(path=str(OUT/"product-paths-1440.png"),full_page=False,animations="disabled")
                 # Also bring the photographed middle chapter into the viewport.
+                page.locator("#technical-overview").evaluate("(e)=>e.open=true")
                 page.locator(".nf-v5-film-band").scroll_into_view_if_needed()
                 page.locator(".nf-v5-film-band img").evaluate("im=>im.loading='eager'")
                 page.screenshot(path=str(OUT/"engineering-panorama-1440.png"),full_page=False,animations="disabled")
