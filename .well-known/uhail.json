@@ -61,6 +61,16 @@
       "scopes": [],
       "interface": "https://www.noetfield.com/openapi.json",
       "idempotency": false
+    },
+    {
+      "id": "engineering.catalog",
+      "description": "Read published scoped engineering offers and prices",
+      "operation": "getEngineeringCatalog",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
     }
   ]
 }

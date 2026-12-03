@@ -21,11 +21,11 @@
   "offerings": [
     {
       "id": "build-business",
-      "title": "Build a Business",
+      "title": "Founders and specialist collaboration",
       "availability": "scoped_enquiry",
-      "first_deliverable": "Project or collaboration scope",
+      "first_deliverable": "Talent or contributor collaboration scope",
       "public_url": "https://www.noetfield.com/work-with-us/",
-      "intake_url": "https://www.noetfield.com/connect/?intent=business"
+      "intake_url": "https://www.noetfield.com/work-with-us/#collab-apply"
     },
     {
       "id": "transform-operations",
@@ -50,6 +50,22 @@
       "first_deliverable": "Agreed SOW and engineering deliverable",
       "public_url": "https://www.noetfield.com/engineering/",
       "intake_url": "https://www.noetfield.com/engineering/#project-enquiry"
+    },
+    {
+      "id": "technology-partnership",
+      "title": "Technology and delivery partnerships",
+      "availability": "scoped_enquiry",
+      "first_deliverable": "Mutually agreed delivery or representation scope",
+      "public_url": "https://www.noetfield.com/partners/",
+      "intake_url": "https://www.noetfield.com/connect/?intent=partner"
+    },
+    {
+      "id": "capital-conversation",
+      "title": "Investor and institutional diligence",
+      "availability": "scoped_enquiry",
+      "first_deliverable": "Diligence or capital conversation, not a securities offer",
+      "public_url": "https://www.noetfield.com/investors/",
+      "intake_url": "https://www.noetfield.com/connect/?intent=capital"
     }
   ],
   "capabilities": [
@@ -114,7 +130,8 @@
     "executive_mandates": "https://www.noetfield.com/careers/roles.json",
     "rwa_project_scope": "https://www.noetfield.com/onchain/rwa/#global-industries",
     "institutional_markets": "https://www.noetfield.com/institutional/capabilities.json",
-    "engineering_catalog": "https://www.noetfield.com/engineering/catalog.json"
+    "engineering_catalog": "https://www.noetfield.com/engineering/catalog.json",
+    "uhail": "https://www.noetfield.com/.well-known/uhail.json"
   },
   "agent_actions": [
     {
