@@ -45,6 +45,11 @@ try:
             assert page.locator("#engineering-form [name=offer]").input_value()=="agent-ready-api"
             page.locator("#localization-engineering [data-practice]").click()
             assert page.locator("#practice-context").inner_text()=="Project focus: Localization engineering"
+            for practice, offer, engagement in [["project-rescue","custom","direct"],["migration-modernization","custom","direct"],["white-label-delivery","white-label-sprint","white-label"],["infrastructure-cost","inference-tune","direct"]]:
+                page.locator(f'#commercial-streams [data-practice="{practice}"]').click()
+                assert page.locator("#engineering-form [name=offer]").input_value() == offer
+                assert page.locator("#engineering-form [name=engagement]").input_value() == engagement
+                assert page.locator("#engineering-form").get_attribute("data-practice") == practice
             assert not errors, errors
             receipts.append({"width":width,"height":height,"practice_prefill":True,"offer_prefill":True,"engagement_prefill":True,"horizontal_overflow":False,"page_errors":errors,"production_write":False})
             ctx.close()
