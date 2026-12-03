@@ -101,6 +101,23 @@ jobs:
             server.terminate()
             server.wait(timeout=10)
           print(json.dumps([{"pair":x["pair"],"kind":x["kind"],"width":x["width"],"capture":x["capture"]} for x in report],indent=2))
+          # Browser capture is not a subjective quality score. Report every missing
+          # external reference separately so a local pass cannot imply parity.
+          references=[x for x in report if x["kind"]=="reference"]
+          deployed=[x for x in report if x["kind"]=="production"]
+          summary={
+            "reference_count":len(references),
+            "reference_captured":sum(x["capture"]=="captured" for x in references),
+            "reference_unavailable":[{k:x.get(k) for k in ("pair","width","requested_url","capture","status","error")} for x in references if x["capture"]!="captured"],
+            "production_count":len(deployed),
+            "production_captured":sum(x["capture"]=="captured" for x in deployed),
+            "production_unavailable":[{k:x.get(k) for k in ("pair","width","requested_url","capture","status","error")} for x in deployed if x["capture"]!="captured"],
+            "independent_design_score":None,
+            "benchmark_parity_verified":False,
+            "scope":"Browser capture and objective layout checks; independent visual review required."
+          }
+          (out/"acceptance-summary.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
+          print("BENCHMARK_CAPTURE_COVERAGE="+json.dumps(summary),flush=True)
           candidate=[x for x in report if x["kind"]=="candidate"]
           failures=[{"pair":x["pair"],"width":x["width"],"capture":x["capture"],"documentWidth":x.get("layout",{}).get("documentWidth"),"page_errors":x["page_errors"]} for x in candidate if x["capture"]!="captured" or x.get("layout",{}).get("documentWidth",99999)>x["width"]+2 or x["page_errors"]]
           print("CORPORATE_ROUTE_VISUAL_ACCEPTANCE="+json.dumps({"candidate_count":len(candidate),"failures":failures}),flush=True)
