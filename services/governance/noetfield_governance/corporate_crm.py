@@ -25,7 +25,7 @@ SECTOR = frozenset({"private_credit", "real_estate", "business_acquisition",
                     "financial_services", "professional_services", "technology",
                     "industry", "other"})
 OFFER = frozenset({"rwa_technical_sprint", "token_launch_engineering", "ai_sales_os_pilot", "asset_administration",
-                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "other"})
+                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "engineering_services", "other"})
 STAGE = frozenset({"NEW", "QUALIFYING", "DISCOVERY", "SCOPE_SENT", "NEGOTIATING",
                    "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"})
 ACTIVITY = frozenset({"NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
@@ -147,6 +147,10 @@ async def schema(db: asyncpg.Connection) -> None:
         created_at timestamptz NOT NULL DEFAULT now(),
         updated_at timestamptz NOT NULL DEFAULT now()
     )""")
+    await db.execute("""ALTER TABLE noetfield.corp_crm_deals
+        ADD COLUMN IF NOT EXISTS engineering_stream text NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS engineering_practice text NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS engineering_offer text NOT NULL DEFAULT ''""")
     await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_crm_intake_offer_unique
         ON noetfield.corp_crm_deals(source_intake_id,offer)
         WHERE source_intake_id IS NOT NULL""")
@@ -244,10 +248,12 @@ async def deal_create(settings: object, *, account_id: str, offer: str,
         if person and not await db.fetchval("""SELECT 1 FROM noetfield.corp_crm_people
                 WHERE id=$1 AND account_id=$2""",person,account):
             raise CorporateCRMError("PERSON_ACCOUNT_MISMATCH")
+        attribution = ("", "", "")
         if source_id:
             original = await db.fetchrow("""SELECT request_id,contact_email,organization,metadata,vector
                 FROM noetfield.public_intakes WHERE intake_id=$1""",source_id)
             validate_intake(original)
+            attribution = engineering_attribution(str(original["vector"] or ""), json_obj(original["metadata"]))
             if normalize_account(original["organization"]) != existing_account["normalized_name"]:
                 raise CorporateCRMError("SOURCE_ACCOUNT_MISMATCH")
             if person:
@@ -260,14 +266,17 @@ async def deal_create(settings: object, *, account_id: str, offer: str,
         row=await db.fetchrow("""INSERT INTO noetfield.corp_crm_deals(
             id,account_id,person_id,source_intake_id,referrer_account_id,
             offer,stage,estimated_minor,currency,owner,next_action,next_date,
-            source_channel,summary)
-            VALUES($1,$2,$3,$4,$5,$6,'NEW',$7,$8,$9,$10,$11,$12,$13)
+            source_channel,summary,engineering_stream,engineering_practice,engineering_offer)
+            VALUES($1,$2,$3,$4,$5,$6,'NEW',$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
             ON CONFLICT (source_intake_id,offer) WHERE source_intake_id IS NOT NULL
-            DO UPDATE SET updated_at=noetfield.corp_crm_deals.updated_at
+            DO UPDATE SET updated_at=noetfield.corp_crm_deals.updated_at,
+              engineering_stream=COALESCE(NULLIF(noetfield.corp_crm_deals.engineering_stream,''),EXCLUDED.engineering_stream),
+              engineering_practice=COALESCE(NULLIF(noetfield.corp_crm_deals.engineering_practice,''),EXCLUDED.engineering_practice),
+              engineering_offer=COALESCE(NULLIF(noetfield.corp_crm_deals.engineering_offer,''),EXCLUDED.engineering_offer)
             RETURNING *""",uuid.uuid4(),account,person,source_id,referral,
             choices(offer,OFFER,"OFFER"),estimated_minor,currency,
             required(owner,120,"OWNER"),required(next_action,400,"NEXT_ACTION"),
-            date_only(next_date),bounded(source_channel,80),bounded(summary,2200))
+            date_only(next_date),bounded(source_channel,80),bounded(summary,2200),*attribution)
         return as_row(row)
 
 
@@ -322,6 +331,43 @@ async def import_intake(settings: object, *, intake_id: str, offer: str, owner: 
         await db.close()
 
 
+_ENGINEERING_OFFERS = frozenset({"custom", "white-label-sprint", "agent-ready-api",
+    "agent-reliability", "locale-ready", "language-benchmark", "locops-connect",
+    "global-ai-pilot", "applied-ai-build", "agent-workflow", "inference-tune"})
+_AGENT_OFFERS = frozenset({"agent-ready-api", "agent-reliability", "agent-workflow"})
+_PRACTICES = frozenset({"ml-engineering", "localization-engineering", "software-engineering",
+    "security-engineering", "agent-enablement", "partner-delivery"})
+_CYBER_TOPICS = frozenset({"cybersecurity", "rapid-cyber-diagnostic", "cyber-health-assessment",
+    "ai-agent-security", "mcp-security-sprint", "software-security-sprint", "identity-cloud"})
+
+
+def _engineering_form(vector: str, meta: dict) -> bool:
+    return (vector == "web-intake" and meta.get("form_id") == "engineering-form"
+            and meta.get("page") == "/engineering/"
+            and meta.get("initiative") in (None, "", "noetfield"))
+
+
+def engineering_attribution(vector: str, meta: dict) -> tuple[str, str, str]:
+    """Derive bounded attribution from the canonical source, never payment terms."""
+    if _engineering_form(vector, meta):
+        offer = meta.get("engineering_offer")
+        offer = offer if isinstance(offer, str) and offer in _ENGINEERING_OFFERS else ""
+        practice = meta.get("engineering_practice")
+        practice = practice if isinstance(practice, str) and practice in _PRACTICES else ""
+        if offer in _AGENT_OFFERS or practice == "agent-enablement":
+            return ("agent-enablement", "agent-enablement", offer)
+        if practice == "security-engineering":
+            return ("cybersecurity", practice, offer)
+        return ("", practice, offer)
+    if (vector == "contact" and meta.get("form_id") == "nfClinicIntake"
+            and meta.get("page") == "/clinic/contact/"
+            and meta.get("initiative") in (None, "", "noetfield")):
+        topic = meta.get("topic")
+        if isinstance(topic, str) and topic in _CYBER_TOPICS:
+            return ("cybersecurity", "security-engineering", topic)
+    return ("", "", "")
+
+
 def inbound_offer(record: object) -> tuple[str, str, int] | None:
     """Only genuine inbound to Noetfield itself; never Web3 or synthetic."""
     try:
@@ -333,6 +379,10 @@ def inbound_offer(record: object) -> tuple[str, str, int] | None:
     if not isinstance(meta, dict) or is_test_intake(metadata=meta, request_id=rid, contact_email=email):
         return None
     vector = str(getattr(record, "vector", "") or "")
+    if _engineering_form(vector, meta):
+        # Grouping only; source offer identity is stored independently.
+        # Custom engineering requires a written quote, not fixed checkout.
+        return ("engineering_services", "usd", 0)
     if (vector == "contact" and meta.get("form_id") == "nfClinicIntake"
             and meta.get("page") == "/clinic/contact/"
             and meta.get("initiative") in (None, "", "noetfield")):
@@ -445,7 +495,10 @@ async def dashboard(settings: object, *, search: str = "", stage: str = "",
                    LEFT JOIN noetfield.public_intakes ci ON ci.intake_id=d.source_intake_id
                    WHERE ($1='' OR d.stage=$1) AND ($2='' OR d.offer=$2)
                      AND ($3='' OR a.name ILIKE ('%'||$3||'%')
-                               OR d.summary ILIKE ('%'||$3||'%'))
+                               OR d.summary ILIKE ('%'||$3||'%')
+                               OR d.engineering_stream ILIKE ('%'||$3||'%')
+                               OR d.engineering_practice ILIKE ('%'||$3||'%')
+                               OR d.engineering_offer ILIKE ('%'||$3||'%'))
                    ORDER BY CASE WHEN d.next_date IS NULL THEN 1 ELSE 0 END,
                          d.next_date ASC,d.updated_at DESC
                    LIMIT $4""",stage,offer,query,max(1,min(int(limit),200)))
