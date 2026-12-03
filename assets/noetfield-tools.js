@@ -667,6 +667,7 @@
 
 /* Agent Integration Evidence Check: the server invokes the original specialist. */
 (function () {
+  if (typeof document === "undefined" || typeof document.getElementById !== "function") return;
   const form = document.getElementById("nfAgentEvidence");
   if (!form) return;
   const status = document.getElementById("nfAgentEvidenceStatus");
