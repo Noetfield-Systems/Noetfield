@@ -49,6 +49,9 @@ try:
             # not a decorative 3D shape. External photo failures surface as failures.
             if name=="desktop-1440":
                 path_img=paths.locator(".nf-v5-card-photo img")
+                path_img.evaluate_all("els=>els.forEach(im=>im.loading='eager')")
+                page.locator("#choose-your-path").scroll_into_view_if_needed()
+                page.wait_for_function("Array.from(document.querySelectorAll('#choose-your-path .nf-v5-card-photo img')).every(im=>im.complete && im.naturalWidth>250)",timeout=20000)
                 route_images=path_img.evaluate_all("""els=>els.map(el=>({
                   src:el.getAttribute("src"), loaded:el.complete&&el.naturalWidth>250
                 }))""")
@@ -87,7 +90,10 @@ try:
             assert all(c["headline"]=="rgb(17, 30, 38)" for c in paint["cards"]),paint
             assert page.locator(".nf-group-quick a").count()==5
             assert page.locator("#top figcaption").is_visible()
-            assert "images.unsplash.com/photo-1697071327741" in page.locator("#top .nf-group-hero-photo img").get_attribute("src")
+            assert "images.unsplash.com/photo-1758762641372-e3b52bf061d4" in page.locator("#top .nf-group-hero-photo img").get_attribute("src")
+            assert page.locator(".nf-buyer-evidence>a").count()==3
+            stock=page.locator("img[src*='images.unsplash.com']").evaluate_all("els=>els.map(el=>el.getAttribute('src').split('?')[0])")
+            assert len(stock)==len(set(stock)),stock
             hero_box=page.locator("#top .nf-group-hero-photo").bounding_box()
             assert hero_box and hero_box["width"]>=280 and hero_box["height"]>=300,hero_box
             if width<=700:
