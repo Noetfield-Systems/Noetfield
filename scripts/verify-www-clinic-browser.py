@@ -15,6 +15,19 @@ server=ThreadingHTTPServer(("127.0.0.1",8001),functools.partial(SimpleHTTPReques
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base=f"http://127.0.0.1:{server.server_port}"
 receipts=[]
+def assert_no_overflow(page, label, width):
+    metrics=page.evaluate("""() => ({
+      viewport: innerWidth, documentWidth: document.documentElement.scrollWidth,
+      offenders: [...document.querySelectorAll('body *')].map(e=>({e,r:e.getBoundingClientRect()}))
+        .filter(({e,r})=>r.width>0 && r.right>innerWidth+2 && getComputedStyle(e).position!=='fixed')
+        .sort((a,b)=>b.r.right-a.r.right).slice(0,15)
+        .map(({e,r})=>({tag:e.tagName,cls:String(e.className).slice(0,160),right:Math.round(r.right),width:Math.round(r.width)}))
+    })""")
+    if metrics["documentWidth"]>width+2:
+        page.screenshot(path=str(OUT/f"overflow-{label}-{width}.png"),full_page=True)
+        (OUT/f"overflow-{label}-{width}.json").write_text(json.dumps(metrics,indent=2))
+    assert metrics["documentWidth"]<=width+2, json.dumps(metrics)
+
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -41,7 +54,7 @@ try:
             assert page.locator("h1").inner_text().startswith("Secure what matters.")
             page.locator("#nfHeader .menuPrimary").wait_for(state="attached")
             assert page.locator(".cv-hero-art img").evaluate("img=>img.complete && img.naturalWidth>0")
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
+            assert_no_overflow(page,"landing",width)
             page.screenshot(path=str(OUT/f"landing-{width}.png"),full_page=True)
             for focus in ["cybersecurity","technology-assessment","applied-ai"]:
                 page.select_option("#cv-type",focus)
@@ -55,7 +68,7 @@ try:
                 assert not payloads
             page.goto(base+"/clinic/contact/?topic=mcp-security-sprint",wait_until="networkidle")
             assert page.locator('[name="topic"]').input_value()=="mcp-security-sprint"
-            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2")
+            assert_no_overflow(page,"consultation",width)
             page.screenshot(path=str(OUT/f"consultation-{width}.png"),full_page=True)
             page.fill('[name="email"]',"browser-test@example.invalid")
             page.fill('[name="name"]',"Synthetic browser test")

@@ -288,3 +288,39 @@ body.nf-editorial.nf-e-proof .nf-corp-wrap,body.nf-editorial.nf-e-proof .nf-inne
  body.nf-editorial.nf-e-proof .nf-corp-footer__grid{grid-template-columns:minmax(0,1fr)}
  body.nf-editorial.nf-e-proof .nf-e-table-wrap{max-width:100%;overflow:auto}
 }
+
+/* Shared injected header: responsive intrinsic sizing and corporate color tokens.
+   Keep every navigation destination reachable; use its existing mobile menu. */
+body.nf-editorial #nfHeader{--text:#0c1425;--muted:#536174;--muted2:#536174;--line:#d9dce3;--gold:#173ce9;background:#fff!important;color:#0c1425;border-bottom:1px solid #d9dce3!important;padding:0!important}
+body.nf-editorial #nfHeader .nav{width:100%;max-width:1440px;min-width:0;padding:12px clamp(16px,3vw,48px);gap:16px;background:#fff;border:0;border-radius:0;box-shadow:none}
+body.nf-editorial #nfHeader .brand{min-width:0;max-width:260px;flex:0 1 auto;gap:10px}
+body.nf-editorial #nfHeader .brandText{min-width:0;overflow-wrap:anywhere}
+body.nf-editorial #nfHeader .brandMark{box-shadow:none;border-color:#d9dce3;background:#101d35}
+body.nf-editorial #nfHeader .brandMark svg rect:first-child{fill:#6984ff}
+body.nf-editorial #nfHeader .brandTagline{display:block;font-size:10px;color:#536174;line-height:1.3}
+body.nf-editorial #nfHeader .instTopbar{background:#101d35;color:#fff;padding:7px 16px;font-size:11px}
+body.nf-editorial #nfHeader .instTopbar__inner,body.nf-editorial #nfHeader .instTopbar__loc,body.nf-editorial #nfHeader .instTopbar__signals{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+body.nf-editorial #nfHeader .instTopbar__inner{justify-content:space-between;max-width:1440px;margin:auto}
+body.nf-editorial #nfHeader .menu a{color:#0c1425;white-space:normal;font-size:12px;padding:7px 8px}
+body.nf-editorial #nfHeader .menuPrimary{overflow:visible;flex-wrap:wrap}
+body.nf-editorial #nfHeader .menuActions{flex:0 1 auto;flex-wrap:wrap}
+body.nf-editorial #nfHeader .menu a.active,body.nf-editorial #nfHeader .menu a[aria-current="page"]{background:#edf1fb;color:#112cbb;border-color:#d9dce3;box-shadow:none}
+body.nf-editorial #nfHeader .menu .nav-cta,body.nf-editorial #nfHeader .mobileGrid a.mobileCTA{background:#173ce9!important;color:#fff!important;border-color:#173ce9!important}
+body.nf-editorial #nfHeader .burger{color:#0c1425;background:#fff;border-color:#d9dce3;border-radius:5px}
+body.nf-editorial #nfHeader .mobilePanel{background:#fff;color:#0c1425;width:100%;max-width:100%;margin:0;border-color:#d9dce3;border-radius:0;max-height:70vh;overflow-y:auto}
+body.nf-editorial #nfHeader .mobileGrid a{background:#f6f5f2;color:#0c1425;border-color:#d9dce3;border-radius:5px;min-width:0;overflow-wrap:anywhere}
+body.nf-editorial .nf-e-table-wrap{min-width:0;max-width:100%;overflow-x:auto}
+body.nf-editorial .nf-e-wrap{min-width:0;max-width:100%}
+body.nf-editorial .nf-e-table td,body.nf-editorial .nf-e-table th{overflow-wrap:anywhere}
+body.nf-editorial .cl-wrap{min-width:0;max-width:100%}
+body.nf-editorial .cl-local-links nav{min-width:0}
+body.nf-editorial .cl-form select,body.nf-editorial .cl-form input,body.nf-editorial .cl-form textarea{min-width:0;max-width:100%}
+@media(max-width:1500px){body.nf-editorial #nfHeader .menu{display:none}body.nf-editorial #nfHeader .burger{display:flex}}
+@media(max-width:700px){
+ body.nf-editorial #nfHeader .brand{flex:1 1 auto}
+ body.nf-editorial #nfHeader .instTopbar__signals{display:none}
+ body.nf-editorial .cl-local-links>.cl-btn{min-width:0;max-width:58%;white-space:normal;overflow-wrap:anywhere}
+ body.nf-editorial .cl-local-links nav{flex-basis:100%;flex-wrap:wrap}
+ body.nf-editorial .cv-button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ body.nf-editorial .nf-e-rail{flex-wrap:wrap;overflow-wrap:anywhere}
+}
