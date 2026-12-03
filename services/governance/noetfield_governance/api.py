@@ -2720,6 +2720,56 @@ class CorporateCustomerAccessRequest(BaseModel):
     revoke: bool = False
 
 
+class CorporateOperatorNextActionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: int = Field(ge=0)
+    next_action: str = Field(min_length=1,max_length=400)
+
+
+async def _corporate_operator_identity(request:Request):
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        run=await ops.authorize_operator(request.headers.get("authorization",""))
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=401,detail=str(exc)) from exc
+    return {"client_id":"github-founder-coding-relay","company_id":"noetfield-systems-inc",
+            "workspace":"corporate-crm","scope":ops.OPERATOR_SOURCE,
+            "permissions":["crm:read","crm:next_action"],"workflow_run":run}
+
+
+@app.get("/api/corporate-crm/operator/deals",tags=["operations"],include_in_schema=False)
+async def corporate_operator_list(request:Request):
+    from noetfield_governance import corporate_agent_readback as ops
+    identity=await _corporate_operator_identity(request)
+    return {"operator":identity,"result":await ops.operator_list(settings)}
+
+
+@app.get("/api/corporate-crm/operator/deals/{deal_id}",tags=["operations"],include_in_schema=False)
+async def corporate_operator_detail(deal_id:str,request:Request):
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    identity=await _corporate_operator_identity(request)
+    try:
+        return {"operator":identity,"result":await ops.operator_detail(settings,deal_id)}
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=404,detail="OPERATOR_DEAL_NOT_FOUND") from exc
+
+
+@app.patch("/api/corporate-crm/operator/deals/{deal_id}",tags=["operations"],include_in_schema=False)
+async def corporate_operator_update(deal_id:str,body:CorporateOperatorNextActionRequest,request:Request):
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    identity=await _corporate_operator_identity(request)
+    try:
+        result=await ops.operator_next_action(settings,deal_id=deal_id,**body.model_dump())
+        return {"operator":identity,"result":result}
+    except CorporateCRMError as exc:
+        if str(exc) in {"OPERATOR_DEAL_SCOPE_DENIED","DEAL_NOT_FOUND","INVALID_DEAL_ID"}:
+            raise HTTPException(status_code=404,detail="OPERATOR_DEAL_NOT_FOUND") from exc
+        raise HTTPException(status_code=409,detail=str(exc)) from exc
+
+
 class CorporateAgentReadbackRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     observation_ids: list[str] = Field(default_factory=list,max_length=20)

@@ -2,15 +2,16 @@
 from __future__ import annotations
 import hashlib
 import json
+import os
 import re
 import uuid
 import asyncpg
 from noetfield_governance.commercial_pipeline import _database_url
 from noetfield_governance.corporate_crm import (
     CorporateCRMError, account_create, person_create, deal_create,
-    schema, as_row, source_url,
+    schema, as_row, source_url, detail, deal_update, required,
 )
-from noetfield_governance.corporate_problem_observations import authenticate
+from noetfield_governance.corporate_problem_observations import authenticate, OPERATOR_AUDIENCE
 
 AUDIENCE = "noetfield-corporate-crm-commissioning"
 NAMESPACE = uuid.UUID("aa4f8e65-6703-4d32-8ce3-1b660c3ff726")
@@ -104,3 +105,70 @@ async def record_eligibility_inquiry(settings, item):
                 "new_email_sent":False,"payment_created":False}
     finally:
         await db.close()
+
+
+# The existing source-owned inquiry lane is intentionally narrower than the
+# Corporate CRM browser/admin session. The GitHub workload cannot change
+# commercial stage, payment, contacts, owner, or forecast.
+OPERATOR_SOURCE = "CORPORATE_PROCUREMENT_INQUIRY"
+OPERATOR_OWNER = "Corporate Revenue"
+OPERATOR_STAGES = frozenset({"NEW", "QUALIFYING"})
+
+async def authorize_operator(bearer):
+    if os.getenv("NOETFIELD_CORPORATE_OPERATOR_SOURCE") != OPERATOR_SOURCE:
+        raise CorporateCRMError("CORPORATE_OPERATOR_NOT_ENABLED")
+    return await authenticate(bearer, audience=OPERATOR_AUDIENCE)
+
+def _operator_record(deal):
+    if (deal.get("source_channel") != OPERATOR_SOURCE or
+            deal.get("owner") != OPERATOR_OWNER or
+            deal.get("stage") not in OPERATOR_STAGES or
+            deal.get("offer") != "other" or
+            deal.get("source_intake_id") or deal.get("accepted_scope_url") or
+            deal.get("estimated_minor") != 0):
+        raise CorporateCRMError("OPERATOR_DEAL_SCOPE_DENIED")
+    return {k: deal[k] for k in ("id","stage","revision","next_action","owner","updated_at")}
+
+async def operator_list(settings):
+    db=await asyncpg.connect(_database_url(settings),timeout=15)
+    try:
+        rows=await db.fetch("""SELECT id,stage,revision,updated_at
+          FROM noetfield.corp_crm_deals
+          WHERE source_channel=$1 AND owner=$2 AND stage=ANY($3::text[])
+            AND offer='other' AND source_intake_id IS NULL AND estimated_minor=0
+            AND accepted_scope_url=''
+          ORDER BY updated_at DESC,id LIMIT 20""",
+          OPERATOR_SOURCE,OPERATOR_OWNER,sorted(OPERATOR_STAGES))
+        return {"scope":"NOETFIELD_CORPORATE_PROCUREMENT_INQUIRY",
+                "items":[as_row(row) for row in rows]}
+    finally:
+        await db.close()
+
+async def operator_detail(settings, deal_id):
+    current=await detail(settings,deal_id=deal_id)
+    return _operator_record(current["deal"])
+
+async def operator_next_action(settings, *, deal_id, expected_revision, next_action):
+    # Preserve every non-authorized field through the original revision-checked
+    # handler; a competing edit fails instead of overwriting its state.
+    next_action=required(next_action,400,"NEXT_ACTION")
+    current=(await detail(settings,deal_id=deal_id))["deal"]
+    original=_operator_record(current)
+    if type(expected_revision) is not int or original["revision"]!=expected_revision:
+        raise CorporateCRMError("DEAL_NOT_FOUND_OR_REVISION_CONFLICT")
+    preserved=("stage","owner","next_date","estimated_minor","summary","accepted_scope_url")
+    if current["owner"].strip()!=current["owner"] or current["summary"].strip()!=current["summary"]:
+        raise CorporateCRMError("OPERATOR_NONCANONICAL_RECORD")
+    if original["next_action"]==next_action:
+        return {"record":original,"changed":False,"readback_verified":True}
+    await deal_update(settings,deal_id=deal_id,expected_revision=expected_revision,
+        stage=current["stage"],owner=current["owner"],next_action=next_action,
+        next_date=current["next_date"] or "",estimated_minor=current["estimated_minor"],
+        summary=current["summary"],accepted_scope_url=current["accepted_scope_url"])
+    committed=(await detail(settings,deal_id=deal_id))["deal"]
+    result=_operator_record(committed)
+    if (result["revision"]!=expected_revision+1 or result["next_action"]!=next_action or
+            any(committed.get(k)!=current.get(k) for k in preserved)):
+        raise CorporateCRMError("OPERATOR_COMMITTED_READBACK_MISMATCH")
+    return {"record":result,"changed":True,"readback_verified":True,
+            "external_message_sent":False,"payment_created":False}
