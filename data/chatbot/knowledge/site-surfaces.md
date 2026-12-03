@@ -41,6 +41,6 @@ Use non-confidential intake. Operations: operations@noetfield.com. Sensitive dil
 ## Corporate V2 destinations
 
 - /solutions/ — eight practices and commercial packages; /solutions/catalog.json — machine-readable service catalog.
-- /work-with-us/engineering/ — B2B outsourcing and delivery partnerships.
+- /engineering/ — B2B outsourcing and delivery partnerships.
 - /careers/ — executive and specialist collaboration interests, not confirmed funded vacancies.
-- /work-with-us/ — shared corporate intake; a recorded enquiry is not a signed contract.
+- /work-with-us/ — independent talent and collaboration intake; a recorded enquiry is not a signed contract.
