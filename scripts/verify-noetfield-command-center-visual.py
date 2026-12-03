@@ -52,9 +52,9 @@ try:
                 route_images=path_img.evaluate_all("""els=>els.map(el=>({
                   src:el.getAttribute("src"), loaded:el.complete&&el.naturalWidth>250
                 }))""")
-                assert len(route_images)==2,route_images
-                assert page.locator("#path-build .nf-build-art svg").is_visible()
-                assert page.locator("#path-build img").count()==0
+                assert len(route_images)==3,route_images
+                assert page.locator("#path-build img").get_attribute("src")=="/assets/visuals/veridcode-proof-studio-concept.svg"
+                assert "DESIGN CONCEPT" in page.locator("#path-build").inner_text()
                 assert all(img["loaded"] for img in route_images),route_images
             assert page.locator(".nf-next-card-art").count()==0
             assert page.locator(".nf-v5-film-band img").count()==1
@@ -81,13 +81,13 @@ try:
                 headline:getComputedStyle(el.querySelector("strong")).webkitTextFillColor
               }))
             })""")
-            assert paint["hero"]=="rgb(12, 20, 37)",paint
+            assert paint["hero"]=="rgb(247, 244, 238)",paint
             assert len(paint["cards"])==3,paint
             assert all(c["labelOverlay"]=="none" for c in paint["cards"]),paint
             assert all(c["headline"]=="rgb(17, 30, 38)" for c in paint["cards"]),paint
             assert page.locator(".nf-group-quick a").count()==5
             assert page.locator("#top figcaption").is_visible()
-            assert "images.unsplash.com/photo-1782757832710" in page.locator("#top .nf-group-hero-photo img").get_attribute("src")
+            assert "images.unsplash.com/photo-1697071327741" in page.locator("#top .nf-group-hero-photo img").get_attribute("src")
             hero_box=page.locator("#top .nf-group-hero-photo").bounding_box()
             assert hero_box and hero_box["width"]>=280 and hero_box["height"]>=300,hero_box
             if width<=700:
@@ -101,7 +101,8 @@ try:
                 page.keyboard.press("Escape")
                 assert page.locator(".nf-corp-nav").get_attribute("data-open")=="false"
             links=paths.evaluate_all("els=>els.map(a=>a.getAttribute('href'))")
-            assert links==["https://app.noetfield.com/","/company-os/","/real-world-capital/"],links
+            assert links==["https://veridcode.vercel.app/","/company-os/","/real-world-capital/"],links
+            assert page.locator(".nf-product-directory-grid>a").count()==4
             assert page.locator("#top .nf-group-actions a").first.get_attribute("href")=="/engineering/#project-enquiry"
             assert page.locator("#top a[href='https://app.noetfield.com/']").is_visible()
             assert page.locator("a[href='/applications/']").count()>0
@@ -133,8 +134,8 @@ try:
                 }))""")
                 print("CORPORATE_DOCUMENTARY_IMAGE_PAINT="+json.dumps(media_styles),flush=True)
                 assert all(z["display"]!="none" and z["opacity"]=="1" and z["visibility"]=="visible" for z in media_styles),media_styles
-                assert all(z["naturalWidth"]>250 for z in media_styles[1:]),media_styles
-                assert photo_cards.first.locator("svg").is_visible()
+                assert all(z["naturalWidth"]>250 for z in media_styles),media_styles
+                assert photo_cards.first.locator("img").is_visible()
                 page.screenshot(path=str(OUT/"product-paths-1440.png"),full_page=False,animations="disabled")
                 # Also bring the photographed middle chapter into the viewport.
                 page.locator("#technical-overview").evaluate("(e)=>e.open=true")
