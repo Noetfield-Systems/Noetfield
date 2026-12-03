@@ -50,7 +50,13 @@ try:
             page.wait_for_function("document.querySelector('#path-build img').complete && document.querySelector('#path-build img').naturalWidth > 250", timeout=12000)
             assert page.locator("#path-build").get_attribute("href") == "https://veridcode.vercel.app/"
             assert page.locator(".nf-product-directory-grid>a").count() == 4
-            assert "photo-1782757832710" not in img.get_attribute("src")
+            assert "photo-1758762641372-e3b52bf061d4" in img.get_attribute("src")
+            stock = page.locator("img[src*='images.unsplash.com']").evaluate_all("els=>els.map(el=>el.getAttribute('src').split('?')[0])")
+            assert len(stock) == len(set(stock)), stock
+            for anchor in page.locator(".nf-buyer-evidence>a").all():
+                assert anchor.is_visible()
+                assert ctx.request.get(base + anchor.get_attribute("href")).ok
+            assert page.locator(".nf-buyer-evidence>a").count() == 3
             assert media_loaded, "technology hero image failed to load"
             for card in cards.all():
                 link = card.locator("a.nf-group-card-link")
