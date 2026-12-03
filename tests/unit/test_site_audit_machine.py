@@ -24,13 +24,13 @@ def test_site_audit_disk_run_p0_clean() -> None:
     import subprocess
 
     proc = subprocess.run(
-        ["python3", "scripts/nf_site_audit_v1.py", "--mode", "disk", "--fail-on", "P0"],
+        ["python3", "scripts/nf_site_audit_v1.py", "--mode", "disk", "--fail-on", "P0", "--json"],
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=False,
     )
-    assert proc.returncode == 0, proc.stderr or proc.stdout
+    assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "P0=0" in proc.stdout or "PASS" in proc.stdout
 
 

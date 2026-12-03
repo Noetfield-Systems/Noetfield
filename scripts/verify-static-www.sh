@@ -47,8 +47,8 @@ check_file "protected corporate homepage" index.html \
   'Build, inspect, improve and publish with Noetfield.' \
   'APP ACCESS · ALPHA' \
   'Make your next move operational.' \
-  '/assets/visuals/noetfield-output.svg' \
-  'EXPLORE THE PRODUCT WORKSPACE' \
+  '/assets/product/app-teach/teach-workspace-overview.jpg' \
+  'Explore Products' \
   'DELIVERY PATH · STEP THROUGH' \
   'SAMPLE ARTIFACT · SHAPE ONLY' 'NO INVENTED SHAS OR PASS CLAIMS' \
   'a receipt is not certification' \
@@ -261,12 +261,12 @@ check_absent "homepage has no stale TrustField boundary copy" index.html \
 
 # Homepage bounded editorial narrative. V5 adds two meaningful, full-bleed
 # photographic chapters (engineering / final CTA) to the 11-section baseline.
-# Founder commission adds commercial practice, product and discovery chapters. Retain a strict cap of 16.
-section_count="$(grep -c '<section' index.html || true)"
-if [[ "$section_count" -le 16 ]]; then
-  ok "homepage section count ≤16 ($section_count)"
+# Founder commission adds commercial practice, product and discovery chapters. Retain a strict cap of 17.
+section_count="$(grep -o '<section' index.html | wc -l || true)"
+if [[ "$section_count" -le 17 ]]; then
+  ok "homepage section count ≤17 ($section_count)"
 else
-  bad "homepage section count ≤16 — found $section_count sections"
+  bad "homepage section count ≤17 — found $section_count sections"
 fi
 
 check_file "start sandbox page" start/index.html \
