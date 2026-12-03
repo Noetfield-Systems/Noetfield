@@ -305,6 +305,10 @@ def test_engineering_inbound_and_attribution_preserve_native_offer_identity():
     assert inbound_offer(record(cyber)) == ("engineering_services", "usd", 0)
     assert engineering_attribution("web-intake", agent) == ("agent-enablement","agent-enablement","agent-ready-api")
     assert engineering_attribution("web-intake", cyber) == ("cybersecurity","security-engineering","custom")
+    assert engineering_attribution("web-intake", {**base, "engineering_offer":"custom", "engineering_practice":"project-rescue"}) == ("project-rescue","project-rescue","custom")
+    assert engineering_attribution("web-intake", {**base, "engineering_offer":"custom", "engineering_practice":"migration-modernization"}) == ("migration-modernization","migration-modernization","custom")
+    assert engineering_attribution("web-intake", {**base, "engineering_offer":"white-label-sprint", "engineering_practice":"white-label-delivery"}) == ("white-label-delivery","white-label-delivery","white-label-sprint")
+    assert engineering_attribution("web-intake", {**base, "engineering_offer":"inference-tune", "engineering_practice":"infrastructure-cost"}) == ("infrastructure-cost","infrastructure-cost","inference-tune")
     assert engineering_attribution("web-intake",{**agent,"engineering_stream":"cybersecurity"})[0] == "agent-enablement"
     assert engineering_attribution("web-intake",{**base,"engineering_offer":"injected","engineering_stream":"cybersecurity"}) == ("","","")
     assert engineering_attribution("contact",{"page":"/clinic/contact/","form_id":"nfClinicIntake","topic":"mcp-security-sprint"}) == ("cybersecurity","security-engineering","mcp-security-sprint")
