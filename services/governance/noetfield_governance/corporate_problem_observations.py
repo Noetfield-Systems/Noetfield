@@ -14,18 +14,21 @@ from noetfield_governance.corporate_engineering_proposals import matching_source
 
 ISSUER="https://token.actions.githubusercontent.com"
 AUDIENCE="noetfield-problem-evidence-ingest"
+OPERATOR_AUDIENCE="noetfield-corporate-external-operator-v1"
 REPO="Noetfield-Systems/sina_founder_os"
 REPO_ID="1449180560"
 OWNER_ID="299319023"
 WORKFLOW=REPO+"/.github/workflows/noetfield-commercial-discovery.yml@refs/heads/main"
+OPERATOR_WORKFLOW=REPO+"/.github/workflows/founder-coding-oidc-relay.yml@refs/heads/main"
 SIGNALS={"explicit_pending_migration","declared_dependency"}
 FIELDS={"organization","website","source_url","source_id","signal","excerpt","text_sha256","event_date","observed_on","deadline","source_run"}
 
-def verify_claims(claims):
+def verify_claims(claims, *, audience=AUDIENCE):
+    workflow=OPERATOR_WORKFLOW if audience==OPERATOR_AUDIENCE else WORKFLOW
     subjects={f"repo:{REPO}:ref:refs/heads/main",f"repo:Noetfield-Systems@{OWNER_ID}/sina_founder_os@{REPO_ID}:ref:refs/heads/main"}
     if not (claims.get("sub") in subjects and claims.get("repository")==REPO and str(claims.get("repository_id"))==REPO_ID
         and claims.get("repository_owner")=="Noetfield-Systems" and str(claims.get("repository_owner_id"))==OWNER_ID
-        and claims.get("ref")=="refs/heads/main" and claims.get("workflow_ref")==WORKFLOW
+        and claims.get("ref")=="refs/heads/main" and claims.get("workflow_ref")==workflow
         and claims.get("event_name") in {"push","schedule","workflow_dispatch"}
         and re.fullmatch(r"[0-9]{1,20}",str(claims.get("run_id","")))):
         raise CorporateCRMError("SOURCE_WORKFLOW_IDENTITY_INVALID")
@@ -57,7 +60,7 @@ async def authenticate(bearer, *, jwks=None, audience=AUDIENCE):
         key=jwt.PyJWK.from_dict(matches[0],algorithm="RS256").key
         claims=jwt.decode(token,key,algorithms=["RS256"],audience=audience,issuer=ISSUER,
                           options={"require":["exp","iat","iss","aud","sub"]},leeway=30)
-        return verify_claims(claims)
+        return verify_claims(claims,audience=audience)
     except CorporateCRMError:raise
     except (jwt.PyJWTError,ValueError,TypeError,KeyError,AttributeError,httpx.HTTPError) as exc:
         raise CorporateCRMError("SOURCE_WORKFLOW_AUTH_INVALID") from exc
