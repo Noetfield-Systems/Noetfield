@@ -71,7 +71,7 @@
   <section class="nf-inner-hero" aria-labelledby="dev-title">
    <div class="nf-corp-wrap nf-inner-hero__grid">
     <div><p class="nf-corp-kicker">Developers</p><h1 id="dev-title">What you can use today</h1></div>
-    <div><p class="nf-corp-lead">For engineers. Each item is live, preview, or not built yet. There is no public SDK to download, and we do not list an endpoint that is not real.</p></div>
+    <div><p class="nf-corp-lead">For engineers. Each item is live, preview, or not built yet. Start with the live specialist quickstart below, or explore the preview and scoped product APIs.</p></div>
    </div>
   </section><section class="nf-e-section" aria-labelledby="nf-e-developers-title"><div class="nf-e-wrap nf-e-split"><div><p class="nf-e-label">Agent-native discovery</p><h2 class="nf-e-heading" id="nf-e-developers-title">A clear entry for people and agents.</h2><p class="nf-e-lead">Discover corporate identity, published service definitions and the existing intake contract. An enquiry does not authorize work or payment.</p><div class="nf-e-actions"><a class="nf-e-action" href="/openapi.json">Read OpenAPI →</a><a class="nf-e-link" href="/.well-known/uhail.json">UHAIL capabilities →</a></div></div><div><pre class="nf-e-code">GET /corporate.json
 GET /engineering/catalog.json
@@ -79,6 +79,23 @@ GET /solutions/catalog.json
 GET /.well-known/uhail.json
 GET /openapi.json
 GET /llms.txt</pre><div class="nf-e-steps"><article><span class="nf-e-num">01</span><h3>Corporate identity</h3><p>Structured organization and commercial paths.</p><a class="nf-e-link" href="/corporate.json">Explore →</a></article><article><span class="nf-e-num">02</span><h3>Service catalog</h3><p>Machine-readable scope and commercial offers.</p><a class="nf-e-link" href="/engineering/catalog.json">Engineering offers →</a><a class="nf-e-link" href="/solutions/catalog.json">All services →</a></article><article><span class="nf-e-num">03</span><h3>Agent overview</h3><p>Public text overview and discovery links.</p><a class="nf-e-link" href="/llms.txt">Explore →</a></article></div></div></div></section>
+
+  <section class="nf-e-section" id="agent-evidence-quickstart" aria-labelledby="agent-evidence-heading">
+   <div class="nf-e-wrap">
+    <p class="nf-e-label">Developer quickstart / Live</p>
+    <div class="nf-e-split">
+     <div><h2 class="nf-e-heading" id="agent-evidence-heading">Run your first evidence check.</h2><p class="nf-e-lead">Use the free, bounded specialist to identify missing acceptance evidence for an API or MCP integration. No account or API key is required for this operation. It evaluates supplied identifiers, not the underlying system.</p><div class="nf-e-actions"><a class="nf-e-action" href="/tools/#agent-integration-evidence-check">Run in browser →</a><a class="nf-e-link" href="#agent-evidence-http">HTTP reference →</a><a class="nf-e-link" href="#agent-evidence-mcp">MCP setup →</a></div></div>
+     <div class="nf-e-panel"><p class="nf-e-label">01 / Request</p><pre class="nf-e-code" aria-label="Copyable HTTP request">curl -X POST 'https://platform.noetfield.com/api/agent-integration-evidence-check' \
+  -H 'Content-Type: application/json' \
+  -d '{"observed":[{"id":"happy_path","passed":true,"evidence_ref":"test:01"}]}'</pre><p class="nf-e-label">02 / Expected result</p><pre class="nf-e-code">operation: reference_feature_coverage
+execution: COMPLETED
+result.coverage: 0.14285714285714285
+independent_verification: false</pre><p class="nf-e-note">Illustrative request and selected expected fields. The live response includes the Machine source commit, SHA-256 input digest, all seven features, missing items and the native offer reference.</p></div>
+    </div>
+    <div class="nf-e-panel" id="agent-evidence-http"><h3>HTTP reference</h3><p>POST <code>/api/agent-integration-evidence-check</code> · JSON · maximum 4096-byte body. Each observation requires a supported feature ID and a boolean <code>passed</code>. Optional <code>evidence_ref</code> is a non-confidential identifier, 1–120 characters, containing letters, digits, underscore, dot, colon or hyphen, starting with a letter or digit. No URLs or credentials.</p><div class="nf-e-table-wrap"><table class="nf-e-table"><thead><tr><th scope="col">Feature ID</th><th scope="col">What to supply</th></tr></thead><tbody><tr><td><code>tool_schema_discovery</code></td><td>Schema discovery test</td></tr><tr><td><code>happy_path</code></td><td>Successful tool execution test</td></tr><tr><td><code>invalid_input_case</code></td><td>Malformed input rejection test</td></tr><tr><td><code>unauthorized_request_case</code></td><td>Access denial test</td></tr><tr><td><code>error_handling</code></td><td>Failure handling test</td></tr><tr><td><code>deployment_instructions</code></td><td>Deployment procedure reference</td></tr><tr><td><code>client_setup_instructions</code></td><td>Client setup procedure reference</td></tr></tbody></table></div><p>Up to seven distinct IDs. A pass without an evidence identifier does not count as evidenced. An empty observation list returns zero coverage.</p><div class="nf-e-table-wrap"><table class="nf-e-table"><thead><tr><th scope="col">HTTP status</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>200</td><td>Assessment computed. Inspect <code>result.missing</code>.</td></tr><tr><td>413</td><td>Reduce request body to at most 4096 bytes.</td></tr><tr><td>415</td><td>Send application/json.</td></tr><tr><td>422</td><td>Correct invalid fields or duplicate observations.</td></tr></tbody></table></div></div>
+    <div class="nf-e-panel" id="agent-evidence-mcp"><h3>Connect an MCP client</h3><p>Use a client that supports remote Streamable HTTP. The existing MCP Foundry endpoint is:</p><pre class="nf-e-code">https://mcp-foundry-web-production.up.railway.app/mcp/foundry</pre><p>Connect, list tools, then call <code>agent_integration_evidence_check</code> with the same <code>observed</code> JSON. The public tool does not grant access to private workspaces or write operations. An error is not a completed assessment. The official SDK production test compared the native API and MCP results; individual external host support is not asserted.</p><div class="nf-e-actions"><a class="nf-e-link" href="https://mcp-foundry-web-production.up.railway.app/developers">Foundry developer guide →</a><a class="nf-e-action" href="/engineering/?practice=agent-enablement&amp;offer=agent-ready-api#project-enquiry">Scope an integration →</a></div><p class="nf-e-note">Free check. Existing Agent-Ready API / MCP Integration begins at US$2,490; written scope and commercial terms apply. <a href="/engineering/catalog.json">Canonical offer catalog</a>. No automatic purchase, storage of assessment results by this operation, or independent evidence verification is implied.</p></div>
+   </div>
+  </section>
 
   <section class="nf-corp-section" aria-labelledby="dev-map">
    <div class="nf-corp-wrap">
@@ -98,7 +115,7 @@ GET /llms.txt</pre><div class="nf-e-steps"><article><span class="nf-e-num">01</s
   <section class="nf-corp-section" aria-labelledby="dev-limits">
    <div class="nf-corp-wrap">
     <div class="nf-section-head nf-section-head--full"><h2 id="dev-limits">What this is not</h2></div>
-    <p class="nf-corp-prose">The API is a preview. Keys and billing are per workspace. We have not published an uptime promise. We have not built a portable accept-or-reject layer other products can plug into. No outside customers or revenue yet.</p>
+    <p class="nf-corp-prose">The general structured-answer API is a preview. Keys and billing for that API are per workspace. The free evidence check above is a separate, bounded live operation. We have not published an uptime promise. We have not built a portable accept-or-reject layer other products can plug into. No outside customers or revenue yet.</p>
    </div>
   </section>
 
