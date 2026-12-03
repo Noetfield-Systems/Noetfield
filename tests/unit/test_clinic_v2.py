@@ -41,5 +41,13 @@ def test_diagnostic_local_only_and_public_assets():
     assert not re.search(r"\b(fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\s*[.(]",script)
     assert "not a security score" in script
     m=json.loads((ROOT/"governance/www-public-artifact-v1.json").read_text())
-    assert {"clinic/diagnostic.js","clinic/sample-assessment.txt","assets/noetfield-approved-campus-hero.webp"}<=set(m["static_files"])
+    assert {"clinic/diagnostic.js","clinic/sample-assessment.txt","clinic/assurance-map.svg"}<=set(m["static_files"])
     assert "synthetic example, not customer work" in (ROOT/"clinic/sample-assessment.txt").read_text()
+
+
+def test_clinic_specialist_hero_and_primary_offers():
+    s=(ROOT/"clinic/index.html").read_text()
+    assert "/clinic/assurance-map.svg" in s and "Not live telemetry or client data" in s
+    assert s.index('id="engagements"') < s.index('id="expertise"')
+    assert 'topic=ai-agent-security' in s and 'topic=mcp-security-sprint' in s and 'topic=software-security-sprint' in s
+    assert "Synthetic laboratory example" in (ROOT/"clinic/evidence/index.html").read_text()
