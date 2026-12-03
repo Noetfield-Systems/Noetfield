@@ -76,3 +76,36 @@ def test_contract_capture_rejects_invalid_range_and_stream():
         proposal["contract_capture"]={**capture(),key:bad}
         with pytest.raises(CorporateCRMError):
             validate_proposal(proposal)
+
+
+def test_historical_460_saved_copy_and_contact_boundary():
+    """Preserve PR #460 intent with current canonical proposal schema."""
+    proposal=validate_proposal(item())
+    row=dict(source_key="engineering:example",organization="Example Systems",
+             lane="CORPORATE",original_url=proposal["evidence_url"],
+             website=proposal["website"],review_status="DISCOVERED_ACCOUNT",
+             engineering_proposal_json=json.dumps(proposal),
+             published_general_channel="partner@example.org")
+    result=_plain(row)
+    draft=result["draft"]
+    assert result["engineering_proposal"]["offer_id"]==proposal["offer_id"]
+    assert draft["body"]==proposal["email_body"]
+    assert draft["offer_url"]==ENGINEERING_URL+"#"+proposal["offer_id"]
+    assert draft["indicative_price_usd"]==proposal["proposed_price_usd"]
+    assert draft["to_public_business_channel"]=="partner@example.org"
+    assert draft["send_permission_verified"] is False
+    assert draft["company_need_verified"] is False
+    assert result["source_verified_as_buyer"] is False
+    # Current implementation deliberately retains research copy with no recipient.
+    # It must not invent a recipient or imply authorization to dispatch.
+    missing=_plain({**row,"published_general_channel":""})["draft"]
+    assert missing["to_public_business_channel"]==""
+    assert missing["send_permission_verified"] is False
+    assert _plain({**row,"review_status":"DO_NOT_CONTACT"})["draft"] is None
+    assert _plain({**row,"review_status":"DISQUALIFIED"})["draft"] is None
+    assert _plain({**row,"promoted_deal_id":"deal","send_status":"PROVIDER_ACCEPTED"})["draft"] is None
+
+def test_historical_460_rejects_generic_or_unlinked_price_copy():
+    for message in ("Our offer costs $5.", "See https://noetfield.com"):
+        with pytest.raises(CorporateCRMError):
+            validate_proposal({**item(),"email_body":message})
