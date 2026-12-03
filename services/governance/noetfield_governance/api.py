@@ -258,6 +258,8 @@ app.include_router(pilot_keys_admin_router)
 # Separate internal business email transport; no public email-sending route.
 from noetfield_governance.company_os_email_relay import router as company_os_email_relay_router
 app.include_router(company_os_email_relay_router)
+from noetfield_governance.agent_integration_evidence import router as agent_integration_evidence_router
+app.include_router(agent_integration_evidence_router)
 
 _cors_origins = [
     o.strip()

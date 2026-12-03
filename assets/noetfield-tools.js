@@ -663,3 +663,37 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 })();
+
+
+/* Agent Integration Evidence Check: the server invokes the original specialist. */
+(function () {
+  const form = document.getElementById("nfAgentEvidence");
+  if (!form) return;
+  const status = document.getElementById("nfAgentEvidenceStatus");
+  const result = document.getElementById("nfAgentEvidenceResult");
+  const button = form.querySelector('button[type="submit"]');
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    button.disabled = true; result.hidden = true;
+    status.textContent = "Checking evidence…";
+    try {
+      const observed = Array.from(form.querySelectorAll("[data-evidence]"), (el) => {
+        const id = el.dataset.evidence;
+        const ref = el.value.trim();
+        return {id, passed: form.elements[id].checked, ...(ref ? {evidence_ref: ref} : {})};
+      });
+      const res = await fetch("https://platform.noetfield.com/api/agent-integration-evidence-check", {
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({observed}), signal:AbortSignal.timeout(12000)
+      });
+      if (!res.ok) throw new Error("Request failed");
+      const out = await res.json();
+      if (out.operation !== "reference_feature_coverage" || out.execution !== "COMPLETED" || out.independent_verification !== false || !Array.isArray(out.result?.missing) || !Number.isFinite(out.result?.coverage)) throw new Error("Invalid receipt");
+      document.getElementById("nfAgentEvidenceScore").textContent = Math.round(out.result.coverage * 10000) / 100 + "% — caller-reported evidence only.";
+      const list = document.getElementById("nfAgentEvidenceMissing"); list.replaceChildren();
+      out.result.missing.forEach(id => { const li = document.createElement("li"); li.textContent = "Missing evidence: " + id.replaceAll("_"," "); list.append(li); });
+      document.getElementById("nfAgentEvidenceReceipt").textContent = "Input SHA-256: " + out.input_sha256 + " | Machine source: " + out.source_commit;
+      result.hidden = false; status.textContent = "Assessment completed.";
+    } catch (_) { status.textContent = "Assessment unavailable or input invalid. Check your identifiers or retry. No assessment was completed."; }
+    finally { button.disabled = false; }
+  });
+})();
