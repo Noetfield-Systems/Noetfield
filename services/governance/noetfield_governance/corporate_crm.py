@@ -336,7 +336,10 @@ _ENGINEERING_OFFERS = frozenset({"custom", "white-label-sprint", "agent-ready-ap
     "global-ai-pilot", "applied-ai-build", "agent-workflow", "inference-tune"})
 _AGENT_OFFERS = frozenset({"agent-ready-api", "agent-reliability", "agent-workflow"})
 _PRACTICES = frozenset({"ml-engineering", "localization-engineering", "software-engineering",
-    "security-engineering", "agent-enablement", "partner-delivery"})
+    "security-engineering", "agent-enablement", "partner-delivery",
+    "project-rescue", "migration-modernization", "white-label-delivery", "infrastructure-cost"})
+_REVENUE_PRACTICES = frozenset({"project-rescue", "migration-modernization",
+    "white-label-delivery", "infrastructure-cost"})
 _CYBER_TOPICS = frozenset({"cybersecurity", "rapid-cyber-diagnostic", "cyber-health-assessment",
     "ai-agent-security", "mcp-security-sprint", "software-security-sprint", "identity-cloud"})
 
@@ -358,6 +361,12 @@ def engineering_attribution(vector: str, meta: dict) -> tuple[str, str, str]:
             return ("agent-enablement", "agent-enablement", offer)
         if practice == "security-engineering":
             return ("cybersecurity", practice, offer)
+        if offer == "white-label-sprint":
+            return ("white-label-delivery", "white-label-delivery", offer)
+        if offer == "inference-tune":
+            return ("infrastructure-cost", "infrastructure-cost", offer)
+        if practice in _REVENUE_PRACTICES:
+            return (practice, practice, offer)
         return ("", practice, offer)
     if (vector == "contact" and meta.get("form_id") == "nfClinicIntake"
             and meta.get("page") == "/clinic/contact/"
