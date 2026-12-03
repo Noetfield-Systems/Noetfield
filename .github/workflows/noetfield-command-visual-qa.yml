@@ -6,6 +6,8 @@ on:
     paths:
       - "index.html"
       - "assets/noetfield-command*"
+      - "assets/noetfield-cobalt-editorial.css"
+      - "**/index.html"
       - "scripts/verify-noetfield-command-center-visual.py"
       - ".github/workflows/noetfield-command-visual-qa.yml"
 permissions:
@@ -13,7 +15,7 @@ permissions:
 jobs:
   visual:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,8 +25,75 @@ jobs:
         run: |
           python -m pip install playwright==1.65.1
           python -m playwright install --with-deps chromium
-      - name: Visual and interaction acceptance at four viewports
+      - name: Visual and interaction acceptance at five viewports
         run: python scripts/verify-noetfield-command-center-visual.py
+      - name: Capture actual competitor and Noetfield browser renders
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib, subprocess, time
+          from playwright.sync_api import sync_playwright
+          root=pathlib.Path.cwd()
+          out=root/"tmp/noetfield-command-visual/benchmark-comparison"
+          out.mkdir(parents=True,exist_ok=True)
+          # Each reference is used for a specific business surface, not a universal theme.
+          pairs=[
+            ("corporate","https://www.ibm.com/us-en","/"),
+            ("engineering","https://www.epam.com/services","/engineering/"),
+            ("white-label","https://www.markupdesigns.com/white-label-development/","/partners/"),
+            ("product","https://linear.app/","/company-os/"),
+            ("agent-infrastructure","https://vercel.com/","/developers/"),
+            ("financial","https://stripe.com/","/onchain/"),
+            ("security","https://noma.security/","/clinic/cybersecurity/"),
+            ("agent-security","https://witness.ai/for-agents/","/clinic/applied-ai/"),
+            ("proof","https://www.thoughtworks.com/clients","/proof/"),
+            ("investors","https://www.ibm.com/investor","/investors/"),
+            ("company","https://linear.app/about","/about/"),
+            ("talent","https://www.thoughtworks.com/careers","/work-with-us/"),
+          ]
+          server=subprocess.Popen(["python3","-m","http.server","8981","--bind","127.0.0.1","--directory",str(root)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          report=[]
+          try:
+            time.sleep(1)
+            with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
+              for label,reference,path in pairs:
+                for width,height in [(1440,900),(390,844)]:
+                  for kind,url in [("reference",reference),("production","https://www.noetfield.com"+path),("candidate","http://127.0.0.1:8981"+path)]:
+                    context=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=1)
+                    page=context.new_page()
+                    record={"pair":label,"kind":kind,"requested_url":url,"width":width}
+                    try:
+                      response=page.goto(url,wait_until="domcontentloaded",timeout=20000)
+                      page.wait_for_timeout(1300)
+                      try: page.evaluate("() => Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2000))])")
+                      except Exception: pass
+                      record.update({"status":response.status if response else None,"url":page.url,"title":page.title()})
+                      record["layout"]=page.evaluate("""() => {
+                        const summarize=e=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return {text:(e.innerText||'').trim().slice(0,160),font:s.fontFamily,fontSize:s.fontSize,fontWeight:s.fontWeight,lineHeight:s.lineHeight,letterSpacing:s.letterSpacing,color:s.color,background:s.backgroundColor,x:r.x,y:r.y,width:r.width,height:r.height}};
+                        return {viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,headings:[...document.querySelectorAll('h1,h2')].filter(e=>e.getBoundingClientRect().height>0).slice(0,16).map(summarize),header:[...document.querySelectorAll('header,nav')].filter(e=>e.getBoundingClientRect().height>0).slice(0,3).map(summarize),images:[...document.images].slice(0,25).map(e=>({alt:e.alt,width:e.naturalWidth,height:e.naturalHeight,loaded:e.complete&&e.naturalWidth>0})),body:document.body.innerText.slice(0,300)}
+                      }""")
+                      prefix=f"{label}-{width}-{kind}"
+                      page.screenshot(path=str(out/(prefix+"-viewport.png")),animations="disabled",timeout=15000)
+                      # Capture the entire page; a failed full-page screenshot is not a successful comparison.
+                      page.screenshot(path=str(out/(prefix+"-full.png")),full_page=True,animations="disabled",timeout=20000)
+                      record["capture"]="captured"
+                      if record["status"]!=200 or not record["layout"]["headings"]:
+                        record["capture"]="review-error-or-challenge"
+                    except Exception as exc:
+                      record["capture"]="failed"
+                      record["error"]=str(exc)[:400]
+                    finally:
+                      report.append(record)
+                      (out/"comparison.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+                      context.close()
+              browser.close()
+          finally:
+            server.terminate()
+            server.wait(timeout=10)
+          print(json.dumps([{"pair":x["pair"],"kind":x["kind"],"width":x["width"],"capture":x["capture"]} for x in report],indent=2))
+          print("Capture only. Human visual comparison and design acceptance are not implied by successful screenshots.")
+          PY
       - name: Publish screenshots and report
         if: always()
         uses: actions/upload-artifact@v4
