@@ -18,7 +18,7 @@ try:
     time.sleep(1)
     with sync_playwright() as p:
         browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
-        for name,width,height in [("desktop-1440",1440,900),("desktop-1680",1680,1000),("tablet",820,1040),("mobile",390,844)]:
+        for name,width,height in [("desktop-1440",1440,900),("desktop-1920",1920,1080),("laptop-1280",1280,800),("tablet",768,1040),("mobile",390,844)]:
             page=browser.new_page(viewport={"width":width,"height":height},device_scale_factor=1)
             errors=[]
             page.on("pageerror",lambda e:errors.append(str(e)))
@@ -78,7 +78,7 @@ try:
                 headline:getComputedStyle(el.querySelector("strong")).webkitTextFillColor
               }))
             })""")
-            assert paint["hero"]=="rgb(255, 255, 255)",paint
+            assert paint["hero"]=="rgb(12, 20, 37)",paint
             assert len(paint["cards"])==3,paint
             assert all(c["labelOverlay"]=="none" for c in paint["cards"]),paint
             assert all(c["headline"]=="rgb(17, 30, 38)" for c in paint["cards"]),paint
@@ -99,10 +99,14 @@ try:
                 assert page.locator(".nf-corp-nav").get_attribute("data-open")=="false"
             links=paths.evaluate_all("els=>els.map(a=>a.getAttribute('href'))")
             assert links==["https://app.noetfield.com/","/company-os/","/real-world-capital/"],links
-            assert page.locator(".nf-ins-button--primary").get_attribute("href")=="https://app.noetfield.com/"
+            assert page.locator(".nf-ins-button--primary").get_attribute("href")=="/engineering/#project-enquiry"
+            assert page.locator(".nf-ins-button--secondary").get_attribute("href")=="https://app.noetfield.com/"
+            assert page.locator("a[href='/applications/']").count()>0
+            assert page.locator("a[href='/solutions/']").count()>0
             assert page.locator("a[href='/demo/complete-run/']").count()>0
             assert not errors,errors
             page.screenshot(path=str(OUT/f"{name}.png"),full_page=False,animations="disabled")
+            page.screenshot(path=str(OUT/f"{name}-full.png"),full_page=True,animations="disabled")
             if name=="desktop-1440":
                 # A full-page screenshot can miss off-screen deferred image painting.
                 # Explicitly scroll the real product cards into view and photograph
