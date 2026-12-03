@@ -18,7 +18,7 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 
 ## Corporate and commercial discovery
 - [Canonical corporate manifest](https://www.noetfield.com/corporate.json): Legal operating identity, ownership boundaries, availability, action semantics and status claims
-- [Build a Business / Work With Us](https://www.noetfield.com/work-with-us/): Founder, human expert, AI-agent operator, commercial client and investor participation. Real persisted intake only when confirmed by API
+- [Work With Us](https://www.noetfield.com/work-with-us/): Founder, human specialist, startup and responsible AI-agent operator collaboration. Customers commission projects through Engineering; companies use Partners; investors use Investors. Real persisted intake only when confirmed by API.
 - [Connect](https://www.noetfield.com/connect/): Commercial scoping and opportunity wizard
 - [Noetfield App — AI Software Builder](https://app.noetfield.com/): Create and work on software projects with AI; consult the app for current capabilities
 - [AI Business Operations — Company OS](https://www.noetfield.com/company-os/): Scoped automation and AI agent workflows for businesses
@@ -93,3 +93,8 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 - [Connection workspace](https://www.noetfield.com/connect/ai/)
 - [UHAIL public read capabilities](https://www.noetfield.com/.well-known/uhail.json)
 Existing consent-bearing enquiries continue via /connect/ and the documented intake endpoint. This read-only discovery profile does not assert scoped write authorization.
+
+## Specialist engineering
+- [Engineering services](https://www.noetfield.com/engineering/): Customer projects, white-label and specialist engineering.
+- [Engineering offer catalog](https://www.noetfield.com/engineering/catalog.json): Ten scoped offers with published indicative prices and delivery terms.
+- [Project enquiry](https://www.noetfield.com/engineering/#project-enquiry): Existing commercial intake; confirmed persistence requires an intake ID.

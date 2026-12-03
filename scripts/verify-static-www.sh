@@ -40,15 +40,15 @@ check_absent() {
 check_file "protected corporate homepage" index.html \
   '<title>Noetfield | Advanced Technology, AI & Intelligent Infrastructure</title>' \
   '<link rel="canonical" href="https://www.noetfield.com/" />' \
-  '<body class="nf-corp nf-home">' '<main id="main">' \
+  '<body class="nf-corp nf-home nf-editorial nf-e-home">' '<main id="main">' \
   '/assets/noetfield-corporate-v1.css?v=5' \
   'nf-corp-header' 'nf-corp-footer' 'nf-corp-nav' \
   'SOFTWARE CREATION · REAL SOURCE · INDEPENDENT EVIDENCE' \
   'Build, inspect, improve and publish with Noetfield.' \
   'APP ACCESS · ALPHA' \
   'Make your next move operational.' \
-  '/assets/visuals/noetfield-output.svg' \
-  'EXPLORE THE PRODUCT WORKSPACE' \
+  '/assets/product/app-teach/teach-workspace-overview.jpg' \
+  'Explore Products' \
   'DELIVERY PATH · STEP THROUGH' \
   'SAMPLE ARTIFACT · SHAPE ONLY' 'NO INVENTED SHAS OR PASS CLAIMS' \
   'a receipt is not certification' \
@@ -261,12 +261,12 @@ check_absent "homepage has no stale TrustField boundary copy" index.html \
 
 # Homepage bounded editorial narrative. V5 adds two meaningful, full-bleed
 # photographic chapters (engineering / final CTA) to the 11-section baseline.
-# Maintain a strict cap of 13: no uncontrolled section proliferation.
-section_count="$(grep -c '<section' index.html || true)"
-if [[ "$section_count" -le 13 ]]; then
-  ok "homepage section count ≤13 ($section_count)"
+# Founder commission adds commercial practice, product and discovery chapters. Retain a strict cap of 17.
+section_count="$(grep -o '<section' index.html | wc -l || true)"
+if [[ "$section_count" -le 17 ]]; then
+  ok "homepage section count ≤17 ($section_count)"
 else
-  bad "homepage section count ≤13 — found $section_count sections"
+  bad "homepage section count ≤17 — found $section_count sections"
 fi
 
 check_file "start sandbox page" start/index.html \
@@ -291,7 +291,7 @@ check_file "pilot landing page" copilot/pilot/index.html \
 check_file "corporate collaboration with real shared intake" work-with-us/index.html \
   'noetfield-www.css?v=42' 'Work With Noetfield' 'nfCorporateCollaborationForm' \
   'Founder or cofounder' 'Human specialist' 'AI agent with responsible operator' \
-  'Commercial client' 'Investor or ecosystem contributor' 'nfCorporateCollaborationStatus' \
+  'Investor or ecosystem contributor' 'nfCorporateCollaborationStatus' \
   'noetfield-intake-core.js' 'noetfield-collaboration-entry.js' '/company-os/' \
   'name="consent"' 'Send proposal'
 
@@ -318,6 +318,14 @@ check_file "msp end-client buyer block" msp/index.html \
 
 check_file "status intake health" status/index.html \
   'data-intake-health-host' 'noetfield-intake-status.js' 'Intake delivery' '/next/'
+
+check_file "independent commercial engineering intake" engineering/index.html \
+  'id="engineering-form"' 'NFIntakeCore.postIntake' 'name="engagement"' '#project-enquiry'
+check_file "approved commercial homepage discovery" index.html \
+  'Discuss a Project' 'href="/engineering/#project-enquiry"' 'Explore Capabilities' 'Explore Products' \
+  'id="commercial-practices"' 'id="walkthrough"' 'id="runways"' 'id="receipt"' 'id="product"'
+check_absent "talent route excludes commercial client intake roles" work-with-us/index.html \
+  'value="client"' 'data-collab-role="client"'
 
 check_file "header corporate three-world nav" assets/partials/header.html \
   'href="/"' '/work-with-us/' '/company-os/' '/onchain/' '/proof/' '/developers/' \

@@ -20,9 +20,9 @@ def item():
 
 def test_prices_and_links_match_public_catalog():
     root=Path(__file__).resolve().parents[2]
-    catalog=json.loads((root/"work-with-us/engineering/catalog.json").read_text())
+    catalog=json.loads((root/"engineering/catalog.json").read_text())
     assert OFFER_STARTING_USD=={x["id"]:x["price"] for x in catalog["offers"]}
-    html=(root/"work-with-us/engineering/index.html").read_text()
+    html=(root/"engineering/index.html").read_text()
     assert all(('id="'+key+'"') in html for key in OFFER_STARTING_USD)
 
 def test_price_and_link_are_not_invented():

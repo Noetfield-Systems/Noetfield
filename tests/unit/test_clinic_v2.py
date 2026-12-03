@@ -41,5 +41,13 @@ def test_diagnostic_local_only_and_public_assets():
     assert not re.search(r"\b(fetch|XMLHttpRequest|localStorage|sessionStorage|sendBeacon)\s*[.(]",script)
     assert "not a security score" in script
     m=json.loads((ROOT/"governance/www-public-artifact-v1.json").read_text())
-    assert {"clinic/diagnostic.js","clinic/sample-assessment.txt","assets/noetfield-approved-campus-hero.webp"}<=set(m["static_files"])
+    assert {"clinic/diagnostic.js","clinic/sample-assessment.txt","assets/visuals/noetfield-verification.svg"}<=set(m["static_files"])
     assert "synthetic example, not customer work" in (ROOT/"clinic/sample-assessment.txt").read_text()
+
+
+def test_clinic_hero_uses_explanatory_delivery_method():
+    page=(ROOT/"clinic/index.html").read_text()
+    assert "assets/visuals/noetfield-verification.svg" in page
+    assert "cv-hero-process" in page
+    assert "not a customer result" in page
+    assert "noetfield-approved-campus-hero.webp" not in page

@@ -88,6 +88,7 @@ def test_header_primary_nav_items() -> None:
     for href in PRIMARY_NAV:
         assert href in primary, href
     assert primary.count("<a ") == len(PRIMARY_NAV)
+    assert 'href="/engineering/"' in header
     assert '<a href="/clinic/">Technology Clinic</a>' in primary
     assert '<a href="/clinic/">Technology Clinic</a>' in header.split('id="mobilePanel"', 1)[1]
     assert "/directory/" not in header

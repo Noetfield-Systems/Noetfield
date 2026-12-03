@@ -12,8 +12,8 @@
   "priceType": "introductory indicative starting fees; negotiated SOW, not FX conversion",
   "availability": "subject to verified capacity and scope",
   "intake": {
-    "url": "https://www.noetfield.com/work-with-us/#collab-apply",
-    "route": "existing corporate collaboration intake",
+    "url": "https://www.noetfield.com/engineering/#project-enquiry",
+    "route": "independent engineering project enquiry via existing corporate intake",
     "sku": "general"
   },
   "commercialBoundary": "Custom SOW professional-services engagements; not new self-serve platform checkout SKUs.",
@@ -301,7 +301,7 @@
     "otherOffers": "All scoped services presented by engineering practice; custom project enquiries are independent of package selection.",
     "deliveryModel": "Scoped engineering services, not claims of prebuilt production-ready modules.",
     "buyerFirst": true,
-    "customProjectIntake": "https://www.noetfield.com/work-with-us/#collab-apply",
+    "customProjectIntake": "https://www.noetfield.com/engineering/#project-enquiry",
     "practices": [
       {
         "id": "ai-ml",

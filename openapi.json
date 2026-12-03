@@ -73,7 +73,7 @@
                   },
                   "vector": {
                     "type": "string",
-                    "description": "e.g. work-with-us"
+                    "description": "Use the existing form's vector and recorded contact consent; commercial engineering, partner, capital and talent paths have distinct context."
                   },
                   "source": {
                     "type": "string",
@@ -134,6 +134,17 @@
         "responses": {
           "200": {
             "description": "Ecosystem state"
+          }
+        }
+      }
+    },
+    "/engineering/catalog.json": {
+      "get": {
+        "operationId": "getEngineeringCatalog",
+        "summary": "Ten scoped specialist engineering offers with published indicative USD prices, delivery terms and acceptance conditions",
+        "responses": {
+          "200": {
+            "description": "Canonical engineering catalog; not an executed contract or payment authorization"
           }
         }
       }

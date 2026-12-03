@@ -21,6 +21,7 @@ ROUTES = {
     "/about/": "about/index.html",
     "/solutions/": "solutions/index.html",
     "/careers/": "careers/index.html",
+    "/engineering/": "engineering/index.html",
     "/work-with-us/engineering/": "work-with-us/engineering/index.html",
     "/investors/": "investors/index.html",
     "/proof/": "proof/index.html",

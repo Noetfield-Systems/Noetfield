@@ -32,8 +32,8 @@ def test_corporate_pages_share_navigation_footer_and_metadata() -> None:
         assert f"/assets/noetfield-corporate-v1.css?{css_version}" in text, path
         if path == ROOT / "index.html":
             assert "/assets/noetfield-home-v2.css?v=4" in text, path
-            assert 'class="nf-corp nf-home"' in text, path
-        assert '<nav class="nf-corp-nav" aria-label="Primary navigation">' in text, path
+            assert re.search(r'<body\b[^>]*class="nf-corp nf-home(?: [^"]*)?"', text), path
+        assert re.search(r'<nav\b[^>]*class="nf-corp-nav"[^>]*aria-label="Primary navigation">', text), path
         assert 'class="nf-corp-footer"' in text, path
         assert "Evidence before claims." in text, path
         assert 'property="og:title"' in text, path
@@ -72,7 +72,7 @@ def test_homepage_explains_company_narrative_proof_and_asks() -> None:
         "/applications/",
         "/public-interest/",
         "/assets/noetfield-home-v2.css",
-        'class="nf-corp nf-home"',
+        'nf-corp nf-home',
     )
     for phrase in required:
         assert phrase in text, phrase
@@ -208,7 +208,7 @@ def test_corporate_primary_nav_is_advisor_consistent() -> None:
     ):
         text = read(path)
         nav_match = re.search(
-            r'<nav class="nf-corp-nav" aria-label="Primary navigation">(.*?)</nav>',
+            r'<nav\b[^>]*class="nf-corp-nav"[^>]*aria-label="Primary navigation">(.*?)</nav>',
             text,
             flags=re.DOTALL,
         )
@@ -246,7 +246,7 @@ def test_runways_page_is_honest_product_surface() -> None:
 def test_runways_primary_nav_matches_homepage() -> None:
     text = read(ROOT / "runways" / "index.html")
     nav_match = re.search(
-        r'<nav class="nf-corp-nav" aria-label="Primary navigation">(.*?)</nav>',
+        r'<nav\b[^>]*class="nf-corp-nav"[^>]*aria-label="Primary navigation">(.*?)</nav>',
         text,
         flags=re.DOTALL,
     )
@@ -348,7 +348,7 @@ def test_corporate_nav_and_footer_link_to_live_app() -> None:
     for path in (*PAGES, ROOT / "motors" / "index.html", ROOT / "runways" / "index.html"):
         text = read(path)
         nav_match = re.search(
-            r'<nav class="nf-corp-nav" aria-label="Primary navigation">(.*?)</nav>',
+            r'<nav\b[^>]*class="nf-corp-nav"[^>]*aria-label="Primary navigation">(.*?)</nav>',
             text,
             flags=re.DOTALL,
         )

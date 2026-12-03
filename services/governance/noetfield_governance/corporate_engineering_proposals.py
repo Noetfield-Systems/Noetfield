@@ -17,7 +17,7 @@ from noetfield_governance.corporate_crm import CorporateCRMError, source_url
 
 # Snapshot of the public catalogue, tested against the canonical JSON.
 OFFER_STARTING_USD = {"white-label-sprint":4900,"agent-ready-api":2490,"agent-reliability":3500,"locale-ready":750,"language-benchmark":1200,"locops-connect":2750,"global-ai-pilot":3500,"applied-ai-build":3100,"agent-workflow":2750,"inference-tune":1400}
-ENGINEERING_URL = "https://www.noetfield.com/work-with-us/engineering/"
+ENGINEERING_URL = "https://www.noetfield.com/engineering/"
 FIELDS = {
     "organization", "website", "evidence_url", "evidence_observation",
     "related_source_url", "buyer_role", "contact_path", "observed_on",
