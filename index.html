@@ -116,6 +116,56 @@
 .nf-e-home details[open] .nf-home-plus::after{transform:none}
 .nf-e-home .nf-home-technical>summary:focus-visible{outline:3px solid #173ce9;outline-offset:4px}
 @media(max-width:540px){.nf-e-home .nf-home-technical>summary{gap:16px}.nf-e-home .nf-home-hero-tertiary{gap:10px 16px}}
+
+/* Corporate group editorial composition: shared brand tokens, independent page layout. */
+body.nf-corp.nf-home.nf-editorial .nf-group-width{width:min(100% - 2*clamp(22px,5vw,88px),1440px);margin-inline:auto}
+body.nf-corp.nf-home.nf-editorial #main #top.nf-group-hero{position:relative!important;isolation:isolate;overflow:hidden!important;min-height:0!important;background:#101d35!important;color:#fff!important;padding:0!important;margin:0!important;display:block!important}
+body.nf-corp.nf-home.nf-editorial #top.nf-group-hero:before,body.nf-corp.nf-home.nf-editorial #top.nf-group-hero:after{display:none!important}
+.nf-group-hero-image{position:absolute;inset:0;z-index:-2;background:#182c46}
+.nf-group-hero-image img{display:block;width:100%;height:100%;object-fit:cover;object-position:68% 50%}
+.nf-group-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101d35 0%,#101d35f7 24%,#101d35d4 43%,#101d3550 73%,#101d3520 100%)}
+.nf-group-hero-inner{position:relative;width:min(100% - 2*clamp(22px,5vw,88px),1440px);min-height:clamp(520px,47vw,690px);margin:auto;display:flex;align-items:center;padding:76px 0 86px;box-sizing:border-box}
+.nf-group-hero-copy{max-width:760px;position:relative;z-index:1}
+.nf-group-kicker{display:flex;align-items:center;gap:11px;font:600 12px/1.4 Inter,Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase;margin:0 0 26px;color:inherit}
+.nf-group-kicker>span{width:24px;height:2px;background:#173ce9;display:inline-block}
+.nf-group-hero .nf-group-kicker>span{background:#9bb0ff}
+body.nf-corp.nf-home.nf-editorial #top.nf-group-hero h1{color:#fff!important;font:650 clamp(48px,5.35vw,83px)/1.02 Inter,Arial,sans-serif!important;letter-spacing:-.063em!important;max-width:14ch;margin:0 0 26px!important}
+.nf-group-lead{font-size:clamp(18px,1.55vw,23px);line-height:1.56;color:#e0e6f1;max-width:56ch;margin:0 0 32px}
+.nf-group-actions{display:flex;flex-wrap:wrap;gap:12px}
+.nf-group-button{display:inline-flex;align-items:center;justify-content:space-between;gap:34px;min-height:54px;background:#173ce9;border:1px solid #173ce9;color:#fff!important;padding:14px 20px;text-decoration:none!important;font:600 15px/1.3 Inter,Arial,sans-serif;border-radius:3px;transition:background .18s}
+.nf-group-button:hover{background:#112cbb;border-color:#112cbb}
+.nf-group-button-outline{background:transparent;border-color:#b2bdcf}
+.nf-group-button-outline:hover{background:#ffffff18;border-color:white}
+.nf-group-textlink{display:inline-flex;gap:15px;color:#e0e6f1!important;text-decoration:underline;text-underline-offset:5px;margin-top:27px;font-size:14px}
+.nf-group-image-credit{position:absolute;bottom:20px;right:0;color:#fff!important;font-size:10px;text-decoration:none;background:#101d3570;padding:5px 8px}
+.nf-group-quick{border-bottom:1px solid #d9dce3;background:#fff}
+.nf-group-quick .nf-group-width{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.nf-group-quick a{min-height:77px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 17px;border-right:1px solid #d9dce3;font-size:14px;font-weight:600;color:#0c1425!important;text-decoration:none}
+.nf-group-quick a:first-child{padding-left:0}.nf-group-quick a:last-child{border:0;padding-right:0}
+.nf-group-quick a span{color:#173ce9}.nf-group-quick a:hover{color:#173ce9!important}
+.nf-group-practices{background:#fff;padding:clamp(64px,7.7vw,116px) 0}
+.nf-group-sectionhead{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(24px,6vw,100px);align-items:end;margin-bottom:44px}
+.nf-group-sectionhead h2{font-size:clamp(39px,4.4vw,65px)!important;line-height:1.06!important;letter-spacing:-.055em!important;margin:0!important;color:#0c1425!important}
+.nf-group-sectionhead>p{max-width:50ch;font-size:18px;line-height:1.65;color:#536174;margin:0}
+.nf-group-practice-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.nf-group-practice-feature{grid-column:span 3;background:#f6f5f2;display:flex;flex-direction:column;min-width:0}
+.nf-group-practice-photo{aspect-ratio:2.1;overflow:hidden;background:#172945}
+.nf-group-practice-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.nf-group-practice-copy{padding:clamp(25px,3.1vw,42px);flex:1;display:flex;flex-direction:column;align-items:flex-start}
+.nf-group-label{font-size:11px;font-weight:650;letter-spacing:.12em;color:#536174;margin:0 0 18px}
+.nf-group-practice-grid h3{font-size:clamp(25px,2.55vw,38px)!important;line-height:1.13!important;letter-spacing:-.045em!important;color:#0c1425!important;margin:0 0 15px!important;max-width:22ch}
+.nf-group-practice-grid p:not(.nf-group-label){font-size:16px;line-height:1.62;color:#536174;margin:0 0 24px}
+.nf-group-practice-grid a,.nf-group-sectionfoot a{color:#112cbb!important;font-size:15px;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;gap:15px;margin-top:auto}
+.nf-group-practice-grid a:hover,.nf-group-sectionfoot a:hover{text-decoration:underline;text-underline-offset:4px}
+.nf-group-practice-small{grid-column:span 2;border-top:2px solid #173ce9;background:#f6f5f2;padding:clamp(22px,3vw,36px);min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.nf-group-practice-small h3{font-size:clamp(25px,2vw,31px)!important}
+.nf-group-practice-small a+a{margin-top:12px}
+.nf-group-sectionfoot{display:flex;gap:24px;flex-wrap:wrap;margin-top:30px}
+body.nf-corp.nf-home.nf-editorial .nf-e-product-lanes{padding:clamp(55px,6vw,90px) 0!important;background:#f6f5f2!important}
+@media(max-width:900px){.nf-group-hero-inner{min-height:560px}.nf-group-hero-image:after{background:linear-gradient(90deg,#101d35f5,#101d35a0 75%,#101d3540)}.nf-group-quick .nf-group-width{grid-template-columns:repeat(3,minmax(0,1fr))}.nf-group-quick a{border-right:0;border-bottom:1px solid #d9dce3;padding:14px 10px!important;min-height:58px}.nf-group-sectionhead{grid-template-columns:1fr;gap:20px}.nf-group-practice-small{grid-column:span 3}.nf-group-practice-small:last-child{grid-column:span 6}}
+@media(max-width:580px){.nf-group-hero-inner{min-height:0;padding:68px 0 105px}.nf-group-hero-image img{object-position:72% 50%}.nf-group-hero-image:after{background:linear-gradient(90deg,#101d35ef,#101d35ad)}body.nf-corp.nf-home.nf-editorial #top.nf-group-hero h1{font-size:clamp(42px,10.5vw,58px)!important}.nf-group-actions{flex-direction:column;align-items:stretch}.nf-group-button{width:100%}.nf-group-quick .nf-group-width{grid-template-columns:1fr 1fr}.nf-group-practice-feature,.nf-group-practice-small,.nf-group-practice-small:last-child{grid-column:span 6}.nf-group-sectionhead{margin-bottom:28px}.nf-group-practice-photo{aspect-ratio:1.65}.nf-group-image-credit{font-size:9px;max-width:100%}}
+@media(prefers-reduced-motion:reduce){.nf-group-button{transition:none}}
+
 </style>
 </head>
 <body class="nf-corp nf-home nf-editorial nf-e-home">
@@ -125,49 +175,42 @@
  <div class="nf-corp-wrap nf-corp-navrow">
   <a class="nf-corp-brand" href="/" aria-label="Noetfield Systems homepage"><span class="nf-corp-brand__mark" aria-hidden="true">N</span><span>Noetfield<small>SYSTEMS</small></span></a>
   <button class="nf-q-menu" type="button" aria-expanded="false" aria-controls="nf-primary-nav">Menu ☰</button>
-  <nav id="nf-primary-nav" class="nf-corp-nav" aria-label="Primary navigation"><a href="/engineering/">Engineering</a><a href="/clinic/">Cybersecurity</a><a href="/applications/">Products</a><a href="/company-os/">AI Operations</a><a href="/onchain/">Financial Technology</a><a href="/developers/">Developers</a><a href="/partners/">Partners</a><a href="/investors/">Investors</a><a href="/about/">Company</a><a href="/work-with-us/">Work with us</a><a href="/proof/">Evidence</a><a href="/tools/">Business tools</a><a href="https://app.noetfield.com/" rel="noopener noreferrer">Open Noetfield App</a></nav>
+  <nav id="nf-primary-nav" class="nf-corp-nav" aria-label="Primary navigation"><a href="/engineering/">Engineering</a><a href="/clinic/">Cybersecurity</a><a href="/applications/">Products</a><a href="/company-os/">AI Operations</a><a href="/onchain/">Financial Technology</a><a href="/developers/">Developers</a><a href="/partners/">Partners</a><a href="/investors/">Investors</a><a href="/about/">Company</a><a href="/work-with-us/">Work with us</a><a href="/proof/">Evidence</a><a href="/tools/">Free Business Tools</a><a href="/#product">Build Software</a><a href="/assurance/">Results &amp; Verification</a><a href="https://app.noetfield.com/" rel="noopener noreferrer">Open Noetfield App</a></nav>
   <div class="nf-ins-top-links" aria-label="Company pages"><a href="/engineering/">Engineering</a><a href="/clinic/">Cybersecurity</a><a href="/applications/">Products</a><a href="/company-os/">AI Operations</a><a href="/onchain/">Financial Technology</a><a href="/developers/">Developers</a><a href="/about/">Company</a></div>
   <div class="nf-ins-header-actions"><a class="nf-ins-invest" href="/investors/">For Investors</a><a class="nf-ins-start" href="/engineering/#project-enquiry">Discuss a Project <span aria-hidden="true">↗</span></a></div>
  </div>
 </header>
 <main id="main">
 <!-- V3 editorial corporate direction: original typography and real product interface, with no fictional facilities or performance statistics. -->
-<section class="hero nf-corp-hero nf-institutional-hero nf-cinema-hero nf-v3-hero" id="top" aria-labelledby="hero-title">
- <div class="nf-ins-wrap">
-  <div class="nf-ins-hero-grid nf-v3-grid">
-   <div class="nf-ins-hero-copy nf-v3-copy">
-    <p class="nf-ins-eyebrow">NOETFIELD SYSTEMS <span class="nf-v3-eyebrow-divider">/</span> TECHNOLOGY &amp; ENGINEERING</p>
-    <h1 id="hero-title">Engineering intelligence.<br><em>Building what’s next.</em></h1>
-    <p class="nf-ins-lead">We develop intelligent software and specialist engineering solutions for businesses and institutions, from AI and cybersecurity to financial technology and digital infrastructure.</p>
-    <div class="nf-ins-actions">
-     <a class="nf-ins-button nf-ins-button--primary" href="/engineering/#project-enquiry">Discuss a Project <span aria-hidden="true">↗</span></a>
-     <a class="nf-ins-button nf-ins-button--secondary" href="/applications/">Explore Products <span aria-hidden="true">↗</span></a>
+<section class="nf-corp-hero nf-group-hero" id="top" aria-labelledby="hero-title">
+  <div class="nf-group-hero-image"><img src="https://images.unsplash.com/photo-1782757832710-9907b07389c4?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=78&amp;w=2600" alt="Vancouver's city towers and waterfront at dusk. Editorial photography by Anthony Maw." width="2600" height="1700" fetchpriority="high" decoding="async"></div>
+  <div class="nf-group-hero-inner">
+    <div class="nf-group-hero-copy">
+      <p class="nf-group-kicker"><span></span> NOETFIELD SYSTEMS</p>
+      <h1 id="hero-title">Engineering intelligence.<br>Building what’s next.</h1>
+      <p class="nf-group-lead">Advanced technology for a changing world. We build software, secure critical systems and connect intelligent infrastructure to the real economy.</p>
+      <div class="nf-group-actions"><a class="nf-group-button" href="/engineering/#project-enquiry">Discuss a project <span aria-hidden="true">↗</span></a><a class="nf-group-button nf-group-button-outline" href="/applications/">Explore Products <span aria-hidden="true">↗</span></a></div>
+      <a class="nf-group-textlink" href="/solutions/" aria-label="Explore Capabilities — Explore eight specialist practices and commercial services">Explore all capabilities <span aria-hidden="true">→</span></a>
     </div>
-    <p class="nf-home-hero-tertiary"><a href="/solutions/" aria-label="Explore Capabilities — Explore eight specialist practices and commercial services">Explore Capabilities</a><a href="/developers/">Developer documentation</a><a href="/investors/">Investor overview</a></p>
-    <div class="nf-v3-positioning" aria-label="Noetfield technology focus"><span>AI SOFTWARE &amp; ENGINEERING</span><span>AGENTIC INFRASTRUCTURE · DIGITAL CAPITAL</span></div>
-   </div>
-   <div class="nf-ins-hero-media nf-v3-product-stage">
-    <div class="nf-v3-stage-marker" aria-hidden="true">NF / SYSTEMS&nbsp; 001</div>
-    <div class="nf-v3-system-frame">
-     <div class="nf-v3-frame-bar"><span>VANCOUVER / REAL ECONOMY</span><span class="nf-v3-frame-status">EDITORIAL PHOTOGRAPHY</span></div>
-     <div class="nf-v3-product-image-wrap">
-      <img class="nf-cinema-image nf-v3-live-image" src="https://images.unsplash.com/photo-1782757832710-9907b07389c4?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=78&amp;w=2600" alt="Real editorial photograph of Vancouver city towers and waterfront at sunset, representing the real economy. Photo: Anthony Maw / Unsplash." width="2600" height="1700" fetchpriority="high" decoding="async" />
-     </div>
-     <div class="nf-v3-frame-foot"><div><span>NOETFIELD / FIELD OF APPLICATION</span><strong>Technology meeting the real world.</strong></div><a href="/system/" aria-label="Explore Noetfield technology">Explore our technology ↗</a></div>
-    </div>
-    <div class="nf-v3-art-note"><span class="nf-v3-art-line"></span>VANCOUVER / REAL ECONOMY · EDITORIAL PHOTO: <a href="https://unsplash.com/photos/vibrant-cityscape-with-modern-buildings-and-waterfront-vT5zMa4V1m0" rel="noopener noreferrer" target="_blank">ANTHONY MAW</a></div>
-   </div>
+    <a class="nf-group-image-credit" href="https://unsplash.com/photos/vibrant-cityscape-with-modern-buildings-and-waterfront-vT5zMa4V1m0" rel="noopener noreferrer">Vancouver, Canada · Anthony Maw / Unsplash</a>
   </div>
-    <div class="nf-ins-credibility nf-cinema-capabilities" aria-label="Noetfield platform capabilities">
-   <a href="/company-os/" aria-label="Company OS — agentic operations"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m24 4 18 10-18 10L6 14 24 4Zm-18 17 18 10 18-10M6 29l18 10 18-10"/></svg><span><strong>AI Business Operations</strong><small>Agents &amp; workflows</small></span></a>
-   <a href="/runways/" aria-label="Execution Engine — from goal to outcome"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M17 10 5 24l12 14m14-28 12 14-12 14M28 7 20 41"/></svg><span><strong>AI Workflows</strong><small>Task automation</small></span></a>
-   <a href="/assurance/" aria-label="Verification Layer — independent proof"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="m24 3 17 8v12c0 12-7 18-17 22C14 41 7 35 7 23V11L24 3Z"/><path d="m15 23 6 6 13-14"/></svg><span><strong>Execution Records</strong><small>Results &amp; audit trail</small></span></a>
-   <a href="/onchain/" aria-label="Onchain and RWA — real-world assets"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3" aria-hidden="true"><path d="m24 4 18 10v20L24 44 6 34V14L24 4Zm-18 10 18 10 18-10M24 24v20"/></svg><span><strong>Digital Asset Services</strong><small>Real-world assets</small></span></a>
-   <a href="/work-with-us/" aria-label="Venture Studio — build operate scale"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M8 41V28h7v13m9 0V18h7v23m8 0V8h7v33M7 13l12-5 9 5L44 3"/><path d="M35 3h9v9"/></svg><span><strong>Startup Development</strong><small>Build, operate, grow</small></span></a>
-  </div>
-    </div>
 </section>
-<section class="nf-e-section" id="commercial-practices" aria-labelledby="nf-e-practices-title"><div class="nf-e-wrap nf-e-split"><div><p class="nf-e-label">Specialist engineering</p><h2 class="nf-e-heading" id="nf-e-practices-title">Expertise for critical systems.</h2><p class="nf-e-lead">Work with specialists to develop, secure and integrate software, financial systems and AI infrastructure.</p><div class="nf-e-actions"><a class="nf-e-action" href="/engineering/">Explore engineering →</a><a class="nf-e-link" href="/solutions/">All practices</a></div></div><div class="nf-e-grid"><article class="nf-e-cell"><span class="nf-e-num">01</span><h3>AI &amp; agentic systems</h3><p>Model integrations, agents and workflow engineering.</p><a class="nf-e-link" href="/engineering/#services">Explore →</a></article><article class="nf-e-cell"><span class="nf-e-num">02</span><h3>Software engineering</h3><p>Custom development, modernization and delivery.</p><a class="nf-e-link" href="/engineering/">Explore →</a></article><article class="nf-e-cell"><span class="nf-e-num">03</span><h3>Cybersecurity &amp; AI security</h3><p>Assess exposure, prioritize remediation and secure integrations.</p><a class="nf-e-link" href="/clinic/cybersecurity/">Explore →</a></article><article class="nf-e-cell"><span class="nf-e-num">04</span><h3>Cloud &amp; infrastructure</h3><p>Integration, deployment and inference engineering.</p><a class="nf-e-link" href="/engineering/">Explore →</a></article><article class="nf-e-cell"><span class="nf-e-num">05</span><h3>Localization engineering</h3><p>Global-ready software and multilingual AI evaluation.</p><a class="nf-e-link" href="/engineering/#localization-engineering">Explore →</a></article><article class="nf-e-cell"><span class="nf-e-num">06</span><h3>Financial technology &amp; onchain</h3><p>Financial software, digital asset infrastructure and real-world asset integration.</p><a class="nf-e-link" href="/onchain/">Explore →</a></article></div></div></section><div class="nf-e-rail"><span>NOETFIELD SYSTEMS</span><span>Engineering / Products / Ventures</span><a href="/partners/">Delivery partnerships →</a></div>
+<nav class="nf-group-quick" aria-label="Explore Noetfield capabilities"><div class="nf-group-width">
+<a href="/engineering/">Engineering <span aria-hidden="true">↗</span></a><a href="/clinic/cybersecurity/">Cybersecurity <span aria-hidden="true">↗</span></a><a href="/company-os/">AI Business Operations <span aria-hidden="true">↗</span></a><a href="/onchain/">Digital Asset Services <span aria-hidden="true">↗</span></a><a href="/developers/">Developer access <span aria-hidden="true">↗</span></a>
+</div></nav>
+<section class="nf-group-practices" id="commercial-practices" aria-labelledby="nf-e-practices-title">
+ <div class="nf-group-width">
+  <div class="nf-group-sectionhead"><div><p class="nf-group-kicker"><span></span> WHAT WE DO</p><h2 id="nf-e-practices-title">Specialist expertise.<br>Real-world impact.</h2></div><p>From a focused technical engagement to complex product delivery, work with the engineering specialists suited to your challenge.</p></div>
+  <div class="nf-group-practice-grid">
+   <article class="nf-group-practice-feature"><div class="nf-group-practice-photo"><img src="https://images.unsplash.com/photo-1697071327741-04319e5d54d3?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=1200" width="1200" height="750" loading="lazy" decoding="async" alt="Electronic circuit board. Editorial image by Jonathan Castañeda."></div><div class="nf-group-practice-copy"><p class="nf-group-label">01 / ENGINEERING</p><h3>Build and modernize critical software.</h3><p>AI and ML engineering, software development, infrastructure, integrations and localization.</p><a href="/engineering/">Explore engineering <span aria-hidden="true">↗</span></a></div></article>
+   <article class="nf-group-practice-feature nf-group-security"><div class="nf-group-practice-photo"><img src="https://images.unsplash.com/photo-1716191299980-a6e8827ba10b?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=1200" width="1200" height="750" loading="lazy" decoding="async" alt="Industrial robotic automation equipment. Editorial image by Homa Appliances."></div><div class="nf-group-practice-copy"><p class="nf-group-label">02 / CYBERSECURITY</p><h3>Secure the systems your business depends on.</h3><p>Technical assessment, AI and agent security, API security and remediation engineering.</p><a href="/clinic/cybersecurity/">Explore cybersecurity <span aria-hidden="true">↗</span></a></div></article>
+   <article class="nf-group-practice-small"><p class="nf-group-label">03 / AI INFRASTRUCTURE</p><h3>Make AI work in practice.</h3><p>Model integration, agent-native APIs, workflows and evaluation.</p><a href="/company-os/">AI operations <span aria-hidden="true">↗</span></a><a href="/developers/">Agent integration <span aria-hidden="true">↗</span></a></article>
+   <article class="nf-group-practice-small"><p class="nf-group-label">04 / FINANCIAL TECHNOLOGY</p><h3>Connect finance and technology.</h3><p>Financial software, digital asset infrastructure and real-world asset integration.</p><a href="/onchain/">Financial &amp; onchain technology <span aria-hidden="true">↗</span></a></article>
+   <article class="nf-group-practice-small"><p class="nf-group-label">05 / GLOBAL ENGINEERING</p><h3>Build for global markets.</h3><p>Internationalization, multilingual AI evaluation and technical localization.</p><a href="/engineering/#localization-engineering">Localization engineering <span aria-hidden="true">↗</span></a></article>
+  </div>
+  <div class="nf-group-sectionfoot"><a href="/solutions/">All capabilities <span aria-hidden="true">→</span></a><a href="/partners/">Delivery partnerships <span aria-hidden="true">→</span></a></div>
+ </div>
+</section>
 <section class="nf-v3-hero nf-e-product-lanes" aria-label="Products and business applications"><div class="nf-ins-wrap"><div class="nf-ins-paths" id="choose-your-path" aria-label="Three ways to work with Noetfield">
    <div class="nf-ins-paths-title"><span class="nf-next-path-kicker">WHAT YOU CAN DO WITH NOETFIELD</span><h2>Software and intelligent operations.</h2><p>Explore software development, business automation and digital asset technology.</p></div>
    <a class="nf-ins-path-card" id="path-build" href="https://app.noetfield.com/"><div class="nf-v5-card-photo" role="img" aria-label="Earlier Noetfield project workspace capture; not the current interface." style="background-image:url('/assets/product/app-teach/teach-workspace-overview.jpg')"><img src="/assets/product/app-teach/teach-workspace-overview.jpg" alt="" aria-hidden="true" width="1440" height="900" loading="eager" decoding="async"/></div><span class="nf-v5-media-label" aria-hidden="true">EARLIER PRODUCT CAPTURE</span><strong>Build Software with AI</strong><p>Turn a software idea into a project: describe your goal, explore a plan and work with the current Noetfield App.</p><span class="nf-ins-card-arrow" aria-hidden="true">→</span></a>
@@ -186,7 +229,12 @@
  </div>
 </section>
 
-  <!-- Product-specific working alpha, preserved below new corporate identity -->
+
+<section class="nf-e-section nf-e-access" aria-labelledby="nf-access-title"><div class="nf-e-wrap"><p class="nf-e-label">Find your way in</p><h2 class="nf-e-heading" id="nf-access-title">A clear next step for every relationship.</h2><div class="nf-e-access-grid"><article><h3>For businesses</h3><p>Build software. Automate your work. Commission a specialist engineering project.</p><a class="nf-e-link" href="/engineering/#project-enquiry">Discuss a project →</a></article><article><h3>For technology partners</h3><p>Co-deliver, white-label or explore a joint opportunity.</p><a class="nf-e-link" href="/partners/">Explore partnership →</a></article><article><h3>For investors</h3><p>Review our thesis, product scope and diligence evidence.</p><a class="nf-e-link" href="/investors/">Investor overview →</a></article><article><h3>For founders &amp; specialists</h3><p>Explore venture development, co-founding and delivery collaboration.</p><a class="nf-e-link" href="/work-with-us/">Explore collaboration →</a></article></div></div></section><section class="nf-e-section nf-e-discovery" aria-labelledby="nf-discovery-title"><div class="nf-e-wrap nf-e-split"><div><p class="nf-e-label">Agent-native access</p><h2 class="nf-e-heading" id="nf-discovery-title">Built for people. Accessible to agents.</h2><p class="nf-e-lead">Discover public services, published scopes and technical contracts. Connect through authorized channels.</p><div class="nf-e-actions"><a class="nf-e-action" href="/developers/">Developer &amp; agent access →</a></div></div><div><pre class="nf-e-code">GET /corporate.json
+GET /engineering/catalog.json
+GET /.well-known/uhail.json
+GET /openapi.json
+GET /llms.txt</pre><div class="nf-e-discovery-links"><a class="nf-e-link" href="/corporate.json">Company JSON →</a><a class="nf-e-link" href="/engineering/catalog.json">Engineering catalog →</a><a class="nf-e-link" href="/.well-known/uhail.json">UHAIL →</a><a class="nf-e-link" href="/openapi.json">OpenAPI →</a><a class="nf-e-link" href="/llms.txt">llms.txt →</a></div></div></div></section><details class="nf-home-technical" id="technical-overview"><summary><span><small>TECHNOLOGY &amp; EVIDENCE</small><strong>Explore our technology in depth</strong><span>Execution examples, product walkthroughs and inspectable results.</span></span><span class="nf-home-plus" aria-hidden="true"></span></summary><div class="nf-home-technical-content">  <!-- Product-specific working alpha, preserved below new corporate identity -->
   <div class="hero nf-q-product-proof" id="product-live" aria-labelledby="product-live-title">
    <div class="wrap nf-corp-wrap hero__grid">
     <div>
@@ -243,7 +291,7 @@
   </section>
 
 
-<details class="nf-home-technical" id="technical-overview"><summary><span><small>TECHNOLOGY &amp; EVIDENCE</small><strong>Explore our technology in depth</strong><span>Execution examples, product walkthroughs and inspectable results.</span></span><span class="nf-home-plus" aria-hidden="true"></span></summary><div class="nf-home-technical-content">
+
   <!-- 01 · WHAT YOU CAN DO NOW -->
   <section class="sec nf-corp-section" id="now" aria-labelledby="now-title">
    <div class="wrap nf-corp-wrap">
@@ -549,11 +597,7 @@ BOUNDARY      a receipt is not certification</pre>
 
 <!-- NOETFIELD EDITORIAL / OPEN THE NEXT CHAPTER -->
 </div></details>
-<section class="nf-e-section nf-e-access" aria-labelledby="nf-access-title"><div class="nf-e-wrap"><p class="nf-e-label">Find your way in</p><h2 class="nf-e-heading" id="nf-access-title">A clear next step for every relationship.</h2><div class="nf-e-access-grid"><article><h3>For businesses</h3><p>Build software. Automate your work. Commission a specialist engineering project.</p><a class="nf-e-link" href="/engineering/#project-enquiry">Discuss a project →</a></article><article><h3>For technology partners</h3><p>Co-deliver, white-label or explore a joint opportunity.</p><a class="nf-e-link" href="/partners/">Explore partnership →</a></article><article><h3>For investors</h3><p>Review our thesis, product scope and diligence evidence.</p><a class="nf-e-link" href="/investors/">Investor overview →</a></article><article><h3>For founders &amp; specialists</h3><p>Explore venture development, co-founding and delivery collaboration.</p><a class="nf-e-link" href="/work-with-us/">Explore collaboration →</a></article></div></div></section><section class="nf-e-section nf-e-discovery" aria-labelledby="nf-discovery-title"><div class="nf-e-wrap nf-e-split"><div><p class="nf-e-label">Agent-native access</p><h2 class="nf-e-heading" id="nf-discovery-title">Built for people. Accessible to agents.</h2><p class="nf-e-lead">Discover public services, published scopes and technical contracts. Connect through authorized channels.</p><div class="nf-e-actions"><a class="nf-e-action" href="/developers/">Developer &amp; agent access →</a></div></div><div><pre class="nf-e-code">GET /corporate.json
-GET /engineering/catalog.json
-GET /.well-known/uhail.json
-GET /openapi.json
-GET /llms.txt</pre><div class="nf-e-discovery-links"><a class="nf-e-link" href="/corporate.json">Company JSON →</a><a class="nf-e-link" href="/engineering/catalog.json">Engineering catalog →</a><a class="nf-e-link" href="/.well-known/uhail.json">UHAIL →</a><a class="nf-e-link" href="/openapi.json">OpenAPI →</a><a class="nf-e-link" href="/llms.txt">llms.txt →</a></div></div></div></section><section class="nf-v5-final-statement" aria-label="Noetfield company direction"><div class="nf-v5-final-wrap"><p class="nf-v5-final-tag">NOETFIELD SYSTEMS / OUR FOCUS</p><h2>Technology should<br>do something real.</h2><p>Bring your software idea, operating challenge or digital asset project. Choose a clear starting point and put the work in motion.</p><div class="nf-v5-final-actions"><a href="/connect/?intent=business&amp;source=corporate-panorama">Discuss a Project <span aria-hidden="true">↗</span></a><a href="/community/">Join Early Access <span aria-hidden="true">↗</span></a></div></div></section>
+<section class="nf-v5-final-statement" aria-label="Noetfield company direction"><div class="nf-v5-final-wrap"><p class="nf-v5-final-tag">NOETFIELD SYSTEMS / OUR FOCUS</p><h2>Technology should<br>do something real.</h2><p>Bring your software idea, operating challenge or digital asset project. Choose a clear starting point and put the work in motion.</p><div class="nf-v5-final-actions"><a href="/connect/?intent=business&amp;source=corporate-panorama">Discuss a Project <span aria-hidden="true">↗</span></a><a href="/community/">Join Early Access <span aria-hidden="true">↗</span></a></div></div></section>
 
   <section class="sec sec--dark engage nf-corp-section" id="engage" aria-labelledby="engage-title">
    <div class="wrap nf-corp-wrap">

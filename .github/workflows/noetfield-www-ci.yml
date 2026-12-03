@@ -199,6 +199,16 @@ jobs:
           path: engineering-browser-receipts/
           if-no-files-found: ignore
 
+      - name: Corporate homepage desktop and mobile rendered evidence
+        run: python scripts/verify-www-home-browser.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: homepage-browser-receipts
+          path: homepage-browser-receipts/
+          if-no-files-found: error
+
       - name: UI/UX grade vs golden homepage
         run: bash scripts/verify-www-ui-grade.sh
 
