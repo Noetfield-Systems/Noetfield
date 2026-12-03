@@ -1,0 +1,72 @@
+"""Rendered homepage evidence against the built public artifact, not an aesthetic score."""
+import functools
+import json
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "www-pages-dist"
+OUT = ROOT / "homepage-browser-receipts"
+OUT.mkdir(exist_ok=True)
+server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(SimpleHTTPRequestHandler, directory=str(DIST)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_port}"
+receipt = {"candidate": [], "references": [], "visual_parity": "not assessed", "production_write": False}
+try:
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for width, height in [(1920,1080),(1440,900),(768,1024),(390,844),(320,800)]:
+            ctx = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+            ctx.route("**/*", lambda route: route.continue_() if route.request.method == "GET" and route.request.url.startswith((base+"/","https://images.unsplash.com/","https://fonts.googleapis.com/","https://fonts.gstatic.com/")) else route.abort())
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            response = page.goto(base+"/", wait_until="domcontentloaded")
+            assert response and response.status == 200
+            page.locator("#top h1").wait_for(state="visible")
+            try:
+                page.evaluate("Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,3500))])")
+                page.wait_for_function("document.querySelector('.nf-group-hero-image img').complete", timeout=12000)
+            except Exception:
+                pass
+            heading = page.locator("#top h1")
+            cta = page.locator("#top a[href='/engineering/#project-enquiry']")
+            box = cta.bounding_box()
+            assert heading.is_visible() and cta.is_visible() and box
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"), f"homepage overflow at {width}"
+            page.screenshot(path=str(OUT/f"candidate-{width}-viewport.png"), animations="disabled")
+            if width in (1440,390):
+                page.screenshot(path=str(OUT/f"candidate-{width}-full.png"), full_page=True, animations="disabled")
+            img = page.locator(".nf-group-hero-image img")
+            media_loaded = img.evaluate("(e)=>e.complete && e.naturalWidth>0")
+            assert page.locator("#commercial-practices article").count()==5
+            for route in ["/engineering/","/clinic/cybersecurity/","/applications/","/company-os/","/onchain/","/developers/","/investors/"]:
+                res = ctx.request.get(base+route)
+                assert res.ok, (route,res.status)
+            page.goto(base+"/#walkthrough",wait_until="domcontentloaded")
+            assert page.locator("#technical-overview").evaluate("(e)=>e.open"), "existing deep link fails"
+            assert not errors, errors
+            receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"page_errors":errors})
+            ctx.close()
+        for name,url in [("ibm","https://www.ibm.com/"),("thoughtworks","https://www.thoughtworks.com/"),("accenture","https://www.accenture.com/us-en")]:
+            for width,height in [(1440,900),(390,844)]:
+                context=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce")
+                page=context.new_page()
+                try:
+                    res=page.goto(url,wait_until="domcontentloaded",timeout=22000)
+                    page.wait_for_timeout(1800)
+                    status=res.status if res else None
+                    title=page.title()
+                    page.screenshot(path=str(OUT/f"{name}-{width}-viewport.png"),animations="disabled",timeout=12000)
+                    receipt["references"].append({"name":name,"viewport":[width,height],"status":status,"title":title,"url":page.url,"review_required":True})
+                except Exception as error:
+                    receipt["references"].append({"name":name,"viewport":[width,height],"error":str(error),"review_required":True})
+                finally:
+                    context.close()
+        browser.close()
+finally:
+    server.shutdown()
+    (OUT/"receipt.json").write_text(json.dumps(receipt,indent=2))
+print("Homepage rendered candidate checks PASS; external reference captures require visual review.")
