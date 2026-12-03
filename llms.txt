@@ -93,3 +93,8 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 - [Connection workspace](https://www.noetfield.com/connect/ai/)
 - [UHAIL public read capabilities](https://www.noetfield.com/.well-known/uhail.json)
 Existing consent-bearing enquiries continue via /connect/ and the documented intake endpoint. This read-only discovery profile does not assert scoped write authorization.
+
+## Specialist engineering
+- [Engineering services](https://www.noetfield.com/engineering/): Customer projects, white-label and specialist engineering.
+- [Engineering offer catalog](https://www.noetfield.com/engineering/catalog.json): Ten scoped offers with published indicative prices and delivery terms.
+- [Project enquiry](https://www.noetfield.com/engineering/#project-enquiry): Existing commercial intake; confirmed persistence requires an intake ID.
