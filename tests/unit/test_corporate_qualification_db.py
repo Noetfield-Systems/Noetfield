@@ -117,6 +117,26 @@ def test_native_inquiry_receipt_atomic_retry_and_independent_counts():
                 summary=await ops.readback(object(),[])
                 assert summary["counts"]["accounts"]>=1 and summary["counts"]["settled_payments"] is None
                 assert summary["all_observations_verified"] is True
+                from noetfield_governance import corporate_crm as crm
+                deal_id=first["record"]["deal_id"]
+                with patch.object(crm,"_database_url",return_value=url):
+                    original=await ops.operator_detail(object(),deal_id)
+                    assert any(x["id"]==deal_id for x in (await ops.operator_list(object()))["items"])
+                    changed=await ops.operator_next_action(object(),deal_id=deal_id,
+                        expected_revision=original["revision"],next_action="Verify current procurement requirements.")
+                    assert changed["changed"] and changed["readback_verified"]
+                    assert changed["record"]["revision"]==original["revision"]+1
+                    with pytest.raises(CorporateCRMError,match="REVISION_CONFLICT"):
+                        await ops.operator_next_action(object(),deal_id=deal_id,
+                            expected_revision=original["revision"],next_action="Stale write")
+                    restored=await ops.operator_next_action(object(),deal_id=deal_id,
+                        expected_revision=changed["record"]["revision"],next_action=original["next_action"])
+                    assert restored["record"]["next_action"]==original["next_action"]
+                    assert restored["record"]["stage"]==original["stage"]
+                    await db.execute("UPDATE noetfield.corp_crm_deals SET stage='DISCOVERY' WHERE id=$1",deal_id)
+                    with pytest.raises(CorporateCRMError,match="OPERATOR_DEAL_SCOPE_DENIED"):
+                        await ops.operator_detail(object(),deal_id)
+
         finally:
             await db.close()
     asyncio.run(scenario())
