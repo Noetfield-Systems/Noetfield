@@ -341,7 +341,7 @@ _PRACTICES = frozenset({"ml-engineering", "localization-engineering", "software-
 _REVENUE_PRACTICES = frozenset({"project-rescue", "migration-modernization",
     "white-label-delivery", "infrastructure-cost"})
 _CYBER_TOPICS = frozenset({"cybersecurity", "rapid-cyber-diagnostic", "cyber-health-assessment",
-    "ai-agent-security", "mcp-security-sprint", "software-security-sprint", "identity-cloud"})
+    "ai-agent-security", "mcp-security-sprint", "software-security-sprint", "identity-cloud", "white-label-engineering"})
 
 
 def _engineering_form(vector: str, meta: dict) -> bool:
