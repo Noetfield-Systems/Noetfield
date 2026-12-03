@@ -48,8 +48,8 @@
       "title": "Advanced technology and engineering solutions",
       "availability": "scoped_enquiry",
       "first_deliverable": "Agreed SOW and engineering deliverable",
-      "public_url": "https://www.noetfield.com/solutions/",
-      "intake_url": "https://www.noetfield.com/work-with-us/#collab-apply"
+      "public_url": "https://www.noetfield.com/engineering/",
+      "intake_url": "https://www.noetfield.com/engineering/#project-enquiry"
     }
   ],
   "capabilities": [
@@ -113,7 +113,8 @@
     "market_access": "https://www.noetfield.com/partners/market-access.json",
     "executive_mandates": "https://www.noetfield.com/careers/roles.json",
     "rwa_project_scope": "https://www.noetfield.com/onchain/rwa/#global-industries",
-    "institutional_markets": "https://www.noetfield.com/institutional/capabilities.json"
+    "institutional_markets": "https://www.noetfield.com/institutional/capabilities.json",
+    "engineering_catalog": "https://www.noetfield.com/engineering/catalog.json"
   },
   "agent_actions": [
     {
@@ -151,7 +152,7 @@
       "name": "Advanced Software & AI Engineering",
       "scope": "AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering.",
       "buyer": "Software companies, localization providers, enterprises",
-      "url": "/work-with-us/engineering/",
+      "url": "/engineering/",
       "status": "scoped_enquiry"
     },
     {
