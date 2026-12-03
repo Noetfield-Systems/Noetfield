@@ -43,8 +43,15 @@ try:
             media_loaded = img.evaluate("(e)=>e.complete && e.naturalWidth>0")
             cards = page.locator("#commercial-practices article")
             assert cards.count() == 8
-            assert page.locator("#path-build .nf-build-art svg").count() == 1
-            assert page.locator("#path-build img").count() == 0, "stale app screenshot in product card"
+            product = page.locator("#path-build .nf-build-art img")
+            assert product.count() == 1 and product.get_attribute("src") == "/assets/visuals/veridcode-proof-studio-concept.svg"
+            assert "DESIGN CONCEPT" in page.locator("#path-build").inner_text()
+            product.scroll_into_view_if_needed()
+            page.wait_for_function("document.querySelector('#path-build img').complete && document.querySelector('#path-build img').naturalWidth > 250", timeout=12000)
+            assert page.locator("#path-build").get_attribute("href") == "https://veridcode.vercel.app/"
+            assert page.locator(".nf-product-directory-grid>a").count() == 4
+            assert "photo-1782757832710" not in img.get_attribute("src")
+            assert media_loaded, "technology hero image failed to load"
             for card in cards.all():
                 link = card.locator("a.nf-group-card-link")
                 assert link.count() == 1 and link.is_visible()
@@ -59,7 +66,7 @@ try:
             page.goto(base+"/#walkthrough",wait_until="domcontentloaded")
             assert page.locator("#technical-overview").evaluate("(e)=>e.open"), "existing deep link fails"
             assert not errors, errors
-            receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"clickable_streams":8,"obsolete_product_card_capture":False,"page_errors":errors})
+            receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"clickable_streams":8,"obsolete_product_card_capture":False,"gallery_concept_loaded":True,"product_directory_entries":4,"page_errors":errors})
             ctx.close()
         for name,url in [("ibm","https://www.ibm.com/"),("thoughtworks","https://www.thoughtworks.com/"),("accenture","https://www.accenture.com/us-en")]:
             for width,height in [(1440,900),(390,844)]:
