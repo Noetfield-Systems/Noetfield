@@ -2568,7 +2568,7 @@ class CorporateDealRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     account_id: str
     offer: Literal["rwa_technical_sprint","ai_sales_os_pilot","asset_administration",
-                   "business_automation","strategic_partnership","other"]
+                   "business_automation","strategic_partnership","engineering_services","other"]
     owner: str = Field(min_length=1,max_length=120)
     next_action: str = Field(min_length=1,max_length=400)
     currency: Literal["usd","cad"] = "cad"
@@ -2585,7 +2585,7 @@ class CorporateImportRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     intake_id: str
     offer: Literal["rwa_technical_sprint","ai_sales_os_pilot","asset_administration",
-                   "business_automation","strategic_partnership","other"]
+                   "business_automation","strategic_partnership","engineering_services","other"]
     owner: str = Field(min_length=1,max_length=120)
     next_action: str = Field(min_length=1,max_length=400)
     currency: Literal["usd","cad"] = "cad"
