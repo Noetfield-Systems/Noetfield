@@ -338,5 +338,88 @@
         ]
       }
     ]
-  }
+  },
+  "commercialStreams": [
+    {
+      "id": "cybersecurity",
+      "name": "Cybersecurity",
+      "owner": "Noetfield Systems Inc.",
+      "commercialRoute": "https://www.noetfield.com/engineering/?practice=security-engineering&offer=custom#project-enquiry",
+      "specialistRoute": "https://www.noetfield.com/clinic/cybersecurity/",
+      "icp": [
+        "Security leaders with a defined exposure or remediation backlog",
+        "AI and software companies with release or customer security requirements",
+        "MSPs and security consultancies needing scoped engineering capacity"
+      ],
+      "buyingEvidence": [
+        "Authorized system and named owner",
+        "Specific risk or funded remediation backlog",
+        "Agreed acceptance criteria and purchasing process"
+      ],
+      "existingClinicTopics": [
+        "rapid-cyber-diagnostic",
+        "cyber-health-assessment",
+        "ai-agent-security",
+        "mcp-security-sprint",
+        "software-security-sprint"
+      ],
+      "pricing": "Existing source-owned Clinic terms or written scoped engineering quote; no new price asserted",
+      "delivery": [
+        "Scope and authorized access",
+        "Evidence and prioritized findings",
+        "Agreed remediation and regression checks",
+        "Handoff and optional recurring review"
+      ],
+      "acceptance": "Reproducible agreed findings or fixes with evidence and named acceptance owner; no certification or penetration-test claim.",
+      "economicMeasures": [
+        "Qualified buying opportunities",
+        "Accepted quotes and signed scope",
+        "Settled revenue",
+        "Direct delivery cost and contribution margin",
+        "Time to cash",
+        "Repeat or managed-service revenue"
+      ],
+      "crmOwner": "Noetfield corporate CRM",
+      "evidenceStatus": "buyer hypotheses; no new demand or transaction asserted"
+    },
+    {
+      "id": "agent-enablement",
+      "name": "Agent Enablement",
+      "owner": "Noetfield Systems Inc.",
+      "commercialRoute": "https://www.noetfield.com/engineering/?practice=agent-enablement&offer=agent-ready-api#project-enquiry",
+      "offerIds": [
+        "agent-ready-api",
+        "agent-workflow",
+        "agent-reliability"
+      ],
+      "icp": [
+        "SaaS product and API owners with customer requests for AI integrations",
+        "Operations teams with repeated funded workflows",
+        "AI engineering teams with measurable reliability failures"
+      ],
+      "buyingEvidence": [
+        "Existing API or workflow and named decision-maker",
+        "Customer demand or measured operational baseline",
+        "Authorized sandbox and agreed acceptance criteria"
+      ],
+      "pricing": "Resolve referenced existing offer and accepted SOW; no duplicate pricing table",
+      "delivery": [
+        "Define outcome and permissions",
+        "Implement against existing API or workflow",
+        "Test agreed operations, access denial and failure paths",
+        "Deliver source, evidence and handoff"
+      ],
+      "acceptance": "Agreed source-owned offer acceptance; no external marketplace approval or production SLA unless contracted.",
+      "economicMeasures": [
+        "Qualified buying opportunities",
+        "Accepted quotes and signed scope",
+        "Settled revenue",
+        "Direct delivery cost and contribution margin",
+        "Time to cash",
+        "Repeat or managed-service revenue"
+      ],
+      "crmOwner": "Noetfield corporate CRM",
+      "evidenceStatus": "buyer hypotheses; no new demand or transaction asserted"
+    }
+  ]
 }
