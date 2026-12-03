@@ -40,6 +40,13 @@ jobs:
           pairs=[
             ("corporate","https://www.ibm.com/us-en","/"),
             ("engineering","https://www.epam.com/services","/engineering/"),
+            ("clinic","https://www.witness.ai/","/clinic/"),
+            ("institutional","https://www.palantir.com/","/institutional/"),
+            ("bank","https://www.ibm.com/industries/banking-financial-markets","/bank-pilot/"),
+            ("applications","https://linear.app/","/applications/"),
+            ("capital","https://stripe.com/","/real-world-capital/"),
+            ("community","https://linear.app/customers","/community/"),
+            ("connect","https://www.thoughtworks.com/contact-us","/connect/"),
             ("white-label","https://www.markupdesigns.com/white-label-development/","/partners/"),
             ("product","https://linear.app/","/company-os/"),
             ("agent-infrastructure","https://vercel.com/","/developers/"),
@@ -58,11 +65,13 @@ jobs:
             with sync_playwright() as p:
               browser=p.chromium.launch(headless=True,args=["--no-sandbox"])
               for label,reference,path in pairs:
-                for width,height in [(1440,900),(390,844)]:
+                for width,height in [(1920,1080),(1440,900),(1280,800),(768,1040),(390,844)]:
                   for kind,url in [("reference",reference),("production","https://www.noetfield.com"+path),("candidate","http://127.0.0.1:8981"+path)]:
+                    if kind != "candidate" and width not in (1440,390): continue
                     context=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=1)
                     page=context.new_page()
-                    record={"pair":label,"kind":kind,"requested_url":url,"width":width}
+                    record={"pair":label,"kind":kind,"requested_url":url,"width":width,"page_errors":[]}
+                    page.on("pageerror",lambda error:record["page_errors"].append(str(error)))
                     try:
                       response=page.goto(url,wait_until="domcontentloaded",timeout=20000)
                       page.wait_for_timeout(1300)
@@ -92,7 +101,12 @@ jobs:
             server.terminate()
             server.wait(timeout=10)
           print(json.dumps([{"pair":x["pair"],"kind":x["kind"],"width":x["width"],"capture":x["capture"]} for x in report],indent=2))
-          print("Capture only. Human visual comparison and design acceptance are not implied by successful screenshots.")
+          candidate=[x for x in report if x["kind"]=="candidate"]
+          failures=[{"pair":x["pair"],"width":x["width"],"capture":x["capture"],"documentWidth":x.get("layout",{}).get("documentWidth"),"page_errors":x["page_errors"]} for x in candidate if x["capture"]!="captured" or x.get("layout",{}).get("documentWidth",99999)>x["width"]+2 or x["page_errors"]]
+          print("CORPORATE_ROUTE_VISUAL_ACCEPTANCE="+json.dumps({"candidate_count":len(candidate),"failures":failures}),flush=True)
+          assert len(candidate)==len(pairs)*5, "Missing required viewport coverage"
+          assert not failures, failures
+          print("All candidate route browser checks passed. Visual review of screenshots is still required.")
           PY
       - name: Publish screenshots and report
         if: always()
