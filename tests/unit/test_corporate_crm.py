@@ -311,7 +311,8 @@ def test_engineering_inbound_and_attribution_preserve_native_offer_identity():
     assert engineering_attribution("web-intake", {**base, "engineering_offer":"inference-tune", "engineering_practice":"infrastructure-cost"}) == ("infrastructure-cost","infrastructure-cost","inference-tune")
     assert engineering_attribution("web-intake",{**agent,"engineering_stream":"cybersecurity"})[0] == "agent-enablement"
     assert engineering_attribution("web-intake",{**base,"engineering_offer":"injected","engineering_stream":"cybersecurity"}) == ("","","")
-    assert engineering_attribution("contact",{"page":"/clinic/contact/","form_id":"nfClinicIntake","topic":"mcp-security-sprint"}) == ("cybersecurity","security-engineering","mcp-security-sprint")
+    for topic in ("rapid-cyber-diagnostic", "cyber-health-assessment", "ai-agent-security", "mcp-security-sprint", "software-security-sprint", "white-label-engineering"):
+        assert engineering_attribution("contact", {"page":"/clinic/contact/","form_id":"nfClinicIntake","topic":topic}) == ("cybersecurity","security-engineering",topic)
     for blocked in (record({**agent,"initiative":"buildrelay"}),record({**agent,"intake_kind":"test"}),record(agent,"onchain-project"),record(agent,email="e2e@noetfield.com"),record({**agent,"page":"/wrong/"})):
         assert inbound_offer(blocked) is None
 
