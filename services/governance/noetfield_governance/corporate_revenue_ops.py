@@ -42,6 +42,11 @@ def outreach_draft(deal: dict[str, Any]) -> dict[str, str]:
         opening = ("Noetfield helps teams assess lead qualification, follow-up "
                    "and sales operations workflows through a bounded AI Sales OS pilot.")
         question = "Would a brief workflow discovery call be relevant?"
+    elif offer == "engineering_services":
+        subject = "Engineering project enquiry"
+        opening = ("Thank you for your engineering enquiry. We can define the intended outcome, "
+                   "scope and acceptance criteria before quoting.")
+        question = "Would a brief scope discussion be useful?"
     elif offer == "clinic_technology_assessment":
         subject = "Technology and cybersecurity consultation"
         opening = ("Thank you for your technology inquiry. Noetfield Clinic can discuss "
@@ -169,6 +174,8 @@ async def recover_intakes(settings: object, *, execute: bool = False, limit: int
              WHERE ((i.vector='onchain-project' AND i.metadata->>'form_id'='nfCapitalIntake')
                OR (i.vector='external-opportunities' AND i.metadata->>'form_id'='nfConnectWizard'
                    AND i.metadata->>'initiative'='noetfield')
+               OR (i.vector='web-intake' AND i.metadata->>'form_id'='engineering-form'
+                   AND i.metadata->>'page'='/engineering/')
                OR (i.vector='contact' AND i.metadata->>'form_id'='nfClinicIntake'
                    AND i.metadata->>'page'='/clinic/contact/'))
                AND NOT EXISTS (
