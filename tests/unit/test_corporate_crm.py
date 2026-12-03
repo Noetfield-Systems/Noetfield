@@ -291,3 +291,42 @@ def test_clinic_inbound_is_corporate_and_unpriced():
                     record({**meta,"intake_kind":"test"}),record(meta,"onchain-project"),
                     record(meta,email="e2e@noetfield.com"),record("invalid")):
         assert inbound_offer(blocked) is None
+
+
+def test_engineering_inbound_and_attribution_preserve_native_offer_identity():
+    from noetfield_governance.corporate_crm import inbound_offer, engineering_attribution
+    from types import SimpleNamespace
+    base = {"form_id": "engineering-form", "page": "/engineering/", "category": "commercial-client"}
+    def record(meta, vector="web-intake", email="buyer@realcompany.org"):
+        return SimpleNamespace(metadata=meta, vector=vector, request_id="RID-CUSTOMER-ENGINEERING", contact_email=email)
+    agent = {**base, "engineering_offer":"agent-ready-api", "engineering_practice":"agent-enablement"}
+    cyber = {**base, "engineering_offer":"custom", "engineering_practice":"security-engineering"}
+    assert inbound_offer(record(agent)) == ("engineering_services", "usd", 0)
+    assert inbound_offer(record(cyber)) == ("engineering_services", "usd", 0)
+    assert engineering_attribution("web-intake", agent) == ("agent-enablement","agent-enablement","agent-ready-api")
+    assert engineering_attribution("web-intake", cyber) == ("cybersecurity","security-engineering","custom")
+    assert engineering_attribution("web-intake",{**agent,"engineering_stream":"cybersecurity"})[0] == "agent-enablement"
+    assert engineering_attribution("web-intake",{**base,"engineering_offer":"injected","engineering_stream":"cybersecurity"}) == ("","","")
+    assert engineering_attribution("contact",{"page":"/clinic/contact/","form_id":"nfClinicIntake","topic":"mcp-security-sprint"}) == ("cybersecurity","security-engineering","mcp-security-sprint")
+    for blocked in (record({**agent,"initiative":"buildrelay"}),record({**agent,"intake_kind":"test"}),record(agent,"onchain-project"),record(agent,email="e2e@noetfield.com"),record({**agent,"page":"/wrong/"})):
+        assert inbound_offer(blocked) is None
+
+
+def test_engineering_deal_write_binds_attribution_to_canonical_intake():
+    from noetfield_governance.corporate_crm import deal_create
+    from unittest.mock import AsyncMock
+    from uuid import uuid4
+    account = uuid4()
+    db = AsyncMock()
+    source = {"request_id":"RID-CUSTOMER-ENGINEERING","contact_email":"buyer@realcompany.org",
+              "organization":"Acme Engineering","vector":"web-intake",
+              "metadata":{"form_id":"engineering-form","page":"/engineering/","engineering_offer":"agent-ready-api","engineering_practice":"agent-enablement"}}
+    deal = {"id":uuid4(),"engineering_stream":"agent-enablement","engineering_practice":"agent-enablement","engineering_offer":"agent-ready-api"}
+    db.fetchrow.side_effect = [{"id":account,"normalized_name":"acme engineering"},source,deal]
+    result = asyncio.run(deal_create(object(),account_id=str(account),offer="engineering_services",
+        owner="Noetfield Revenue",next_action="Qualify scope",currency="usd",source_intake_id="INT-ABCDEF123456",_db=db))
+    insert = db.fetchrow.await_args.args
+    assert "engineering_stream,engineering_practice,engineering_offer" in insert[0]
+    assert insert[-3:] == ("agent-enablement","agent-enablement","agent-ready-api")
+    assert result["engineering_offer"] == "agent-ready-api"
+    assert result["engineering_stream"] == "agent-enablement"
