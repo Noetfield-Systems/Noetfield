@@ -324,3 +324,19 @@ body.nf-editorial .cl-form select,body.nf-editorial .cl-form input,body.nf-edito
  body.nf-editorial .cv-button{min-width:0;white-space:normal;overflow-wrap:anywhere}
  body.nf-editorial .nf-e-rail{flex-wrap:wrap;overflow-wrap:anywhere}
 }
+
+/* Clinic: an explanatory delivery diagram, not an invented office or customer image. */
+body.nf-editorial.nf-e-clinic .cv-hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:clamp(24px,4vw,64px);padding:clamp(48px,7vw,100px) max(clamp(20px,4.5vw,72px),calc((100vw - 1440px)/2));background:#f6f5f2!important;min-height:0}
+body.nf-editorial.nf-e-clinic .cv-hero .cv-hero-inner{padding:0;width:100%;margin:0;max-width:none}
+body.nf-editorial.nf-e-clinic .cv-hero h1{font-size:clamp(42px,5.2vw,76px);max-width:16ch}
+body.nf-editorial.nf-e-clinic .cv-hero-art{position:relative;inset:auto;z-index:0;min-width:0;margin:0;padding:clamp(20px,3vw,36px);background:#fff;border:1px solid #d9dce3}
+body.nf-editorial.nf-e-clinic .cv-hero-art:after{display:none}
+body.nf-editorial.nf-e-clinic .cv-hero-art figcaption{display:grid;gap:8px;color:#0c1425;margin-bottom:20px}
+body.nf-editorial.nf-e-clinic .cv-hero-art figcaption .cv-micro{color:#173ce9;margin:0}
+body.nf-editorial.nf-e-clinic .cv-hero-art figcaption strong{font-size:clamp(21px,2.1vw,29px);letter-spacing:-.04em;line-height:1.2}
+body.nf-editorial.nf-e-clinic .cv-hero-process{list-style:none;padding:0;margin:0 0 24px}
+body.nf-editorial.nf-e-clinic .cv-hero-process li{display:flex;gap:14px;align-items:center;border-top:1px solid #d9dce3;padding:12px 0;color:#0c1425;font-size:14px}
+body.nf-editorial.nf-e-clinic .cv-hero-process li span{font:600 12px/1 ui-monospace,monospace;color:#173ce9}
+body.nf-editorial.nf-e-clinic .cv-hero-art img{display:block;width:100%;height:auto;object-fit:contain;filter:none}
+body.nf-editorial.nf-e-clinic .cv-hero-art .cv-art-note{position:static;margin:10px 0 0;color:#536174;font-size:11px}
+@media(max-width:850px){body.nf-editorial.nf-e-clinic .cv-hero{grid-template-columns:minmax(0,1fr)}body.nf-editorial.nf-e-clinic .cv-hero h1{font-size:clamp(38px,8.5vw,64px)}}
