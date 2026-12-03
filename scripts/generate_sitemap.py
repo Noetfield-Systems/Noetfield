@@ -20,6 +20,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWLIST = ROOT / "governance" / "www-public-artifact-v1.json"
 BASE = "https://www.noetfield.com"
+ROUTE_CONFIG = ROOT / "governance" / "www-pages-routes.json"
 
 NOINDEX_RE = re.compile(
     r'<meta\s+name=["\']robots["\']\s+content=["\'][^"\']*noindex',
@@ -178,9 +179,28 @@ def lastmod_for(index_path: Path, route: str, preserved: dict[str, str]) -> str:
     return datetime.fromtimestamp(mtime, tz=timezone.utc).date().isoformat()
 
 
+
+def route_is_retired(route: str, rules: list[dict]) -> bool:
+    """Respect host-independent redirects and explicit deny routes."""
+    for rule in rules:
+        if rule.get("has") or int(rule.get("statusCode") or 302) < 300:
+            continue
+        source = str(rule.get("source") or "")
+        if not source.startswith("/"):
+            continue
+        if source.endswith("/:path*"):
+            prefix = source.removesuffix("/:path*")
+            if route.rstrip("/") == prefix or route.startswith(prefix + "/"):
+                return True
+        elif route.rstrip("/") == source.rstrip("/"):
+            return True
+    return False
+
+
 def collect_routes() -> dict[str, Path]:
     allow = json.loads(ALLOWLIST.read_text(encoding="utf-8"))
     files = allow.get("static_files", [])
+    rules = json.loads(ROUTE_CONFIG.read_text(encoding="utf-8")).get("redirects", [])
     found: dict[str, Path] = {}
     for rel in files:
         if not isinstance(rel, str) or not rel.endswith(".html"):
@@ -190,7 +210,7 @@ def collect_routes() -> dict[str, Path]:
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        if not is_sitemap_route(route, text):
+        if not is_sitemap_route(route, text) or route_is_retired(route, rules):
             continue
         found[route] = path
     return found
