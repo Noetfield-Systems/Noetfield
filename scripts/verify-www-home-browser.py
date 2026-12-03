@@ -41,14 +41,25 @@ try:
                 page.screenshot(path=str(OUT/f"candidate-{width}-full.png"), full_page=True, animations="disabled")
             img = page.locator(".nf-group-hero-image img")
             media_loaded = img.evaluate("(e)=>e.complete && e.naturalWidth>0")
-            assert page.locator("#commercial-practices article").count()==5
+            cards = page.locator("#commercial-practices article")
+            assert cards.count() == 8
+            assert page.locator("#path-build .nf-build-art svg").count() == 1
+            assert page.locator("#path-build img").count() == 0, "stale app screenshot in product card"
+            for card in cards.all():
+                link = card.locator("a.nf-group-card-link")
+                assert link.count() == 1 and link.is_visible()
+                card.scroll_into_view_if_needed()
+                assert card.evaluate("(e) => { const b=e.getBoundingClientRect(); const p=document.elementFromPoint(b.left+b.width/2,b.top+Math.min(25,b.height/2)); return !!p && p.closest('a')===e.querySelector('a.nf-group-card-link'); }"), "card body is not clickable"
+                href = link.get_attribute("href")
+                res = ctx.request.get(base+href.split("#")[0])
+                assert res.ok, (href,res.status)
             for route in ["/engineering/","/clinic/cybersecurity/","/applications/","/company-os/","/onchain/","/developers/","/investors/"]:
                 res = ctx.request.get(base+route)
                 assert res.ok, (route,res.status)
             page.goto(base+"/#walkthrough",wait_until="domcontentloaded")
             assert page.locator("#technical-overview").evaluate("(e)=>e.open"), "existing deep link fails"
             assert not errors, errors
-            receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"page_errors":errors})
+            receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"clickable_streams":8,"obsolete_product_card_capture":False,"page_errors":errors})
             ctx.close()
         for name,url in [("ibm","https://www.ibm.com/"),("thoughtworks","https://www.thoughtworks.com/"),("accenture","https://www.accenture.com/us-en")]:
             for width,height in [(1440,900),(390,844)]:

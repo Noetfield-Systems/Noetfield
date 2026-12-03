@@ -111,7 +111,7 @@ def main() -> int:
             if term.lower() not in lead.lower():
                 fails.append(f"hero lead must describe customer category {term!r}")
     hero_section = re.search(
-        r'<section[^>]*class="[^"]*nf-v3-hero[^"]*"[^>]*>(.*?)</section>',
+        r'<section\b[^>]*\bid="top"[^>]*>(.*?)</section>',
         html,
         flags=re.I | re.S,
     )
