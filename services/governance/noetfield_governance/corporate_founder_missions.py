@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from typing import Any
 
 import asyncpg
@@ -26,6 +27,7 @@ from noetfield_governance.corporate_founder_ai import (
 from noetfield_governance.corporate_engineering_proposals import proposal_from_row,proposal_draft
 from noetfield_governance.corporate_workpacket import prepare_workpackets
 from noetfield_governance.corporate_outbound import _schema as prepare_outreach
+from noetfield_governance.corporate_showcase import showcase
 
 SCHEMA="noetfield.founder-commercial-mission.v1"
 _MAX_WRITE=150
@@ -41,11 +43,13 @@ def compose_review_draft(row:dict[str,Any],analysis:dict[str,Any]) -> dict[str,s
     lane=row.get("lane")
     name=str(row.get("organization") or "your team").strip()[:100]
     if lane=="RWA":
+        offer_url,_=showcase("rwa_technical_sprint")
         subject="RWA technical feasibility — potential collaboration"
         offer=("Noetfield works on scoped RWA technical-readiness reviews, "
                "including the supporting technology and controls.")
         question="Would that type of technical feasibility discussion be relevant to your team?"
     else:
+        offer_url,_=showcase("ai_sales_os_pilot")
         subject="Sales workflow and AI operations — potential collaboration"
         offer=("Noetfield helps businesses evaluate sales follow-up "
                "and qualification workflows through a scoped AI Sales OS pilot.")
@@ -54,10 +58,11 @@ def compose_review_draft(row:dict[str,Any],analysis:dict[str,Any]) -> dict[str,s
     # adapter; it is not presented as a known need, budget or purchase intent.
     text=("Hello "+name+" team,\n\n"
           "I found your public description mentioning “"+quote[:110]+"”. "
-          +offer+"\n\n"+question+"\n\n"
+          +offer+"\n\nRelated offering: "+offer_url+"\n\n"+question+"\n\n"
           "Regards,\nNoetfield Systems")
     return {"to_public_business_channel":email,"subject":subject,
-        "body":text,"status":"DRAFT_ONLY_NOT_SENT",
+        "body":text,"status":"DRAFT_ONLY_NOT_SENT","offer_url":offer_url,
+        "showcase_readback_verified":False,
         "send_permission_verified":False,"company_need_verified":False}
 
 
@@ -145,6 +150,19 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
             action="Verify the named buyer role, published contact basis and proposal relevance; use the attached engineering proposal, not generic outreach."
     else:
         draft=(compose_review_draft(row,analysis) if state=="INTRO_REVIEW_READY" else None)
+    # Use the existing native send ledger, not a new learning database.
+    # A quality receipt is an observed asset, not evidence of recipient approval.
+    quality=row.get("quality_observation_json")
+    if isinstance(quality,str):
+        try:
+            quality=json.loads(quality)
+        except ValueError:
+            quality=None
+    if not isinstance(quality,dict):
+        quality={}
+    observed=(quality.get("state")=="SIGNED_OUT_HTTP_CONTENT_OBSERVED"
+        and isinstance(quality.get("subject_body_sha256"),str)
+        and len(quality["subject_body_sha256"])==64)
     score=max(0,min(100,int(row.get("score") or 0)))
     priority=min(100,round(score*.55)+
         (20 if scan not in ("NOT_RESEARCHED","NO_USABLE_WEBSITE","SOURCE_UNAVAILABLE") else 0)+
@@ -171,6 +189,9 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
         "outreach_provider_status":str(row.get("send_status") or ""),
         "outreach_smtp_accepted":str(row.get("send_status") or "")=="PROVIDER_ACCEPTED",
         "outreach_verified_reply":bool(row.get("has_verified_reply")),
+        "outreach_quality_state":"SOURCE_RECEIPT_RECORDED" if observed else "NOT_OBSERVED",
+        "outreach_quality_subject_body_sha256":quality["subject_body_sha256"] if observed else None,
+        "outreach_quality_browser_verified":False,
         "outreach_message_id":str(row.get("provider_message_id") or "")[:250],
         "dispatch_attempts":int(row.get("dispatch_attempts") or 0),
         "delivery_error_code":str(row.get("delivery_error_code") or "")[:90],
@@ -226,14 +247,14 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
           w.dispatch_attempts,w.last_error_code AS delivery_error_code,
           w.provider_receipt_url,w.verifier_receipt_url,
           msg.status AS send_status,msg.provider_message_id,
-          msg.has_verified_reply
+          msg.has_verified_reply,msg.quality_observation_json
           FROM noetfield.corp_research_sources r
           LEFT JOIN noetfield.corp_founder_scout s ON s.source_key=r.source_key
           LEFT JOIN noetfield.corp_founder_ai a ON a.source_key=r.source_key
           LEFT JOIN noetfield.corp_crm_deals d ON d.id=r.promoted_deal_id
           LEFT JOIN noetfield.corp_workpackets w ON w.deal_id=d.id
           LEFT JOIN LATERAL (
-            SELECT t.status,t.provider_message_id,
+            SELECT t.status,t.provider_message_id,t.quality_observation_json,
              EXISTS(SELECT 1 FROM noetfield.corp_outreach_replies reply
                     WHERE reply.send_id=t.id) AS has_verified_reply
             FROM noetfield.corp_outreach_sends t WHERE t.deal_id=d.id
@@ -241,8 +262,10 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
           ) msg ON TRUE
           ORDER BY (r.promoted_deal_id IS NOT NULL) DESC,(r.engineering_proposal_json IS NOT NULL) DESC,r.score DESC,r.imported_at ASC LIMIT $1""",limit)
         updated=0
+        states=Counter()
         for row in rows:
             mission=_plain(dict(row))
+            states[mission["state"]]+=1
             body=json.dumps(mission,ensure_ascii=False,sort_keys=True,separators=(",",":"))
             fingerprint=hashlib.sha256(body.encode("utf-8")).hexdigest()
             async with db.transaction():
@@ -264,6 +287,7 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
                        mission["source_key"],previous or "",mission["state"],fingerprint)
         return {"schema":"noetfield.founder-mission-cycle.v1",
             "state":"COMPLETE","scanned":len(rows),"created_or_changed":updated,
+            "sample_state_counts":dict(states),
             "emails_sent":0,"contacts_auto_qualified":0,
             "deals_auto_created":0,"payments_inferred":0,
             "read_only_projection_of_existing_canonical_evidence":True}
