@@ -62,7 +62,7 @@ def inspect(url):
         if "text/html" not in headers.get("Content-Type","").lower(): return url, None, "non-html"
         p = Page(); p.feed(data.decode("utf-8",errors="replace"))
         if "noindex" in (p.robots + " " + headers.get("X-Robots-Tag","")).lower(): return url, None, "noindex"
-        if p.canonical and urljoin(url,p.canonical) != url: return url, None, "noncanonical"
+        if p.canonical and urljoin(url,p.canonical) != url: return url, None, "noncanonical: " + urljoin(url,p.canonical)
         text = " ".join(" ".join(p.text).split())
         if not p.title.strip() or not text: return url, None, "empty page"
         digest = hashlib.sha256(json.dumps([p.title.strip(),p.description.strip(),text],ensure_ascii=False).encode()).hexdigest()
