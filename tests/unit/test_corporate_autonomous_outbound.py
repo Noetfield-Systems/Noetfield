@@ -48,6 +48,8 @@ def test_unqualified_and_unpaid_sources_are_never_automatically_contacted():
                    return_value=("sales@noetfield.com","secret-provider-credential")),patch(
              "noetfield_governance.corporate_outbound._sender_footer",
              return_value="Verified real sender address and opt out footer"),patch(
+             "noetfield_governance.corporate_outbound.observe_showcase",
+             new_callable=AsyncMock,return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED"}),patch(
              "noetfield_governance.corporate_outbound.asyncpg.connect",
              new_callable=AsyncMock,return_value=db),patch(
              "noetfield_governance.corporate_outbound._schema",
@@ -88,6 +90,8 @@ def test_source_authorized_real_provider_acceptance_once_with_no_fabricated_repl
                    return_value=("sales@noetfield.com","secret-provider-credential")),patch(
              "noetfield_governance.corporate_outbound._sender_footer",
              return_value="Verified real sender address and opt out footer"),patch(
+             "noetfield_governance.corporate_outbound.observe_showcase",
+             new_callable=AsyncMock,return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED"}),patch(
              "noetfield_governance.corporate_outbound.asyncpg.connect",
              new_callable=AsyncMock,return_value=db),patch(
              "noetfield_governance.corporate_outbound._schema",
@@ -119,6 +123,8 @@ def test_smtp_failures_never_report_delivered_or_successful_sales():
                    return_value=("sales@noetfield.com","provider-password")),patch(
              "noetfield_governance.corporate_outbound._sender_footer",
              return_value="Real postal address"),patch(
+             "noetfield_governance.corporate_outbound.observe_showcase",
+             new_callable=AsyncMock,return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED"}),patch(
              "noetfield_governance.corporate_outbound.asyncpg.connect",
              new_callable=AsyncMock,return_value=db),patch(
              "noetfield_governance.corporate_outbound._schema",
@@ -159,3 +165,24 @@ def test_daily_cap_and_limit_do_not_contact_more_than_six_verified_records():
     asyncio.run(run())
     with pytest.raises(CorporateCRMError,match="INVALID_AUTONOMOUS_OUTREACH_LIMIT"):
         asyncio.run(send_prequalified_corporate_introductions(object(),limit=50))
+
+
+def test_broken_showcase_does_not_attempt_provider_send_and_keeps_next_record_eligible():
+    async def run():
+        db=AsyncMock()
+        db.fetchval.return_value=0
+        db.fetch.return_value=_rows()
+        with patch("noetfield_governance.corporate_outbound._mailbox",return_value=("operations@noetfield.com","fixture-password")),patch(
+             "noetfield_governance.corporate_outbound._sender_footer",return_value="Verified footer"),patch(
+             "noetfield_governance.corporate_outbound.asyncpg.connect",new_callable=AsyncMock,return_value=db),patch(
+             "noetfield_governance.corporate_outbound._schema",new_callable=AsyncMock),patch(
+             "noetfield_governance.corporate_outbound._database_url",return_value="postgresql://test"),patch(
+             "noetfield_governance.corporate_outbound.observe_showcase",new_callable=AsyncMock,
+             side_effect=[{"state":"SHOWCASE_CONTENT_MISMATCH"},{"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED"}]),patch(
+             "noetfield_governance.corporate_outbound.send_sourced_outreach",new_callable=AsyncMock,
+             return_value={"new_provider_send":True}) as sender:
+            r=await send_prequalified_corporate_introductions(object(),limit=2)
+            assert r["attempted"]==1 and r["provider_accepted"]==1
+            assert r["failures"][0]["state"]=="SHOWCASE_CONTENT_MISMATCH"
+            assert sender.await_count==1
+    asyncio.run(run())
