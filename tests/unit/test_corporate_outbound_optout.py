@@ -41,25 +41,43 @@ def test_outbound_commercial_sender_requires_real_mailing_address(monkeypatch):
 
 
 def test_real_smtp_message_has_identification_and_unsubscribe_headers(monkeypatch):
+    from noetfield_governance.corporate_outbound import _qualify_corporate_copy
     monkeypatch.setenv("CORPORATE_OUTREACH_MAILING_ADDRESS",
                        "123 Verified Business Street, Vancouver, BC, Canada")
+    mailbox="operations@noetfield.com"
+    recipient="buyer@example.org"
+    identity=_corporate_identity(mailbox)
+    relationship=Relationship("noetfield-corporate","Noetfield Systems Inc.",
+        recipient,"fixture","NOETFIELD_CORPORATE","Revenue","Review response",context_checked=True)
+    with patch("noetfield_governance.corporate_outbound.observe_showcase",new_callable=AsyncMock,
+               return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","sha256":"a"*64}):
+        subject,body,quality=asyncio.run(_qualify_corporate_copy(
+            "Operations pilot","Would a scoped engineering discussion be useful?",
+            {"offer":"engineering_services","engineering_offer":""},mailbox,recipient,mailbox))
     sent=[]
     class FakeSMTP:
         def __enter__(self):return self
         def __exit__(self,*args):return False
         def login(self,*args):return None
         def send_message(self,message):sent.append(message);return {}
-    with patch("noetfield_governance.corporate_outbound.smtplib.SMTP_SSL",return_value=FakeSMTP()):
-        accepted=_send_provider("operations@noetfield.com","private-password",
-            "buyer@example.org","Operations pilot","Relevant commercial question",
-            "<receipt-id@noetfield.com>", identity=_corporate_identity("operations@noetfield.com"),
-            relationship=Relationship("noetfield-corporate","Noetfield Systems Inc.",
-                "buyer@example.org","fixture","NOETFIELD_CORPORATE","Revenue","Review response",context_checked=True))
+    with patch("noetfield_governance.corporate_outbound.smtplib.SMTP_SSL",return_value=FakeSMTP()) as smtp:
+        with pytest.raises(CorporateCRMError,match="FINAL_COPY_QUALITY_RECEIPT_REQUIRED"):
+            _send_provider(mailbox,"private-password",recipient,subject,body,
+                "<receipt-id@noetfield.com>",identity=identity,relationship=relationship)
+        with pytest.raises(CorporateCRMError,match="FINAL_COPY_OR_ENVELOPE_CHANGED"):
+            _send_provider(mailbox,"private-password",recipient,subject,body+" changed",
+                "<receipt-id@noetfield.com>",identity=identity,relationship=relationship,quality_json=quality)
+        smtp.assert_not_called()
+        accepted=_send_provider(mailbox,"private-password",recipient,subject,body,
+            "<receipt-id@noetfield.com>",identity=identity,relationship=relationship,quality_json=quality)
     assert accepted and len(sent)==1
     msg=sent[0]
+    assert str(msg["From"])==mailbox and str(msg["Reply-To"])==mailbox
+    assert str(msg["To"])==recipient and str(msg["Subject"])==subject
     assert "mailto:operations@noetfield.com?subject=Unsubscribe" in msg["List-Unsubscribe"]
     assert "Verified Business Street" in msg.get_content()
     assert "Noetfield Systems Inc." in msg.get_content()
+    assert "https://www.noetfield.com/engineering/" in msg.get_content()
 
 
 def test_publication_basis_fails_without_specific_original_review():

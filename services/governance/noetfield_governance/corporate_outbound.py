@@ -156,13 +156,16 @@ def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
     mail["Auto-Submitted"]="no"
     mail["List-Unsubscribe"]=f"<mailto:{mailbox}?subject=Unsubscribe>"
     final_body=body+_sender_footer(mailbox)
-    if quality_json is not None:
-        proof=json.loads(quality_json)
-        if (proof["final_body_sha256"]!=_digest(final_body) or
-                proof["subject_body_sha256"]!=_digest(subject+"\n"+body) or
-                proof["recipient_sha256"]!=_digest(recipient) or
-                proof["sender"]!=mailbox or proof["reply_to"]!=identity.reply_to):
-            raise CorporateCRMError("FINAL_COPY_OR_ENVELOPE_CHANGED")
+    if not quality_json:
+        raise CorporateCRMError("FINAL_COPY_QUALITY_RECEIPT_REQUIRED")
+    proof=json.loads(quality_json)
+    if (proof.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED"
+            or proof.get("structural_defects")!=[]
+            or proof.get("final_body_sha256")!=_digest(final_body)
+            or proof.get("subject_body_sha256")!=_digest(subject+"\n"+body)
+            or proof.get("recipient_sha256")!=_digest(recipient)
+            or proof.get("sender")!=mailbox or proof.get("reply_to")!=identity.reply_to):
+        raise CorporateCRMError("FINAL_COPY_OR_ENVELOPE_CHANGED")
     mail.set_content(final_body)
     with smtplib.SMTP_SSL("smtp.gmail.com",465,timeout=13) as smtp:
         smtp.login(mailbox,password)
