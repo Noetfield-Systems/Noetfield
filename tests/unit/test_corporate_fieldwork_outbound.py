@@ -202,7 +202,17 @@ def test_native_final_copy_structural_and_public_reference():
             observe.assert_awaited_once_with("https://www.noetfield.com/engineering/")
             with pytest.raises(CorporateCRMError,match="COPY_REPAIR_REQUIRED"):
                 await _qualify_corporate_copy("Delivery","Unlock the power of AI — ask us today.",*args)
-            with pytest.raises(CorporateCRMError,match="PRODUCT_OWNER_ROUTE_REQUIRED"):
-                await _qualify_corporate_copy("AEGIS","Would you review AEGIS?",*args)
-            assert observe.await_count==1
+            import json
+            _,multi,proof=await _qualify_corporate_copy("Engineering delivery","Could we discuss engineering using AEGIS and MCP Foundry as technical references?",*args)
+            receipt=json.loads(proof)
+            assert receipt["primary_offer"]=="engineering_services"
+            assert receipt["relationship_scope"]=="NOETFIELD_CORPORATE"
+            assert "https://aegis.noetfield.com/" in multi and "https://mcp.noetfield.com/" in multi
+            assert len(receipt["supporting_product_evidence"])==2
+            assert observe.await_count==4
+            with pytest.raises(CorporateCRMError,match="SUPPORTING_PRODUCT_REFERENCE_MISMATCH"):
+                await _qualify_corporate_copy("Delivery","Review AEGIS at https://aegis.noetfield.com/wrong",*args)
+            with pytest.raises(CorporateCRMError,match="PRODUCT_OWNER_REFERENCE_UNRESOLVED"):
+                await _qualify_corporate_copy("Product partnership","Could we discuss an AEGIS product partnership?",{**entry,"offer":"aegis"},"operations@noetfield.com","buyer@example.org","operations@noetfield.com")
+            assert observe.await_count==4
     asyncio.run(run())

@@ -25,11 +25,12 @@ from typing import Any
 import asyncpg
 
 from noetfield_governance.corporate_crm import CorporateCRMError
+from noetfield_config.intake import CANONICAL_INTAKE_EMAIL
 from noetfield_governance.communication_policy import (
     CommunicationRejected, Identity, Relationship, resolve, enforce_envelope, corporate_sender,
 )
 from noetfield_governance.commercial_pipeline import _database_url
-from noetfield_governance.corporate_showcase import observe_showcase, showcase, OFFERS
+from noetfield_governance.corporate_showcase import observe_showcase, showcase, OFFERS, evidence_references
 from noetfield_governance import external_experience
 
 
@@ -41,26 +42,25 @@ _MAX_BODY=5000
 
 
 def _mailbox() -> tuple[str,str]:
-    sender=os.environ.get("GMAIL_MAILBOX","").strip().lower()
+    sender=os.environ.get("GMAIL_MAILBOX",CANONICAL_INTAKE_EMAIL).strip().lower()
     secret=(os.environ.get("GMAIL_APP_PASSWORD")
             or os.environ.get("NF_OPERATIONS_GOOGLE_WORKSPACE_APP_PASSWORD") or "").strip()
     if not re.fullmatch(r"[^\s@]+@noetfield\.com",sender) or len(secret)<12:
         raise CorporateCRMError("CORPORATE_SMTP_PROVIDER_NOT_CONFIGURED")
     try:
-        corporate_sender(sender, (sender,))
+        corporate_sender(sender, (CANONICAL_INTAKE_EMAIL,))
     except CommunicationRejected as exc:
         raise CorporateCRMError(str(exc)) from exc
     return sender,secret
 
 
 def _corporate_identity(mailbox: str) -> Identity:
-    # The authenticated native mailbox configuration is the authority source,
-    # not any address or verification flag supplied by the caller. SMTP login
-    # still has to succeed; received From is independently unverified.
-    corporate_sender(mailbox, (mailbox,))
+    # The canonical intake identity is independent of deployment mailbox config.
+    # SMTP login and provider mailbox observation establish actual operation.
+    corporate_sender(mailbox, (CANONICAL_INTAKE_EMAIL,))
     return Identity(mailbox, "Noetfield Systems Inc.", "noetfield-corporate",
                     frozenset({"commercial"}), "native", mailbox, True, True,
-                    "native-config:GMAIL_MAILBOX")
+                    "packages/config/noetfield_config/intake.py:CANONICAL_INTAKE_EMAIL")
 
 
 def _digest(value:str)->str:
@@ -188,17 +188,25 @@ async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
         if entry["engineering_offer"] not in OFFER_STARTING_USD:
             raise CorporateCRMError("ENGINEERING_OFFER_REFERENCE_UNRESOLVED")
         url+="#"+entry["engineering_offer"]
-    if re.search(r"\b(?:AEGIS|MCP Foundry)\b",subject+"\n"+body,re.I):
-        raise CorporateCRMError("PRODUCT_OWNER_ROUTE_REQUIRED")
+    # Commercial routing is the saved corporate relationship and offer, not
+    # words in the message. A venture product can be cited as technical evidence
+    # without implying ownership, product sales authority, or CRM transfer.
+    try:
+        supporting=evidence_references(subject,body)
+    except ValueError as exc:
+        raise CorporateCRMError(str(exc)) from exc
     subject=re.sub(r"\s*[\u2013\u2014]\s*",": ",subject)
     links={x.rstrip(".,;:!?)]") for x in re.findall(r'https?://[^\s<>"\']+',body)}
     if url not in links:
         body=body+"\n\n"+url
+    for ref in supporting:
+        if ref["url"] not in links:
+            body=body+"\n\n"+ref["url"]
     final_body=body+_sender_footer(sender)
     candidate={"subject":subject,"body":final_body,"purpose":"proposal",
         "message_scope":"product","project_context":{"project_id":"noetfield-corporate:"+offer,
         "canonical_url":url,"owner_source":"native CRM offer / corporate_showcase"},
-        "public_links":[url],"attachments":[],"sender":sender,"recipient":recipient,"reply_to":reply_to}
+        "public_links":[url]+[r["url"] for r in supporting],"attachments":[],"sender":sender,"recipient":recipient,"reply_to":reply_to}
     if len(body.split())<=120:
         candidate["length_reason"]="Required identification and opt-out footer"
     review=external_experience.review("email",candidate,"native-candidate","native-structural-review",[])
@@ -207,7 +215,15 @@ async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
     observation=await observe_showcase(url)
     if observation.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED" or not re.fullmatch(r"[0-9a-f]{64}",str(observation.get("sha256",""))):
         raise CorporateCRMError("PRODUCT_PUBLIC_REFERENCE_UNCONFIRMED")
+    evidence_observations=[]
+    for ref in supporting:
+        observed=await observe_showcase(ref["url"])
+        if observed.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED" or not re.fullmatch(r"[0-9a-f]{64}",str(observed.get("sha256",""))):
+            raise CorporateCRMError("SUPPORTING_PRODUCT_REFERENCE_UNCONFIRMED")
+        evidence_observations.append({**ref,"sha256":observed["sha256"],"observed_at":observed.get("observed_at")})
     receipt={"state":observation["state"],"url":url,"sha256":observation["sha256"],
+        "relationship_scope":"NOETFIELD_CORPORATE","primary_offer":offer,
+        "supporting_product_evidence":evidence_observations,
         "observed_at":observation.get("observed_at"),"browser_journey_verified":False,
         "subject_body_sha256":_digest(subject+"\n"+body),
         "final_candidate_sha256":review["candidate_sha256"],

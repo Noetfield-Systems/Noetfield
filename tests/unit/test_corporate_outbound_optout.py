@@ -218,3 +218,18 @@ def test_imap_pages_never_skip_oldest_or_failed_fetch():
         # UIDVALIDITY reset starts a fresh scan even if the previous UID was high.
         epoch,items,more=_imap_headers("operations@noetfield.com","fixture",2,uidvalidity=12,last_uid=999)
         assert [uid for uid,_ in items]==["5","6"]
+
+def test_canonical_corporate_mailbox_is_not_self_authorized(monkeypatch):
+    from noetfield_governance.corporate_outbound import _mailbox
+    from noetfield_governance.communication_policy import CommunicationRejected
+    monkeypatch.setenv("GMAIL_APP_PASSWORD","fixture-password-only")
+    monkeypatch.setenv("GMAIL_MAILBOX","sales@noetfield.com")
+    with pytest.raises(CorporateCRMError,match="CORPORATE_SENDER_IDENTITY_MISMATCH"):
+        _mailbox()
+    with pytest.raises(CommunicationRejected,match="CORPORATE_SENDER_IDENTITY_MISMATCH"):
+        _corporate_identity("sales@noetfield.com")
+    monkeypatch.setenv("GMAIL_MAILBOX","hello@trustfield.ca")
+    with pytest.raises(CorporateCRMError,match="CORPORATE_SMTP_PROVIDER_NOT_CONFIGURED"):
+        _mailbox()
+    monkeypatch.setenv("GMAIL_MAILBOX","operations@noetfield.com")
+    assert _mailbox()[0]=="operations@noetfield.com"
