@@ -12,6 +12,23 @@ from noetfield_governance.corporate_outbound import send_sourced_outreach, _dige
 from noetfield_governance.corporate_crm import CorporateCRMError
 
 
+@pytest.fixture(autouse=True)
+def controlled_editorial_provider_fixture(monkeypatch):
+    """Unit fixtures only; a real reviewer invocation is separate live acceptance."""
+    from noetfield_governance import corporate_outbound as outbound
+    async def fixture(candidate,evidence,role_context):
+        digest=outbound.external_experience.digest(candidate)
+        return {"schema":"sina.communication.editorial-review.v1",
+            "candidate_sha256":digest,"state":"PASS","provider":"cloudflare",
+            "reviewer_id":"resident-fabric-editorial:cloudflare:fixture",
+            "invocation_id":"email-review-"+"a"*48,"review_sha256":"b"*64,
+            "checks":{x:"PASS" for x in outbound._EDITORIAL_IDS},
+            "send_authorized":False,"independent_outcome_verified":False,
+            "cost_basis":"ESTIMATED_FROM_REPORTED_TOKENS_AND_DATED_RATES",
+            "estimated_cost_usd":0.0001}
+    monkeypatch.setattr(outbound,"_independent_editorial_review",fixture)
+
+
 def research(lane="CORPORATE",**kwargs):
     item={
       "original_source_id":"github:organization:examplecorp",
@@ -215,4 +232,19 @@ def test_native_final_copy_structural_and_public_reference():
             with pytest.raises(CorporateCRMError,match="PRODUCT_OWNER_REFERENCE_UNRESOLVED"):
                 await _qualify_corporate_copy("Product partnership","Could we discuss an AEGIS product partnership?",{**entry,"offer":"aegis"},"operations@noetfield.com","buyer@example.org","operations@noetfield.com")
             assert observe.await_count==4
+    asyncio.run(run())
+
+
+def test_independent_editorial_failure_does_not_reserve_or_send():
+    from noetfield_governance.corporate_outbound import _qualify_corporate_copy
+    async def run():
+        with patch("noetfield_governance.corporate_outbound._sender_footer",return_value="\n\nNoetfield Systems Inc."),patch(
+            "noetfield_governance.corporate_outbound.observe_showcase",new_callable=AsyncMock,
+            return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","sha256":"a"*64}),patch(
+            "noetfield_governance.corporate_outbound._independent_editorial_review",
+            new_callable=AsyncMock,return_value={"state":"REPAIR_REQUIRED"}) as reviewer:
+            with pytest.raises(CorporateCRMError,match="FINAL_EDITORIAL_COPY_REPAIR_REQUIRED"):
+                await _qualify_corporate_copy("Delivery discussion","Could we discuss the engineering opportunity?",
+                    {"offer":"engineering_services"},"operations@noetfield.com","buyer@example.org","operations@noetfield.com")
+            reviewer.assert_awaited_once()
     asyncio.run(run())

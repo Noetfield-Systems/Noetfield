@@ -18,6 +18,23 @@ from noetfield_governance.corporate_discovery import promote_corporate_source
 from noetfield_governance.communication_policy import Relationship
 
 
+@pytest.fixture(autouse=True)
+def controlled_editorial_provider_fixture(monkeypatch):
+    """Unit fixtures only; a real reviewer invocation is separate live acceptance."""
+    from noetfield_governance import corporate_outbound as outbound
+    async def fixture(candidate,evidence,role_context):
+        digest=outbound.external_experience.digest(candidate)
+        return {"schema":"sina.communication.editorial-review.v1",
+            "candidate_sha256":digest,"state":"PASS","provider":"cloudflare",
+            "reviewer_id":"resident-fabric-editorial:cloudflare:fixture",
+            "invocation_id":"email-review-"+"a"*48,"review_sha256":"b"*64,
+            "checks":{x:"PASS" for x in outbound._EDITORIAL_IDS},
+            "send_authorized":False,"independent_outcome_verified":False,
+            "cost_basis":"ESTIMATED_FROM_REPORTED_TOKENS_AND_DATED_RATES",
+            "estimated_cost_usd":0.0001}
+    monkeypatch.setattr(outbound,"_independent_editorial_review",fixture)
+
+
 def test_only_explicit_unsubscribe_subjects_trigger_suppression():
     for subject in ["Unsubscribe","RE: Unsubscribe","remove me","stop emails","stop messages"]:
         assert unsubscribe_subject(subject)
@@ -82,6 +99,14 @@ def test_real_smtp_message_has_identification_and_unsubscribe_headers(monkeypatc
     assert "Verified Business Street" in msg.get_content()
     assert "Noetfield Systems Inc." in msg.get_content()
     assert "https://www.noetfield.com/engineering/" in msg.get_content()
+    import json
+    bad=json.loads(quality)
+    bad["editorial_review"]["candidate_sha256"]="d"*64
+    with patch("noetfield_governance.corporate_outbound.smtplib.SMTP_SSL") as smtp:
+        with pytest.raises(CorporateCRMError,match="FINAL_COPY_OR_ENVELOPE_CHANGED"):
+            _send_provider(mailbox,"private-password",recipient,subject,body,"<receipt-id@noetfield.com>",
+                identity=identity,relationship=relationship,quality_json=json.dumps(bad))
+        smtp.assert_not_called()
 
 
 def test_publication_basis_fails_without_specific_original_review():

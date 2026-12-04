@@ -19,10 +19,12 @@ import uuid
 from email.message import EmailMessage
 from email.parser import BytesParser
 from email.policy import default as email_policy
-from email.utils import make_msgid, parseaddr
+from email.utils import make_msgid, parseaddr, getaddresses
+from datetime import datetime, timezone
 from typing import Any
 
 import asyncpg
+import httpx
 
 from noetfield_governance.corporate_crm import CorporateCRMError
 from noetfield_config.intake import CANONICAL_INTAKE_EMAIL
@@ -39,6 +41,11 @@ _ALLOWED_BASIS = {
     "PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL",
 }
 _MAX_BODY=5000
+_EDITORIAL_IDS=frozenset(("email.recipient.03","email.value.01","email.value.02",
+    "email.credibility.01","email.credibility.02","email.credibility.03",
+    "email.evidence.01","email.copy.01","email.copy.03","email.copy.04",
+    "email.copy.05","email.action.01","email.action.02","email.brand.03"))
+_REVIEW_URL="https://noetfield-agent-fabric-staging-staging.up.railway.app/api/internal/v1/communication/review"
 
 
 def _mailbox() -> tuple[str,str]:
@@ -173,6 +180,8 @@ def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
     proof=json.loads(quality_json)
     if (proof.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED"
             or proof.get("structural_defects")!=[]
+            or proof.get("semantic_review_state")!="INDEPENDENT_EDITORIAL_PASS"
+            or not _valid_editorial_receipt(proof.get("editorial_review"),proof.get("final_candidate_sha256"))
             or proof.get("final_body_sha256")!=_digest(final_body)
             or proof.get("subject_body_sha256")!=_digest(subject+"\n"+body)
             or proof.get("mime_body_sha256")!=_digest(_wire_body(final_body))
@@ -192,9 +201,55 @@ def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
         "message_id":message_id}
 
 
+def _valid_editorial_receipt(receipt, candidate_sha):
+    if not isinstance(receipt,dict):
+        return False
+    checks=receipt.get("checks")
+    return (receipt.get("schema")=="sina.communication.editorial-review.v1"
+        and receipt.get("candidate_sha256")==candidate_sha
+        and receipt.get("state")=="PASS"
+        and receipt.get("provider")=="cloudflare"
+        and isinstance(receipt.get("reviewer_id"),str)
+        and receipt["reviewer_id"].startswith("resident-fabric-editorial:cloudflare:")
+        and isinstance(receipt.get("invocation_id"),str)
+        and re.fullmatch(r"email-review-[a-f0-9]{48}",receipt["invocation_id"])
+        and isinstance(receipt.get("review_sha256"),str)
+        and re.fullmatch(r"[a-f0-9]{64}",receipt["review_sha256"])
+        and isinstance(checks,dict) and set(checks)==_EDITORIAL_IDS
+        and all(x=="PASS" for x in checks.values())
+        and receipt.get("send_authorized") is False
+        and receipt.get("independent_outcome_verified") is False
+        and receipt.get("cost_basis")=="ESTIMATED_FROM_REPORTED_TOKENS_AND_DATED_RATES"
+        and type(receipt.get("estimated_cost_usd")) in (int,float)
+        and 0<=receipt["estimated_cost_usd"]<=0.005)
+
+
+async def _independent_editorial_review(candidate,public_evidence,role_context):
+    """Original native owner invokes the resident bounded AI reviewer.
+    No client-provided score, new human approval, or external authority.
+    """
+    key=os.getenv("NOETFIELD_NATIVE_COMMUNICATION_KEY","")
+    if len(key)<32:
+        raise CorporateCRMError("NATIVE_EDITORIAL_REVIEW_UNAVAILABLE")
+    digest=external_experience.digest(candidate)
+    try:
+        async with httpx.AsyncClient(timeout=35,follow_redirects=False,trust_env=False) as client:
+            response=await client.post(_REVIEW_URL,headers={"Authorization":"Bearer "+key},json={
+                "candidate_sha256":digest,"candidate":candidate,
+                "public_evidence":public_evidence,"role_context":role_context})
+        if response.status_code!=200:
+            raise CorporateCRMError("NATIVE_EDITORIAL_REVIEW_UNAVAILABLE")
+        receipt=response.json()
+    except (httpx.HTTPError,ValueError) as exc:
+        raise CorporateCRMError("NATIVE_EDITORIAL_REVIEW_UNAVAILABLE") from exc
+    if not _valid_editorial_receipt(receipt,digest):
+        raise CorporateCRMError("FINAL_EDITORIAL_COPY_REPAIR_REQUIRED")
+    return receipt
+
+
 async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
-    """Native owner structural check and live public asset observation.
-    Not independent semantic approval. Never infer venture authority from copy.
+    """Owner-resolved structural review, observed public assets and independent
+    bounded editorial review of the exact final copy. No new send authority.
     """
     offer=entry["offer"]
     if offer not in OFFERS and offer not in {"business_automation","other"}:
@@ -229,15 +284,27 @@ async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
     review=external_experience.review("email",candidate,"native-candidate","native-structural-review",[])
     if review["structural_defects"]:
         raise CorporateCRMError("COPY_REPAIR_REQUIRED:"+",".join(review["structural_defects"]))
-    observation=await observe_showcase(url)
+    observations=await asyncio.gather(*(observe_showcase(x) for x in candidate["public_links"]))
+    observation=observations[0]
     if observation.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED" or not re.fullmatch(r"[0-9a-f]{64}",str(observation.get("sha256",""))):
         raise CorporateCRMError("PRODUCT_PUBLIC_REFERENCE_UNCONFIRMED")
     evidence_observations=[]
-    for ref in supporting:
-        observed=await observe_showcase(ref["url"])
+    for ref,observed in zip(supporting,observations[1:]):
         if observed.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED" or not re.fullmatch(r"[0-9a-f]{64}",str(observed.get("sha256",""))):
             raise CorporateCRMError("SUPPORTING_PRODUCT_REFERENCE_UNCONFIRMED")
         evidence_observations.append({**ref,"sha256":observed["sha256"],"observed_at":observed.get("observed_at")})
+    role_context=str(entry.get("outreach_role_relevance") or "")[:500]
+    from noetfield_governance.corporate_engineering_proposals import proposal_from_row
+    proposal=proposal_from_row(dict(entry))
+    if proposal:
+        role_context=("Source-reported buyer role: "+proposal["buyer_role"]+
+            "; observed: "+proposal["evidence_observation"]+
+            "; proposed scope: "+proposal["proposal_scope"])[:500]
+    editorial=await _independent_editorial_review(candidate,
+        [{"url":url,"sha256":observation["sha256"]}]+[
+        {"url":x["url"],"sha256":x["sha256"]} for x in evidence_observations],role_context)
+    if not _valid_editorial_receipt(editorial,review["candidate_sha256"]):
+        raise CorporateCRMError("FINAL_EDITORIAL_COPY_REPAIR_REQUIRED")
     receipt={"state":observation["state"],"url":url,"sha256":observation["sha256"],
         "relationship_scope":"NOETFIELD_CORPORATE","primary_offer":offer,
         "supporting_product_evidence":evidence_observations,
@@ -249,7 +316,8 @@ async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
         "final_copy_key":_final_copy_key(subject,final_body,sender,recipient,reply_to),
         "sender":sender,"reply_to":reply_to,"subject_sha256":_digest(subject),"product_id":candidate["project_context"]["project_id"],
         "source_revision":"b55ad4621218b2974ddddb6b5c26a038a41b6904",
-        "structural_defects":[],"semantic_review_state":"NOT_INDEPENDENTLY_REVIEWED"}
+        "structural_defects":[],"semantic_review_state":"INDEPENDENT_EDITORIAL_PASS",
+        "editorial_review":editorial}
     return subject,body,json.dumps(receipt)
 
 
@@ -290,7 +358,7 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
         await _schema(db)
         entry=await db.fetchrow("""SELECT p.email, r.contact_basis,r.contact_evidence,
                      r.review_status,r.outreach_role_relevance,
-                     r.publication_no_solicitation_confirmed,d.stage, d.account_id, d.owner, d.next_action, d.next_date, d.offer, d.engineering_offer
+                     r.publication_no_solicitation_confirmed,r.engineering_proposal_json,d.stage, d.account_id, d.owner, d.next_action, d.next_date, d.offer, d.engineering_offer
            FROM noetfield.corp_crm_deals d
            JOIN noetfield.corp_research_sources r ON r.promoted_deal_id=d.id
            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
@@ -553,15 +621,16 @@ def _sent_mime_matches(raw, row, proof):
     if (msg.is_multipart() or msg.get_content_type()!="text/plain"
             or any(len(msg.get_all(k,[]))!=1 for k in ("Message-ID","From","To","Reply-To","Subject"))
             or str(msg["Message-ID"]).strip()!=row["provider_message_id"]
-            or parseaddr(str(msg["From"]))[1].lower()!=row["intended_sender"]
-            or parseaddr(str(msg["To"]))[1].lower()!=row["recipient_address"]
-            or parseaddr(str(msg["Reply-To"]))[1].lower()!=proof.get("reply_to")
+            or [x.lower() for _,x in getaddresses(msg.get_all("From",[]))]!=[row["intended_sender"]]
+            or [x.lower() for _,x in getaddresses(msg.get_all("To",[]))]!=[row["recipient_address"]]
+            or [x.lower() for _,x in getaddresses(msg.get_all("Reply-To",[]))]!=[proof.get("reply_to")]
+            or msg.get_all("Cc") or msg.get_all("Bcc")
             or _digest(str(msg["Subject"]))!=proof.get("subject_sha256")
             or _digest(_wire_body(msg.get_content()))!=proof.get("mime_body_sha256")):
         return None
     return {"sent_mailbox_state":"EXACT_FINAL_CONTENT_OBSERVED",
         "sent_mime_sha256":hashlib.sha256(raw).hexdigest(),
-        "observed_at":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()}
+        "observed_at":datetime.now(timezone.utc).isoformat()}
 
 
 def _observe_sent_mime(mailbox,password,records):
