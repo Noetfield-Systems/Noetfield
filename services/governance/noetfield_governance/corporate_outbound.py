@@ -227,7 +227,19 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
     subject=subject.strip();body=body.strip()
     if not 4<=len(subject)<=160 or not 20<=len(body)<=_MAX_BODY or not actor.strip():
         raise CorporateCRMError("INVALID_OUTREACH_CONTENT_OR_ACTOR")
-    # Caller observations are advisory; native owner re-observes the page.
+    # Reject malformed optional observations before touching credentials or CRM.
+    # Never treat caller evidence as approval: the native owner resolves the
+    # CRM offer and performs a fresh observation of the final candidate below.
+    if quality_observation is not None:
+        if (not isinstance(quality_observation,dict)
+                or quality_observation.get("subject_body_sha256")!=_digest(subject+"\n"+body)
+                or quality_observation.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED"
+                or not re.fullmatch(r"[0-9a-f]{64}",str(quality_observation.get("sha256","")))
+                or not isinstance(quality_observation.get("url"),str)
+                or quality_observation["url"] not in {
+                    x.rstrip(".,;:!?)]") for x in re.findall(r'https?://[^\s<>"\']+',body)
+                }):
+            raise CorporateCRMError("QUALITY_OBSERVATION_CANDIDATE_MISMATCH")
     quality_json=None
     sender,password=_mailbox()
     # A missing legal sender mailing address is a deterministic configuration
