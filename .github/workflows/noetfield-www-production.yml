@@ -292,16 +292,23 @@ jobs:
           python3 - <<'PY'
           import urllib.request, xml.etree.ElementTree as ET
           from pathlib import Path
-          expected={e.text.strip() for e in ET.parse('BingSiteAuth.xml').getroot().findall('user')}
+          expected=[e.text.strip() for e in ET.parse('BingSiteAuth.xml').getroot().findall('user')]
           assert expected
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener=urllib.request.build_opener(NoRedirect)
           for host in ('noetfield.com','www.noetfield.com'):
               url='https://'+host+'/BingSiteAuth.xml'
               req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'Noetfield-release-verifier/1.0'})
-              with urllib.request.urlopen(req,timeout=30) as r:
+              with opener.open(req,timeout=30) as r:
                   assert r.status==200
-                  actual={e.text.strip() for e in ET.fromstring(r.read()).findall('user')}
-              assert expected.issubset(actual), 'Bing verification keys missing at '+host
-              print('BING_XML_LIVE_PASS '+host)
+                  actual=[e.text.strip() for e in ET.fromstring(r.read()).findall('user')]
+              assert actual==expected, 'Bing verification XML differs at '+host
+              print('BING_XML_DIRECT_200_PASS '+host)
+          with urllib.request.urlopen('https://www.noetfield.com/',timeout=30) as r:
+              assert ('name="msvalidate.01" content="'+expected[0]+'"').encode() in r.read(), 'Bing fallback meta tag missing'
+          print('BING_META_LIVE_PASS www.noetfield.com')
           PY
 
       - name: Upload production evidence
