@@ -44,7 +44,9 @@ try:
             cards = page.locator("#commercial-practices article")
             assert cards.count() == 8
             product = page.locator("#path-build .nf-build-art img")
-            assert product.count() == 1 and product.get_attribute("src") == "/assets/visuals/veridcode-proof-studio-concept.svg"
+            assert product.count() == 1, f"product image count: {product.count()}"
+            assert product.evaluate("(im) => new URL(im.currentSrc || im.src, document.baseURI).pathname") == "/assets/visuals/veridcode-proof-studio-concept.svg", product.get_attribute("src")
+            assert product.is_visible(), "product image hidden by legacy CSS"
             assert "DESIGN CONCEPT" in page.locator("#path-build").inner_text()
             product.scroll_into_view_if_needed()
             page.wait_for_function("document.querySelector('#path-build img').complete && document.querySelector('#path-build img').naturalWidth > 250", timeout=12000)
@@ -62,7 +64,7 @@ try:
                 link = card.locator("a.nf-group-card-link")
                 assert link.count() == 1 and link.is_visible()
                 card.scroll_into_view_if_needed()
-                assert card.evaluate("(e) => { const b=e.getBoundingClientRect(); const p=document.elementFromPoint(b.left+b.width/2,b.top+Math.min(25,b.height/2)); return !!p && p.closest('a')===e.querySelector('a.nf-group-card-link'); }"), "card body is not clickable"
+                assert card.evaluate("(e) => { const b=e.getBoundingClientRect(); const p=document.elementFromPoint(b.left+b.width/2,Math.max(b.top+Math.min(25,b.height/2), Math.min(innerHeight-5,b.top+b.height/2))); return !!p && p.closest('a')===e.querySelector('a.nf-group-card-link'); }"), "card body is not clickable"
                 href = link.get_attribute("href")
                 res = ctx.request.get(base+href.split("#")[0])
                 assert res.ok, (href,res.status)
