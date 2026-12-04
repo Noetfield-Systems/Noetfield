@@ -97,6 +97,9 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e ".[dev]"
 
+      - name: External communication quality and native sender regressions
+        run: python -m pytest -q tests/unit/test_corporate_autonomous_outbound.py tests/unit/test_corporate_revenue_ops.py tests/unit/test_corporate_fieldwork_outbound.py tests/unit/test_corporate_outbound_optout.py tests/unit/test_communication_policy.py
+
       - name: Deploy smoke (ephemeral API)
         env:
           RUNTIME_EVENT_STORE: memory
