@@ -28,6 +28,8 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 - [Proof and Assurance](https://www.noetfield.com/proof/): First-party records and limitations
 - [API description](https://www.noetfield.com/openapi.json): Public read resources and the existing commercial intake endpoint
 
+- [AEGIS Decision Assurance](https://aegis.noetfield.com/): Public research demonstration of policy impact analysis, bounded evaluation replay and reproducible evidence; synthetic data, no government affiliation or certification. [Developer guide](https://aegis.noetfield.com/developers), [public read-only MCP](https://aegis.noetfield.com/mcp).
+
 ## Human and authorized-agent interaction
 1. Read corporate.json to determine the applicable service, organization and status.
 2. Inspect the linked public evidence; a demonstration is not a contract or certified outcome.
