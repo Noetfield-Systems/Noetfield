@@ -140,7 +140,7 @@ async def _schema(db:asyncpg.Connection)->None:
 
 
 def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
-                   message_id:str, *, identity:Identity, relationship:Relationship)->bool:
+                   message_id:str, *, identity:Identity, relationship:Relationship, quality_json:str|None=None)->bool:
     # Mandatory envelope check at the actual SMTP boundary.
     try:
         enforce_envelope(identity=identity, sender=mailbox, recipient=recipient,
@@ -155,7 +155,15 @@ def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
     mail["Reply-To"]=identity.reply_to
     mail["Auto-Submitted"]="no"
     mail["List-Unsubscribe"]=f"<mailto:{mailbox}?subject=Unsubscribe>"
-    mail.set_content(body+_sender_footer(mailbox))
+    final_body=body+_sender_footer(mailbox)
+    if quality_json is not None:
+        proof=json.loads(quality_json)
+        if (proof["final_body_sha256"]!=_digest(final_body) or
+                proof["subject_body_sha256"]!=_digest(subject+"\n"+body) or
+                proof["recipient_sha256"]!=_digest(recipient) or
+                proof["sender"]!=mailbox or proof["reply_to"]!=identity.reply_to):
+            raise CorporateCRMError("FINAL_COPY_OR_ENVELOPE_CHANGED")
+    mail.set_content(final_body)
     with smtplib.SMTP_SSL("smtp.gmail.com",465,timeout=13) as smtp:
         smtp.login(mailbox,password)
         refused=smtp.send_message(mail)
@@ -268,9 +276,10 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
                 reply_to=identity.reply_to, relationship=relationship)
         except CommunicationRejected as exc:
             raise CorporateCRMError(str(exc)) from exc
+        # Preserve historical submission identity before copy repair.
+        fingerprint=_digest("|".join([str(key),recipient,subject,body]))
         subject,body,quality_json=await _qualify_corporate_copy(
             subject,body,entry,sender,recipient,identity.reply_to)
-        fingerprint=_digest("|".join([str(key),recipient,subject,body]))
         msgid=make_msgid(domain="noetfield.com")
         receipt_id=uuid.uuid4()
         reserved=await db.fetchrow("""INSERT INTO noetfield.corp_outreach_sends(
@@ -295,7 +304,7 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
         await db.close()
     try:
         accepted=await asyncio.to_thread(_send_provider,
-                  sender,password,recipient,subject,body,msgid,identity=identity,relationship=relationship)
+                  sender,password,recipient,subject,body,msgid,identity=identity,relationship=relationship,quality_json=quality_json)
         status="PROVIDER_ACCEPTED" if accepted else "FAILED_UNCONFIRMED"
     except Exception:
         status="FAILED_UNCONFIRMED"

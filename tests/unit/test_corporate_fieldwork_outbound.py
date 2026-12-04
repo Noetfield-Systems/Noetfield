@@ -178,6 +178,7 @@ def test_same_action_replay_does_not_resend_or_accept_changed_content():
              patch("noetfield_governance.corporate_outbound._database_url",return_value="postgresql://unused"),\
              patch("noetfield_governance.corporate_outbound.asyncpg.connect",new_callable=AsyncMock,return_value=db),\
              patch("noetfield_governance.corporate_outbound._schema",new_callable=AsyncMock),\
+             patch("noetfield_governance.corporate_outbound.observe_showcase",new_callable=AsyncMock,return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","sha256":"a"*64}),\
              patch("noetfield_governance.corporate_outbound._send_provider") as provider:
             replay=await send_sourced_outreach(object(),deal_id=key,subject=subject,body=body,actor="Revenue",action_id=action)
             assert replay["idempotent"] and not replay["new_provider_send"]
