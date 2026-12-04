@@ -212,3 +212,21 @@ def test_repair_candidates_do_not_consume_bounded_send_slots():
             assert db.fetch.await_args.args[-1]==6
             assert len(sender.await_args.kwargs["quality_observation"]["subject_body_sha256"])==64
     asyncio.run(run())
+
+
+def test_stale_or_malformed_quality_receipt_never_reserves_or_sends():
+    from noetfield_governance.corporate_outbound import send_sourced_outreach,_digest
+    subject="Scoped discussion"
+    body="Explore our offer https://www.noetfield.com/engineering/"
+    good={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","url":"https://www.noetfield.com/engineering/",
+          "sha256":"a"*64,"subject_body_sha256":_digest(subject+"\n"+body)}
+    async def run():
+        with patch("noetfield_governance.corporate_outbound._mailbox") as mailbox,patch(
+             "noetfield_governance.corporate_outbound.asyncpg.connect",new_callable=AsyncMock) as db:
+            for evidence in [dict(good,subject_body_sha256="b"*64),dict(good,url=""),dict(good,sha256="none"),[]]:
+                with pytest.raises(CorporateCRMError,match="QUALITY_OBSERVATION_CANDIDATE_MISMATCH"):
+                    await send_sourced_outreach(object(),deal_id=str(uuid.uuid4()),subject=subject,body=body,
+                        actor="Test",quality_observation=evidence)
+            mailbox.assert_not_called()
+            db.assert_not_awaited()
+    asyncio.run(run())

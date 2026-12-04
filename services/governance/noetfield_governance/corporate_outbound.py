@@ -180,10 +180,13 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
     quality_json=None
     if quality_observation is not None:
         expected=_digest(subject+"\n"+body)
-        if (quality_observation.get("subject_body_sha256")!=expected
+        if (not isinstance(quality_observation,dict)
+                or quality_observation.get("subject_body_sha256")!=expected
                 or quality_observation.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED"
                 or not re.fullmatch(r"[0-9a-f]{64}",str(quality_observation.get("sha256","")))
-                or str(quality_observation.get("url","")) not in body):
+                or not isinstance(quality_observation.get("url"),str)
+                or not quality_observation["url"].startswith("https://www.noetfield.com/")
+                or quality_observation["url"] not in body):
             raise CorporateCRMError("QUALITY_OBSERVATION_CANDIDATE_MISMATCH")
         quality_json=json.dumps({k:quality_observation[k] for k in
             ("state","url","sha256","observed_at","subject_body_sha256","browser_journey_verified")
