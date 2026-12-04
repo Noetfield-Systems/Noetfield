@@ -1,6 +1,10 @@
 name: Noetfield IndexNow public discovery
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/submit_indexnow_v1.py
+      - .github/workflows/indexnow-public.yml
   push:
     branches: [main]
     paths:
@@ -23,18 +27,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
           persist-credentials: false
+      - name: Validate script
+        run: python3 -m py_compile scripts/submit_indexnow_v1.py
       - uses: actions/cache/restore@v4
+        if: github.event_name != 'pull_request'
         with:
           path: .indexnow-state.json
           key: noetfield-indexnow-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             noetfield-indexnow-v2-
       - name: Verify and notify canonical public URLs
-        run: python3 scripts/submit_indexnow_v1.py --report release-receipts/indexnow.json
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            python3 scripts/submit_indexnow_v1.py --audit-only --report release-receipts/indexnow.json
+          else
+            python3 scripts/submit_indexnow_v1.py --report release-receipts/indexnow.json
+          fi
       - uses: actions/cache/save@v4
-        if: success()
+        if: success() && github.event_name != 'pull_request'
         with:
           path: .indexnow-state.json
           key: noetfield-indexnow-v2-${{ github.run_id }}-${{ github.run_attempt }}
