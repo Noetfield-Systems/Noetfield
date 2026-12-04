@@ -304,3 +304,42 @@ def test_outcome_projection_keeps_asset_observation_separate_from_buyer_reply():
     assert not out["outreach_verified_reply"]
     assert not out["paid_checkout_inferred"]
     assert _plain(source_row(quality_observation_json="invalid"))["outreach_quality_state"]=="NOT_OBSERVED"
+
+
+def test_transaction_priority_does_not_convert_raw_score_into_buyer():
+    from noetfield_governance.corporate_founder_missions import transaction_priority
+    out=_plain(source_row(score=100))
+    assert out["transaction_priority"]["tier"]==0
+    assert not out["transaction_priority"]["purchase_intent_verified"]
+    assert transaction_priority({"score":100},"SUPPRESSED",None)["tier"]==0
+
+def test_transaction_priority_existing_reply_and_relationship():
+    from noetfield_governance.corporate_founder_missions import transaction_priority
+    row={"contact_basis":"OPTED_IN","contact_evidence":"recorded permission"}
+    assert transaction_priority(row,"VERIFIED_CUSTOMER_REPLY",None)["tier"]==4
+    assert transaction_priority(row,"QUALIFIED_CRM_RECORD",None)["tier"]==3
+    assert transaction_priority({"contact_basis":"PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL","contact_evidence":"address"},"QUALIFIED_CRM_RECORD",None)["tier"]==0
+
+def test_transaction_priority_current_problem_and_expired_deadline():
+    from datetime import date
+    from noetfield_governance.corporate_founder_missions import transaction_priority
+    excerpt="A migration is pending."
+    item={"organization":"Example","website":"https://example.org","source_url":"https://example.org/update",
+          "source_id":"named:example","signal":"explicit_pending_migration","excerpt":excerpt,
+          "text_sha256":hashlib.sha256(excerpt.encode()).hexdigest(),"event_date":None,
+          "observed_on":"2026-12-01","deadline":"2026-12-08","source_run":"123-1"}
+    row={"problem_observation_json":json.dumps(item)}
+    # Use a fixture clock for ranking; validator also checks real observation time.
+    with patch("noetfield_governance.corporate_founder_missions.validate_problem",return_value=item):
+        active=transaction_priority(row,"AGENT_RESEARCH_PENDING",None,today=date(2026,12,4))
+        expired=transaction_priority(row,"AGENT_RESEARCH_PENDING",None,today=date(2026,12,9))
+    assert active["tier"]==2 and active["evidence"]["deadline"]=="2026-12-08"
+    assert not active["budget_verified"] and not active["send_authority_added"]
+    assert expired["tier"]==0
+
+def test_transaction_priority_historical_award_is_not_purchase_signal():
+    from datetime import date
+    from noetfield_governance.corporate_founder_missions import transaction_priority
+    p={"source_status":"RECHECKED_PRIMARY","evidence_grade":"A","observed_on":"2026-12-04",
+       "contract_capture":{"award_id":"historical"}}
+    assert transaction_priority({},"AGENT_RESEARCH_PENDING",p,today=date(2026,12,4))["tier"]==0

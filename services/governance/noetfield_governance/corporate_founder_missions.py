@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import Counter
+from datetime import date, timedelta
 from typing import Any
 
 import asyncpg
@@ -28,6 +29,7 @@ from noetfield_governance.corporate_engineering_proposals import proposal_from_r
 from noetfield_governance.corporate_workpacket import prepare_workpackets
 from noetfield_governance.corporate_outbound import _schema as prepare_outreach
 from noetfield_governance.corporate_showcase import showcase
+from noetfield_governance.corporate_problem_observations import prepare as prepare_problems, validate as validate_problem
 
 SCHEMA="noetfield.founder-commercial-mission.v1"
 _MAX_WRITE=150
@@ -64,6 +66,53 @@ def compose_review_draft(row:dict[str,Any],analysis:dict[str,Any]) -> dict[str,s
         "body":text,"status":"DRAFT_ONLY_NOT_SENT","offer_url":offer_url,
         "showcase_readback_verified":False,
         "send_permission_verified":False,"company_need_verified":False}
+
+
+def transaction_priority(row, state, engineering, *, today=None):
+    """Research triage only. A need, published contact or award is not a purchase commitment."""
+    today=today or date.today()
+    def result(tier, reason, evidence=None, next_action=None):
+        return {"tier":tier,"reason":reason,"evidence":evidence,
+                "next_action":next_action,"budget_verified":False,
+                "decision_authority_verified":False,"purchase_intent_verified":False,
+                "send_authority_added":False}
+    if state in {"SUPPRESSED","OUT_OF_SCOPE","VERIFIED_DELIVERY"}:
+        return result(0,"EXCLUDE_FROM_ACQUISITION_PRESERVE_HISTORY")
+    if state in {"DELIVERY_IN_PROGRESS","DELIVERY_DISPATCH_ATTENTION","OUTREACH_PROVIDER_UNCONFIRMED"}:
+        return result(0,"CONTINUE_EXISTING_DELIVERY_OR_RECOVERY_SEPARATELY")
+    if state=="VERIFIED_CUSTOMER_REPLY":
+        return result(4,"ACTUAL_REPLY_REQUIRES_QUALIFICATION",next_action="Read reply and determine buyer intent, decision owner, timing and next commercial action.")
+    basis=row.get("contact_basis")
+    allowed=basis in {"OPTED_IN","EXISTING_RELATIONSHIP","INTRODUCED_BY_MUTUAL_CONTACT","PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL"}
+    if basis=="PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL":
+        allowed=(row.get("publication_no_solicitation_confirmed") is True
+                 and len(str(row.get("outreach_role_relevance") or "").strip())>=20)
+    if state=="QUALIFIED_CRM_RECORD" and allowed and row.get("contact_evidence"):
+        return result(3,"EXISTING_QUALIFIED_RELATIONSHIP_RECHECK_DEMAND",next_action="Verify acute need, buying authority and near-term budget; advance original deal if supported.")
+    raw=row.get("problem_observation_json")
+    try:
+        problem=validate_problem(json.loads(raw) if isinstance(raw,str) else raw) if raw else None
+        if problem and problem["signal"]=="explicit_pending_migration":
+            observed=date.fromisoformat(problem["observed_on"])
+            deadline=date.fromisoformat(problem["deadline"])
+            if today-timedelta(days=30)<=observed<=today<=deadline:
+                return result(2,"CURRENT_EXPLICIT_PROBLEM_NOT_VERIFIED_BUYER",
+                    {"source_url":problem["source_url"],"observed_on":problem["observed_on"],
+                     "deadline":problem["deadline"],"signal":problem["signal"]},
+                    "Recheck unresolved need at original source; identify decision owner, authorized contact and immediately deliverable scope.")
+    except (ValueError,TypeError,KeyError):
+        pass
+    if engineering and engineering.get("source_status")=="RECHECKED_PRIMARY" and engineering.get("evidence_grade")=="A":
+        try:
+            observed=date.fromisoformat(engineering["observed_on"])
+            # Past award alone is not current procurement demand.
+            if today-timedelta(days=14)<=observed<=today and not engineering.get("contract_capture"):
+                return result(1,"RECENT_PRIMARY_OFFER_RESEARCH_NOT_VERIFIED_BUYER",
+                    {"source_url":engineering["evidence_url"],"observed_on":engineering["observed_on"],"offer_id":engineering["offer_id"]},
+                    "Verify actual buying trigger and present budget/authority before prioritizing a proposal.")
+        except (ValueError,TypeError,KeyError):
+            pass
+    return result(0,"INSUFFICIENT_CURRENT_TRANSACTION_EVIDENCE_RETAIN_FOR_RESEARCH")
 
 
 def _plain(row:dict[str,Any])->dict[str,Any]:
@@ -173,6 +222,7 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
         "lane":row.get("lane"),"offer":(
             "strategic_partnership" if engineering else "rwa_technical_sprint" if row.get("lane")=="RWA" else "ai_sales_os_pilot"),
         "engineering_proposal":engineering,
+        "transaction_priority":transaction_priority(row,state,engineering),
         "state":state,"priority":priority,
         "next_action":action,"source_url":str(row.get("original_url") or ""),
         "contact_evidence_url":str(row.get("channel_evidence_url") or ""),
@@ -208,6 +258,7 @@ async def prepare_missions(db:asyncpg.Connection)->None:
     await prepare_ai(db)
     await prepare_workpackets(db)
     await prepare_outreach(db)
+    await prepare_problems(db)
     await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_founder_missions (
       source_key text PRIMARY KEY REFERENCES noetfield.corp_research_sources(source_key),
       state text NOT NULL,
@@ -238,6 +289,8 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
         rows=await db.fetch("""SELECT
           r.source_key,r.organization,r.lane,r.score,r.original_url,
           r.review_status,r.promoted_deal_id,r.website,r.engineering_proposal_json,
+          r.contact_basis,r.contact_evidence,r.outreach_role_relevance,r.publication_no_solicitation_confirmed,
+          problem.observation_json AS problem_observation_json,
           s.page_url,s.site_title,s.site_description,s.scan_state,s.scanned_at,
           s.published_general_channel,s.channel_evidence_url,
           s.contact_page_url,s.team_page_url,
@@ -251,6 +304,11 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
           FROM noetfield.corp_research_sources r
           LEFT JOIN noetfield.corp_founder_scout s ON s.source_key=r.source_key
           LEFT JOIN noetfield.corp_founder_ai a ON a.source_key=r.source_key
+          LEFT JOIN LATERAL (
+            SELECT p.observation_json FROM noetfield.corp_problem_observations p
+            WHERE p.source_key=r.source_key
+            ORDER BY (p.observation_json->>'signal'='explicit_pending_migration') DESC,p.recorded_at DESC LIMIT 1
+          ) problem ON TRUE
           LEFT JOIN noetfield.corp_crm_deals d ON d.id=r.promoted_deal_id
           LEFT JOIN noetfield.corp_workpackets w ON w.deal_id=d.id
           LEFT JOIN LATERAL (
@@ -263,9 +321,11 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
           ORDER BY (r.promoted_deal_id IS NOT NULL) DESC,(r.engineering_proposal_json IS NOT NULL) DESC,r.score DESC,r.imported_at ASC LIMIT $1""",limit)
         updated=0
         states=Counter()
+        tiers=Counter()
         for row in rows:
             mission=_plain(dict(row))
             states[mission["state"]]+=1
+            tiers[str(mission["transaction_priority"]["tier"])]+=1
             body=json.dumps(mission,ensure_ascii=False,sort_keys=True,separators=(",",":"))
             fingerprint=hashlib.sha256(body.encode("utf-8")).hexdigest()
             async with db.transaction():
@@ -288,6 +348,8 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
         return {"schema":"noetfield.founder-mission-cycle.v1",
             "state":"COMPLETE","scanned":len(rows),"created_or_changed":updated,
             "sample_state_counts":dict(states),
+            "transaction_tier_counts":dict(tiers),
+            "shortlist_count":min(10,sum(n for k,n in tiers.items() if k!="0")),
             "emails_sent":0,"contacts_auto_qualified":0,
             "deals_auto_created":0,"payments_inferred":0,
             "read_only_projection_of_existing_canonical_evidence":True}
@@ -319,7 +381,14 @@ async def founder_mission_board(settings:object,*,limit:int=12)->dict[str,Any]:
           LIMIT $1""",limit)
         stats=await db.fetch("""SELECT state,count(*)::int AS n
           FROM noetfield.corp_founder_missions GROUP BY state ORDER BY state""")
+        shortlist=await db.fetch("""SELECT mission_json FROM noetfield.corp_founder_missions
+          WHERE state NOT IN ('SUPPRESSED','OUT_OF_SCOPE','VERIFIED_DELIVERY')
+            AND COALESCE((mission_json::jsonb->'transaction_priority'->>'tier')::integer,0)>0
+          ORDER BY (mission_json::jsonb->'transaction_priority'->>'tier')::integer DESC,
+            (mission_json::jsonb->>'priority')::integer DESC,source_key LIMIT 10""")
         return {"schema":"noetfield.founder-mission-board.v1",
+            "transaction_shortlist":[json.loads(row["mission_json"]) for row in shortlist],
+            "transaction_shortlist_is_research_priority_not_confirmed_buyers":True,
             "objective":"REAL_CUSTOMERS_VERIFIED_REVENUE_AND_RETAINED_RELATIONSHIPS",
             "missions":[json.loads(row["mission_json"]) for row in rows],
             "states":{str(x["state"]):int(x["n"]) for x in stats},
