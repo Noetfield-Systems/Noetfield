@@ -2,6 +2,7 @@
 No arbitrary recipient URLs, browser proof, or sending authority.
 """
 import hashlib
+import re
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -16,6 +17,35 @@ OFFERS={
     "strategic_partnership":("/connect/","Noetfield Connect"),
 }
 DEFAULT=("/solutions/","engineering solutions")
+# These are evidence-only references from the original product owners.
+# They are not corporate offers, legal ownership assertions or sender grants.
+# AEGIS README / public/index.html; MCP README / public/index.html.
+SUPPORTING_EVIDENCE=(
+    {"name":"AEGIS","url":"https://aegis.noetfield.com/","title":"AEGIS",
+     "owner_source":"Noetfield-Systems/AEGIS:README.md; public/index.html",
+     "relationship":"TECHNICAL_EVIDENCE_ONLY"},
+    {"name":"MCP Foundry","url":"https://mcp.noetfield.com/","title":"MCP Foundry",
+     "owner_source":"Noetfield-Systems/MCP:README.md; public/index.html",
+     "relationship":"TECHNICAL_EVIDENCE_ONLY"},
+)
+
+def evidence_references(subject,body):
+    """Resolve supporting references, never routing authority, from exact owner URLs.
+    A corporate offer remains the primary commercial identity.
+    """
+    prose=subject+"\n"+body
+    links={x.rstrip(".,;:!?)]") for x in re.findall(r'https?://[^\s<>"\']+',body)}
+    results=[]
+    for ref in SUPPORTING_EVIDENCE:
+        host=urlsplit(ref["url"]).hostname
+        mentioned=bool(re.search(r"\b"+re.escape(ref["name"])+r"\b",prose,re.I))
+        cited=[link for link in links if urlsplit(link).hostname==host]
+        if cited and any(link!=ref["url"] for link in cited):
+            raise ValueError("SUPPORTING_PRODUCT_REFERENCE_MISMATCH")
+        if mentioned or cited:
+            results.append({k:v for k,v in ref.items() if k!="title"})
+    return results
+
 
 def showcase(offer):
     path, title=OFFERS.get(offer,DEFAULT)
@@ -48,13 +78,20 @@ async def observe_showcase(url, *, transport=None):
     u=urlsplit(url)
     approved=dict(OFFERS.values())
     approved.update([DEFAULT])
-    if u.scheme!="https" or u.netloc!="www.noetfield.com" or u.query or u.path not in approved:
-        return {"state":"UNAPPROVED_SHOWCASE","url":url}
-    if u.fragment and u.path!="/engineering/":
-        return {"state":"UNAPPROVED_SHOWCASE_FRAGMENT","url":url}
+    evidence=next((ref for ref in SUPPORTING_EVIDENCE if ref["url"]==url),None)
+    if evidence:
+        request_url=url
+        expected_title=evidence["title"]
+    else:
+        if u.scheme!="https" or u.netloc!="www.noetfield.com" or u.query or u.path not in approved:
+            return {"state":"UNAPPROVED_SHOWCASE","url":url}
+        if u.fragment and u.path!="/engineering/":
+            return {"state":"UNAPPROVED_SHOWCASE_FRAGMENT","url":url}
+        request_url=BASE+u.path
+        expected_title=approved[u.path]
     try:
         async with httpx.AsyncClient(timeout=8,follow_redirects=False,transport=transport,trust_env=False) as client:
-            async with client.stream("GET",BASE+u.path,headers={"Accept":"text/html"}) as response:
+            async with client.stream("GET",request_url,headers={"Accept":"text/html"}) as response:
                 if response.status_code!=200 or "text/html" not in response.headers.get("content-type","").lower():
                     return {"state":"SHOWCASE_HTTP_UNCONFIRMED","url":url,"status_code":response.status_code}
                 chunks=[]
@@ -67,7 +104,10 @@ async def observe_showcase(url, *, transport=None):
         raw=b"".join(chunks)
         page=Page()
         page.feed(raw.decode("utf-8","replace"))
-        if page.canonical!=BASE+u.path or approved[u.path].casefold() not in page.title.casefold() or (u.fragment and u.fragment not in page.ids):
+        # AEGIS owner landing source does not declare a canonical tag. Its
+        # fixed exact host, nonredirected HTTPS response and title are required.
+        canonical_ok=(page.canonical==request_url or (evidence and evidence["name"]=="AEGIS" and page.canonical is None))
+        if not canonical_ok or expected_title.casefold() not in page.title.casefold() or (u.fragment and u.fragment not in page.ids):
             return {"state":"SHOWCASE_CONTENT_MISMATCH","url":url}
         return {"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","url":url,
                 "sha256":hashlib.sha256(raw).hexdigest(),"observed_at":datetime.now(timezone.utc).isoformat(),
