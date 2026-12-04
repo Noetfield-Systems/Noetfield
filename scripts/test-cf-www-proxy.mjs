@@ -160,7 +160,8 @@ try {
     for(const method of ["GET","HEAD"]){
       const res=await worker.fetch(new Request("https://"+host+"/BingSiteAuth.xml",{method}),{ORIGIN:immutableOrigin,RELEASE_SHA:releaseSha});
       if(res.status!==200||res.headers.has("location")||res.headers.get("cache-control")!=="no-store, max-age=0, must-revalidate")throw new Error("Bing direct verification failed "+host+" "+method);
-      if(method==="GET"&&(await res.text())!==verificationXml)throw new Error("Bing XML changed");
+      const expected=host==="noetfield.com"?"<?xml version=\"1.0\"?>\n<users>\n\t<user>2A0A7DA3B60B024BFD3770C040A277D1</user>\n</users>\n":verificationXml;
+      if(method==="GET"&&(await res.text())!==expected)throw new Error("Bing XML changed "+host);
     }
   }
 } finally {globalThis.fetch=originalFetch;}
