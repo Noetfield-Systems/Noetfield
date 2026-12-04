@@ -94,11 +94,11 @@ def transaction_priority(row, state, engineering, *, today=None):
     problem=None
     try:
         problem=validate_problem(json.loads(raw) if isinstance(raw,str) else raw) if raw else None
-        if problem and problem["signal"]=="explicit_pending_migration":
+        if problem and problem["signal"] in {"explicit_pending_migration","explicit_open_procurement"}:
             observed=date.fromisoformat(problem["observed_on"])
             deadline=date.fromisoformat(problem["deadline"])
             if today-timedelta(days=30)<=observed<=today<=deadline:
-                return result(2,"CURRENT_EXPLICIT_PROBLEM_NOT_VERIFIED_BUYER",
+                return result(2,"OPEN_PROCUREMENT_VERIFY_ELIGIBILITY_AND_ROUTE" if problem["signal"]=="explicit_open_procurement" else "CURRENT_EXPLICIT_PROBLEM_NOT_VERIFIED_BUYER",
                     {"source_url":problem["source_url"],"observed_on":problem["observed_on"],
                      "deadline":problem["deadline"],"signal":problem["signal"]},
                     "Recheck unresolved need at original source; identify decision owner, authorized contact and immediately deliverable scope.")
@@ -319,7 +319,7 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
           LEFT JOIN LATERAL (
             SELECT p.observation_json FROM noetfield.corp_problem_observations p
             WHERE p.source_key=r.source_key
-            ORDER BY (p.observation_json->>'signal'='explicit_pending_migration') DESC,p.recorded_at DESC LIMIT 1
+            ORDER BY ((p.observation_json->>'deadline') >= CURRENT_DATE::text) DESC, (p.observation_json->>'signal' IN ('explicit_pending_migration','explicit_open_procurement')) DESC,p.recorded_at DESC LIMIT 1
           ) problem ON TRUE
           LEFT JOIN noetfield.corp_crm_deals d ON d.id=r.promoted_deal_id
           LEFT JOIN noetfield.corp_workpackets w ON w.deal_id=d.id
