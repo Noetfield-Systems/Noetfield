@@ -1,0 +1,76 @@
+name: Noetfield IndexNow public discovery
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/submit_indexnow_v1.py
+      - .github/workflows/indexnow-public.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/submit_indexnow_v1.py
+      - .github/workflows/indexnow-public.yml
+  workflow_run:
+    workflows: ["Noetfield WWW Production"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: noetfield-indexnow-public
+  cancel-in-progress: false
+jobs:
+  notify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || 'main' }}
+          persist-credentials: false
+      - name: Validate script
+        run: python3 -m py_compile scripts/submit_indexnow_v1.py
+      - uses: actions/cache/restore@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: .indexnow-state.json
+          key: noetfield-indexnow-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            noetfield-indexnow-v2-
+      - name: Verify and notify canonical public URLs
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            python3 scripts/submit_indexnow_v1.py --audit-only --report release-receipts/indexnow.json
+          else
+            python3 scripts/submit_indexnow_v1.py --report release-receipts/indexnow.json
+          fi
+      - uses: actions/cache/save@v4
+        if: success() && github.event_name != 'pull_request'
+        with:
+          path: .indexnow-state.json
+          key: noetfield-indexnow-v2-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: indexnow-metadata-and-submission
+          path: release-receipts/indexnow.json
+          if-no-files-found: warn
+      - name: Summarize
+        if: always()
+        run: |
+          if test -f release-receipts/indexnow.json; then
+            python3 - <<'PY'
+          import json,os
+          r=json.load(open('release-receipts/indexnow.json'))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              for k in ('host','sitemap_urls','eligible','changed','removed','submitted','http'):
+                  f.write(f'- {k}: {r[k]}\n')
+              for row in r['short_description_review']:
+                  print('SHORT_META',row['url'],row['length'])
+              for url in r['missing_descriptions']:
+                  print('MISSING_META',url)
+              for url,reason in r['skipped'].items():
+                  print('SKIPPED_URL',url,reason)
+          PY
+          fi
