@@ -149,6 +149,22 @@ try {
   globalThis.fetch = originalFetch;
 }
 
+// Bing exact-host GET/HEAD must not follow the apex marketing redirect.
+const verificationXml=fs.readFileSync(path.join(root,"BingSiteAuth.xml"),"utf8");
+globalThis.fetch=async (target,init)=>{
+  if(String(target)!==immutableOrigin+"/BingSiteAuth.xml")throw new Error("Unexpected verification target "+target);
+  return new Response(init.method==="HEAD"?null:verificationXml,{status:200,headers:{"Content-Type":"application/xml","Cache-Control":"public, max-age=3600","Age":"300"}});
+};
+try {
+  for(const host of ["noetfield.com","www.noetfield.com"]){
+    for(const method of ["GET","HEAD"]){
+      const res=await worker.fetch(new Request("https://"+host+"/BingSiteAuth.xml",{method}),{ORIGIN:immutableOrigin,RELEASE_SHA:releaseSha});
+      if(res.status!==200||res.headers.has("location")||res.headers.get("cache-control")!=="no-store, max-age=0, must-revalidate")throw new Error("Bing direct verification failed "+host+" "+method);
+      if(method==="GET"&&(await res.text())!==verificationXml)throw new Error("Bing XML changed");
+    }
+  }
+} finally {globalThis.fetch=originalFetch;}
+
 const missingRelease = await worker.fetch(
   new Request("https://www.noetfield.com/"),
   { ORIGIN: immutableOrigin },
