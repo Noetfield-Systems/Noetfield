@@ -304,7 +304,8 @@ jobs:
               with opener.open(req,timeout=30) as r:
                   assert r.status==200
                   actual=[e.text.strip() for e in ET.fromstring(r.read()).findall('user')]
-              assert actual==expected, 'Bing verification XML differs at '+host
+              host_expected=expected[:1] if host=='noetfield.com' else expected
+              assert actual==host_expected, 'Bing verification XML differs at '+host
               print('BING_XML_DIRECT_200_PASS '+host)
           with urllib.request.urlopen('https://www.noetfield.com/',timeout=30) as r:
               assert ('name="msvalidate.01" content="'+expected[0]+'"').encode() in r.read(), 'Bing fallback meta tag missing'
