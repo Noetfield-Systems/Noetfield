@@ -343,3 +343,15 @@ def test_transaction_priority_historical_award_is_not_purchase_signal():
     p={"source_status":"RECHECKED_PRIMARY","evidence_grade":"A","observed_on":"2026-12-04",
        "contract_capture":{"award_id":"historical"}}
     assert transaction_priority({},"AGENT_RESEARCH_PENDING",p,today=date(2026,12,4))["tier"]==0
+
+
+def test_documented_dependency_creates_research_not_buyer_or_send():
+    from datetime import date
+    from noetfield_governance.corporate_founder_missions import transaction_priority
+    item={"signal":"declared_dependency","observed_on":"2026-12-04","deadline":"2027-03-31","source_url":"https://example.com/privacy"}
+    with patch("noetfield_governance.corporate_founder_missions.validate_problem",return_value=item):
+        active=transaction_priority({"problem_observation_json":item},"CONTACT_RESEARCH_PENDING",None,today=date(2026,12,4))
+        expired=transaction_priority({"problem_observation_json":item},"CONTACT_RESEARCH_PENDING",None,today=date(2027,4,1))
+    assert active["tier"]==1 and active["reason"]=="DOCUMENTED_DEPENDENCY_VERIFY_RESIDUAL_NEED"
+    assert not active["purchase_intent_verified"] and not active["send_authority_added"]
+    assert expired["tier"]==0
