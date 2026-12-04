@@ -44,6 +44,14 @@ EXCLUDE_PREFIXES = (
     "/signup/",
 )
 EXCLUDE_EXACT = {
+    # Live noindex and redirect aliases, not canonical search landing pages.
+    "/factory/",
+    "/investor-workflows/",
+    "/pricing/",
+    "/research-packs/privacy.html",
+    "/research-packs/terms.html",
+    "/trust-ledger/sample-report/",
+    "/trust-ledger/verify/",
     "/404.html",
     "/gate/sales/thanks/",
     "/copilot/quickscan/thanks/",
