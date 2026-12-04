@@ -71,6 +71,46 @@
       "scopes": [],
       "interface": "https://www.noetfield.com/openapi.json",
       "idempotency": false
+    },
+    {
+      "id": "solutions.catalog",
+      "description": "Explore published solution packages and pricing",
+      "operation": "getSolutionsCatalog",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
+    },
+    {
+      "id": "partners.market-access",
+      "description": "Explore partnership opportunities and engagement paths",
+      "operation": "getPartnerMarketAccess",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
+    },
+    {
+      "id": "institutional.capabilities",
+      "description": "Explore institutional solutions and engagement options",
+      "operation": "getInstitutionalCapabilities",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
+    },
+    {
+      "id": "careers.roles",
+      "description": "Explore executive and specialist collaboration mandates",
+      "operation": "getCareerRoles",
+      "effect": "read",
+      "auth": "public",
+      "scopes": [],
+      "interface": "https://www.noetfield.com/openapi.json",
+      "idempotency": false
     }
   ]
 }

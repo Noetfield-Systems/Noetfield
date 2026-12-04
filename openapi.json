@@ -148,6 +148,82 @@
           }
         }
       }
+    },
+    "/solutions/catalog.json": {
+      "get": {
+        "operationId": "getSolutionsCatalog",
+        "summary": "Explore published solution packages and pricing",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Published public catalog; not a contract or commitment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/partners/market-access.json": {
+      "get": {
+        "operationId": "getPartnerMarketAccess",
+        "summary": "Explore partnership opportunities and engagement paths",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Published public catalog; not a contract or commitment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/institutional/capabilities.json": {
+      "get": {
+        "operationId": "getInstitutionalCapabilities",
+        "summary": "Explore institutional solutions and engagement options",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Published public catalog; not a contract or commitment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/careers/roles.json": {
+      "get": {
+        "operationId": "getCareerRoles",
+        "summary": "Explore executive and specialist collaboration mandates",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Published public catalog; not a contract or commitment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "servers": [
