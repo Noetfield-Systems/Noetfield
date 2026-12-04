@@ -172,7 +172,7 @@
     },
     "/proof/": {
       "title": "Evidence register — Noetfield Systems",
-      "description": "Current public evidence with scope, artifacts, and explicit boundaries."
+      "description": "Explore Noetfield's public technical evidence, supporting artifacts and explicitly stated scope and limitations behind published claims."
     },
     "/proof/agentic-coding-reliability-case-001/": {
       "title": "When AI Changes the Controls That Govern AI",
@@ -285,7 +285,7 @@
     },
     "/research-packs/": {
       "title": "Specialized lane — Research packs — Noetfield",
-      "description": "Specialized commercial research packs lane. See Runways and AI Motors for the company narrative."
+      "description": "Explore specialized commercial research packs from Noetfield Systems and their relationship to the company's Runways and AI Motors offerings."
     },
     "/pricing/": {
       "title": "Specialized lane — Pricing & packaging — Noetfield",
@@ -317,11 +317,11 @@
     },
     "/public-interest/": {
       "title": "Public-interest program — Noetfield Systems",
-      "description": "Twelve-month program for attempt evidence, acceptance safety, and explicit authority."
+      "description": "Explore Noetfield's twelve-month public-interest program for attempt evidence, safe acceptance decisions and explicit operational authority."
     },
     "/contact/": {
       "title": "Contact — Noetfield Systems",
-      "description": "Program funding, technical collaboration, and security/privacy contact."
+      "description": "Contact Noetfield Systems about program funding, technical collaboration, commercial enquiries or security and privacy matters."
     },
     "/workflows/": {
       "title": "Workflows — Noetfield Systems",
@@ -337,7 +337,7 @@
     },
     "/assurance/control-testing/": {
       "title": "Control Testing — Noetfield Systems",
-      "description": "We build cases designed to defeat your controls, run them, and report how many got through.",
+      "description": "Challenge AI and automation controls with adversarial test cases, measure which controls hold, and review the observed results with Noetfield.",
       "image_alt": "Noetfield Systems Inc."
     },
     "/gate/intake/": {
@@ -371,6 +371,99 @@
     "/onchain/": {
       "title": "Real-World Assets & Digital Capital Services | Noetfield",
       "description": "Explore tokenization readiness, private-credit technology and digital asset integration services for businesses and asset owners. Request a technical assessment from Noetfield."
+    },
+    "/ai-factories/spec/": {
+      "description": "Explore a copyable YAML specification for Noetfield AI Factory Design, with a structured starting point for defining an AI factory."
+    },
+    "/bank-pilot/": {
+      "description": "Explore a read-only bank pilot for policy evaluation in shadow mode, with a scoped approach to governance evidence and OSFI E-23 readiness."
+    },
+    "/clinic/": {
+      "description": "Noetfield Clinic provides cybersecurity assessments, technology advisory and secure engineering, from exposure review to evidence-led remediation."
+    },
+    "/clinic/contact/": {
+      "description": "Request a Noetfield Clinic consultation for cybersecurity, cloud security, technology assessment, systems integration or AI security."
+    },
+    "/clinic/evidence/": {
+      "description": "Review illustrative technology assessment outputs and evidence principles to understand how Noetfield Clinic documents findings and improvements."
+    },
+    "/clinic/industries/businesses/": {
+      "description": "Explore technology assessments for businesses facing fragmented systems, identity risk, operational friction and rising cloud costs."
+    },
+    "/clinic/industries/software/": {
+      "description": "Review software engineering and security assessment services for API exposure, cloud architecture, AI agents and delivery reliability."
+    },
+    "/clinic/insights/": {
+      "description": "Explore practical Noetfield Clinic insights on cybersecurity, technology assessments and engineering decisions for organizational leaders."
+    },
+    "/clinic/methodology/": {
+      "description": "Understand Noetfield Clinic's evidence-led assessment methodology, from defining scope and reviewing exposure to prioritizing improvements."
+    },
+    "/connect/ai/": {
+      "description": "Discover how to connect a preferred AI assistant to Noetfield Systems capabilities and review the available interfaces before connecting."
+    },
+    "/cookies/": {
+      "description": "Review the cookie categories used on noetfield.com and understand how the corporate website describes its use of browser storage."
+    },
+    "/copilot/": {
+      "description": "Explore Noetfield's AI governance and evidence layer for Microsoft 365 Copilot, including signed Trust Ledger Entries and board-ready exports."
+    },
+    "/copilot/procurement/": {
+      "description": "Review Microsoft 365 Copilot governance procurement materials, buyer diligence exports and references to the NIST AI Risk Management Framework."
+    },
+    "/copilot/sme/": {
+      "description": "Explore a Microsoft 365 Copilot governance pack for smaller organizations, including security, risk, compliance and procurement considerations."
+    },
+    "/faq/": {
+      "description": "Find answers to frequently asked questions about Noetfield's AI governance and evidence approach for Microsoft 365 Copilot deployments."
+    },
+    "/msp/": {
+      "description": "Explore a Microsoft 365 managed service provider pathway covering Purview readiness and a subsequent phase for Trust Ledger governance receipts."
+    },
+    "/partners/": {
+      "description": "Discuss technical and governance partnerships with Noetfield Systems, including collaboration with financial institutions and licensed execution partners."
+    },
+    "/privacy/": {
+      "description": "Read the Noetfield Systems privacy notice for corporate and product surfaces, including the information provided about handling personal data."
+    },
+    "/proof/noetfield/": {
+      "description": "Review the superseded Noetfield evidence item and follow the claims-boundary correction for the current interpretation of the published evidence."
+    },
+    "/roadmap/": {
+      "description": "Review Noetfield Systems milestones, including published proof, work in progress on corporate directions and planned external audits."
+    },
+    "/terms/": {
+      "description": "Read the use and engagement terms governing Noetfield corporate pages, public demonstrations and intake channels before engaging with the company."
+    },
+    "/tools/": {
+      "description": "Explore short diagnostic tools for evaluating business processes and operational costs, with no signup required and no stored answers."
+    },
+    "/tools/ai-spend/": {
+      "description": "Estimate the portion of an AI software invoice without a named workflow and use the result to examine whether that spending is justified."
+    },
+    "/tools/board-five/": {
+      "description": "Answer five yes-or-no questions to assess whether a business diagnostic is worth pursuing, with guidance when the score is low."
+    },
+    "/tools/handoff/": {
+      "description": "Estimate the cost of repeatedly explaining the same work between roles and examine the operational burden of inefficient handoffs."
+    },
+    "/tools/meeting-tax/": {
+      "description": "Estimate annual payroll costs associated with a recurring meeting and use the result to consider whether that meeting should continue."
+    },
+    "/tools/quiet-leak/": {
+      "description": "Use four inputs to estimate the annual cost of a manual process and assess whether the potential improvement merits further investigation."
+    },
+    "/tools/shadow-ai/": {
+      "description": "Compare personal ChatGPT and Claude use with licensed AI software spending to examine potential overlap in your organization's AI tools."
+    },
+    "/tools/who-accepted/": {
+      "description": "Estimate the cost of unsigned AI-generated drafts that team members still rewrite manually, and examine the burden of unclear acceptance."
+    },
+    "/trust-brief/": {
+      "description": "Explore the six-week Noetfield Trust Brief, a scoped governance audit covering AI policy mapping and risk exposure analysis, priced at $10,000."
+    },
+    "/trust-ledger/": {
+      "description": "Explore the Trust Ledger workspace and the lifecycle of Trust Ledger Entries, with resources for understanding the governance evidence model."
     }
   },
   "source_sync_routes": [
