@@ -20,7 +20,7 @@ REPO_ID="1449180560"
 OWNER_ID="299319023"
 WORKFLOW=REPO+"/.github/workflows/noetfield-commercial-discovery.yml@refs/heads/main"
 OPERATOR_WORKFLOW=REPO+"/.github/workflows/founder-coding-oidc-relay.yml@refs/heads/main"
-SIGNALS={"explicit_pending_migration","declared_dependency"}
+SIGNALS={"explicit_pending_migration","declared_dependency","explicit_open_procurement"}
 FIELDS={"organization","website","source_url","source_id","signal","excerpt","text_sha256","event_date","observed_on","deadline","source_run"}
 
 def verify_claims(claims, *, audience=AUDIENCE):
