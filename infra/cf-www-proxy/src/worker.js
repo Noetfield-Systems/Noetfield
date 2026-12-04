@@ -129,6 +129,12 @@ export default {
     if (!SHA_PATTERN.test(releaseSha) || !isImmutablePagesOrigin(origin)) {
       return unavailable(releaseSha);
     }
+    // Exact Bing-issued XML for the newly registered apex property; www keeps the existing ownership file.
+    if (bingVerification && url.hostname === apexHost) {
+      const headers = edgeHeaders(releaseSha);
+      headers.set("Content-Type", "application/xml; charset=utf-8");
+      return new Response(request.method === "HEAD" ? null : "<?xml version=\"1.0\"?>\n<users>\n\t<user>2A0A7DA3B60B024BFD3770C040A277D1</user>\n</users>\n", { status: 200, headers });
+    }
     const originUrl = new URL(origin);
     const target = new URL(url.pathname + url.search, originUrl);
     const headers = new Headers(request.headers);
