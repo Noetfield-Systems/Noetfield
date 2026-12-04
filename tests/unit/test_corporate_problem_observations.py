@@ -22,6 +22,7 @@ def record():
 def test_source_validation():
     r=record()
     assert m.validate(r)==r
+    assert m.validate({**r,"signal":"explicit_open_procurement"})["signal"]=="explicit_open_procurement"
     with pytest.raises(CorporateCRMError):m.validate({**r,"excerpt":"tampered"})
     with pytest.raises(CorporateCRMError):m.validate({**r,"signal":"counterevidence_checkout_moved"})
     with pytest.raises(CorporateCRMError):m.validate({**r,"website":"https://different.example.org"})
