@@ -11,8 +11,9 @@ dependencies = [
   "langchain-core",
   "langgraph",
   "openai",
-  "opentelemetry-api",
-  "opentelemetry-sdk",
+  # Known-good Platform CI 47273217088; 1.46.0 breaks FastAPI 0.165.1 request telemetry.
+  "opentelemetry-api==1.45.3",
+  "opentelemetry-sdk==1.45.3",
   "pydantic",
   "pydantic-settings",
   "PyJWT[crypto]>=2.10,<3",
