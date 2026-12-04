@@ -59,7 +59,11 @@ def test_real_smtp_message_has_identification_and_unsubscribe_headers(monkeypatc
         def __enter__(self):return self
         def __exit__(self,*args):return False
         def login(self,*args):return None
-        def send_message(self,message):sent.append(message);return {}
+        def sendmail(self,mailbox,recipients,wire):
+            from email.parser import BytesParser
+            from email.policy import default
+            assert mailbox=="operations@noetfield.com" and recipients==["buyer@example.org"]
+            sent.append(BytesParser(policy=default).parsebytes(wire));return {}
     with patch("noetfield_governance.corporate_outbound.smtplib.SMTP_SSL",return_value=FakeSMTP()) as smtp:
         with pytest.raises(CorporateCRMError,match="FINAL_COPY_QUALITY_RECEIPT_REQUIRED"):
             _send_provider(mailbox,"private-password",recipient,subject,body,
@@ -146,7 +150,7 @@ def test_imap_subject_unsubscribe_is_suppression_not_positive_buyer_reply():
              patch("noetfield_governance.corporate_outbound.asyncpg.connect",
                    new_callable=AsyncMock,return_value=db),\
              patch("noetfield_governance.corporate_outbound._schema",new_callable=AsyncMock),\
-             patch("noetfield_governance.corporate_outbound._imap_headers",
+             patch("noetfield_governance.corporate_outbound.reconcile_sent_mime",new_callable=AsyncMock,return_value=0),patch("noetfield_governance.corporate_outbound._imap_headers",
                    return_value=(77,[("155",msg)],False)):
             result=await reconcile_real_replies(object())
             assert result["new_suppressed_recipients"]==1
@@ -233,3 +237,22 @@ def test_canonical_corporate_mailbox_is_not_self_authorized(monkeypatch):
         _mailbox()
     monkeypatch.setenv("GMAIL_MAILBOX","operations@noetfield.com")
     assert _mailbox()[0]=="operations@noetfield.com"
+
+def test_independent_sent_mime_readback_matches_final_copy_and_envelope():
+    from email.message import EmailMessage
+    from noetfield_governance.corporate_outbound import _sent_mime_matches,_wire_body
+    msg=EmailMessage()
+    msg["Message-ID"]="<fixture@noetfield.com>"
+    msg["From"]="operations@noetfield.com"
+    msg["To"]="buyer@example.org"
+    msg["Reply-To"]="operations@noetfield.com"
+    msg["Subject"]="Engineering discussion"
+    msg.set_content("The final copy.\n")
+    row={"provider_message_id":"<fixture@noetfield.com>","intended_sender":"operations@noetfield.com","recipient_address":"buyer@example.org"}
+    proof={"reply_to":"operations@noetfield.com","subject_sha256":_digest("Engineering discussion"),"mime_body_sha256":_digest(_wire_body("The final copy."))}
+    assert _sent_mime_matches(msg.as_bytes(),row,proof)["sent_mailbox_state"]=="EXACT_FINAL_CONTENT_OBSERVED"
+    msg.replace_header("From","hello@trustfield.ca")
+    assert _sent_mime_matches(msg.as_bytes(),row,proof) is None
+    msg.replace_header("From","operations@noetfield.com")
+    msg.set_content("Altered copy.")
+    assert _sent_mime_matches(msg.as_bytes(),row,proof) is None

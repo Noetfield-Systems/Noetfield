@@ -67,6 +67,15 @@ def _digest(value:str)->str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
+def _wire_body(value:str)->str:
+    return value.replace("\r\n","\n").replace("\r","\n").rstrip("\n")+"\n"
+
+
+def _final_copy_key(subject,body,sender,recipient,reply_to):
+    return _digest(json.dumps([subject,_wire_body(body),sender,recipient,reply_to],
+        ensure_ascii=False,separators=(",",":")))
+
+
 def _sender_footer(mailbox:str)->str:
     """A business CEM needs a real sender mailing address and easy opt-out."""
     address=os.environ.get("CORPORATE_OUTREACH_MAILING_ADDRESS","").strip()
@@ -111,6 +120,9 @@ async def _schema(db:asyncpg.Connection)->None:
         ADD COLUMN IF NOT EXISTS quality_observation_json jsonb""")
     await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_outreach_action_unique
         ON noetfield.corp_outreach_sends(deal_id,action_id) WHERE action_id IS NOT NULL""")
+    await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_outreach_final_copy_unique
+        ON noetfield.corp_outreach_sends(deal_id,(quality_observation_json->>'final_copy_key'))
+        WHERE quality_observation_json->>'final_copy_key' IS NOT NULL""")
     await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_outreach_replies (
        id uuid PRIMARY KEY,
        send_id uuid NOT NULL REFERENCES noetfield.corp_outreach_sends(id),
@@ -140,7 +152,7 @@ async def _schema(db:asyncpg.Connection)->None:
 
 
 def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
-                   message_id:str, *, identity:Identity, relationship:Relationship, quality_json:str|None=None)->bool:
+                   message_id:str, *, identity:Identity, relationship:Relationship, quality_json:str|None=None)->dict:
     # Mandatory envelope check at the actual SMTP boundary.
     try:
         enforce_envelope(identity=identity, sender=mailbox, recipient=recipient,
@@ -163,16 +175,21 @@ def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
             or proof.get("structural_defects")!=[]
             or proof.get("final_body_sha256")!=_digest(final_body)
             or proof.get("subject_body_sha256")!=_digest(subject+"\n"+body)
+            or proof.get("mime_body_sha256")!=_digest(_wire_body(final_body))
+            or proof.get("subject_sha256")!=_digest(subject)
+            or proof.get("final_copy_key")!=_final_copy_key(subject,final_body,mailbox,recipient,identity.reply_to)
             or proof.get("recipient_sha256")!=_digest(recipient)
             or proof.get("sender")!=mailbox or proof.get("reply_to")!=identity.reply_to):
         raise CorporateCRMError("FINAL_COPY_OR_ENVELOPE_CHANGED")
     mail.set_content(final_body)
+    wire=mail.as_bytes(policy=email_policy.clone(linesep="\r\n"))
     with smtplib.SMTP_SSL("smtp.gmail.com",465,timeout=13) as smtp:
         smtp.login(mailbox,password)
-        refused=smtp.send_message(mail)
+        refused=smtp.sendmail(mailbox,[recipient],wire)
         if refused:
             raise smtplib.SMTPRecipientsRefused(refused)
-    return True
+    return {"provider_accepted":True,"submitted_mime_sha256":hashlib.sha256(wire).hexdigest(),
+        "message_id":message_id}
 
 
 async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
@@ -228,7 +245,9 @@ async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
         "subject_body_sha256":_digest(subject+"\n"+body),
         "final_candidate_sha256":review["candidate_sha256"],
         "final_body_sha256":_digest(final_body),"recipient_sha256":_digest(recipient),
-        "sender":sender,"reply_to":reply_to,"product_id":candidate["project_context"]["project_id"],
+        "mime_body_sha256":_digest(_wire_body(final_body)),
+        "final_copy_key":_final_copy_key(subject,final_body,sender,recipient,reply_to),
+        "sender":sender,"reply_to":reply_to,"subject_sha256":_digest(subject),"product_id":candidate["project_context"]["project_id"],
         "source_revision":"b55ad4621218b2974ddddb6b5c26a038a41b6904",
         "structural_defects":[],"semantic_review_state":"NOT_INDEPENDENTLY_REVIEWED"}
     return subject,body,json.dumps(receipt)
@@ -321,29 +340,36 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
             receipt_id,key,_digest(recipient),fingerprint,msgid,actor[:120],
             identity.address,recipient,relationship.owner,relationship.next_action,entry["next_date"],action_id,quality_json)
         if not reserved:
-            existing=await db.fetchrow("""SELECT id,status,provider_message_id,fingerprint,action_id
+            final_key=json.loads(quality_json)["final_copy_key"]
+            existing=await db.fetchrow("""SELECT id,status,provider_message_id,fingerprint,action_id,
+                quality_observation_json->>'final_copy_key' AS final_copy_key
                 FROM noetfield.corp_outreach_sends WHERE fingerprint=$1 OR
-                    (deal_id=$2 AND action_id=$3) ORDER BY (action_id=$3) DESC NULLS LAST LIMIT 1""",
-                fingerprint,key,action_id)
-            if (not existing or existing["fingerprint"]!=fingerprint or
-                (action_id is not None and existing["action_id"]!=action_id)):
+                    (deal_id=$2 AND (action_id=$3 OR quality_observation_json->>'final_copy_key'=$4))
+                    ORDER BY (action_id=$3) DESC NULLS LAST LIMIT 1""",
+                fingerprint,key,action_id,final_key)
+            if (not existing or (existing["fingerprint"]!=fingerprint and existing.get("final_copy_key")!=final_key) or
+                (action_id is not None and existing["action_id"]!=action_id and existing.get("final_copy_key")!=final_key)):
                 raise CorporateCRMError("COMMUNICATION_ACTION_REPLAY_CONFLICT")
             return {"state":existing["status"],"idempotent":True,
                     "send_id":str(existing["id"]),"message_id":existing["provider_message_id"],
                     "new_provider_send":False}
     finally:
         await db.close()
+    provider_receipt={}
     try:
         accepted=await asyncio.to_thread(_send_provider,
                   sender,password,recipient,subject,body,msgid,identity=identity,relationship=relationship,quality_json=quality_json)
         status="PROVIDER_ACCEPTED" if accepted else "FAILED_UNCONFIRMED"
+        if isinstance(accepted,dict):
+            provider_receipt=accepted
     except Exception:
         status="FAILED_UNCONFIRMED"
     db=await asyncpg.connect(_database_url(settings))
     try:
         await db.execute("""UPDATE noetfield.corp_outreach_sends
-                  SET status=$2,provider_ack_at=CASE WHEN $2='PROVIDER_ACCEPTED' THEN now() ELSE NULL END
-                  WHERE id=$1""",receipt_id,status)
+                  SET status=$2,provider_ack_at=CASE WHEN $2='PROVIDER_ACCEPTED' THEN now() ELSE NULL END,
+                      quality_observation_json=quality_observation_json || $3::jsonb
+                  WHERE id=$1""",receipt_id,status,json.dumps(provider_receipt))
     finally:
         await db.close()
     return {"state":status,"send_id":str(receipt_id),"idempotent":False,
@@ -351,6 +377,8 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
             "new_provider_send":status=="PROVIDER_ACCEPTED",
             "delivered_to_inbox":False,"reply_verified":False,
             "intended_sender":identity.address,"actual_sender":None,
+            "submitted_mime_sha256":provider_receipt.get("submitted_mime_sha256"),
+            "sent_mailbox_verified":False,
             "native_crm":"NOETFIELD_CORPORATE","owner":relationship.owner,
             "next_action":relationship.next_action}
 
@@ -519,6 +547,74 @@ def _reply_references(head:Any)->list[str]:
     return result
 
 
+def _sent_mime_matches(raw, row, proof):
+    """Independent mailbox bytes, not the local candidate or SMTP ack."""
+    msg=BytesParser(policy=email_policy).parsebytes(raw)
+    if (msg.is_multipart() or msg.get_content_type()!="text/plain"
+            or any(len(msg.get_all(k,[]))!=1 for k in ("Message-ID","From","To","Reply-To","Subject"))
+            or str(msg["Message-ID"]).strip()!=row["provider_message_id"]
+            or parseaddr(str(msg["From"]))[1].lower()!=row["intended_sender"]
+            or parseaddr(str(msg["To"]))[1].lower()!=row["recipient_address"]
+            or parseaddr(str(msg["Reply-To"]))[1].lower()!=proof.get("reply_to")
+            or _digest(str(msg["Subject"]))!=proof.get("subject_sha256")
+            or _digest(_wire_body(msg.get_content()))!=proof.get("mime_body_sha256")):
+        return None
+    return {"sent_mailbox_state":"EXACT_FINAL_CONTENT_OBSERVED",
+        "sent_mime_sha256":hashlib.sha256(raw).hexdigest(),
+        "observed_at":__import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()}
+
+
+def _observe_sent_mime(mailbox,password,records):
+    """Read only exact original Message-IDs from the existing Gmail Sent folder."""
+    results=[]
+    with imaplib.IMAP4_SSL("imap.gmail.com",993,timeout=12) as imap:
+        imap.login(mailbox,password)
+        typ,_=imap.select('"[Gmail]/Sent Mail"',readonly=True)
+        if typ!="OK":
+            return []
+        for row in records:
+            mid=row["provider_message_id"]
+            if not re.fullmatch(r"<[A-Za-z0-9._+-]+@noetfield\.com>",mid):
+                continue
+            proof=row["quality_observation_json"]
+            if isinstance(proof,str):
+                proof=json.loads(proof)
+            typ,data=imap.uid("SEARCH",None,"HEADER","Message-ID",'"'+mid+'"')
+            if typ!="OK" or not data:
+                continue
+            for uid in (data[0] or b"").split()[-3:]:
+                typ,parts=imap.uid("FETCH",uid.decode("ascii"),"(BODY.PEEK[])")
+                if typ!="OK" or not parts:
+                    continue
+                raw=next((p[1] for p in parts if isinstance(p,tuple) and isinstance(p[1],bytes)),None)
+                match=_sent_mime_matches(raw,row,proof) if raw else None
+                if match:
+                    results.append((row["id"],match))
+                    break
+    return results
+
+
+async def reconcile_sent_mime(db,mailbox,password):
+    # Existing receipt ledger and existing reconciliation cycle, no new scheduler.
+    rows=await db.fetch("""SELECT id,provider_message_id,intended_sender,recipient_address,quality_observation_json
+        FROM noetfield.corp_outreach_sends WHERE intended_sender=$1
+        AND status IN ('PROVIDER_ACCEPTED','FAILED_UNCONFIRMED','CLAIMED')
+        AND quality_observation_json->>'mime_body_sha256' IS NOT NULL
+        AND quality_observation_json->>'sent_mailbox_state' IS NULL
+        ORDER BY created_at LIMIT 10""",mailbox)
+    if not rows:
+        return 0
+    try:
+        observed=await asyncio.to_thread(_observe_sent_mime,mailbox,password,rows)
+    except (OSError,imaplib.IMAP4.error,ValueError):
+        return 0
+    for send_id,proof in observed:
+        await db.execute("""UPDATE noetfield.corp_outreach_sends SET
+            actual_sender=intended_sender,quality_observation_json=quality_observation_json || $2::jsonb
+            WHERE id=$1""",send_id,json.dumps(proof))
+    return len(observed)
+
+
 async def reconcile_real_replies(settings:object, *, limit:int=120)->dict[str,Any]:
     if type(limit) is not int or not 1<=limit<=120:
         raise CorporateCRMError("INVALID_RECONCILIATION_LIMIT")
@@ -527,6 +623,7 @@ async def reconcile_real_replies(settings:object, *, limit:int=120)->dict[str,An
     db=await asyncpg.connect(_database_url(settings))
     try:
         await _schema(db)
+        sent_verified=await reconcile_sent_mime(db,mailbox,password)
         # One durable cursor per mailbox. Lock and persist replies + checkpoint
         # in the same transaction so retries cannot skip uncommitted replies.
         async with db.transaction():
@@ -590,6 +687,7 @@ async def reconcile_real_replies(settings:object, *, limit:int=120)->dict[str,An
                 mailbox_key,epoch,checkpoint)
             return {"provider_ack_sent":sum(row["status"]=="PROVIDER_ACCEPTED" for row in sends),
                     "scanned_headers":len(headers),"new_verified_replies":added,
+                    "new_sent_mime_verified":sent_verified,
                     "new_suppressed_recipients":suppressed,
                     "checkpoint_uid":checkpoint,"more_pending":more,
                     "human_qualification_not_inferred":True}
