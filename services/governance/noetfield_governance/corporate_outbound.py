@@ -29,7 +29,8 @@ from noetfield_governance.communication_policy import (
     CommunicationRejected, Identity, Relationship, resolve, enforce_envelope, corporate_sender,
 )
 from noetfield_governance.commercial_pipeline import _database_url
-from noetfield_governance.corporate_showcase import observe_showcase
+from noetfield_governance.corporate_showcase import observe_showcase, showcase, OFFERS
+from noetfield_governance import external_experience
 
 
 _ALLOWED_BASIS = {
@@ -72,7 +73,7 @@ def _sender_footer(mailbox:str)->str:
     if not 15<=len(address)<=300:
         raise CorporateCRMError("REAL_BUSINESS_POSTAL_ADDRESS_REQUIRED_FOR_OUTREACH")
     return (
-      "\n\n—\nNoetfield Systems Inc.\n"+address+
+      "\n\nNoetfield Systems Inc.\n"+address+
       "\nhttps://www.noetfield.com/contact/ | "+mailbox+
       "\nStop commercial email: send a message to "+mailbox+
       " with subject 'Unsubscribe'. Requests are respected without a fee.\n"
@@ -163,6 +164,49 @@ def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
     return True
 
 
+async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
+    """Native owner structural check and live public asset observation.
+    Not independent semantic approval. Never infer venture authority from copy.
+    """
+    offer=entry["offer"]
+    if offer not in OFFERS and offer not in {"business_automation","other"}:
+        raise CorporateCRMError("PRODUCT_OWNER_REFERENCE_UNRESOLVED")
+    url,_title=showcase(offer)
+    if offer=="engineering_services" and entry.get("engineering_offer"):
+        from noetfield_governance.corporate_engineering_proposals import OFFER_STARTING_USD
+        if entry["engineering_offer"] not in OFFER_STARTING_USD:
+            raise CorporateCRMError("ENGINEERING_OFFER_REFERENCE_UNRESOLVED")
+        url+="#"+entry["engineering_offer"]
+    if re.search(r"\b(?:AEGIS|MCP Foundry)\b",subject+"\n"+body,re.I):
+        raise CorporateCRMError("PRODUCT_OWNER_ROUTE_REQUIRED")
+    subject=re.sub(r"\s*[\u2013\u2014]\s*",": ",subject)
+    links={x.rstrip(".,;:!?)]") for x in re.findall(r'https?://[^\s<>"\']+',body)}
+    if url not in links:
+        body=body+"\n\n"+url
+    final_body=body+_sender_footer(sender)
+    candidate={"subject":subject,"body":final_body,"purpose":"proposal",
+        "message_scope":"product","project_context":{"project_id":"noetfield-corporate:"+offer,
+        "canonical_url":url,"owner_source":"native CRM offer / corporate_showcase"},
+        "public_links":[url],"attachments":[],"sender":sender,"recipient":recipient,"reply_to":reply_to}
+    if len(body.split())<=120:
+        candidate["length_reason"]="Required identification and opt-out footer"
+    review=external_experience.review("email",candidate,"native-candidate","native-structural-review",[])
+    if review["structural_defects"]:
+        raise CorporateCRMError("COPY_REPAIR_REQUIRED:"+",".join(review["structural_defects"]))
+    observation=await observe_showcase(url)
+    if observation.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED" or not re.fullmatch(r"[0-9a-f]{64}",str(observation.get("sha256",""))):
+        raise CorporateCRMError("PRODUCT_PUBLIC_REFERENCE_UNCONFIRMED")
+    receipt={"state":observation["state"],"url":url,"sha256":observation["sha256"],
+        "observed_at":observation.get("observed_at"),"browser_journey_verified":False,
+        "subject_body_sha256":_digest(subject+"\n"+body),
+        "final_candidate_sha256":review["candidate_sha256"],
+        "final_body_sha256":_digest(final_body),"recipient_sha256":_digest(recipient),
+        "sender":sender,"reply_to":reply_to,"product_id":candidate["project_context"]["project_id"],
+        "source_revision":"b55ad4621218b2974ddddb6b5c26a038a41b6904",
+        "structural_defects":[],"semantic_review_state":"NOT_INDEPENDENTLY_REVIEWED"}
+    return subject,body,json.dumps(receipt)
+
+
 async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
                                 body:str, actor:str, action_id:str|None=None,
                                 quality_observation:dict|None=None)->dict[str,Any]:
@@ -175,22 +219,8 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
     subject=subject.strip();body=body.strip()
     if not 4<=len(subject)<=160 or not 20<=len(body)<=_MAX_BODY or not actor.strip():
         raise CorporateCRMError("INVALID_OUTREACH_CONTENT_OR_ACTOR")
-    # Optional trusted internal observation, never supplied by native HTTP callers.
-    # It describes subject/body, not the final SMTP envelope or generated footer.
+    # Caller observations are advisory; native owner re-observes the page.
     quality_json=None
-    if quality_observation is not None:
-        expected=_digest(subject+"\n"+body)
-        if (not isinstance(quality_observation,dict)
-                or quality_observation.get("subject_body_sha256")!=expected
-                or quality_observation.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED"
-                or not re.fullmatch(r"[0-9a-f]{64}",str(quality_observation.get("sha256","")))
-                or not isinstance(quality_observation.get("url"),str)
-                or not quality_observation["url"].startswith("https://www.noetfield.com/")
-                or quality_observation["url"] not in body):
-            raise CorporateCRMError("QUALITY_OBSERVATION_CANDIDATE_MISMATCH")
-        quality_json=json.dumps({k:quality_observation[k] for k in
-            ("state","url","sha256","observed_at","subject_body_sha256","browser_journey_verified")
-            if k in quality_observation})
     sender,password=_mailbox()
     # A missing legal sender mailing address is a deterministic configuration
     # error: reject BEFORE claiming the idempotency fingerprint. Otherwise
@@ -202,7 +232,7 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
         await _schema(db)
         entry=await db.fetchrow("""SELECT p.email, r.contact_basis,r.contact_evidence,
                      r.review_status,r.outreach_role_relevance,
-                     r.publication_no_solicitation_confirmed,d.stage, d.account_id, d.owner, d.next_action, d.next_date
+                     r.publication_no_solicitation_confirmed,d.stage, d.account_id, d.owner, d.next_action, d.next_date, d.offer, d.engineering_offer
            FROM noetfield.corp_crm_deals d
            JOIN noetfield.corp_research_sources r ON r.promoted_deal_id=d.id
            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
@@ -238,6 +268,8 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
                 reply_to=identity.reply_to, relationship=relationship)
         except CommunicationRejected as exc:
             raise CorporateCRMError(str(exc)) from exc
+        subject,body,quality_json=await _qualify_corporate_copy(
+            subject,body,entry,sender,recipient,identity.reply_to)
         fingerprint=_digest("|".join([str(key),recipient,subject,body]))
         msgid=make_msgid(domain="noetfield.com")
         receipt_id=uuid.uuid4()

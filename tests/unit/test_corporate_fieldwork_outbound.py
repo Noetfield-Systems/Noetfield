@@ -57,7 +57,7 @@ def test_smtp_outreach_is_never_called_without_documented_contact_permission():
         fake=AsyncMock()
         fake.fetchrow.return_value=None
         with patch("noetfield_governance.corporate_outbound._sender_footer",
-                   return_value="Noetfield Systems Inc. Verified Address"),\
+                   return_value="\n\nNoetfield Systems Inc. Verified Address"),\
              patch("noetfield_governance.corporate_outbound._mailbox",
                    return_value=("operations@noetfield.com","private_app_password")),\
              patch("noetfield_governance.corporate_outbound.asyncpg.connect",
@@ -81,22 +81,23 @@ def test_smtp_provider_ack_is_not_claimed_as_inbox_delivery_or_reply():
         fake=AsyncMock()
         row={"email":"buyer@example.org","contact_basis":"OPTED_IN",
              "contact_evidence":"https://example.org/consent",
-             "review_status":"CONTACT_CHANNEL_VERIFIED","stage":"QUALIFYING",
+             "review_status":"CONTACT_CHANNEL_VERIFIED","stage":"QUALIFYING","offer":"business_automation","engineering_offer":"",
              "owner":"Revenue","next_action":"Review response","next_date":None}
         fake.fetchrow.side_effect=[row,{"id":uuid4()}]
         with patch("noetfield_governance.corporate_outbound._sender_footer",
-                   return_value="Noetfield Systems Inc. Verified Address"),\
+                   return_value="\n\nNoetfield Systems Inc. Verified Address"),\
              patch("noetfield_governance.corporate_outbound._mailbox",
                    return_value=("operations@noetfield.com","private_app_password")),\
              patch("noetfield_governance.corporate_outbound.asyncpg.connect",
                    new_callable=AsyncMock,return_value=fake),\
              patch("noetfield_governance.corporate_outbound._schema",
                    new_callable=AsyncMock),\
+             patch("noetfield_governance.corporate_outbound.observe_showcase",new_callable=AsyncMock,return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","sha256":"a"*64}),\
              patch("noetfield_governance.corporate_outbound._send_provider",
                    return_value=True) as provider:
             outcome=await send_sourced_outreach(object(),deal_id=key,
                    subject="Operations pilot discovery",
-                   body="Would a brief conversation about your operations priorities be helpful?",
+                   body="Would a brief conversation about your operations priorities be helpful?\n\nhttps://www.noetfield.com/solutions/",
                    actor="Noetfield Revenue")
             assert outcome["state"]=="PROVIDER_ACCEPTED"
             assert outcome["new_provider_send"] is True
@@ -162,17 +163,17 @@ def test_same_action_replay_does_not_resend_or_accept_changed_content():
         key=str(uuid4())
         recipient="buyer@example.org"
         subject="Operations pilot"
-        body="A focused and relevant commercial discussion."
+        body="A focused and relevant commercial discussion.\n\nhttps://www.noetfield.com/solutions/"
         action="mission-send-00001"
         entry={"email":recipient,"contact_basis":"OPTED_IN","contact_evidence":"native:consent",
-               "review_status":"CONTACT_CHANNEL_VERIFIED","stage":"QUALIFYING",
+               "review_status":"CONTACT_CHANNEL_VERIFIED","stage":"QUALIFYING","offer":"business_automation","engineering_offer":"",
                "owner":"Revenue","next_action":"Review response","next_date":None}
         previous={"id":uuid4(),"status":"FAILED_UNCONFIRMED","provider_message_id":"<old@noetfield.com>",
                   "fingerprint":_digest("|".join([key,recipient,subject,body])),"action_id":action}
         db=AsyncMock()
         db.fetchval.return_value=None
         db.fetchrow.side_effect=[entry,None,previous,entry,None,previous]
-        with patch("noetfield_governance.corporate_outbound._sender_footer",return_value="Verified corporate footer"),\
+        with patch("noetfield_governance.corporate_outbound._sender_footer",return_value="\n\nVerified corporate footer"),\
              patch("noetfield_governance.corporate_outbound._mailbox",return_value=("operations@noetfield.com","test-password")),\
              patch("noetfield_governance.corporate_outbound._database_url",return_value="postgresql://unused"),\
              patch("noetfield_governance.corporate_outbound.asyncpg.connect",new_callable=AsyncMock,return_value=db),\
@@ -183,4 +184,24 @@ def test_same_action_replay_does_not_resend_or_accept_changed_content():
             with pytest.raises(CorporateCRMError,match="COMMUNICATION_ACTION_REPLAY_CONFLICT"):
                 await send_sourced_outreach(object(),deal_id=key,subject=subject,body=body+" Changed.",actor="Revenue",action_id=action)
             provider.assert_not_called()
+    asyncio.run(run())
+
+def test_native_final_copy_structural_and_public_reference():
+    from noetfield_governance.corporate_outbound import _qualify_corporate_copy
+    async def run():
+        entry={"offer":"engineering_services","engineering_offer":""}
+        with patch("noetfield_governance.corporate_outbound._sender_footer",return_value="\n\nNoetfield Systems Inc."),patch(
+            "noetfield_governance.corporate_outbound.observe_showcase",new_callable=AsyncMock,
+            return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","sha256":"a"*64}) as observe:
+            args=(entry,"operations@noetfield.com","buyer@example.org","operations@noetfield.com")
+            subject,body,receipt=await _qualify_corporate_copy("Delivery — discussion","Would a short engineering discussion be useful?",*args)
+            assert subject=="Delivery: discussion"
+            assert "https://www.noetfield.com/engineering/" in body
+            assert '"final_candidate_sha256"' in receipt
+            observe.assert_awaited_once_with("https://www.noetfield.com/engineering/")
+            with pytest.raises(CorporateCRMError,match="COPY_REPAIR_REQUIRED"):
+                await _qualify_corporate_copy("Delivery","Unlock the power of AI — ask us today.",*args)
+            with pytest.raises(CorporateCRMError,match="PRODUCT_OWNER_ROUTE_REQUIRED"):
+                await _qualify_corporate_copy("AEGIS","Would you review AEGIS?",*args)
+            assert observe.await_count==1
     asyncio.run(run())

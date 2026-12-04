@@ -36,6 +36,7 @@ def test_outbound_commercial_sender_requires_real_mailing_address(monkeypatch):
     assert "Noetfield Systems Inc." in footer
     assert "123 Verified Business Street" in footer
     assert "Unsubscribe" in footer
+    assert "—" not in footer
     assert "operations@noetfield.com" in footer
 
 
