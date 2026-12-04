@@ -4,6 +4,8 @@ name: Noetfield WWW Production
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '7 15 * * *'
   # GitHub Actions auto-merge can suppress normal push-triggered workflows.
   # Also release after the completed main-branch CodeQL workflow, using the
   # exact same commit pin and full independent production verification.
@@ -79,13 +81,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  scheduled-check:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      required: ${{ steps.compare.outputs.required }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare published release with relevant main changes
+        id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          live=$(curl -fsSI --max-time 20 https://www.noetfield.com/ | tr -d '\r' | awk 'tolower($1)=="x-noetfield-release:" {print $2}' | tail -1 || true)
+          required=false
+          if [[ ! "$live" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$live" HEAD; then
+            required=true
+          elif ! git diff --quiet "$live" HEAD -- ':(glob)**/*.html' assets api functions data/noetfield-social-preview-v2.json governance/www-public-artifact-v1.json governance/www-pages-routes.json governance/PUBLIC_OUTPUT_DENYLIST.json infra/cf-www-proxy scripts sitemap.xml robots.txt BingSiteAuth.xml _redirects .github/workflows/noetfield-www-production.yml; then
+            required=true
+          fi
+          echo "required=$required" >> "$GITHUB_OUTPUT"
+          echo "PUBLISHED_RELEASE=$live RECOVERY_REQUIRED=$required"
   deploy-exact-main:
+    needs: scheduled-check
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      always() && (github.event_name == 'workflow_dispatch' ||
       github.event_name == 'push' ||
+      (github.event_name == 'schedule' && needs.scheduled-check.outputs.required == 'true') ||
       (github.event_name == 'workflow_run' &&
        github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_sha == github.sha)
+       github.event.workflow_run.head_sha == github.sha))
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
