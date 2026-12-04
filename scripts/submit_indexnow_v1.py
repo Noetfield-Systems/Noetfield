@@ -62,7 +62,8 @@ def inspect(url):
         if "text/html" not in headers.get("Content-Type","").lower(): return url, None, "non-html"
         p = Page(); p.feed(data.decode("utf-8",errors="replace"))
         if "noindex" in (p.robots + " " + headers.get("X-Robots-Tag","")).lower(): return url, None, "noindex"
-        if p.canonical and urljoin(url,p.canonical) != url: return url, None, "noncanonical: " + urljoin(url,p.canonical)
+        if not p.canonical: return url, None, "missing canonical"
+        if urljoin(url,p.canonical) != url: return url, None, "noncanonical: " + urljoin(url,p.canonical)
         text = " ".join(" ".join(p.text).split())
         if not p.title.strip() or not text: return url, None, "empty page"
         digest = hashlib.sha256(json.dumps([p.title.strip(),p.description.strip(),text],ensure_ascii=False).encode()).hexdigest()
@@ -71,12 +72,17 @@ def inspect(url):
         return url, None, type(e).__name__ + ((" "+str(e.code)) if isinstance(e,urllib.error.HTTPError) else "")
 
 def main():
+    global HOST, BASE
     parser=argparse.ArgumentParser()
     parser.add_argument("--state",type=Path,default=Path(".indexnow-state.json"))
     parser.add_argument("--report",type=Path,default=Path("indexnow-receipt.json"))
     parser.add_argument("--audit-only",action="store_true")
+    parser.add_argument("--host",choices=("www.noetfield.com","aegis.noetfield.com"),default=HOST)
+    parser.add_argument("--key-file",type=Path,default=ROOT/"indexnow-key.txt")
+    parser.add_argument("--verify-only",action="store_true",help="Validate all commercial offer URLs without submitting")
     args=parser.parse_args()
-    key=(ROOT/"indexnow-key.txt").read_text().strip()
+    HOST=args.host; BASE="https://"+HOST
+    key=args.key_file.read_text().strip()
     if not re.fullmatch(r"[A-Za-z0-9-]{8,128}",key): raise ValueError("invalid IndexNow key")
     key_location=BASE+"/"+key+".txt"
     if fetch(key_location)[0].decode().strip()!=key: raise ValueError("live key mismatch")
@@ -110,6 +116,11 @@ def main():
     def save_report(): args.report.write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n")
     save_report()
     if not current: raise RuntimeError("no verified eligible pages")
+    if args.verify_only:
+        offers=[u for u in urls if "/solutions/offers/" in u]
+        if HOST=="www.noetfield.com" and (not offers or any(u not in current for u in offers)):
+            print(json.dumps(report)); raise RuntimeError("commercial route verification failed")
+        print(json.dumps(report)); return
     if args.audit_only: print(json.dumps(report)); return
     if batch:
         req=urllib.request.Request("https://api.indexnow.org/indexnow",data=json.dumps({"host":HOST,"key":key,"keyLocation":key_location,"urlList":batch}).encode(),headers={"Content-Type":"application/json; charset=utf-8"},method="POST")

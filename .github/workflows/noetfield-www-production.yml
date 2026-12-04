@@ -311,6 +311,11 @@ jobs:
           print('BING_META_LIVE_PASS www.noetfield.com')
           PY
 
+      - name: Audit commercial route delivery after publication
+        if: success()
+        continue-on-error: true
+        run: python3 scripts/submit_indexnow_v1.py --verify-only --report release-receipts/search-commercial-route-audit.json
+
       - name: Upload production evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
