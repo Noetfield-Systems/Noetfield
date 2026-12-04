@@ -116,7 +116,11 @@ export default {
       url.port = "";
       return permanentRedirect(url, releaseSha);
     }
-    if (url.hostname === apexHost) {
+    // Ownership verification must be served directly on the exact registered host.
+    const bingVerification = url.pathname === "/BingSiteAuth.xml" &&
+      (request.method === "GET" || request.method === "HEAD") &&
+      (url.hostname === apexHost || url.hostname === canonicalHost);
+    if (url.hostname === apexHost && !bingVerification) {
       url.protocol = "https:";
       url.hostname = canonicalHost;
       url.port = "";
@@ -156,6 +160,13 @@ export default {
       out.headers.set("Cloudflare-CDN-Cache-Control", "no-store");
       out.headers.delete("Age");
       applyPublicSecurityHeaders(out.headers, { html: true, pathname: url.pathname });
+    }
+    if (bingVerification) {
+      out.headers.set("Cache-Control", "no-store, max-age=0, must-revalidate");
+      out.headers.set("CDN-Cache-Control", "no-store");
+      out.headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+      out.headers.delete("Age");
+      applyPublicSecurityHeaders(out.headers);
     }
     return out;
   },
