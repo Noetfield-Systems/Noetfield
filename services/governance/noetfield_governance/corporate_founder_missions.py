@@ -33,6 +33,7 @@ from noetfield_governance.corporate_problem_observations import prepare as prepa
 
 SCHEMA="noetfield.founder-commercial-mission.v1"
 _MAX_WRITE=150
+_TRANSACTION_RESEARCH_TARGET=100
 _TERMINAL={"SUPPRESSED","OUT_OF_SCOPE","VERIFIED_DELIVERY"}
 
 
@@ -90,6 +91,7 @@ def transaction_priority(row, state, engineering, *, today=None):
     if state=="QUALIFIED_CRM_RECORD" and allowed and row.get("contact_evidence"):
         return result(3,"EXISTING_QUALIFIED_RELATIONSHIP_RECHECK_DEMAND",next_action="Verify acute need, buying authority and near-term budget; advance original deal if supported.")
     raw=row.get("problem_observation_json")
+    problem=None
     try:
         problem=validate_problem(json.loads(raw) if isinstance(raw,str) else raw) if raw else None
         if problem and problem["signal"]=="explicit_pending_migration":
@@ -101,7 +103,17 @@ def transaction_priority(row, state, engineering, *, today=None):
                      "deadline":problem["deadline"],"signal":problem["signal"]},
                     "Recheck unresolved need at original source; identify decision owner, authorized contact and immediately deliverable scope.")
     except (ValueError,TypeError,KeyError):
-        pass
+        problem=None
+    # A documented dependency plus a real platform deadline is a research task,
+    # not proof the buyer has not migrated or wants a contractor.
+    if problem and problem["signal"]=="declared_dependency":
+        observed=date.fromisoformat(problem["observed_on"])
+        deadline=date.fromisoformat(problem["deadline"])
+        if today-timedelta(days=30)<=observed<=today<=deadline:
+            return result(1,"DOCUMENTED_DEPENDENCY_VERIFY_RESIDUAL_NEED",
+                {"source_url":problem["source_url"],"observed_on":problem["observed_on"],
+                 "deadline":problem["deadline"],"signal":problem["signal"]},
+                "Find current migration status, counterevidence, relevant owner and published commercial contact; pursue a narrow offer only if residual need remains.")
     if engineering and engineering.get("source_status")=="RECHECKED_PRIMARY" and engineering.get("evidence_grade")=="A":
         try:
             observed=date.fromisoformat(engineering["observed_on"])
@@ -345,11 +357,16 @@ async def materialize_missions(settings:object,*,limit:int=100)->dict[str,Any]:
                        source_key,previous_state,new_state,fingerprint)
                        VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING""",
                        mission["source_key"],previous or "",mission["state"],fingerprint)
+        ready=sum(n for k,n in tiers.items() if k in {"2","3","4"})
         return {"schema":"noetfield.founder-mission-cycle.v1",
             "state":"COMPLETE","scanned":len(rows),"created_or_changed":updated,
             "sample_state_counts":dict(states),
             "transaction_tier_counts":dict(tiers),
-            "shortlist_count":min(10,sum(n for k,n in tiers.items() if k!="0")),
+            "shortlist_count":min(_TRANSACTION_RESEARCH_TARGET,sum(n for k,n in tiers.items() if k!="0")),
+            "stronger_research_signal_count":ready,
+            "research_target":_TRANSACTION_RESEARCH_TARGET,
+            "research_target_gap":max(0,_TRANSACTION_RESEARCH_TARGET-ready),
+            "next_discovery_action":"EXPAND_DISTINCT_PRIMARY_SOURCE_COHORT_AND_REPAIR_MISSING_EVIDENCE" if ready<_TRANSACTION_RESEARCH_TARGET else "RECHECK_CONTACT_AND_ADVANCE_ORIGINAL_DEALS",
             "emails_sent":0,"contacts_auto_qualified":0,
             "deals_auto_created":0,"payments_inferred":0,
             "read_only_projection_of_existing_canonical_evidence":True}
@@ -385,7 +402,7 @@ async def founder_mission_board(settings:object,*,limit:int=12)->dict[str,Any]:
           WHERE state NOT IN ('SUPPRESSED','OUT_OF_SCOPE','VERIFIED_DELIVERY')
             AND COALESCE((mission_json::jsonb->'transaction_priority'->>'tier')::integer,0)>0
           ORDER BY (mission_json::jsonb->'transaction_priority'->>'tier')::integer DESC,
-            (mission_json::jsonb->>'priority')::integer DESC,source_key LIMIT 10""")
+            (mission_json::jsonb->>'priority')::integer DESC,source_key LIMIT 100""")
         return {"schema":"noetfield.founder-mission-board.v1",
             "transaction_shortlist":[json.loads(row["mission_json"]) for row in shortlist],
             "transaction_shortlist_is_research_priority_not_confirmed_buyers":True,
