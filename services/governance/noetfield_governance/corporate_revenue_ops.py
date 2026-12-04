@@ -15,6 +15,7 @@ from typing import Any
 import asyncpg
 
 from noetfield_governance.commercial_pipeline import _database_url
+from noetfield_governance.corporate_showcase import showcase
 from noetfield_governance.corporate_crm import (
     CorporateCRMError, dashboard, import_intake, inbound_offer, schema, validate_intake,
 )
@@ -44,12 +45,12 @@ def outreach_draft(deal: dict[str, Any]) -> dict[str, str]:
         question = "Would a brief workflow discovery call be relevant?"
     elif offer == "engineering_services":
         subject = "Engineering project enquiry"
-        opening = ("Thank you for your engineering enquiry. We can define the intended outcome, "
+        opening = ("We can define the intended engineering outcome, "
                    "scope and acceptance criteria before quoting.")
         question = "Would a brief scope discussion be useful?"
     elif offer == "clinic_technology_assessment":
         subject = "Technology and cybersecurity consultation"
-        opening = ("Thank you for your technology inquiry. Noetfield Clinic can discuss "
+        opening = ("Noetfield Clinic can discuss "
                    "the systems, operational impact and evidence needed to define an assessment.")
         question = "Would a brief conversation about scope and desired outcomes be useful?"
     elif offer == "strategic_partnership":
@@ -62,12 +63,14 @@ def outreach_draft(deal: dict[str, Any]) -> dict[str, str]:
         opening = ("Noetfield supports scoped operational automation "
                    "and AI implementation for commercial teams.")
         question = "Would it be useful to compare your current workflow priorities?"
+    proof_url, _title = showcase(offer)
     return {
         "subject": subject,
         "body": ("Hello" + (" " + company + " team" if company else "") + ",\n\n"
-                 + opening + "\n\n" + question
+                 + opening + "\n\nRelated public offering: " + proof_url + "\n\n" + question
                  + "\n\nBest,\nNoetfield Systems"),
         "status": "DRAFT_ONLY_NOT_SENT",
+        "offer_url": proof_url,
         "delivery_provider_ack": False,
     }
 

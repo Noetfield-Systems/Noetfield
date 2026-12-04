@@ -171,3 +171,28 @@ def test_clinic_recovery_uses_native_intake_and_never_sends():
             assert imported.await_args.kwargs["estimated_minor"]==0
     with patch("noetfield_governance.corporate_revenue_ops._database_url",return_value="postgresql://unused"):
         asyncio.run(run())
+
+
+def test_all_first_contact_drafts_include_canonical_offer_evidence():
+    from noetfield_governance.corporate_showcase import OFFERS,showcase
+    for offer in [*OFFERS,"business_automation"]:
+        draft=outreach_draft({"offer":offer,"account_name":"Example"})
+        url,_=showcase(offer)
+        assert draft["offer_url"]==url and url in draft["body"]
+        assert not draft["delivery_provider_ack"]
+
+def test_showcase_readback_detects_wrong_page_even_with_200():
+    import httpx
+    from noetfield_governance.corporate_showcase import observe_showcase,showcase
+    url,title=showcase("rwa_technical_sprint")
+    async def run():
+        for actual,expected in [("wrong page","SHOWCASE_CONTENT_MISMATCH"),(title,"SIGNED_OUT_HTTP_CONTENT_OBSERVED")]:
+            html=f'<html><head><title>{actual}</title><link rel="canonical" href="{url}"></head></html>'
+            transport=httpx.MockTransport(lambda req:httpx.Response(200,headers={"Content-Type":"text/html"},text=html))
+            r=await observe_showcase(url,transport=transport)
+            assert r["state"]==expected
+            if r["state"]=="SIGNED_OUT_HTTP_CONTENT_OBSERVED":
+                assert len(r["sha256"])==64 and not r["browser_journey_verified"]
+        r=await observe_showcase("https://example.org/private")
+        assert r["state"]=="UNAPPROVED_SHOWCASE"
+    asyncio.run(run())

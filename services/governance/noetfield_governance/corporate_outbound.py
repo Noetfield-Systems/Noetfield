@@ -28,6 +28,7 @@ from noetfield_governance.communication_policy import (
     CommunicationRejected, Identity, Relationship, resolve, enforce_envelope, corporate_sender,
 )
 from noetfield_governance.commercial_pipeline import _database_url
+from noetfield_governance.corporate_showcase import observe_showcase
 
 
 _ALLOWED_BASIS = {
@@ -329,7 +330,9 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
     # sender owns the fingerprint, SMTP event and ambiguous retry policy.
     from noetfield_governance.corporate_revenue_ops import outreach_draft
     accepted=0
+    attempted=0
     failures=[]
+    showcase_observations=[]
     for record in rows:
         deal_id=str(record["deal_id"])
         from noetfield_governance.corporate_engineering_proposals import proposal_from_row,proposal_draft
@@ -338,7 +341,19 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
             failures.append({'deal_id':deal_id,'state':'INVALID_SAVED_ENGINEERING_PROPOSAL'})
             continue
         draft=proposal_draft(engineering) if engineering else outreach_draft(dict(record))
+        # Recheck exact public offer before this autonomous initial introduction.
+        # Do not reserve a send fingerprint if the asset needs repair.
+        proof_url=draft.get("offer_url")
+        if not proof_url or proof_url not in draft["body"]:
+            failures.append({"deal_id":deal_id,"state":"SHOWCASE_LINK_MISSING_REPAIR_DRAFT"})
+            continue
+        proof=await observe_showcase(proof_url)
+        showcase_observations.append({"deal_id":deal_id,**proof})
+        if proof["state"]!="SIGNED_OUT_HTTP_CONTENT_OBSERVED":
+            failures.append({"deal_id":deal_id,"state":proof["state"]})
+            continue
         try:
+            attempted+=1
             result=await send_sourced_outreach(settings,
                 deal_id=deal_id,subject=draft["subject"],body=draft["body"],
                 actor="Noetfield Revenue Auto / verified CRM source")
@@ -353,7 +368,8 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
             failures.append({"deal_id":deal_id,"state":"SMTP_OR_DB_UNCONFIRMED"})
     return {"schema":"noetfield.prequalified-outreach.v1",
         "state":"COMPLETE" if not failures else "PARTIAL_OR_BLOCKED",
-        "eligible":len(rows),"attempted":len(rows),
+        "eligible":len(rows),"attempted":attempted,
+        "showcase_observations":showcase_observations,
         "provider_accepted":accepted,"failures":failures,
         "daily_cap":daily_cap,"unverified_delivery_claims":0,
         "verified_replies_inferred":0,"customer_meetings_inferred":0,
