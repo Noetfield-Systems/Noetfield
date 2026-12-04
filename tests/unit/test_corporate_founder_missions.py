@@ -283,3 +283,24 @@ def test_founder_cockpit_responsive_text_without_manual_primary_work():
     assert ".founder-mission-list{display:grid;grid-template-columns:repeat(2" in html
     assert "@media(max-width:750px){.founder-mission-list{grid-template-columns:minmax(0,1fr)}" in html
     assert "/api/corporate-crm/founder/missions?limit=12" in html
+
+
+def test_research_draft_links_match_source_owned_commercial_lane():
+    for lane,route in [("RWA","/solutions/offers/rwa-feasibility/"),("CORPORATE","/solutions/offers/agent-workflow/")]:
+        draft=compose_review_draft(source_row(lane=lane),MODEL)
+        assert draft["offer_url"]=="https://www.noetfield.com"+route
+        assert draft["offer_url"] in draft["body"]
+        assert not draft["showcase_readback_verified"]
+        assert not draft["send_permission_verified"]
+
+def test_outcome_projection_keeps_asset_observation_separate_from_buyer_reply():
+    data={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","subject_body_sha256":"a"*64}
+    row=source_row(promoted_deal_id=uuid.uuid4(),send_status="PROVIDER_ACCEPTED",
+                   has_verified_reply=False,quality_observation_json=json.dumps(data))
+    out=_plain(row)
+    assert out["outreach_quality_state"]=="SOURCE_RECEIPT_RECORDED"
+    assert out["outreach_quality_subject_body_sha256"]=="a"*64
+    assert not out["outreach_quality_browser_verified"]
+    assert not out["outreach_verified_reply"]
+    assert not out["paid_checkout_inferred"]
+    assert _plain(source_row(quality_observation_json="invalid"))["outreach_quality_state"]=="NOT_OBSERVED"
