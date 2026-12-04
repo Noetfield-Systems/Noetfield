@@ -355,3 +355,15 @@ def test_documented_dependency_creates_research_not_buyer_or_send():
     assert active["tier"]==1 and active["reason"]=="DOCUMENTED_DEPENDENCY_VERIFY_RESIDUAL_NEED"
     assert not active["purchase_intent_verified"] and not active["send_authority_added"]
     assert expired["tier"]==0
+
+
+def test_open_procurement_is_active_research_not_send_permission():
+    from datetime import date
+    from noetfield_governance.corporate_founder_missions import transaction_priority
+    item={"signal":"explicit_open_procurement","observed_on":"2026-12-04","deadline":"2026-12-08","source_url":"https://example.org/rfp"}
+    with patch("noetfield_governance.corporate_founder_missions.validate_problem",return_value=item):
+        result=transaction_priority({"problem_observation_json":item},"CONTACT_RESEARCH_PENDING",None,today=date(2026,12,4))
+        expired=transaction_priority({"problem_observation_json":item},"CONTACT_RESEARCH_PENDING",None,today=date(2026,12,9))
+    assert result["tier"]==2 and result["reason"]=="OPEN_PROCUREMENT_VERIFY_ELIGIBILITY_AND_ROUTE"
+    assert not result["send_authority_added"] and not result["purchase_intent_verified"]
+    assert expired["tier"]==0
