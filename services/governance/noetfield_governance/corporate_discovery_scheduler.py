@@ -100,6 +100,11 @@ async def auto_outreach_verified_relationships(settings:object)->dict[str,Any]:
         result=await send_prequalified_corporate_introductions(settings,limit=2)
         logger.warning("corporate_verified_outbound=%s eligible=%d provider_acks=%d",
             result["state"],result["eligible"],result["provider_accepted"])
+        # No recipient, message body or secret in service logs. Durable successful
+        # observations are carried on the original native send receipt.
+        if result.get("failures"):
+            logger.warning("corporate_outbound_quality_failures=%s",
+                [str(x.get("state","UNKNOWN"))[:95] for x in result["failures"]])
         return result
     except Exception:
         logger.exception("corporate_verified_outbound=FAILED")

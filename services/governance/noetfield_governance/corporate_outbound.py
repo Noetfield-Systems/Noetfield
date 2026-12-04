@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import imaplib
+import json
 import os
 import re
 import smtplib
@@ -105,7 +106,8 @@ async def _schema(db:asyncpg.Connection)->None:
         ADD COLUMN IF NOT EXISTS next_action text,
         ADD COLUMN IF NOT EXISTS next_due date,
         ADD COLUMN IF NOT EXISTS actual_sender text,
-        ADD COLUMN IF NOT EXISTS action_id text""")
+        ADD COLUMN IF NOT EXISTS action_id text,
+        ADD COLUMN IF NOT EXISTS quality_observation_json jsonb""")
     await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_outreach_action_unique
         ON noetfield.corp_outreach_sends(deal_id,action_id) WHERE action_id IS NOT NULL""")
     await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_outreach_replies (
@@ -162,7 +164,8 @@ def _send_provider(mailbox:str,password:str,recipient:str,subject:str,body:str,
 
 
 async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
-                                body:str, actor:str, action_id:str|None=None)->dict[str,Any]:
+                                body:str, actor:str, action_id:str|None=None,
+                                quality_observation:dict|None=None)->dict[str,Any]:
     try:
         key=uuid.UUID(deal_id)
     except (ValueError,TypeError) as exc:
@@ -172,6 +175,19 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
     subject=subject.strip();body=body.strip()
     if not 4<=len(subject)<=160 or not 20<=len(body)<=_MAX_BODY or not actor.strip():
         raise CorporateCRMError("INVALID_OUTREACH_CONTENT_OR_ACTOR")
+    # Optional trusted internal observation, never supplied by native HTTP callers.
+    # It describes subject/body, not the final SMTP envelope or generated footer.
+    quality_json=None
+    if quality_observation is not None:
+        expected=_digest(subject+"\n"+body)
+        if (quality_observation.get("subject_body_sha256")!=expected
+                or quality_observation.get("state")!="SIGNED_OUT_HTTP_CONTENT_OBSERVED"
+                or not re.fullmatch(r"[0-9a-f]{64}",str(quality_observation.get("sha256","")))
+                or str(quality_observation.get("url","")) not in body):
+            raise CorporateCRMError("QUALITY_OBSERVATION_CANDIDATE_MISMATCH")
+        quality_json=json.dumps({k:quality_observation[k] for k in
+            ("state","url","sha256","observed_at","subject_body_sha256","browser_journey_verified")
+            if k in quality_observation})
     sender,password=_mailbox()
     # A missing legal sender mailing address is a deterministic configuration
     # error: reject BEFORE claiming the idempotency fingerprint. Otherwise
@@ -224,11 +240,11 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
         receipt_id=uuid.uuid4()
         reserved=await db.fetchrow("""INSERT INTO noetfield.corp_outreach_sends(
             id,deal_id,recipient_hash,fingerprint,provider_message_id,actor,
-            intended_sender,recipient_address,relationship_owner,next_action,next_due,action_id)
-            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+            intended_sender,recipient_address,relationship_owner,next_action,next_due,action_id,quality_observation_json)
+            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13::jsonb)
             ON CONFLICT DO NOTHING RETURNING id""",
             receipt_id,key,_digest(recipient),fingerprint,msgid,actor[:120],
-            identity.address,recipient,relationship.owner,relationship.next_action,entry["next_date"],action_id)
+            identity.address,recipient,relationship.owner,relationship.next_action,entry["next_date"],action_id,quality_json)
         if not reserved:
             existing=await db.fetchrow("""SELECT id,status,provider_message_id,fingerprint,action_id
                 FROM noetfield.corp_outreach_sends WHERE fingerprint=$1 OR
@@ -323,7 +339,7 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
                  SELECT 1 FROM noetfield.corp_outreach_sends past
                  WHERE past.deal_id=d.id)
            ORDER BY d.created_at ASC,d.id ASC
-           LIMIT $1""",min(limit,available))
+           LIMIT $1""",min(limit,available)*3)
     finally:
         await db.close()
     # Canonical sender rechecks current global opt-out right before email;
@@ -331,9 +347,14 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
     from noetfield_governance.corporate_revenue_ops import outreach_draft
     accepted=0
     attempted=0
+    inspected=0
+    attempt_limit=min(limit,available)
     failures=[]
     showcase_observations=[]
     for record in rows:
+        if attempted>=attempt_limit:
+            break
+        inspected+=1
         deal_id=str(record["deal_id"])
         from noetfield_governance.corporate_engineering_proposals import proposal_from_row,proposal_draft
         engineering=proposal_from_row(dict(record))
@@ -348,6 +369,7 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
             failures.append({"deal_id":deal_id,"state":"SHOWCASE_LINK_MISSING_REPAIR_DRAFT"})
             continue
         proof=await observe_showcase(proof_url)
+        proof={**proof,"subject_body_sha256":_digest(draft["subject"].strip()+"\n"+draft["body"].strip())}
         showcase_observations.append({"deal_id":deal_id,**proof})
         if proof["state"]!="SIGNED_OUT_HTTP_CONTENT_OBSERVED":
             failures.append({"deal_id":deal_id,"state":proof["state"]})
@@ -356,7 +378,7 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
             attempted+=1
             result=await send_sourced_outreach(settings,
                 deal_id=deal_id,subject=draft["subject"],body=draft["body"],
-                actor="Noetfield Revenue Auto / verified CRM source")
+                actor="Noetfield Revenue Auto / verified CRM source",quality_observation=proof)
             if result.get("new_provider_send"):
                 accepted+=1
             else:
@@ -368,7 +390,7 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
             failures.append({"deal_id":deal_id,"state":"SMTP_OR_DB_UNCONFIRMED"})
     return {"schema":"noetfield.prequalified-outreach.v1",
         "state":"COMPLETE" if not failures else "PARTIAL_OR_BLOCKED",
-        "eligible":len(rows),"attempted":attempted,
+        "eligible":len(rows),"inspected":inspected,"attempted":attempted,
         "showcase_observations":showcase_observations,
         "provider_accepted":accepted,"failures":failures,
         "daily_cap":daily_cap,"unverified_delivery_claims":0,

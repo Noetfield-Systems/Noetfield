@@ -82,7 +82,7 @@ def test_source_authorized_real_provider_acceptance_once_with_no_fabricated_repl
         eligible=_rows()
         db.fetch.return_value=eligible
         sent=[]
-        async def send(_settings,*,deal_id,subject,body,actor):
+        async def send(_settings,*,deal_id,subject,body,actor,quality_observation=None):
             sent.append({"deal_id":deal_id,"subject":subject,"body":body,"actor":actor})
             return {"new_provider_send":True,"state":"PROVIDER_ACCEPTED",
                     "delivered_to_inbox":False,"reply_verified":False}
@@ -108,6 +108,7 @@ def test_source_authorized_real_provider_acceptance_once_with_no_fabricated_repl
         assert result["customer_meetings_inferred"]==0
         assert result["paid_customers_inferred"]==0
         assert len(sent)==2
+        assert result['inspected']==2
         assert all("workflow" in x["body"].lower() or "rwa" in x["body"].lower()
                    for x in sent)
         assert all("guaranteed" not in x["body"].lower() for x in sent)
@@ -185,4 +186,29 @@ def test_broken_showcase_does_not_attempt_provider_send_and_keeps_next_record_el
             assert r["attempted"]==1 and r["provider_accepted"]==1
             assert r["failures"][0]["state"]=="SHOWCASE_CONTENT_MISMATCH"
             assert sender.await_count==1
+    asyncio.run(run())
+
+
+def test_repair_candidates_do_not_consume_bounded_send_slots():
+    async def run():
+        db=AsyncMock()
+        db.fetchval.return_value=0
+        db.fetch.return_value=_rows()+_rows()
+        observed=[{"state":"SHOWCASE_CONTENT_MISMATCH"},
+                  {"state":"SHOWCASE_CONTENT_MISMATCH"},
+                  {"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED"},
+                  {"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED"}]
+        with patch("noetfield_governance.corporate_outbound._mailbox",return_value=("operations@noetfield.com","fixture-password")),patch(
+             "noetfield_governance.corporate_outbound._sender_footer",return_value="Verified footer"),patch(
+             "noetfield_governance.corporate_outbound.asyncpg.connect",new_callable=AsyncMock,return_value=db),patch(
+             "noetfield_governance.corporate_outbound._schema",new_callable=AsyncMock),patch(
+             "noetfield_governance.corporate_outbound._database_url",return_value="postgresql://test"),patch(
+             "noetfield_governance.corporate_outbound.observe_showcase",new_callable=AsyncMock,side_effect=observed),patch(
+             "noetfield_governance.corporate_outbound.send_sourced_outreach",new_callable=AsyncMock,
+             return_value={"new_provider_send":True}) as sender:
+            r=await send_prequalified_corporate_introductions(object(),limit=2)
+            assert r["inspected"]==4 and r["attempted"]==2 and r["provider_accepted"]==2
+            assert sender.await_count==2
+            assert db.fetch.await_args.args[-1]==6
+            assert len(sender.await_args.kwargs["quality_observation"]["subject_body_sha256"])==64
     asyncio.run(run())
