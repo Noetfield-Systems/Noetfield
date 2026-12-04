@@ -277,6 +277,17 @@ body.nf-corp.nf-home.nf-editorial #main .nf-e-product-lanes .nf-ins-path-card>.n
  #top .nf-group-hero-photo{aspect-ratio:1.08;min-height:300px}
 }
 @media(prefers-reduced-motion:reduce){body.nf-corp.nf-home.nf-editorial #main .nf-e-product-lanes .nf-ins-path-card:hover,body.nf-corp.nf-home.nf-editorial #main .nf-e-product-lanes .nf-ins-path-card:hover>.nf-v5-card-photo>img{transform:none!important}}
+
+#top .nf-hero-workflow{margin-top:clamp(18px,2.2vw,30px);max-width:510px;border-top:1px solid #e4e5dc30;padding-top:14px}
+#top .nf-hero-workflow-label{display:block;color:#c5b69f;font:500 10px/1.5 Inter,system-ui,sans-serif;letter-spacing:.13em;margin-bottom:12px}
+#top .nf-hero-workflow-steps{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#top .nf-hero-workflow-steps>a{display:inline-flex;align-items:center;gap:7px;color:#e0e8e1!important;text-decoration:none;font:500 12px/1.4 Inter,system-ui,sans-serif;transition:color .2s}
+#top .nf-hero-step-icon{width:24px;height:24px;display:grid;place-items:center;border:1px solid #c5b69f80;border-radius:50%;color:#e8ddcb;font-size:10px;transition:background .2s,color .2s}
+#top .nf-hero-step-line{height:1px;flex:1;min-width:7px;max-width:26px;background:#b6c0b868}
+#top .nf-hero-workflow-steps>a:hover .nf-hero-step-icon,#top .nf-hero-workflow-steps>a:focus-visible .nf-hero-step-icon{background:#e8ddcb;color:#172225}
+#top .nf-hero-workflow-steps>a:focus-visible{outline:2px solid #e8ddcb;outline-offset:4px}
+@media(max-width:580px){#top .nf-hero-workflow-steps{gap:6px}#top .nf-hero-workflow-steps>a{font-size:11px;gap:5px}#top .nf-hero-step-line{flex:0 1 12px}}
+@media(prefers-reduced-motion:reduce){#top .nf-hero-workflow-steps>a,#top .nf-hero-step-icon{transition:none}}
 </style>
 </head>
 <body class="nf-corp nf-home nf-editorial nf-e-home">
@@ -304,6 +315,7 @@ body.nf-corp.nf-home.nf-editorial #main .nf-e-product-lanes .nf-ins-path-card>.n
    <p class="nf-group-lead nf-ins-lead">We build software, automate business operations and secure critical systems. Explore specialist engineering, AI infrastructure, financial technology and real-world assets.</p>
    <div class="nf-group-actions"><a class="nf-group-button" href="/engineering/#project-enquiry">Discuss a project <span aria-hidden="true">↗</span></a><a class="nf-group-button nf-group-button-outline" href="/applications/">Explore Products <span aria-hidden="true">↗</span></a></div>
    <div class="nf-group-hero-links"><a href="/solutions/" aria-label="Explore Capabilities — Explore eight specialist practices and commercial services">Explore capabilities <span aria-hidden="true">→</span></a><a href="https://app.noetfield.com/">Open the AI Software Builder <span aria-hidden="true">↗</span></a><a href="/community/">Join Early Access <span aria-hidden="true">→</span></a></div>
+   <div class="nf-hero-workflow" role="group" aria-label="Explore the software delivery workflow"><span class="nf-hero-workflow-label">FROM IDEA TO VERIFIED WORK</span><div class="nf-hero-workflow-steps"><a href="https://app.noetfield.com/"><span class="nf-hero-step-icon" aria-hidden="true">01</span><span>Build</span></a><span class="nf-hero-step-line" aria-hidden="true"></span><a href="#walkthrough"><span class="nf-hero-step-icon" aria-hidden="true">02</span><span>Inspect workflow</span></a><span class="nf-hero-step-line" aria-hidden="true"></span><a href="/proof/"><span class="nf-hero-step-icon" aria-hidden="true">03</span><span>Review evidence</span></a></div></div>
   </div>
   <figure class="nf-group-hero-image"><div class="nf-group-hero-photo"><img src="https://images.unsplash.com/photo-1758762641372-e3b52bf061d4?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=82&amp;w=2200" alt="People focused on computer-based work in a modern office; illustrative editorial photography." width="2200" height="1500" fetchpriority="high" decoding="async"></div><figcaption><span>Human expertise. Intelligent systems.</span><a class="nf-group-photo-credit" href="https://unsplash.com/photos/people-working-at-computers-in-a-modern-office-Ds5FesTkKhk" rel="noopener noreferrer">Editorial photograph · tommao wang</a></figcaption></figure>
  </div>
