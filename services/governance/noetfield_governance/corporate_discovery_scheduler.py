@@ -146,6 +146,8 @@ async def reconcile_founder_missions(settings:object)->dict[str,Any]:
         result=await materialize_missions(settings,limit=150)
         logger.warning("corporate_founder_missions=%s scanned=%d changes=%d",
             result["state"],result["scanned"],result["created_or_changed"])
+        logger.warning("corporate_transaction_triage scanned=%d tiers=%s shortlist=%d states=%s",
+            result["scanned"],result.get("transaction_tier_counts",{}),result.get("shortlist_count",0),result.get("sample_state_counts",{}))
         return result
     except Exception:
         logger.exception("corporate_founder_missions=FAILED")
