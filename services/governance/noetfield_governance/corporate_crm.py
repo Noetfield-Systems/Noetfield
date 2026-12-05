@@ -486,14 +486,15 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
                     payload=validate_decision(decision,previous)
                 except ValueError as exc:
                     raise CorporateCRMError(str(exc)) from exc
-                if payload["decision"] in {"DO_NOT_REENGAGE","STOP_ADDRESS"}:
-                    # Reuse the actual outbound owner's existing recipient suppression.
+                if payload["decision"]=="STOP_ADDRESS":
+                    # Keep Founder recruitment exclusion deal-scoped; only an invalid address
+                    # warrants address-wide suppression here.
                     from noetfield_governance.corporate_outbound import record_recipient_suppression
                     person=await db.fetchval("""SELECT p.email FROM noetfield.corp_crm_deals d
                         JOIN noetfield.corp_crm_people p ON p.id=d.person_id WHERE d.id=$1""",identifier)
                     if person:
                         await record_recipient_suppression(db,str(person),actor,
-                            "FOUNDER_ALIGNMENT_EXCLUSION" if payload["decision"]=="DO_NOT_REENGAGE" else "INVALID_ADDRESS")
+                            "INVALID_ADDRESS")
                 row=await db.fetchrow("""INSERT INTO noetfield.corp_crm_activities
                     (id,deal_id,kind,actor,note,evidence_url,decision_data)
                     VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) RETURNING *""",uuid.uuid4(),identifier,event,

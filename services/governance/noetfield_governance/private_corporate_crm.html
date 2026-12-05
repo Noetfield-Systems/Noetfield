@@ -1100,11 +1100,11 @@ function drawDetail(payload){
  // Relationship workbench: original deal + append-only native activity history.
  const rd=d.relationship_decision||{};
  const choices=(items,value)=>items.map(k=>'<option '+(k===value?'selected':'')+'>'+esc(k)+'</option>').join('');
- const criteria=["scope_fit","credentials","shared_success","award_contingent","naming_consent","no_exploration_fee","conflict_clearance","availability","economic_fit","independence","contact_verified","sender_correct","product_link","deduplicated","independent_review","receipt_verified"];
- const reasons=["STRATEGIC_FIT","SHARED_SUCCESS","CONDITIONAL_WILLINGNESS","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST","COMPETING_EXCLUSIVITY","SCOPE_MISMATCH","NO_RESPONSE","INVALID_EMAIL","DUPLICATE_DRAFT","WRONG_SENDER","MISSING_PRODUCT_LINK","NO_BUYING_TRIGGER","FOUNDER_EXCLUSION","FOUNDER_DIRECTION","EVIDENCE_NEEDED","OTHER"];
+ const criteria=["scope_fit","credentials","shared_success","award_contingent","naming_consent","fee_mentioned","no_exploration_fee","conflict_clearance","availability","economic_fit","independence","contact_verified","sender_correct","product_link","deduplicated","independent_review","receipt_verified"];
+ const reasons=["STRATEGIC_FIT","SHARED_SUCCESS","CONDITIONAL_WILLINGNESS","FEE_MENTION","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST","COMPETING_EXCLUSIVITY","SCOPE_MISMATCH","NO_RESPONSE","INVALID_EMAIL","DUPLICATE_DRAFT","WRONG_SENDER","MISSING_PRODUCT_LINK","NO_BUYING_TRIGGER","FOUNDER_EXCLUSION","FOUNDER_DIRECTION","EVIDENCE_NEEDED","OTHER"];
  const decisionBox=document.createElement("section");decisionBox.className="commercial-box";
  decisionBox.innerHTML='<h4>Relationship decision workbench</h4><p class="small">Evidence, not intuition alone. Unknown is distinct from No. Records do not authorize sending or spending.</p>'+
- '<form id="relationship-decision" class="fields"><label>Relationship type<select name="relationship_kind">'+choices(["COFOUNDER","PROJECT_TEAM","REVIEWER","BUYER","CHANNEL","CONSORTIUM","INVESTOR","SUPPLIER","ADVISOR"],rd.relationship_kind)+'</select></label>'+
+ '<form id="relationship-decision" class="fields"><label>Relationship type<select name="relationship_kind">'+choices(["COFOUNDER","PROJECT_TEAM","STRATEGIC_PARTNER","REVIEWER","BUYER","CHANNEL","CONSORTIUM","INVESTOR","SUPPLIER","ADVISOR"],rd.relationship_kind)+'</select></label>'+
  '<label>Mission / opportunity<input name="mission" required maxlength="120" value="'+esc(rd.mission||"")+'"></label>'+
  '<label>Decision<select name="decision">'+choices(["QUALIFY","CONTINUE","REWRITE","ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"],rd.decision)+'</select></label>'+
  '<label>Recorded by<input name="actor" required maxlength="120" value="'+esc(d.owner||"")+'"></label>'+
