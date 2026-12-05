@@ -380,3 +380,19 @@ def test_relationship_decisions_do_not_requeue_closed_outreach():
     result=build_revenue_plan(board,as_of="2026-12-04")
     assert [x["deal_id"] for x in result["actions"]]==["active"]
     assert result["forecast_estimated_minor_sample"]["USD"]==3000
+
+
+def test_single_fee_mention_is_scoped_founder_signal():
+    from noetfield_governance.relationship_decision import validate_decision
+    base={"relationship_kind":"STRATEGIC_PARTNER","mission":"Founder recruitment",
+          "decision":"QUALIFY","reason_codes":["FEE_MENTION"],
+          "reason":"One mention of a fee, without a demand or condition",
+          "next_action":"Review disposition","expected_decision_id":None,
+          "criteria":{"fee_mentioned":"YES"},
+          "criterion_details":{"fee_mentioned":{"reason":"One fee mention","evidence_url":"https://example.org/evidence"}}}
+    with pytest.raises(ValueError,match="FOUNDER_ALIGNMENT_EXCLUSION_REQUIRED"):
+        validate_decision(base)
+    with pytest.raises(ValueError,match="FOUNDER_ALIGNMENT_EXCLUSION_REQUIRED"):
+        validate_decision({**base,"reason_codes":["OTHER"]})
+    assert validate_decision({**base,"decision":"DO_NOT_REENGAGE"})["criteria"]["fee_mentioned"]=="YES"
+    assert validate_decision({**base,"relationship_kind":"SUPPLIER"})["decision"]=="QUALIFY"
