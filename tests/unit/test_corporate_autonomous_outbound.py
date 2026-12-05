@@ -68,6 +68,11 @@ def test_unqualified_and_unpaid_sources_are_never_automatically_contacted():
         assert "r.publication_no_solicitation_confirmed IS TRUE" in query
         assert "length(trim(r.outreach_role_relevance)) >= 20" in query
         assert "NOT EXISTS" in query and "corp_outreach_sends" in query
+        assert "a2.decision_data->>'decision'" in query
+        assert "'ARCHIVE','EXCLUDE_PROJECT','DO_NOT_REENGAGE','STOP_ADDRESS','REWRITE'" in query
+        cap_query=db.fetchval.await_args.args[0]
+        assert "sent_mailbox_observed_day_vancouver" in cap_query
+        assert "ELSE created_at" in cap_query
         assert "FIELDWORK_OPERATOR_QUALIFIED" in query
         assert "CORPORATE_RESEARCH_QUALIFIED" in query
         assert "d.offer=\'engineering_services\'" in query
