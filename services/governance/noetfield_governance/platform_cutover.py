@@ -24,9 +24,9 @@ def say(x): print("PLATFORM_CUTOVER "+x,flush=True)
 async def marker():
     db=await destination(TARGET)
     try:
-        m=await db.fetchval("SELECT current_setting('noetfield.platform_cutover',true)")
-        if m not in (None,"",MARK): raise RuntimeError("unexpected target marker")
-        return m==MARK
+        # Neon restricts database-wide custom GUC changes even for the owner.
+        # Record the actual one-time database migration in the existing native migration ledger.
+        return bool(await db.fetchval("SELECT EXISTS(SELECT 1 FROM noetfield.schema_migrations WHERE version=$1)",MARK))
     finally: await db.close()
 async def main():
     if os.environ.get("RAILWAY_PROJECT_ID")!="94ade24c-9b24-4d8d-a443-9ddc5bf6ef54" or os.environ.get("RAILWAY_SERVICE_ID")!="b5a1e953-a22d-4dc4-9d1c-3b549d3b4e6a":
@@ -88,8 +88,7 @@ async def main():
         dst=await destination(TARGET)
         try:
             marker_started=True
-            dest_name=ident(await dst.fetchval("SELECT current_database()"))
-            await dst.execute("ALTER DATABASE "+dest_name+" SET noetfield.platform_cutover TO '"+MARK+"'")
+            await dst.execute("INSERT INTO noetfield.schema_migrations(version) VALUES($1) ON CONFLICT(version) DO NOTHING",MARK)
         finally: await dst.close()
         if not await marker(): raise RuntimeError("target marker readback failed")
         say("NEON_AUTHORITATIVE")
