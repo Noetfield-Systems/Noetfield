@@ -21,6 +21,7 @@ research[1].engineering_proposal_json=sampleProposal;
 let siteChecks=0;
 const dealId="99771110-1111-4111-8111-111111111111";
 let confirmed=null;
+let relationshipDecision=null;
 function json(res,data,status=200){
  res.writeHead(status,{"content-type":"application/json","cache-control":"no-store"});
  res.end(JSON.stringify(data));
@@ -32,7 +33,7 @@ const server=http.createServer(async(req,res)=>{
  if(key==="GET /api/opportunities/desk/google-config"){json(res,{google_enabled:false});return;}
  if(key==="GET /api/corporate-crm/board"){json(res,{
   accounts:confirmed?[{id:"a1111111-1111-4111-8111-111111111111",name:confirmed.organization,kind:"buyer",sector:"professional_services",owner:"Noetfield Revenue"}]:[],
-  people:[],deals:confirmed?[{id:dealId,account_name:confirmed.organization,stage:"NEW",offer:"ai_sales_os_pilot",estimated_minor:0,currency:"cad",summary:"Source verified",owner:"Noetfield Revenue",next_date:"",next_action:"Qualify customer scope"}]:[],
+  people:[],deals:confirmed?[{id:dealId,account_name:confirmed.organization,stage:"NEW",offer:"ai_sales_os_pilot",estimated_minor:0,currency:"cad",summary:"Source verified",owner:"Noetfield Revenue",next_date:"",next_action:"Qualify customer scope",relationship_decision:relationshipDecision}]:[],
   metrics:{open:confirmed?1:0,due:0,total_accounts:confirmed?1:0,paid_verified_by_currency_minor:{}}
  });return;}
  if(key==="GET /api/corporate-crm/founder/missions"){
@@ -135,9 +136,16 @@ const server=http.createServer(async(req,res)=>{
   deal:{id:dealId,account_name:confirmed.organization,stage:"NEW",revision:0,source_channel:"CORPORATE_RESEARCH_QUALIFIED",
    source_intake_id:"",account_id:"a1111111-1111-4111-8111-111111111111",
    offer:"ai_sales_os_pilot",estimated_minor:0,currency:"cad",owner:"Noetfield Revenue",
-   next_action:"Qualify customer scope",summary:"Research source",accepted_scope_url:""},
+   next_action:"Qualify customer scope",summary:"Research source",accepted_scope_url:"",relationship_decision:relationshipDecision},
   activity:[],commercial_case:{}
  });return;}
+ if(key==="POST /api/corporate-crm/deals/"+dealId+"/activities"){
+   let raw="";for await(const c of req)raw+=c;
+   const payload=JSON.parse(raw);
+   if(req.headers["x-desk-csrf"]!=="test-csrf"||payload.kind!=="RELATIONSHIP_DECISION"||!payload.decision?.reason){json(res,{detail:"INVALID_DECISION"},422);return}
+   relationshipDecision={...payload.decision,id:"fixture-decision",actor:payload.actor,evidence_url:payload.evidence_url};
+   json(res,{id:"fixture-decision"});return;
+ }
  if(key==="POST /api/corporate-crm/research/promote"){
   let raw="";for await(const c of req)raw+=c;
   let data;try{data=JSON.parse(raw)}catch{json(res,{detail:"INVALID_JSON"},400);return;}
@@ -268,6 +276,21 @@ async function run(){
     assert.equal(events.qualify[1].data.publication_no_solicitation,true);
     assert.ok(events.qualify[1].data.role_relevance.length>=20);
     assert.equal(events.outreach,0,"Qualify must not send marketing email");
+    const decisionForm=page.locator("#relationship-decision");
+    await decisionForm.waitFor({state:"visible"});
+    await decisionForm.locator('[name="mission"]').fill("Synthetic funded project");
+    await decisionForm.locator('[name="relationship_kind"]').selectOption("PROJECT_TEAM");
+    await decisionForm.locator('[name="reason_codes"]').selectOption(["CONDITIONAL_WILLINGNESS"]);
+    await decisionForm.locator('[name="reason"]').fill("Conditional participation only");
+    await decisionForm.locator('[name="evidence_url"]').fill("https://example.org/evidence");
+    await decisionForm.locator('[name="criterion_award_contingent"]').selectOption("YES");
+    await decisionForm.locator('[name="reason_award_contingent"]').fill("Written conditional offer");
+    await decisionForm.locator('[name="evidence_award_contingent"]').fill("https://example.org/evidence");
+    await decisionForm.getByRole("button",{name:"Record evidence-linked decision"}).click();
+    await page.waitForFunction(()=>document.querySelector("#feedback")?.textContent?.includes("Relationship decision recorded"));
+    assert.equal(relationshipDecision.criteria.award_contingent,"YES");
+    assert.equal(relationshipDecision.criterion_details.award_contingent.reason,"Written conditional offer");
+    assert.equal(events.outreach,0);
    }
    await page.locator('[data-view="accounts"]').click();
    assert.equal(await page.locator("#list-title").textContent(),"Corporate accounts");
