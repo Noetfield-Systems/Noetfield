@@ -187,7 +187,7 @@ def validate_mailbox_item(item):
     for key,limit in (("organization",200),("contact_name",140),("contact_email",254),("reason",1000),("next_action",350)):
         x[key]=required(x[key],limit,key.upper())
     x["contact_email"]=x["contact_email"].lower()
-    if not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+",x["contact_email"]):
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",x["contact_email"]):
         raise CorporateCRMError("INVALID_CONTACT_EMAIL")
     if not re.fullmatch(r"[0-9a-f]{16}",x["message_id"]):
         raise CorporateCRMError("INVALID_GMAIL_MESSAGE_ID")
@@ -200,7 +200,7 @@ def validate_mailbox_item(item):
     if x["direction"]=="SENT" and x["decision"]!="QUALIFY":
         raise CorporateCRMError("EXCLUSION_NEEDS_INBOUND_EVIDENCE")
     if x["decision"]!="QUALIFY":
-        if not re.fullmatch(r"https://github\\.com/Noetfield-Systems/sina_founder_os/issues/607#issuecomment-[0-9]+",x["decision_source"]):
+        if not re.fullmatch(r"https://github\.com/Noetfield-Systems/sina_founder_os/issues/607#issuecomment-[0-9]+",x["decision_source"]):
             raise CorporateCRMError("FOUNDER_DECISION_SOURCE_REQUIRED")
         if x["reason_codes"] not in (["FOUNDER_DIRECTION"],["COMPETING_EXCLUSIVITY"]):
             raise CorporateCRMError("INVALID_EXCLUSION_REASON")
@@ -241,7 +241,7 @@ def observe_mailbox_item(mailbox, password, item):
     elif sender!=[expected] or mailbox not in to:
         raise CorporateCRMError("GMAIL_INBOUND_ENVELOPE_MISMATCH")
     mid=str(msg.get("Message-ID") or "").strip()
-    if not re.fullmatch(r"<[^<>\\s]+>",mid) or len(mid)>250:
+    if not re.fullmatch(r"<[^<>\s]+>",mid) or len(mid)>250:
         raise CorporateCRMError("GMAIL_RFC_MESSAGE_ID_REQUIRED")
     return {"message_id":mid,"mime_sha256":hashlib.sha256(raw[1]).hexdigest(),
             "automatic":str(msg.get("Auto-Submitted") or "").lower().strip() not in {"","no"},
