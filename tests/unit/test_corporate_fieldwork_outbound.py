@@ -248,3 +248,18 @@ def test_independent_editorial_failure_does_not_reserve_or_send():
                     {"offer":"engineering_services"},"operations@noetfield.com","buyer@example.org","operations@noetfield.com")
             reviewer.assert_awaited_once()
     asyncio.run(run())
+
+
+def test_editorial_relationship_context_uses_current_not_stale_decision():
+    from noetfield_governance.corporate_outbound import _relationship_review_context
+    import json
+    entry={"relationship_decision_id":"new","communication_history":json.dumps([
+        {"id":"old","kind":"RELATIONSHIP_DECISION","decision_data":{"decision":"QUALIFY","reason":"old recommendation"}},
+        {"id":"new","kind":"RELATIONSHIP_DECISION","decision_data":{"decision":"CONTINUE","reason":"current buyer-funded project","next_action":"Respond to accepted scope"}},
+        {"id":"reply","kind":"REPLY_REPORTED","note":"private body not passed to reviewer"}])}
+    result=_relationship_review_context(entry,"Buyer role")
+    assert "current buyer-funded project" in result and "Respond to accepted scope" in result
+    assert "REPLY_REPORTED" in result
+    assert "old recommendation" not in result and "private body not passed" not in result
+    assert len(result)<=500
+    assert _relationship_review_context({},"New buyer")=="New buyer"

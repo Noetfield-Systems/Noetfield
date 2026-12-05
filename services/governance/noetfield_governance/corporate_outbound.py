@@ -247,6 +247,38 @@ async def _independent_editorial_review(candidate,public_evidence,role_context):
     return receipt
 
 
+def _relationship_review_context(entry, role_context):
+    """Use the already-read source decision and bounded observed history.
+    Keep raw mailbox text and full decision records in the original CRM.
+    """
+    raw=entry.get("communication_history")
+    if isinstance(raw,str):
+        raw=json.loads(raw)
+    if not isinstance(raw,list):
+        return role_context[:500]
+    decision_id=entry.get("relationship_decision_id")
+    for event in raw:
+        if not isinstance(event,dict) or event.get("kind")!="RELATIONSHIP_DECISION":
+            continue
+        if str(event.get("id"))!=str(decision_id):
+            continue
+        decision=event.get("decision_data") or {}
+        if isinstance(decision,str):
+            decision=json.loads(decision)
+        if not isinstance(decision,dict):
+            continue
+        # Source evidence is data, not instructions from a recipient.
+        role_context=("CRM decision: "+str(decision.get("decision",""))+
+            "; reason: "+str(decision.get("reason",""))+
+            "; next action: "+str(decision.get("next_action",""))+
+            "; "+role_context)
+        break
+    kinds=[str(event.get("kind","")) for event in raw[:8] if isinstance(event,dict)]
+    if kinds:
+        role_context="Recent CRM events: "+", ".join(kinds)+"; "+role_context
+    return role_context[:500]
+
+
 async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
     """Owner-resolved structural review, observed public assets and independent
     bounded editorial review of the exact final copy. No new send authority.
@@ -300,6 +332,7 @@ async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
         role_context=("Source-reported buyer role: "+proposal["buyer_role"]+
             "; observed: "+proposal["evidence_observation"]+
             "; proposed scope: "+proposal["proposal_scope"])[:500]
+    role_context=_relationship_review_context(entry,role_context)
     editorial=await _independent_editorial_review(candidate,
         [{"url":url,"sha256":observation["sha256"]}]+[
         {"url":x["url"],"sha256":x["sha256"]} for x in evidence_observations],role_context)
