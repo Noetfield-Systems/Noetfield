@@ -110,7 +110,9 @@ try:
             assert links==["https://veridcode.vercel.app/","/company-os/","/real-world-capital/"],links
             assert page.locator(".nf-product-directory-grid>a").count()==4
             assert page.locator("#top .nf-group-actions a").first.get_attribute("href")=="/engineering/#project-enquiry"
-            assert page.locator("#top a[href='https://app.noetfield.com/']").is_visible()
+            # Both the hero CTA and the navigation Build link may target the app.
+            builder = page.locator("#top").get_by_role("link", name="Open the AI Software Builder", exact=True)
+            assert builder.count()==1 and builder.get_attribute("href")=="https://app.noetfield.com/" and builder.is_visible()
             assert page.locator("a[href='/applications/']").count()>0
             assert page.locator("a[href='/solutions/']").count()>0
             assert page.locator("a[href='/demo/complete-run/']").count()>0
