@@ -6,10 +6,10 @@ A recorded decision does not authorize a send, contract, or payment.
 from __future__ import annotations
 from urllib.parse import urlsplit
 
-RELATIONSHIPS = frozenset({"COFOUNDER","PROJECT_TEAM","REVIEWER","BUYER","CHANNEL","CONSORTIUM","INVESTOR","SUPPLIER","ADVISOR"})
+RELATIONSHIPS = frozenset({"COFOUNDER","PROJECT_TEAM","STRATEGIC_PARTNER","REVIEWER","BUYER","CHANNEL","CONSORTIUM","INVESTOR","SUPPLIER","ADVISOR"})
 DECISIONS = frozenset({"CONTINUE","QUALIFY","REWRITE","ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"})
-REASONS = frozenset({"STRATEGIC_FIT","SHARED_SUCCESS","CONDITIONAL_WILLINGNESS","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST","COMPETING_EXCLUSIVITY","SCOPE_MISMATCH","NO_RESPONSE","INVALID_EMAIL","DUPLICATE_DRAFT","WRONG_SENDER","MISSING_PRODUCT_LINK","NO_BUYING_TRIGGER","FOUNDER_EXCLUSION","FOUNDER_DIRECTION","EVIDENCE_NEEDED","OTHER"})
-CRITERIA = ("scope_fit","credentials","shared_success","award_contingent","naming_consent","no_exploration_fee","conflict_clearance","availability","economic_fit","independence","contact_verified","sender_correct","product_link","deduplicated","independent_review","receipt_verified")
+REASONS = frozenset({"STRATEGIC_FIT","SHARED_SUCCESS","CONDITIONAL_WILLINGNESS","FEE_MENTION","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST","COMPETING_EXCLUSIVITY","SCOPE_MISMATCH","NO_RESPONSE","INVALID_EMAIL","DUPLICATE_DRAFT","WRONG_SENDER","MISSING_PRODUCT_LINK","NO_BUYING_TRIGGER","FOUNDER_EXCLUSION","FOUNDER_DIRECTION","EVIDENCE_NEEDED","OTHER"})
+CRITERIA = ("scope_fit","credentials","shared_success","award_contingent","naming_consent","fee_mentioned","no_exploration_fee","conflict_clearance","availability","economic_fit","independence","contact_verified","sender_correct","product_link","deduplicated","independent_review","receipt_verified")
 STATES = frozenset({"YES","NO","UNKNOWN","NOT_APPLICABLE"})
 RULE = "SG-184/EMAIL-4"
 
@@ -55,8 +55,10 @@ def validate_decision(data, previous=None):
         raise ValueError("STALE_RELATIONSHIP_DECISION")
     if previous.get("decision")=="DO_NOT_REENGAGE" and decision!="DO_NOT_REENGAGE":
         raise ValueError("FOUNDER_REVERSAL_REQUIRES_SEPARATE_AUTHORITY")
-    partnership=kind in {"COFOUNDER","PROJECT_TEAM","CHANNEL","CONSORTIUM"}
-    if partnership and set(codes)&{"PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST"} and decision!="DO_NOT_REENGAGE":
+    partnership=kind in {"COFOUNDER","PROJECT_TEAM","STRATEGIC_PARTNER","CHANNEL","CONSORTIUM"}
+    # One mention suffices for this private Founder preference.
+    fee_signal=states.get("fee_mentioned")=="YES" or bool(set(codes)&{"FEE_MENTION","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST"})
+    if partnership and fee_signal and decision!="DO_NOT_REENGAGE":
         raise ValueError("FOUNDER_ALIGNMENT_EXCLUSION_REQUIRED")
     return {"schema":"noetfield.crm.relationship-decision.v1","rule":RULE,"relationship_kind":kind,
             "mission":bounded("mission",120,True),"decision":decision,"reason_codes":list(dict.fromkeys(codes)),
