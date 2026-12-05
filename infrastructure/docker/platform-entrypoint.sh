@@ -1,6 +1,10 @@
 #!/bin/sh
 set -eu
 
+if [ "${PLATFORM_FINAL_NEON_CUTOVER:-}" = "1" ]; then
+  exec python3 -m noetfield_governance.platform_cutover
+fi
+
 # Keep .deploy_git_sha aligned with Railway runtime identity so health git_sha
 # matches repo HEAD even when the image stamp is from an older build layer.
 _deploy_sha=""
