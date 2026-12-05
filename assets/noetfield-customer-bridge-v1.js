@@ -9,7 +9,10 @@ if(!window.opener||window.opener.closed){show("Open this Google sign-in from you
 (async()=>{
 try{
 if(!window.NoetfieldInvestAuth)throw Error("Authentication client could not load.");
-const sb=await window.NoetfieldInvestAuth.getClient();
+if(location.hostname!=="www.noetfield.com"){
+ location.replace("https://www.noetfield.com"+returnPath);return;
+}
+const sb=await window.NoetfieldInvestAuth.getScopedClient("customer");
 const {data,error}=await sb.auth.getSession();
 if(error)throw error;
 const session=data?.session;
@@ -19,13 +22,11 @@ if(session?.access_token){
  setTimeout(()=>window.close(),350);
  return;
 }
-if(location.hostname!=="www.noetfield.com"){
- location.replace("https://www.noetfield.com"+returnPath);return;
-}
+sessionStorage.removeItem("nf-operator-sso-return");
 sessionStorage.setItem("nf-customer-sso-return",returnPath);
 show("Opening Google sign-in…");
 const result=await sb.auth.signInWithOAuth({provider:"google",options:{
-redirectTo:"https://www.noetfield.com/auth/callback/" }});
+redirectTo:"https://www.noetfield.com/auth/callback" }});
 if(result.error)throw result.error;
 }catch(err){show("Sign-in was not completed: "+String(err?.message||err)+". Close this window and retry.")}
 })();
