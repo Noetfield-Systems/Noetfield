@@ -484,13 +484,21 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
         # not a model claim. Explicit reviewed basis and suppression checks.
         daily=await db.fetchval("""SELECT count(*)::int
           FROM noetfield.corp_outreach_sends
-          WHERE created_at >= date_trunc('day',
-            now() at time zone 'America/Vancouver') AT TIME ZONE 'America/Vancouver'""")
+          WHERE CASE
+            WHEN status='MAILBOX_SENT_OBSERVED'
+              AND quality_observation_json->>'sent_mailbox_observed_day_vancouver' IS NOT NULL
+            THEN quality_observation_json->>'sent_mailbox_observed_day_vancouver' =
+                 to_char(now() AT TIME ZONE 'America/Vancouver','YYYY-MM-DD')
+            ELSE created_at >= date_trunc('day',
+                 now() at time zone 'America/Vancouver') AT TIME ZONE 'America/Vancouver'
+          END""")
+        # Unknown historical observation dates and ambiguous native attempts
+        # retain the conservative existing day count; no automatic retry.
         available=max(0,daily_cap-int(daily or 0))
         if available==0:
             return {"schema":"noetfield.prequalified-outreach.v1",
                 "state":"DAILY_SEND_CAP","eligible":0,"attempted":0,
-                "provider_accepted":0,"daily_cap":daily_cap,
+                "provider_accepted":0,"daily_cap":daily_cap,"daily_count":int(daily or 0),
                 "unverified_delivery_claims":0,"verified_replies_inferred":0}
         rows=await db.fetch("""SELECT d.id AS deal_id,a.name AS account_name,
                  d.offer,d.stage,d.owner,d.next_action,r.engineering_proposal_json
@@ -515,6 +523,11 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
              AND NOT EXISTS (
                  SELECT 1 FROM noetfield.corp_outreach_sends past
                  WHERE past.deal_id=d.id)
+             AND COALESCE((SELECT a2.decision_data->>'decision'
+                 FROM noetfield.corp_crm_activities a2
+                 WHERE a2.deal_id=d.id AND a2.kind='RELATIONSHIP_DECISION'
+                 ORDER BY a2.created_at DESC,a2.id DESC LIMIT 1),'') NOT IN
+                 ('ARCHIVE','EXCLUDE_PROJECT','DO_NOT_REENGAGE','STOP_ADDRESS','REWRITE')
            ORDER BY d.created_at ASC,d.id ASC
            LIMIT $1""",min(limit,available)*3)
     finally:
@@ -570,7 +583,7 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
         "eligible":len(rows),"inspected":inspected,"attempted":attempted,
         "showcase_observations":showcase_observations,
         "provider_accepted":accepted,"failures":failures,
-        "daily_cap":daily_cap,"unverified_delivery_claims":0,
+        "daily_cap":daily_cap,"daily_count_before_cycle":int(daily or 0),"unverified_delivery_claims":0,
         "verified_replies_inferred":0,"customer_meetings_inferred":0,
         "paid_customers_inferred":0,"research_only_recipients_contacted":0}
 
