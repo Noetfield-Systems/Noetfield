@@ -11,6 +11,7 @@
 
   let config = null;
   let client = null;
+  const scopedClients = new Map();
 
   function $(id) {
     return document.getElementById(id);
@@ -106,6 +107,36 @@
       },
     });
     return client;
+  }
+
+  // Keep the operator and engagement-customer PKCE verifier and access token
+  // separate from investor auth, and from every other website origin.
+  async function getScopedClient(role) {
+    if (role !== "operator" && role !== "customer") throw new Error("Invalid Noetfield sign-in scope");
+    if (global.location.origin !== "https://www.noetfield.com") throw new Error("Use the canonical Noetfield sign-in domain");
+    if (scopedClients.has(role)) return scopedClients.get(role);
+    const cfg = await loadConfig();
+    if (!cfg.configured || !cfg.supabase_url || !cfg.supabase_anon_key) throw new Error("Noetfield identity provider is not configured");
+    await loadScript(SUPABASE_CDN);
+    const sb=global.supabase.createClient(cfg.supabase_url,cfg.supabase_anon_key,{
+      auth:{
+        storageKey:"nf-"+role+"-pkce-v1",
+        storage:global.sessionStorage,
+        persistSession:true,
+        autoRefreshToken:false,
+        detectSessionInUrl:false,
+        flowType:"pkce",
+      },
+    });
+    scopedClients.set(role,sb);
+    return sb;
+  }
+
+  function pendingScopedRole() {
+    const operator=global.sessionStorage.getItem("nf-operator-sso-return")==="/auth/operator-bridge/";
+    const customer=global.sessionStorage.getItem("nf-customer-sso-return")==="/auth/customer-bridge/";
+    if (operator && customer) throw new Error("Conflicting Noetfield sign-in scopes. Close this window and start again.");
+    return operator ? "operator" : customer ? "customer" : null;
   }
 
   async function getSession() {
@@ -304,9 +335,12 @@
 
   async function bootCallbackPage() {
     const status = $("nf-auth-callback-status");
+    let role=null;
     try {
-      const sb = await getClient();
-      const session = await consumeOAuthCallback(sb) || (await getSession());
+      role=pendingScopedRole();
+      const sb = role ? await getScopedClient(role) : await getClient();
+      let session=await consumeOAuthCallback(sb);
+      if (!session && !role) session=await getSession();
       if (!session) throw new Error("No session — try signing in again.");
       // An operator-only login must not create an unrelated investor cookie.
       if (global.sessionStorage.getItem("nf-operator-sso-return") !== "/auth/operator-bridge/" &&
@@ -317,6 +351,11 @@
       routeAfterSignIn();
     } catch (e) {
       if (status) status.textContent = friendlyAuthError(e);
+      // Never redirect a failed private CRM/customer login into investor sign-in.
+      if (role || global.sessionStorage.getItem("nf-operator-sso-return") || global.sessionStorage.getItem("nf-customer-sso-return")) {
+        if (status) status.textContent += " Close this window and restart from your original Noetfield workspace.";
+        return;
+      }
       setTimeout(function () {
         redirectToSignIn("/invest/");
       }, 2500);
@@ -325,6 +364,7 @@
 
   global.NoetfieldInvestAuth = {
     getClient: getClient,
+    getScopedClient: getScopedClient,
     getSession: getSession,
     guardInvestPage: guardInvestPage,
     bootSignInPage: bootSignInPage,
