@@ -396,3 +396,42 @@ def test_single_fee_mention_is_scoped_founder_signal():
         validate_decision({**base,"reason_codes":["OTHER"]})
     assert validate_decision({**base,"decision":"DO_NOT_REENGAGE"})["criteria"]["fee_mentioned"]=="YES"
     assert validate_decision({**base,"relationship_kind":"SUPPLIER"})["decision"]=="QUALIFY"
+
+
+def test_relationship_economics_classification_needs_evidence_and_never_implies_cash():
+    from noetfield_governance.relationship_decision import validate_decision
+    base={"relationship_kind":"BUYER","mission":"AEGIS","decision":"CONTINUE",
+          "reason_codes":["STRATEGIC_FIT"],"reason":"Relevant customer",
+          "next_action":"Qualify scope"}
+    assert validate_decision(base)["economics"]["kind"]=="UNKNOWN"
+    with pytest.raises(ValueError,match="ECONOMIC_CLASSIFICATION_NEEDS_EVIDENCE"):
+        validate_decision({**base,"economics":{"kind":"INCOMING_REVENUE"}})
+    terms={"kind":"INCOMING_REVENUE","amount_basis":"QUOTE","reason":"Proposed paid pilot",
+           "evidence_url":"https://example.org/offer"}
+    assert validate_decision({**base,"economics":terms})["economics"]==terms
+    with pytest.raises(ValueError,match="INVALID_ECONOMIC_EVIDENCE_URL"):
+        validate_decision({**base,"economics":{**terms,"evidence_url":"javascript:alert(1)"}})
+
+
+def test_revenue_queue_separates_cost_award_capital_and_internal_reversal():
+    from noetfield_governance.corporate_revenue_ops import build_revenue_plan
+    def row(id,kind,amount,rel,decision="CONTINUE",paid=None):
+        return {"id":id,"stage":"NEW","currency":"usd","estimated_minor":amount,
+                "next_action":"Old action","payment":{"status":paid},
+                "relationship_decision":{"decision":decision,"relationship_kind":rel,
+                    "next_action":"Latest decision action","reason":"Observed scope",
+                    "economics":{"kind":kind}}}
+    board={"deals":[row("buyer","INCOMING_REVENUE",350000,"BUYER"),
+        row("award","INCOMING_AWARD",154200000,"CONSORTIUM"),
+        row("cost","OUTGOING_COST",8000000,"PROJECT_TEAM"),
+        row("capital","INCOMING_CAPITAL",2000000,"INVESTOR"),
+        row("closed","INCOMING_REVENUE",90000,"BUYER","DO_NOT_REENGAGE","REVERSED")]}
+    result=build_revenue_plan(board,as_of="2026-12-04")
+    assert result["forecast_estimated_minor_sample"]["USD"]==350000
+    assert result["economic_estimate_breakdown_minor_sample"]["OUTGOING_COST"]["USD"]==8000000
+    assert result["economic_estimate_breakdown_minor_sample"]["INCOMING_AWARD"]["USD"]==154200000
+    assert result["matched_paid_checkouts_minor_all"]["USD"]==0
+    tasks={item["deal_id"]:item for item in result["actions"]}
+    assert tasks["buyer"]["next_action"]=="Latest decision action"
+    assert tasks["cost"]["draft"] is None
+    assert tasks["closed"]["draft"] is None and tasks["closed"]["priority"]=="CRITICAL"
