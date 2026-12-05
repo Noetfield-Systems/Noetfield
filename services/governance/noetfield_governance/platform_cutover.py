@@ -99,6 +99,7 @@ async def main():
             # Keep the fence until old source clients have actually drained.
             # Do not delete or stop the source if another consumer remains.
             for _ in range(75):
+                await db.execute("SELECT pg_stat_clear_snapshot()")
                 if proc.returncode is not None:
                     raise RuntimeError("destination exited during handover")
                 remaining = await db.fetchval(
