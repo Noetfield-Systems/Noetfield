@@ -2608,13 +2608,14 @@ class CorporateDealUpdateRequest(BaseModel):
 
 class CorporateActivityRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["NOTE","CALL_ATTEMPT","EMAIL_SENT_REPORTED","REPLY_REPORTED",
+    kind: Literal["RELATIONSHIP_DECISION","NOTE","CALL_ATTEMPT","EMAIL_SENT_REPORTED","REPLY_REPORTED",
                   "MEETING_BOOKED_REPORTED","MEETING_HELD","SCOPE_SENT",
                   "SCOPE_SIGNED","REFERRAL_PROPOSED","REFERRAL_ACCEPTED",
                   "DELIVERY_ACCEPTED","FOLLOWUP_COMPLETED"]
     actor: str = Field(min_length=1,max_length=120)
     note: str = Field(min_length=1,max_length=2000)
     evidence_url: str = Field(default="",max_length=1000)
+    decision: dict[str, Any] | None = None
 
 
 @app.get("/api/corporate-crm/health", tags=["operations"], include_in_schema=False)
@@ -3319,7 +3320,7 @@ async def corporate_crm_add_activity(
     from noetfield_governance.corporate_crm import CorporateCRMError, activity_create
     _require_connect_desk_operator(request)
     try:
-        return await activity_create(settings,deal_id=deal_id,**body.model_dump())
+        return await activity_create(settings,deal_id=deal_id,**body.model_dump(exclude_none=True))
     except CorporateCRMError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 

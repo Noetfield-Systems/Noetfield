@@ -89,9 +89,11 @@ def build_revenue_plan(board: dict[str, Any], *, as_of: str | None = None) -> di
         sources["sourced" if item.get("source_intake_id") else "manual"] += 1
         currency = str(item.get("currency") or "cad").upper()
         value = int(item.get("estimated_minor") or 0)
-        if currency in forecast and value >= 0 and stage not in _TERMINAL:
+        decision=item.get("relationship_decision") or {}
+        inactive=decision.get("decision") in {"ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"}
+        if currency in forecast and value >= 0 and stage not in _TERMINAL and not inactive:
             forecast[currency] += value
-        if stage in _TERMINAL:
+        if stage in _TERMINAL or inactive:
             continue
         score, reasons = 0, []
         due = str(item.get("next_date") or "")

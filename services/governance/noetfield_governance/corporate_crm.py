@@ -28,11 +28,11 @@ OFFER = frozenset({"rwa_technical_sprint", "token_launch_engineering", "ai_sales
                    "business_automation", "strategic_partnership", "clinic_technology_assessment", "engineering_services", "other"})
 STAGE = frozenset({"NEW", "QUALIFYING", "DISCOVERY", "SCOPE_SENT", "NEGOTIATING",
                    "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"})
-ACTIVITY = frozenset({"NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
+ACTIVITY = frozenset({"RELATIONSHIP_DECISION","NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
                       "MEETING_BOOKED_REPORTED", "MEETING_HELD", "SCOPE_SENT",
                       "SCOPE_SIGNED", "REFERRAL_PROPOSED", "REFERRAL_ACCEPTED",
                       "DELIVERY_ACCEPTED", "FOLLOWUP_COMPLETED"})
-EVIDENCE_ACTIVITY = frozenset({"EMAIL_SENT_REPORTED", "REPLY_REPORTED",
+EVIDENCE_ACTIVITY = frozenset({"RELATIONSHIP_DECISION","EMAIL_SENT_REPORTED", "REPLY_REPORTED",
     "MEETING_BOOKED_REPORTED", "MEETING_HELD", "SCOPE_SIGNED",
     "REFERRAL_ACCEPTED", "DELIVERY_ACCEPTED"})
 SOURCE_VECTORS = frozenset({"onchain-project", "external-opportunities", "contact",
@@ -103,6 +103,13 @@ def json_obj(value: Any) -> dict[str, Any]:
     return dict(value) if isinstance(value, dict) else {}
 
 
+def decision_projection(row: Any) -> dict[str, Any] | None:
+    if not row:
+        return None
+    value=json_obj(row["decision_data"])
+    return {**value,"id":str(row["id"]),"evidence_url":row["evidence_url"],"actor":row["actor"],"created_at":row["created_at"].isoformat()}
+
+
 def as_row(row: Any) -> dict[str, Any]:
     data = dict(row)
     for key, value in tuple(data.items()):
@@ -163,6 +170,7 @@ async def schema(db: asyncpg.Connection) -> None:
         source_status text NOT NULL DEFAULT 'OPERATOR_REPORTED',
         created_at timestamptz NOT NULL DEFAULT now()
     )""")
+    await db.execute("""ALTER TABLE noetfield.corp_crm_activities ADD COLUMN IF NOT EXISTS decision_data jsonb""")
     await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
         ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
 
@@ -457,7 +465,7 @@ async def deal_update(settings: object, *, deal_id: str, expected_revision: int,
 
 
 async def activity_create(settings: object, *, deal_id: str, kind: str,
-                          actor: str, note: str, evidence_url: str = "") -> dict[str, Any]:
+                          actor: str, note: str, evidence_url: str = "", decision: dict | None = None) -> dict[str, Any]:
     identifier=uuid.UUID(uuid_text(deal_id,"DEAL_ID"))
     event=choices(kind,ACTIVITY,"ACTIVITY_KIND")
     evidence=source_url(evidence_url)
@@ -466,6 +474,33 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
     db=await asyncpg.connect(_database_url(settings))
     try:
         await schema(db)
+        if event=="RELATIONSHIP_DECISION":
+            from noetfield_governance.relationship_decision import validate_decision
+            async with db.transaction():
+                if not await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE id=$1 FOR UPDATE",identifier):
+                    raise CorporateCRMError("DEAL_NOT_FOUND")
+                previous=decision_projection(await db.fetchrow("""SELECT id,decision_data,evidence_url,actor,created_at
+                    FROM noetfield.corp_crm_activities WHERE deal_id=$1 AND kind='RELATIONSHIP_DECISION'
+                    ORDER BY created_at DESC,id DESC LIMIT 1""",identifier))
+                try:
+                    payload=validate_decision(decision,previous)
+                except ValueError as exc:
+                    raise CorporateCRMError(str(exc)) from exc
+                if payload["decision"] in {"DO_NOT_REENGAGE","STOP_ADDRESS"}:
+                    # Reuse the actual outbound owner's existing recipient suppression.
+                    from noetfield_governance.corporate_outbound import record_recipient_suppression
+                    person=await db.fetchval("""SELECT p.email FROM noetfield.corp_crm_deals d
+                        JOIN noetfield.corp_crm_people p ON p.id=d.person_id WHERE d.id=$1""",identifier)
+                    if person:
+                        await record_recipient_suppression(db,str(person),actor,
+                            "FOUNDER_ALIGNMENT_EXCLUSION" if payload["decision"]=="DO_NOT_REENGAGE" else "INVALID_ADDRESS")
+                row=await db.fetchrow("""INSERT INTO noetfield.corp_crm_activities
+                    (id,deal_id,kind,actor,note,evidence_url,decision_data)
+                    VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) RETURNING *""",uuid.uuid4(),identifier,event,
+                    required(actor,120,"ACTOR"),payload["reason"],evidence,json.dumps(payload))
+                return as_row(row)
+        if decision is not None:
+            raise CorporateCRMError("DECISION_ACTIVITY_KIND_REQUIRED")
         if not await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE id=$1",identifier):
             raise CorporateCRMError("DEAL_NOT_FOUND")
         row=await db.fetchrow("""INSERT INTO noetfield.corp_crm_activities(
@@ -511,6 +546,10 @@ async def dashboard(settings: object, *, search: str = "", stage: str = "",
                    ORDER BY CASE WHEN d.next_date IS NULL THEN 1 ELSE 0 END,
                          d.next_date ASC,d.updated_at DESC
                    LIMIT $4""",stage,offer,query,max(1,min(int(limit),200)))
+        latest=await db.fetch("""SELECT DISTINCT ON (deal_id) deal_id,id,decision_data,evidence_url,actor,created_at
+            FROM noetfield.corp_crm_activities WHERE kind='RELATIONSHIP_DECISION' AND deal_id=ANY($1::uuid[])
+            ORDER BY deal_id,created_at DESC,id DESC""",[row["id"] for row in rows])
+        decisions={str(row["deal_id"]):decision_projection(row) for row in latest}
         items=[]
         for row in rows:
             item=as_row(row)
@@ -533,6 +572,7 @@ async def dashboard(settings: object, *, search: str = "", stage: str = "",
             item["commercial_stage"]=commercial.get("stage")
             item["next_due"]=bool(item["next_date"] and item["next_date"]<=date.today().isoformat()
                                  and item["stage"] not in {"LOST","DELIVERED","RETAINED"})
+            item["relationship_decision"]=decisions.get(item["id"])
             items.append(item)
         # KPI totals must not change just because the operator filters or pages
         # through opportunities. Only source-matched signed live Stripe evidence
@@ -591,6 +631,9 @@ async def detail(settings: object, *, deal_id: str) -> dict[str, Any]:
         events=await db.fetch("""SELECT * FROM noetfield.corp_crm_activities
                     WHERE deal_id=$1 ORDER BY created_at DESC LIMIT 100""",identifier)
         output=as_row(row)
+        output["relationship_decision"]=decision_projection(await db.fetchrow("""SELECT id,decision_data,evidence_url,actor,created_at
+            FROM noetfield.corp_crm_activities WHERE deal_id=$1 AND kind='RELATIONSHIP_DECISION'
+            ORDER BY created_at DESC,id DESC LIMIT 1""",identifier))
         case=json_obj(output.pop("commercial_case"))
         public_case={
             "stage":case.get("stage","NOT_OPEN"),

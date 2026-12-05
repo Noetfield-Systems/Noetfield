@@ -358,14 +358,18 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
         await _schema(db)
         entry=await db.fetchrow("""SELECT p.email, r.contact_basis,r.contact_evidence,
                      r.review_status,r.outreach_role_relevance,
-                     r.publication_no_solicitation_confirmed,r.engineering_proposal_json,d.stage, d.account_id, d.owner, d.next_action, d.next_date, d.offer, d.engineering_offer
+                     r.publication_no_solicitation_confirmed,r.engineering_proposal_json,d.stage, d.account_id, d.owner, d.next_action, d.next_date, d.offer, d.engineering_offer,
+                     (SELECT a.decision_data->>'decision' FROM noetfield.corp_crm_activities a
+                      WHERE a.deal_id=d.id AND a.kind='RELATIONSHIP_DECISION'
+                      ORDER BY a.created_at DESC,a.id DESC LIMIT 1) AS relationship_decision
            FROM noetfield.corp_crm_deals d
            JOIN noetfield.corp_research_sources r ON r.promoted_deal_id=d.id
            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
            WHERE d.id=$1""",key)
         if not entry or entry["contact_basis"] not in _ALLOWED_BASIS or not entry["contact_evidence"]:
             raise CorporateCRMError("VERIFIED_CONTACT_PERMISSION_REQUIRED")
-        if entry["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"} or entry["stage"]=="LOST":
+        if (entry["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"} or entry["stage"]=="LOST"
+                or entry.get("relationship_decision") in {"ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"}):
             raise CorporateCRMError("OUTREACH_SUPPRESSED")
         if entry["contact_basis"]=="PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL" and (
             entry["publication_no_solicitation_confirmed"] is not True or
@@ -780,6 +784,25 @@ async def provider_outreach_metrics(settings:object)->dict[str,Any]:
         await db.close()
 
 
+async def record_recipient_suppression(db, recipient: str, actor: str, source: str):
+    """Original corporate suppression table, distinct reason for each source."""
+    if source not in {"OPERATOR_CONFIRMED_OPT_OUT","FOUNDER_ALIGNMENT_EXCLUSION","INVALID_ADDRESS"}:
+        raise CorporateCRMError("INVALID_SUPPRESSION_SOURCE")
+    address=recipient.strip().lower()
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",address):
+        raise CorporateCRMError("INVALID_CONTACT_EMAIL")
+    if not actor.strip() or len(actor)>120:
+        raise CorporateCRMError("ACTOR_REQUIRED")
+    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_outreach_suppression (
+       recipient_hash text PRIMARY KEY, source text NOT NULL,
+       actor text NOT NULL DEFAULT '', suppressed_at timestamptz NOT NULL DEFAULT now()
+    )""")
+    return await db.fetchrow("""INSERT INTO noetfield.corp_outreach_suppression(
+         recipient_hash,source,actor) VALUES($1,$2,$3)
+         ON CONFLICT(recipient_hash) DO NOTHING RETURNING recipient_hash""",
+         _digest(address),source,actor)
+
+
 async def suppress_sourced_recipient(settings:object,*,deal_id:str,actor:str)->dict[str,Any]:
     """Immediate global opt-out across all related CRM deals; no personal email returned."""
     try:
@@ -796,12 +819,7 @@ async def suppress_sourced_recipient(settings:object,*,deal_id:str,actor:str)->d
           WHERE d.id=$1""",identifier)
         if not person or not person["email"]:
             raise CorporateCRMError("SOURCE_CONTACT_EMAIL_NOT_FOUND")
-        digest=_digest(str(person["email"]).strip().lower())
-        row=await db.fetchrow("""INSERT INTO noetfield.corp_outreach_suppression(
-             recipient_hash,source,actor)
-             VALUES($1,'OPERATOR_CONFIRMED_OPT_OUT',$2)
-             ON CONFLICT(recipient_hash) DO NOTHING RETURNING recipient_hash""",
-             digest,actor)
+        row=await record_recipient_suppression(db,str(person["email"]),actor,"OPERATOR_CONFIRMED_OPT_OUT")
         return {"suppressed":True,"created":bool(row),"deal_id":deal_id,
                 "scope":"ALL_FUTURE_CORPORATE_COMMERCIAL_EMAIL",
                 "customer_email_exposed":False}
