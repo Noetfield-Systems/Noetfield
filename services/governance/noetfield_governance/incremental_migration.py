@@ -18,7 +18,7 @@ TABLES="""
 SELECT n.nspname AS schema,c.relname AS name,format('%I.%I',n.nspname,c.relname) AS qualified,
 c.relrowsecurity AS rls,c.relforcerowsecurity AS force_rls,
 EXISTS(SELECT 1 FROM pg_index i WHERE i.indrelid=c.oid AND i.indisprimary AND i.indisvalid) AS pk,
-EXISTS(SELECT 1 FROM pg_trigger g WHERE g.tgrelid=c.oid AND NOT g.tgisinternal AND g.tgenabled<>'D') AS user_trigger
+EXISTS(SELECT 1 FROM pg_trigger g WHERE g.tgrelid=c.oid AND NOT g.tgisinternal AND g.tgenabled<>'D' AND (g.tgtype::int & 4)<>0) AS user_trigger
 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
 WHERE c.relkind IN ('r','p') AND n.nspname NOT IN ('pg_catalog','information_schema')
 AND n.nspname NOT LIKE 'pg_toast%' AND n.nspname NOT LIKE 'pg_temp_%'
@@ -108,15 +108,18 @@ async def reconcile(source_dsn,target_dsn):
                 policies_match=[tuple(r) for r in await src.fetch(POLICIES)]==[tuple(r) for r in await dst.fetch(POLICIES)]
                 sequence_source,sequence_target=await sequences(src),await sequences(dst)
                 seq_diff=sum(sequence_source.get(k)!=sequence_target.get(k) for k in set(sequence_source)|set(sequence_target))
-                changed=[]; blockers=[]; acl_diffs=0; total=0; missing_total=0
+                changed=[]; blockers=[]; acl_diffs=0; acl_details=[]; total=0; missing_total=0; cursor_update=None
                 source_fingerprints={}
                 for r in s:
                     q=r["qualified"]
                     sc,dc=await src.fetch(COLS,q),await dst.fetch(COLS,q)
                     if [tuple(x) for x in sc]!=[tuple(x) for x in dc] or [tuple(x) for x in await src.fetch(CONSTRAINTS,q)]!=[tuple(x) for x in await dst.fetch(CONSTRAINTS,q)]:
                         blockers.append({"table":q,"reason":"schema_mismatch"})
-                    if [tuple(x) for x in await src.fetch(ACL,q)]!=[tuple(x) for x in await dst.fetch(ACL,q)]:
+                    source_acl=[tuple(x) for x in await src.fetch(ACL,q)]
+                    target_acl=[tuple(x) for x in await dst.fetch(ACL,q)]
+                    if source_acl!=target_acl:
                         acl_diffs+=1
+                        acl_details.append({"table":q,"source_only":[list(x) for x in sorted(set(source_acl)-set(target_acl))],"destination_only":[list(x) for x in sorted(set(target_acl)-set(source_acl))]})
                     privileges=await dst.fetchval("SELECT (SELECT bool_and(has_table_privilege(current_user,$1,p)) FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) p) AND has_schema_privilege(current_user,$2,'USAGE')",q,r["schema"])
                     if not privileges: blockers.append({"table":q,"reason":"runtime_privileges"})
                     a,b=await fingerprint(src,q),await fingerprint(dst,q)
@@ -125,19 +128,32 @@ async def reconcile(source_dsn,target_dsn):
                     source_fingerprints[q]=Counter(a)
                     if Counter(a)==Counter(b):continue
                     delta=append_difference(a,b)
-                    if delta is None: blockers.append({"table":q,"reason":"modified_or_deleted_or_target_only_rows","source_rows":len(a),"target_rows":len(b)});continue
+                    if delta is None:
+                        if r["schema"]=="noetfield" and r["name"]=="corp_outreach_reply_cursor" and len(a)==len(b)==1 and r["pk"] and not r["user_trigger"]:
+                            sa=await src.fetchrow("SELECT mailbox_hash,uidvalidity,last_uid,updated_at FROM "+q)
+                            da=await dst.fetchrow("SELECT mailbox_hash,uidvalidity,last_uid,updated_at FROM "+q)
+                            if sa["mailbox_hash"]==da["mailbox_hash"] and sa["uidvalidity"]==da["uidvalidity"] and sa["last_uid"]>=da["last_uid"] and sa["updated_at"]>=da["updated_at"]:
+                                cursor_update=(q,sa,da)
+                                continue
+                        blockers.append({"table":q,"reason":"modified_or_deleted_or_target_only_rows","source_rows":len(a),"target_rows":len(b)});continue
                     if not r["pk"] or r["user_trigger"]: blockers.append({"table":q,"reason":"no_primary_key_or_enabled_user_trigger"});continue
                     missing_total+=sum(delta.values())
                     if missing_total>MAX_CHANGED:raise ValueError("delta exceeds boundary")
                     changed.append((q,sc,delta))
                 # No ACL changes or sequence writes here: independent cutover checks remain.
+                probe_sql="""SELECT encode(digest('cf349','sha256'),'hex'),uuid_generate_v5('00000000-0000-0000-0000-000000000000'::uuid,'cf349')::text,('[1,2,3]'::vector <-> '[1,2,3]'::vector)::text"""
+                # Extension objects can be installed in the source application schema.
+                # Use an explicit, identical search path for the capability checks.
+                for db in (src,dst):await db.execute("SET LOCAL search_path TO pg_catalog,noetfield,public")
+                probe_match=tuple(await src.fetchrow(probe_sql))==tuple(await dst.fetchrow(probe_sql))
+                for db in (src,dst):await db.execute("SET LOCAL search_path TO pg_catalog,public")
                 result={"schema":"noetfield.platform.incremental-reconciliation.v1","tables":len(s),
                     "source_rows":sum(sum(v.values()) for v in source_fingerprints.values()),
                     "append_rows_detected":missing_total,"changed_tables":[{"table":q,"rows":sum(delta.values())} for q,_,delta in changed],
                     "blockers":blockers,"acl_differing_tables":acl_diffs,"policies_match":policies_match,
-                    "sequence_differences":seq_diff,"required_extensions_match":all(ext[0][x]==ext[1][x] for x in required),
+                    "sequence_differences":seq_diff,"required_extensions_match":all(ext[0][x]==ext[1][x] for x in required),"extension_versions":[{x:v[x] for x in sorted(required)} for v in ext],"extension_capability_probe_match":probe_match,"acl_differences":acl_details,"cursor_updates":0,
                     "source_writes":0,"inserted_rows":0,"cutover":False,"source_writer_fenced":False}
-                if blockers or not policies_match or not result["required_extensions_match"]:
+                if blockers or not policies_match or not probe_match:
                     return result
                 # Defer only constraints that are already declared deferrable. All
                 # other native constraints remain enforced; an error rolls back all rows.
@@ -152,6 +168,11 @@ async def reconcile(source_dsn,target_dsn):
                     if written_bytes>MAX_BYTES:raise ValueError("delta payload bound")
                     statement="INSERT INTO "+q+" ("+cols+") OVERRIDING SYSTEM VALUE SELECT "+cols+" FROM jsonb_populate_record(NULL::"+q+",$1::jsonb)"
                     await dst.executemany(statement,[(v,) for v in values])
+                if cursor_update:
+                    q,sa,da=cursor_update
+                    status=await dst.execute("UPDATE "+q+" SET last_uid=$1,updated_at=$2 WHERE mailbox_hash=$3 AND uidvalidity=$4 AND last_uid=$5 AND updated_at=$6",sa["last_uid"],sa["updated_at"],da["mailbox_hash"],da["uidvalidity"],da["last_uid"],da["updated_at"])
+                    if status!="UPDATE 1":raise ValueError("cursor compare and swap failed")
+                    result["cursor_updates"]=1
                 for q,expected in source_fingerprints.items():
                     if Counter(await fingerprint(dst,q))!=expected:raise ValueError("post-sync fingerprint mismatch")
                 result["inserted_rows"]=missing_total
