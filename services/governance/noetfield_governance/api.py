@@ -2820,6 +2820,31 @@ async def corporate_agent_eligibility_inquiry(body:CorporateEligibilityInquiryRe
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
 
+@app.get("/api/corporate-crm/agent/relationship-context/{deal_id}",tags=["operations"],include_in_schema=False)
+async def corporate_agent_relationship_context(deal_id:str,request:Request):
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        run=await ops.authorize(request.headers.get("authorization",""))
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=401,detail=str(exc)) from exc
+    try:
+        return {**await ops.relationship_context(settings,deal_id=deal_id,mission=ops.MAIL_MISSION),"workflow_run":run}
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=404,detail="RELATIONSHIP_CONTEXT_NOT_FOUND") from exc
+
+
+@app.get("/api/corporate-crm/relationships/{deal_id}/communication-context",tags=["operations"],include_in_schema=False)
+async def corporate_operator_relationship_context(deal_id:str,request:Request):
+    _require_connect_desk_operator(request)
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        return await ops.relationship_context(settings,deal_id=deal_id)
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=404,detail="RELATIONSHIP_CONTEXT_NOT_FOUND") from exc
+
+
 class CorporateMailboxReconcileRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     items: list[dict] = Field(min_length=1,max_length=20)
