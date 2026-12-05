@@ -260,6 +260,8 @@ from noetfield_governance.company_os_email_relay import router as company_os_ema
 app.include_router(company_os_email_relay_router)
 from noetfield_governance.agent_integration_evidence import router as agent_integration_evidence_router
 app.include_router(agent_integration_evidence_router)
+from noetfield_governance.private_migration import router as private_migration_router
+app.include_router(private_migration_router)
 
 _cors_origins = [
     o.strip()
