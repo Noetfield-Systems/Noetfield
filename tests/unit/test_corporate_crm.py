@@ -475,7 +475,12 @@ def test_mailbox_observation_checks_exact_provider_id_and_envelope():
     with patch("imaplib.IMAP4_SSL",return_value=mailbox):
         proof=observe_mailbox_item("operations@noetfield.com","fixture-password",item)
     assert proof["message_id"]=="<synthetic@noetfield.com>"
+    assert proof["sent_mailbox_observed_day_vancouver"] is None
     assert len(proof["mime_sha256"])==64
+    mailbox.uid.side_effect=[("OK",[b"7"]),("OK",[(b'7 (X-GM-MSGID '+number+b' INTERNALDATE "05-Dec-2026 01:10:00 +0000" BODY[] {100}',message.as_bytes())])]
+    with patch("imaplib.IMAP4_SSL",return_value=mailbox):
+        dated=observe_mailbox_item("operations@noetfield.com","fixture-password",item)
+    assert dated["sent_mailbox_observed_day_vancouver"]=="2026-12-04"
     assert mailbox.select.call_args.kwargs["readonly"] is True
     mailbox.uid.side_effect=[("OK",[b"7"]),("OK",[(b"7 (X-GM-MSGID 1 BODY[] {100}",message.as_bytes())])]
     with patch("imaplib.IMAP4_SSL",return_value=mailbox),pytest.raises(ValueError,match="GMAIL_ID_READBACK_MISMATCH"):
