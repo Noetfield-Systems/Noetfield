@@ -6,8 +6,9 @@ suppression is created. The append-only decision remains the authority.
 
 INSTALL_SQL = r"""CREATE OR REPLACE FUNCTION noetfield.crm_enforce_terminal_decision()
 RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,noetfield AS $$
-DECLARE prior_decision text;
-DECLARE incoming_decision text;
+DECLARE
+  prior_decision text;
+  incoming_decision text;
 BEGIN
   IF NEW.kind <> 'RELATIONSHIP_DECISION' THEN RETURN NEW; END IF;
   incoming_decision := NEW.decision_data->>'decision';
@@ -17,7 +18,8 @@ BEGIN
     WHERE a.deal_id=NEW.deal_id AND a.kind='RELATIONSHIP_DECISION'
     ORDER BY a.created_at DESC,a.id DESC LIMIT 1;
   IF prior_decision IN ('ARCHIVE','EXCLUDE_PROJECT','DO_NOT_REENGAGE','STOP_ADDRESS')
-     AND COALESCE(incoming_decision,'') NOT IN ('ARCHIVE','EXCLUDE_PROJECT','DO_NOT_REENGAGE','STOP_ADDRESS') THEN
+     AND (COALESCE(incoming_decision,'') NOT IN ('ARCHIVE','EXCLUDE_PROJECT','DO_NOT_REENGAGE','STOP_ADDRESS')
+          OR (prior_decision<>'ARCHIVE' AND incoming_decision IS DISTINCT FROM prior_decision)) THEN
     RAISE EXCEPTION 'CLOSED_RELATIONSHIP_REQUIRES_FOUNDER_REVERSAL' USING ERRCODE='23514';
   END IF;
   IF incoming_decision IN ('ARCHIVE','EXCLUDE_PROJECT','DO_NOT_REENGAGE','STOP_ADDRESS') THEN
