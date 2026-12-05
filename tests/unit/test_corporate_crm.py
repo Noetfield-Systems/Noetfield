@@ -357,3 +357,16 @@ def test_relationship_decision_evidence_and_founder_alignment():
         validate_decision({**base,"reason":""})
     with pytest.raises(ValueError,match="INVALID_DECISION_CRITERIA"):
         validate_decision({**base,"criteria":{"credentials":True}})
+
+
+def test_observed_criterion_requires_individual_reason_and_evidence():
+    from noetfield_governance.relationship_decision import validate_decision
+    base={"relationship_kind":"PROJECT_TEAM","mission":"ISC","decision":"QUALIFY",
+          "reason_codes":["CONDITIONAL_WILLINGNESS"],"reason":"Post-award availability",
+          "next_action":"Review scope","criteria":{"award_contingent":"YES"}}
+    with pytest.raises(ValueError,match="OBSERVED_CRITERION"):
+        validate_decision(base)
+    data={**base,"criterion_details":{"award_contingent":{"reason":"Conditional written statement","evidence_url":"https://example.org/evidence"}}}
+    assert validate_decision(data)["criterion_details"]["award_contingent"]["reason"]=="Conditional written statement"
+    with pytest.raises(ValueError,match="INVALID_CRITERION_EVIDENCE_URL"):
+        validate_decision({**base,"criterion_details":{"award_contingent":{"reason":"Statement","evidence_url":"javascript:alert(1)"}}})
