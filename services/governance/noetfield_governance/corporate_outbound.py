@@ -500,8 +500,10 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
            JOIN noetfield.corp_crm_accounts a ON a.id=d.account_id
            WHERE d.stage IN ('NEW','QUALIFYING','DISCOVERY','SCOPE_SENT','NEGOTIATING')
              AND d.source_channel IN ('CORPORATE_RESEARCH_QUALIFIED','FIELDWORK_OPERATOR_QUALIFIED')
-             AND d.offer IN ('rwa_technical_sprint','ai_sales_os_pilot',
-                             'strategic_partnership')
+             AND (d.offer IN ('rwa_technical_sprint','ai_sales_os_pilot',
+                              'strategic_partnership')
+                  OR (d.offer='engineering_services'
+                      AND r.engineering_proposal_json IS NOT NULL))
              AND r.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')
              AND nullif(r.contact_evidence,'') IS NOT NULL
              AND nullif(p.email,'') IS NOT NULL
@@ -533,7 +535,7 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
         deal_id=str(record["deal_id"])
         from noetfield_governance.corporate_engineering_proposals import proposal_from_row,proposal_draft
         engineering=proposal_from_row(dict(record))
-        if record.get('engineering_proposal_json') and not engineering:
+        if (record.get('engineering_proposal_json') or record.get('offer')=='engineering_services') and not engineering:
             failures.append({'deal_id':deal_id,'state':'INVALID_SAVED_ENGINEERING_PROPOSAL'})
             continue
         draft=proposal_draft(engineering) if engineering else outreach_draft(dict(record))
