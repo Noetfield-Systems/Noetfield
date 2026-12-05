@@ -453,3 +453,34 @@ def test_mailbox_import_requires_exact_scope_and_founder_evidence():
         "reason_codes":["FOUNDER_DIRECTION"],"decision_source":"https://github.com/Noetfield-Systems/sina_founder_os/issues/607#issuecomment-123"})["decision"]=="DO_NOT_REENGAGE"
     with pytest.raises(ValueError,match="INVALID_GMAIL_MESSAGE_ID"):
         validate_mailbox_item({**base,"message_id":"invented"})
+
+
+def test_mailbox_observation_checks_exact_provider_id_and_envelope():
+    from noetfield_governance.corporate_agent_readback import observe_mailbox_item
+    from email.message import EmailMessage
+    from unittest.mock import MagicMock, patch
+    mid="1a243c297da29c8d"
+    item={"message_id":mid,"direction":"SENT","contact_email":"lab@research.example.org","decision":"QUALIFY"}
+    message=EmailMessage()
+    message["From"]="operations@noetfield.com"
+    message["To"]="lab@research.example.org"
+    message["Subject"]="Research collaboration"
+    message["Message-ID"]="<synthetic@noetfield.com>"
+    message.set_content("https://aegis.noetfield.com/")
+    mailbox=MagicMock()
+    mailbox.__enter__.return_value=mailbox
+    mailbox.select.return_value=("OK",[])
+    number=str(int(mid,16)).encode()
+    mailbox.uid.side_effect=[("OK",[b"7"]),("OK",[(b"7 (X-GM-MSGID "+number+b" BODY[] {100}",message.as_bytes())])]
+    with patch("imaplib.IMAP4_SSL",return_value=mailbox):
+        proof=observe_mailbox_item("operations@noetfield.com","fixture-password",item)
+    assert proof["message_id"]=="<synthetic@noetfield.com>"
+    assert len(proof["mime_sha256"])==64
+    assert mailbox.select.call_args.kwargs["readonly"] is True
+    mailbox.uid.side_effect=[("OK",[b"7"]),("OK",[(b"7 (X-GM-MSGID 1 BODY[] {100}",message.as_bytes())])]
+    with patch("imaplib.IMAP4_SSL",return_value=mailbox),pytest.raises(ValueError,match="GMAIL_ID_READBACK_MISMATCH"):
+        observe_mailbox_item("operations@noetfield.com","fixture-password",item)
+    message.replace_header("To","someone@research.example.org")
+    mailbox.uid.side_effect=[("OK",[b"7"]),("OK",[(b"7 (X-GM-MSGID "+number+b" BODY[] {100}",message.as_bytes())])]
+    with patch("imaplib.IMAP4_SSL",return_value=mailbox),pytest.raises(ValueError,match="GMAIL_SENT_ENVELOPE_MISMATCH"):
+        observe_mailbox_item("operations@noetfield.com","fixture-password",item)
