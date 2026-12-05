@@ -80,11 +80,14 @@ async def fingerprint(db,q):
     return [r["h"] for r in rows]
 
 async def reconcile(source_dsn,target_dsn):
+    phase="connect_source"
     src=await asyncpg.connect(source_dsn,timeout=15,command_timeout=40)
     try:
+        phase="connect_target"
         dst=await destination(target_dsn)
         try:
             async with src.transaction(isolation="repeatable_read",readonly=True),dst.transaction(isolation="repeatable_read"):
+                phase="session_configuration"
                 for db in (src,dst):
                     await db.execute("SET LOCAL TIME ZONE 'UTC'")
                     await db.execute("SET LOCAL search_path TO pg_catalog,public")
@@ -94,6 +97,7 @@ async def reconcile(source_dsn,target_dsn):
                         raise ValueError("database size exceeds boundary")
                 if not await dst.fetchval("SELECT pg_try_advisory_xact_lock(349786)"):
                     raise ValueError("destination busy")
+                phase="table_catalog"
                 s,d=await src.fetch(TABLES),await dst.fetch(TABLES)
                 if not s or len(s)>500 or [tuple(r) for r in s]!=[tuple(r) for r in d]:
                     raise ValueError("table identity mismatch")
@@ -105,6 +109,7 @@ async def reconcile(source_dsn,target_dsn):
                 required={"pgcrypto","uuid-ossp","vector"}
                 if not required.issubset(ext[0]) or not required.issubset(ext[1]):
                     raise ValueError("extensions missing")
+                phase="policies_sequences"
                 policies_match=[tuple(r) for r in await src.fetch(POLICIES)]==[tuple(r) for r in await dst.fetch(POLICIES)]
                 sequence_source,sequence_target=await sequences(src),await sequences(dst)
                 seq_diff=sum(sequence_source.get(k)!=sequence_target.get(k) for k in set(sequence_source)|set(sequence_target))
@@ -112,16 +117,20 @@ async def reconcile(source_dsn,target_dsn):
                 source_fingerprints={}
                 for r in s:
                     q=r["qualified"]
+                    phase="column_constraint_comparison"
                     sc,dc=await src.fetch(COLS,q),await dst.fetch(COLS,q)
                     if [tuple(x) for x in sc]!=[tuple(x) for x in dc] or [tuple(x) for x in await src.fetch(CONSTRAINTS,q)]!=[tuple(x) for x in await dst.fetch(CONSTRAINTS,q)]:
                         blockers.append({"table":q,"reason":"schema_mismatch"})
+                    phase="acl_comparison"
                     source_acl=[tuple(x) for x in await src.fetch(ACL,q)]
                     target_acl=[tuple(x) for x in await dst.fetch(ACL,q)]
                     if source_acl!=target_acl:
                         acl_diffs+=1
                         acl_details.append({"table":q,"source_only":[list(x) for x in sorted(set(source_acl)-set(target_acl))],"destination_only":[list(x) for x in sorted(set(target_acl)-set(source_acl))]})
+                    phase="privilege_check"
                     privileges=await dst.fetchval("SELECT (SELECT bool_and(has_table_privilege(current_user,$1,p)) FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) p) AND has_schema_privilege(current_user,$2,'USAGE')",q,r["schema"])
                     if not privileges: blockers.append({"table":q,"reason":"runtime_privileges"})
+                    phase="row_fingerprint"
                     a,b=await fingerprint(src,q),await fingerprint(dst,q)
                     total+=len(a)+len(b)
                     if total>MAX_ROWS:raise ValueError("row boundary exceeded")
@@ -130,6 +139,7 @@ async def reconcile(source_dsn,target_dsn):
                     delta=append_difference(a,b)
                     if delta is None:
                         if r["schema"]=="noetfield" and r["name"]=="corp_outreach_reply_cursor" and len(a)==len(b)==1 and r["pk"] and not r["user_trigger"]:
+                            phase="cursor_read"
                             sa=await src.fetchrow("SELECT mailbox_hash,uidvalidity,last_uid,updated_at FROM "+q)
                             da=await dst.fetchrow("SELECT mailbox_hash,uidvalidity,last_uid,updated_at FROM "+q)
                             if sa["mailbox_hash"]==da["mailbox_hash"] and sa["uidvalidity"]==da["uidvalidity"] and sa["last_uid"]>=da["last_uid"] and sa["updated_at"]>=da["updated_at"]:
@@ -141,6 +151,7 @@ async def reconcile(source_dsn,target_dsn):
                     if missing_total>MAX_CHANGED:raise ValueError("delta exceeds boundary")
                     changed.append((q,sc,delta))
                 # No ACL changes or sequence writes here: independent cutover checks remain.
+                phase="extension_probe"
                 probe_sql="""SELECT encode(digest('cf349','sha256'),'hex'),uuid_generate_v5('00000000-0000-0000-0000-000000000000'::uuid,'cf349')::text,('[1,2,3]'::vector <-> '[1,2,3]'::vector)::text"""
                 # Extension objects can be installed in the source application schema.
                 # Use an explicit, identical search path for the capability checks.
@@ -157,27 +168,39 @@ async def reconcile(source_dsn,target_dsn):
                     return result
                 # Defer only constraints that are already declared deferrable. All
                 # other native constraints remain enforced; an error rolls back all rows.
+                phase="defer_constraints"
                 await dst.execute("SET CONSTRAINTS ALL DEFERRED")
                 written_bytes=0
                 for q,columns,delta in changed:
                     cols=",".join(ident(c["name"]) for c in columns if not c["generated"])
+                    phase="delta_read"
                     payload=await src.fetch("SELECT to_jsonb(t)::text AS row FROM ONLY "+q+" t WHERE "+HASH+"=ANY($1::text[])",list(delta))
                     if len(payload)!=sum(delta.values()):raise ValueError("delta identity mismatch")
                     values=[x["row"] for x in payload]
                     written_bytes+=sum(len(v.encode()) for v in values)
                     if written_bytes>MAX_BYTES:raise ValueError("delta payload bound")
                     statement="INSERT INTO "+q+" ("+cols+") OVERRIDING SYSTEM VALUE SELECT "+cols+" FROM jsonb_populate_record(NULL::"+q+",$1::jsonb)"
+                    phase="delta_insert"
                     await dst.executemany(statement,[(v,) for v in values])
                 if cursor_update:
                     q,sa,da=cursor_update
+                    phase="cursor_cas"
                     status=await dst.execute("UPDATE "+q+" SET last_uid=$1,updated_at=$2 WHERE mailbox_hash=$3 AND uidvalidity=$4 AND last_uid=$5 AND updated_at=$6",sa["last_uid"],sa["updated_at"],da["mailbox_hash"],da["uidvalidity"],da["last_uid"],da["updated_at"])
                     if status!="UPDATE 1":raise ValueError("cursor compare and swap failed")
                     result["cursor_updates"]=1
+                phase="post_sync_verify"
                 for q,expected in source_fingerprints.items():
                     if Counter(await fingerprint(dst,q))!=expected:raise ValueError("post-sync fingerprint mismatch")
                 result["inserted_rows"]=missing_total
                 result["all_table_row_fingerprints_match"]=True
                 # Returning from transaction scope commits atomically.
                 return result
+        except asyncpg.PostgresError as exc:
+            # SQLSTATE and a bounded numeric parser position are diagnostic metadata,
+            # not query text, credentials, or row contents.
+            position=str(getattr(exc,"position","") or "")
+            state=str(getattr(exc,"sqlstate","") or "")
+            print("PLATFORM_INCREMENTAL_SQL_ERROR phase="+phase+" state="+(state if len(state)==5 and state.isalnum() else "unknown")+" position="+(position if position.isdigit() and len(position)<=6 else "unknown"),flush=True)
+            raise
         finally:await dst.close()
     finally:await src.close()
