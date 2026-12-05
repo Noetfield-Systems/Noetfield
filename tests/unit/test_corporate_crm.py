@@ -370,3 +370,13 @@ def test_observed_criterion_requires_individual_reason_and_evidence():
     assert validate_decision(data)["criterion_details"]["award_contingent"]["reason"]=="Conditional written statement"
     with pytest.raises(ValueError,match="INVALID_CRITERION_EVIDENCE_URL"):
         validate_decision({**base,"criterion_details":{"award_contingent":{"reason":"Statement","evidence_url":"javascript:alert(1)"}}})
+
+
+def test_relationship_decisions_do_not_requeue_closed_outreach():
+    from noetfield_governance.corporate_revenue_ops import build_revenue_plan
+    board={"deals":[{"id":"closed","stage":"NEW","currency":"usd","estimated_minor":2000,
+        "relationship_decision":{"decision":"DO_NOT_REENGAGE"}},
+        {"id":"active","stage":"NEW","currency":"usd","estimated_minor":3000}]}
+    result=build_revenue_plan(board,as_of="2026-12-04")
+    assert [x["deal_id"] for x in result["actions"]]==["active"]
+    assert result["forecast_estimated_minor_sample"]["USD"]==3000
