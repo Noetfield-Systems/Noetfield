@@ -70,6 +70,8 @@ def test_unqualified_and_unpaid_sources_are_never_automatically_contacted():
         assert "NOT EXISTS" in query and "corp_outreach_sends" in query
         assert "FIELDWORK_OPERATOR_QUALIFIED" in query
         assert "CORPORATE_RESEARCH_QUALIFIED" in query
+        assert "d.offer=\'engineering_services\'" in query
+        assert "r.engineering_proposal_json IS NOT NULL" in query
         assert "d.stage IN ('NEW','QUALIFYING','DISCOVERY'" in query
         assert result["research_only_recipients_contacted"]==0
     asyncio.run(run())
@@ -229,4 +231,37 @@ def test_stale_or_malformed_quality_receipt_never_reserves_or_sends():
                         actor="Test",quality_observation=evidence)
             mailbox.assert_not_called()
             db.assert_not_awaited()
+    asyncio.run(run())
+
+def test_engineering_scoped_proposal_reaches_existing_sender_without_generic_fallback():
+    from noetfield_governance.corporate_engineering_proposals import ENGINEERING_URL
+    async def run():
+        db=AsyncMock()
+        db.fetchval.return_value=0
+        proposal={"organization":"Example engineering buyer","website":"https://example.org/",
+          "evidence_url":"https://example.org/work","related_source_url":"",
+          "evidence_observation":"Synthetic specific API migration request","buyer_role":"Integration lead",
+          "contact_path":"Published business channel","observed_on":"2026-12-04",
+          "source_status":"RECHECKED_PRIMARY","evidence_grade":"A","offer_id":"agent-ready-api",
+          "proposal_scope":"One API integration work package","business_value":"Reduce integration rework",
+          "proposed_price_usd":2490,"subject":"Scoped API integration",
+          "email_body":"Could we help with one API integration work package? "+ENGINEERING_URL+"#agent-ready-api"}
+        eligible=[{"deal_id":uuid.uuid4(),"offer":"engineering_services","engineering_proposal_json":None},
+                  {"deal_id":uuid.uuid4(),"offer":"engineering_services","engineering_proposal_json":proposal}]
+        db.fetch.return_value=eligible
+        with patch("noetfield_governance.corporate_outbound._mailbox",return_value=("operations@noetfield.com","fixture")),patch(
+             "noetfield_governance.corporate_outbound._sender_footer",return_value="Verified footer"),patch(
+             "noetfield_governance.corporate_outbound.asyncpg.connect",new_callable=AsyncMock,return_value=db),patch(
+             "noetfield_governance.corporate_outbound._schema",new_callable=AsyncMock),patch(
+             "noetfield_governance.corporate_outbound._database_url",return_value="postgresql://test"),patch(
+             "noetfield_governance.corporate_outbound.observe_showcase",new_callable=AsyncMock,
+             return_value={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED"}),patch(
+             "noetfield_governance.corporate_outbound.send_sourced_outreach",new_callable=AsyncMock,
+             return_value={"new_provider_send":True}) as send:
+            result=await send_prequalified_corporate_introductions(object(),limit=1)
+            assert result["provider_accepted"]==1
+            assert result["failures"][0]["state"]=="INVALID_SAVED_ENGINEERING_PROPOSAL"
+            assert send.await_count==1
+            assert send.await_args.kwargs["deal_id"]==str(eligible[1]["deal_id"])
+            assert send.await_args.kwargs["body"]==proposal["email_body"]
     asyncio.run(run())
