@@ -91,7 +91,7 @@ def test_public_bridge_contains_no_credentials_and_crm_ui_offers_google():
     bridge_js=(root/"assets/noetfield-operator-bridge-v2.js").read_text()
     assert 'targetOrigin = "https://platform.noetfield.com"' in bridge_js
     assert '"/auth/operator-bridge/"' in bridge_js
-    assert 'src="/assets/noetfield-operator-bridge-v2.js"' in bridge
+    assert 'src="/assets/noetfield-operator-bridge-v2.js?v=3"' in bridge
     assert "<script>" not in bridge
     assert 'type:"noetfield.operator.google.v1"' in bridge_js
     assert "access_token:session.access_token" in bridge_js
@@ -103,3 +103,23 @@ def test_public_bridge_contains_no_credentials_and_crm_ui_offers_google():
     assert 'id="google-signin"' in crm and 'id="google-login"' in desk
     assert 'autocomplete="current-password"' in crm
     assert 'autocomplete="current-password"' in desk
+
+
+def test_crm_auth_scopes_do_not_share_investor_pkce_or_redirect_to_sourcea():
+    from pathlib import Path
+    root=Path(__file__).resolve().parents[2]
+    auth=(root/"assets/noetfield-invest-auth-v1.js").read_text()
+    operator=(root/"assets/noetfield-operator-bridge-v2.js").read_text()
+    customer=(root/"assets/noetfield-customer-bridge-v1.js").read_text()
+    callback=(root/"auth/callback/index.html").read_text()
+    assert 'storageKey:"nf-"+role+"-pkce-v1"' in auth
+    assert 'storage:global.sessionStorage' in auth and 'detectSessionInUrl:false' in auth
+    assert 'getScopedClient("operator")' in operator and 'getScopedClient("customer")' in customer
+    for bridge in (operator,customer):
+        assert 'redirectTo:"https://www.noetfield.com/auth/callback"' in bridge
+        assert 'redirectTo:"https://www.noetfield.com/auth/callback/"' not in bridge
+        assert 'sourcea.app' not in bridge and 'sina-gateway' not in bridge
+    assert 'role ? await getScopedClient(role) : await getClient()' in auth
+    assert 'if (!session && !role) session=await getSession();' in auth
+    assert 'Close this window and restart from your original Noetfield workspace.' in auth
+    assert 'noetfield-invest-auth-v1.js?v=8' in callback
