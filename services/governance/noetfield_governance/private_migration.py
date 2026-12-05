@@ -289,6 +289,18 @@ async def export_snapshot(request: Request) -> Any:
         if jti in _used:
             return JSONResponse({"error": "replay"}, status_code=409, headers=headers)
         _used.add(jti)
+        operation = request.headers.get("X-Platform-Migration-Operation", "snapshot")
+        if operation == "incremental":
+            try:
+                from noetfield_governance.incremental_migration import reconcile
+                dsn, _ = database_connection(os.environ["DATABASE_URL"])
+                result = await asyncio.wait_for(reconcile(dsn, os.environ["PLATFORM_MIGRATION_TARGET_DATABASE_URL"]), 240)
+                return JSONResponse(result, headers=headers)
+            except Exception as exc:
+                print("PLATFORM_INCREMENTAL_FAILED " + type(exc).__name__, flush=True)
+                return JSONResponse({"error": "incremental reconciliation unavailable"}, status_code=503, headers=headers)
+        if operation != "snapshot":
+            return JSONResponse({"error": "unsupported operation"}, status_code=400, headers=headers)
         temp = tempfile.TemporaryDirectory(prefix="nf-platform-migration-")
         archive = Path(temp.name) / "platform.dump"
         try:
