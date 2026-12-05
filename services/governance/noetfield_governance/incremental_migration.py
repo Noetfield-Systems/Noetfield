@@ -26,7 +26,7 @@ ORDER BY 1,2
 """
 COLS="""
 SELECT a.attname AS name,format_type(a.atttypid,a.atttypmod) AS typ,
-a.attnotnull AS not_null,a.attidentity AS identity,a.attgenerated AS generated,
+a.attnotnull AS not_null,a.attidentity::text AS identity,a.attgenerated::text AS generated,
 pg_get_expr(d.adbin,d.adrelid) AS default_value
 FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum
 WHERE a.attrelid=$1::text::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum
@@ -49,6 +49,14 @@ WHERE c.oid=$1::text::regclass ORDER BY 1,2,3
 """
 def ident(s):
     return '"'+s.replace('"','""')+'"'
+
+def insertable_columns(columns):
+    # pg_attribute.attgenerated has PostgreSQL internal type char, whose
+    # wire value can be bytes (including a truthy NUL). SQL casts it to text
+    # before deciding whether a column is computed rather than writable.
+    names=[ident(c["name"]) for c in columns if c["generated"]==""]
+    if not names:raise ValueError("no writable columns in delta table")
+    return ",".join(names)
 
 def append_difference(source,target):
     """Return the exact positive multiset delta or reject changed/deleted target rows."""
@@ -172,7 +180,7 @@ async def reconcile(source_dsn,target_dsn):
                 await dst.execute("SET CONSTRAINTS ALL DEFERRED")
                 written_bytes=0
                 for q,columns,delta in changed:
-                    cols=",".join(ident(c["name"]) for c in columns if not c["generated"])
+                    cols=insertable_columns(columns)
                     phase="delta_read"
                     payload=await src.fetch("SELECT to_jsonb(t)::text AS row FROM ONLY "+q+" t WHERE "+HASH+"=ANY($1::text[])",list(delta))
                     if len(payload)!=sum(delta.values()):raise ValueError("delta identity mismatch")
