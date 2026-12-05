@@ -430,3 +430,47 @@ async def reconcile_mailbox_batch(settings,items):
             "emails_sent":0,"payments_created":0}
     finally:
         await db.close()
+
+
+async def relationship_context(settings, *, deal_id, mission=None):
+    """Read the original decision matrix and exact history; never grant send authority.
+    The commissioning identity is restricted to MAIL_MISSION by its API route.
+    """
+    from noetfield_governance.corporate_crm import decision_projection
+    try:
+        key=uuid.UUID(deal_id)
+    except (ValueError,TypeError,AttributeError) as exc:
+        raise CorporateCRMError("INVALID_DEAL_ID") from exc
+    db=await asyncpg.connect(_database_url(settings),timeout=15)
+    try:
+        async with db.transaction(isolation="repeatable_read",readonly=True):
+            row=await db.fetchrow("""SELECT d.id,d.stage,d.revision,d.owner,d.next_action,
+                a.name AS account_name,p.full_name AS contact_name,p.email AS contact_email
+                FROM noetfield.corp_crm_deals d
+                JOIN noetfield.corp_crm_accounts a ON a.id=d.account_id
+                LEFT JOIN noetfield.corp_crm_people p ON p.id=d.person_id
+                WHERE d.id=$1""",key)
+            if not row:
+                raise CorporateCRMError("RELATIONSHIP_CONTEXT_NOT_FOUND")
+            decisions=await db.fetch("""SELECT id,decision_data,evidence_url,actor,created_at
+                FROM noetfield.corp_crm_activities
+                WHERE deal_id=$1 AND kind='RELATIONSHIP_DECISION'
+                ORDER BY created_at DESC,id DESC""",key)
+            history=[decision_projection(x) for x in decisions]
+            current=history[0] if history else None
+            if mission is not None and (not current or current.get("mission")!=mission):
+                raise CorporateCRMError("RELATIONSHIP_CONTEXT_NOT_FOUND")
+            events=await db.fetch("""SELECT id,kind,actor,note,evidence_url,source_status,created_at
+                FROM noetfield.corp_crm_activities WHERE deal_id=$1
+                AND kind<>'RELATIONSHIP_DECISION'
+                ORDER BY created_at DESC,id DESC LIMIT 100""",key)
+            closed=bool(current and current.get("decision") in {"ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"}) or row["stage"]=="LOST"
+            state="CLOSED_HISTORY_ONLY" if closed else "CURRENT_DECISION_AVAILABLE" if current else "CURRENT_DECISION_MISSING"
+            return {"schema":"noetfield.crm.communication-context.v1","deal_id":str(key),
+                "relationship":as_row(row),"relationship_decision":current,
+                "decision_history":history,"communication_history":[as_row(x) for x in events],
+                "communication_history_limit":100,"routing_state":state,
+                "active_candidate":state=="CURRENT_DECISION_AVAILABLE",
+                "send_authorized":False,"source":"ORIGINAL_CORPORATE_CRM","readback_verified":True}
+    finally:
+        await db.close()
