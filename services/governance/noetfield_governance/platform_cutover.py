@@ -61,6 +61,14 @@ async def main():
                 raise ValueError("source catalog mismatch")
             if not any(t["schema"] == "noetfield" and t["name"] == "public_intakes" for t in tables):
                 raise ValueError("source identity mismatch")
+            # A second client host may be an unmigrated writer; never move a
+            # shared database behind an unidentified consumer.
+            hosts = await db.fetchval("SELECT count(DISTINCT client_addr) FROM pg_stat_activity "
+                "WHERE datname=current_database() AND pid<>pg_backend_pid() "
+                "AND backend_type='client backend' AND application_name<>'railway-audit'")
+            if hosts > 1:
+                print("PLATFORM_CUTOVER_MULTIPLE_SOURCE_CLIENT_HOSTS", hosts, flush=True)
+                raise ValueError("additional source consumers")
             # SHARE conflicts with the ROW EXCLUSIVE locks used by all DML.
             # Existing readers remain available until their old process drains.
             await db.execute("LOCK TABLE " + ", ".join(t["qualified"] for t in tables) + " IN SHARE MODE")
@@ -90,12 +98,13 @@ async def main():
             print("PLATFORM_CUTOVER_TARGET_HEALTHY", flush=True)
             # Keep the fence until old source clients have actually drained.
             # Do not delete or stop the source if another consumer remains.
-            for _ in range(45):
+            for _ in range(75):
                 if proc.returncode is not None:
                     raise RuntimeError("destination exited during handover")
                 remaining = await db.fetchval(
                     "SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() "
-                    "AND pid<>pg_backend_pid() AND backend_type='client backend'"
+                    "AND pid<>pg_backend_pid() AND backend_type='client backend' "
+                    "AND application_name<>'railway-audit'"
                 )
                 if remaining == 0:
                     print("PLATFORM_CUTOVER_OLD_CLIENTS_DRAINED", flush=True)
@@ -103,10 +112,12 @@ async def main():
                 await asyncio.sleep(1)
             else:
                 print("PLATFORM_CUTOVER_SOURCE_CLIENTS_REMAIN", remaining, flush=True)
+        await db.close()
         print("PLATFORM_CUTOVER_SOURCE_RETAINED", flush=True)
         return await proc.wait()
     finally:
-        await db.close()
+        if not db.is_closed():
+            await db.close()
         if proc is not None and proc.returncode is None:
             proc.terminate()
             await proc.wait()
