@@ -29,11 +29,11 @@ SELECT a.attname AS name,format_type(a.atttypid,a.atttypmod) AS typ,
 a.attnotnull AS not_null,a.attidentity AS identity,a.attgenerated AS generated,
 pg_get_expr(d.adbin,d.adrelid) AS default_value
 FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum
-WHERE a.attrelid=$1::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum
+WHERE a.attrelid=$1::text::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum
 """
 CONSTRAINTS="""
 SELECT conname,contype,pg_get_constraintdef(oid,true) AS definition,convalidated
-FROM pg_constraint WHERE conrelid=$1::regclass ORDER BY conname
+FROM pg_constraint WHERE conrelid=$1::text::regclass ORDER BY conname
 """
 POLICIES="""
 SELECT schemaname,tablename,policyname,permissive,roles::text,cmd,qual,with_check
@@ -45,7 +45,7 @@ SELECT CASE WHEN x.grantee=0 THEN 'PUBLIC'
  WHEN x.grantee=(SELECT oid FROM pg_roles WHERE rolname=current_user) THEN '$runtime'
  ELSE pg_get_userbyid(x.grantee) END AS grantee,x.privilege_type,x.is_grantable
 FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault(CASE WHEN c.relkind='S' THEN 's'::"char" ELSE 'r'::"char" END,c.relowner))) x
-WHERE c.oid=$1::regclass ORDER BY 1,2,3
+WHERE c.oid=$1::text::regclass ORDER BY 1,2,3
 """
 def ident(s):
     return '"'+s.replace('"','""')+'"'
@@ -117,7 +117,7 @@ async def reconcile(source_dsn,target_dsn):
                         blockers.append({"table":q,"reason":"schema_mismatch"})
                     if [tuple(x) for x in await src.fetch(ACL,q)]!=[tuple(x) for x in await dst.fetch(ACL,q)]:
                         acl_diffs+=1
-                    privileges=await dst.fetchval("SELECT has_table_privilege(current_user,$1,'SELECT,INSERT,UPDATE,DELETE') AND has_schema_privilege(current_user,$2,'USAGE')",q,r["schema"])
+                    privileges=await dst.fetchval("SELECT (SELECT bool_and(has_table_privilege(current_user,$1,p)) FROM unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE']) p) AND has_schema_privilege(current_user,$2,'USAGE')",q,r["schema"])
                     if not privileges: blockers.append({"table":q,"reason":"runtime_privileges"})
                     a,b=await fingerprint(src,q),await fingerprint(dst,q)
                     total+=len(a)+len(b)
