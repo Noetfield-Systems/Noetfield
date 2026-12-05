@@ -361,7 +361,14 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
                      r.publication_no_solicitation_confirmed,r.engineering_proposal_json,d.stage, d.account_id, d.owner, d.next_action, d.next_date, d.offer, d.engineering_offer,
                      (SELECT a.decision_data->>'decision' FROM noetfield.corp_crm_activities a
                       WHERE a.deal_id=d.id AND a.kind='RELATIONSHIP_DECISION'
-                      ORDER BY a.created_at DESC,a.id DESC LIMIT 1) AS relationship_decision
+                      ORDER BY a.created_at DESC,a.id DESC LIMIT 1) AS relationship_decision,
+                     (SELECT a.id::text FROM noetfield.corp_crm_activities a
+                      WHERE a.deal_id=d.id AND a.kind='RELATIONSHIP_DECISION'
+                      ORDER BY a.created_at DESC,a.id DESC LIMIT 1) AS relationship_decision_id,
+                     (SELECT jsonb_agg(to_jsonb(h) ORDER BY h.created_at DESC,h.id DESC)
+                      FROM (SELECT id,kind,note,evidence_url,decision_data,actor,created_at
+                            FROM noetfield.corp_crm_activities WHERE deal_id=d.id
+                            ORDER BY created_at DESC,id DESC LIMIT 100) h) AS communication_history
            FROM noetfield.corp_crm_deals d
            JOIN noetfield.corp_research_sources r ON r.promoted_deal_id=d.id
            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
@@ -402,6 +409,27 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
         fingerprint=_digest("|".join([str(key),recipient,subject,body]))
         subject,body,quality_json=await _qualify_corporate_copy(
             subject,body,entry,sender,recipient,identity.reply_to)
+        # Editorial review can take time. Recheck the source-owned decision and
+        # identity immediately before reserving the external communication.
+        # Historical positive replies cannot override a newer scoped closure.
+        changed=await db.fetchval("""SELECT 1 FROM noetfield.corp_crm_deals d
+            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
+            LEFT JOIN LATERAL (SELECT a.id::text AS id,a.decision_data->>'decision' AS decision
+                FROM noetfield.corp_crm_activities a
+                WHERE a.deal_id=d.id AND a.kind='RELATIONSHIP_DECISION'
+                ORDER BY a.created_at DESC,a.id DESC LIMIT 1) current_decision ON TRUE
+            WHERE d.id=$1 AND (d.stage='LOST' OR lower(trim(p.email)) IS DISTINCT FROM $2
+                OR current_decision.id IS DISTINCT FROM $3::text
+                OR current_decision.decision IN ('ARCHIVE','EXCLUDE_PROJECT','DO_NOT_REENGAGE','STOP_ADDRESS')
+                OR EXISTS (SELECT 1 FROM noetfield.corp_outreach_suppression x WHERE x.recipient_hash=$4))""",
+            key,recipient,entry.get("relationship_decision_id"),_digest(recipient))
+        if changed==1:
+            raise CorporateCRMError("RELATIONSHIP_CONTEXT_CHANGED_RELOAD")
+        quality=json.loads(quality_json)
+        quality["relationship_decision_id"]=entry.get("relationship_decision_id")
+        quality["relationship_history_sha256"]=_digest(str(entry.get("communication_history") or "[]"))
+        quality["relationship_history_source"]="ORIGINAL_CORPORATE_CRM"
+        quality_json=json.dumps(quality)
         msgid=make_msgid(domain="noetfield.com")
         receipt_id=uuid.uuid4()
         reserved=await db.fetchrow("""INSERT INTO noetfield.corp_outreach_sends(
