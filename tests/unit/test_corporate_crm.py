@@ -435,3 +435,21 @@ def test_revenue_queue_separates_cost_award_capital_and_internal_reversal():
     assert tasks["buyer"]["next_action"]=="Latest decision action"
     assert tasks["cost"]["draft"] is None
     assert tasks["closed"]["draft"] is None and tasks["closed"]["priority"]=="CRITICAL"
+
+
+def test_mailbox_import_requires_exact_scope_and_founder_evidence():
+    from noetfield_governance.corporate_agent_readback import validate_mailbox_item
+    base={"message_id":"1a243c297da29c8d","direction":"SENT","organization":"Synthetic Lab",
+        "contact_name":"Lab Team","contact_email":"lab@research.example.org",
+        "source_url":"https://research.example.org/contact","relationship_kind":"PROJECT_TEAM",
+        "reason":"Source-backed possible scope","next_action":"Review response","decision":"QUALIFY",
+        "reason_codes":["EVIDENCE_NEEDED"],"decision_source":""}
+    assert validate_mailbox_item(base)["contact_email"]=="lab@research.example.org"
+    with pytest.raises(ValueError,match="EXCLUSION_NEEDS_INBOUND"):
+        validate_mailbox_item({**base,"decision":"DO_NOT_REENGAGE"})
+    with pytest.raises(ValueError,match="FOUNDER_DECISION_SOURCE"):
+        validate_mailbox_item({**base,"direction":"INBOUND","decision":"DO_NOT_REENGAGE"})
+    assert validate_mailbox_item({**base,"direction":"INBOUND","decision":"DO_NOT_REENGAGE",
+        "reason_codes":["FOUNDER_DIRECTION"],"decision_source":"https://github.com/Noetfield-Systems/sina_founder_os/issues/607#issuecomment-123"})["decision"]=="DO_NOT_REENGAGE"
+    with pytest.raises(ValueError,match="INVALID_GMAIL_MESSAGE_ID"):
+        validate_mailbox_item({**base,"message_id":"invented"})
