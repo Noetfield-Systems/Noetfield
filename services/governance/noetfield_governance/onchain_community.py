@@ -127,7 +127,7 @@ async def pool() -> asyncpg.Pool:
         if not dsn:
             raise HTTPException(status_code=503, detail="Community database not configured")
         try:
-            candidate = await asyncpg.create_pool(dsn, min_size=1, max_size=3, command_timeout=12)
+            candidate = await asyncpg.create_pool(dsn, min_size=0, max_size=3, max_inactive_connection_lifetime=30, command_timeout=12)
             async with candidate.acquire() as conn:
                 await conn.execute(DDL)
             _POOL = candidate
