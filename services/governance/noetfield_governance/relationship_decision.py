@@ -12,11 +12,36 @@ REASONS = frozenset({"STRATEGIC_FIT","SHARED_SUCCESS","CONDITIONAL_WILLINGNESS",
 CRITERIA = ("scope_fit","credentials","shared_success","award_contingent","naming_consent","fee_mentioned","no_exploration_fee","conflict_clearance","availability","economic_fit","independence","contact_verified","sender_correct","product_link","deduplicated","independent_review","receipt_verified")
 STATES = frozenset({"YES","NO","UNKNOWN","NOT_APPLICABLE"})
 RULE = "SG-184/EMAIL-4"
+ECONOMIC_KINDS = frozenset({"UNKNOWN","INCOMING_REVENUE","INCOMING_AWARD","INCOMING_CAPITAL","OUTGOING_COST","NON_MONETARY"})
+AMOUNT_BASES = frozenset({"UNKNOWN","ESTIMATE","QUOTE","AWARD_CONTINGENT","ACCEPTED_SCOPE","NOT_APPLICABLE"})
+
+def validate_economics(value):
+    """Classify the existing deal estimate; never authorize costs or infer cash."""
+    if value is None:
+        value={}
+    if not isinstance(value,dict) or set(value)-{"kind","amount_basis","reason","evidence_url"}:
+        raise ValueError("INVALID_RELATIONSHIP_ECONOMICS")
+    kind=value.get("kind","UNKNOWN")
+    basis=value.get("amount_basis","UNKNOWN")
+    if not isinstance(kind,str) or kind not in ECONOMIC_KINDS or not isinstance(basis,str) or basis not in AMOUNT_BASES:
+        raise ValueError("INVALID_RELATIONSHIP_ECONOMICS")
+    reason,url=value.get("reason",""),value.get("evidence_url","")
+    if not isinstance(reason,str) or len(reason)>500 or not isinstance(url,str) or len(url)>1000:
+        raise ValueError("INVALID_RELATIONSHIP_ECONOMICS")
+    if url:
+        parsed=urlsplit(url)
+        if parsed.scheme!="https" or not parsed.hostname or parsed.username or parsed.password or any(c.isspace() for c in url):
+            raise ValueError("INVALID_ECONOMIC_EVIDENCE_URL")
+    if kind!="UNKNOWN" and not (reason.strip() and url.strip()):
+        raise ValueError("ECONOMIC_CLASSIFICATION_NEEDS_EVIDENCE")
+    if kind=="NON_MONETARY" and basis not in {"NOT_APPLICABLE","UNKNOWN"}:
+        raise ValueError("NON_MONETARY_AMOUNT_BASIS")
+    return {"kind":kind,"amount_basis":basis,"reason":reason.strip(),"evidence_url":url.strip()}
 
 def validate_decision(data, previous=None):
     if not isinstance(data,dict):
         raise ValueError("DECISION_OBJECT_REQUIRED")
-    if set(data)-{"relationship_kind","mission","decision","reason_codes","reason","criteria","criterion_details","next_action","counterevidence","expected_decision_id"}:
+    if set(data)-{"relationship_kind","mission","decision","reason_codes","reason","criteria","criterion_details","next_action","counterevidence","expected_decision_id","economics"}:
         raise ValueError("UNKNOWN_DECISION_FIELD")
     kind,decision=data.get("relationship_kind"),data.get("decision")
     if kind not in RELATIONSHIPS or decision not in DECISIONS:
@@ -65,4 +90,4 @@ def validate_decision(data, previous=None):
             "reason":bounded("reason",1000,True),"counterevidence":bounded("counterevidence",1000),
             "next_action":bounded("next_action",350,True),
             "criteria":{k:states.get(k,"UNKNOWN") for k in CRITERIA},
-            "criterion_details":clean,"supersedes":previous.get("id")}
+            "criterion_details":clean,"economics":validate_economics(data.get("economics",previous.get("economics"))),"supersedes":previous.get("id")}

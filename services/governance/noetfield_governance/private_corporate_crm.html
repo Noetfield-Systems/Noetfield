@@ -547,7 +547,7 @@ function drawList(){
  if(state.view==="pipeline"){
  const rows=dealRows();$("#records-label").textContent=rows.length+" opportunities · true cash only from Stripe";
  html=rows.length?'<table><thead><tr><th>Company / mandate</th><th>Decision / rationale</th><th>Stage</th><th>Value</th><th>Next step</th></tr></thead><tbody>'+
- rows.map(d=>'<tr class="data-row '+(d.id===state.selected?"selected":"")+'" data-deal="'+esc(d.id)+'" tabindex="0"><td><b>'+esc(d.account_name)+'</b><span class="muted">'+esc(offerName[d.offer]||(d.offer==='engineering_services'?'Engineering services':d.offer))+(d.engineering_offer?' · '+esc(d.engineering_offer):'')+'</span></td><td><strong>'+esc(d.relationship_decision?.decision||"UNREVIEWED")+'</strong><span class="muted">'+esc(d.relationship_decision?.reason||"No decision recorded")+'</span><span class="muted">'+esc((d.relationship_decision?.reason_codes||[]).join(" · "))+'</span></td><td><span class="tag '+(d.stage==="LOST"?"negative":d.next_due?"warm":"")+'">'+esc(d.stage.replaceAll("_"," "))+'</span></td><td>'+money(d.estimated_minor,d.currency)+(d.payment?.status==="PAID_LIVE"?'<span class="muted">Stripe paid and linked</span>':'<span class="muted">Estimated only</span>')+'</td><td>'+esc(d.owner)+'<span class="muted">'+esc(due(d.next_date))+(d.next_due?" · Due":"")+'</span></td></tr>').join("")+'</tbody></table>':
+ rows.map(d=>'<tr class="data-row '+(d.id===state.selected?"selected":"")+'" data-deal="'+esc(d.id)+'" tabindex="0"><td><b>'+esc(d.account_name)+'</b><span class="muted">'+esc(offerName[d.offer]||(d.offer==='engineering_services'?'Engineering services':d.offer))+(d.engineering_offer?' · '+esc(d.engineering_offer):'')+'</span></td><td><strong>'+esc(d.relationship_decision?.decision||"UNREVIEWED")+'</strong><span class="muted">'+esc(d.relationship_decision?.reason||"No decision recorded")+'</span><span class="muted">'+esc((d.relationship_decision?.reason_codes||[]).join(" · "))+'</span></td><td><span class="tag '+(d.stage==="LOST"?"negative":d.next_due?"warm":"")+'">'+esc(d.stage.replaceAll("_"," "))+'</span></td><td>'+money(d.estimated_minor,d.currency)+(d.payment?.status==="PAID_LIVE"?'<span class="muted">Stripe paid and linked</span>':'<span class="muted">Estimated only</span>')+'</td><td>'+esc(d.relationship_decision?.next_action||d.next_action||d.owner)+'<span class="muted">'+esc(d.owner)+'</span><span class="muted">'+esc(due(d.next_date))+(d.next_due?" · Due":"")+'</span></td></tr>').join("")+'</tbody></table>':
  '<div class="empty">No corporate opportunities match these filters. Import a real Noetfield enquiry or create a qualified opportunity.</div>';
  }else{
  let rows=[];
@@ -570,12 +570,13 @@ function renderRevenueOps(plan){
  revenueOps=plan;
  const forecast=plan.forecast_estimated_minor_sample||{};
  const paid=plan.matched_paid_checkouts_minor_all||{};
+ const economics=plan.economic_estimate_breakdown_minor_sample;
  $("#ops-forecast-usd").textContent=money(forecast.USD||0,"USD");
  $("#ops-forecast-cad").textContent=money(forecast.CAD||0,"CAD");
  $("#ops-paid-usd").textContent=money(paid.USD||0,"USD");
  $("#ops-paid-cad").textContent=money(paid.CAD||0,"CAD");
  $("#ops-scope").textContent=(plan.sample_is_complete?"All CRM opportunities":"First "+plan.sampled_deals+" of "+plan.total_deals+" CRM opportunities")+
-   " · Forecast is estimated; Stripe Checkout evidence is signed, source-matched and distinct from bank settlement.";
+   " · Forecast is estimated and may include unclassified legacy estimates; Stripe Checkout evidence is signed, source-matched and distinct from bank settlement."+(economics?" · Classified customer revenue: "+money(economics.INCOMING_REVENUE.USD,"USD")+" / "+money(economics.INCOMING_REVENUE.CAD,"CAD")+" · Awards: "+money(economics.INCOMING_AWARD.USD,"USD")+" / "+money(economics.INCOMING_AWARD.CAD,"CAD")+" · Capital: "+money(economics.INCOMING_CAPITAL.USD,"USD")+" / "+money(economics.INCOMING_CAPITAL.CAD,"CAD")+" · Outgoing estimates: "+money(economics.OUTGOING_COST.USD,"USD")+" / "+money(economics.OUTGOING_COST.CAD,"CAD")+" · Unclassified: "+money(economics.UNKNOWN.USD,"USD")+" / "+money(economics.UNKNOWN.CAD,"CAD"):"");
  const tasks=(plan.actions||[]);
  $("#ops-task-count").textContent=tasks.length+" suggested · "+(plan.due_count_all||0)+" due overall";
  const list=$("#ops-queue");
@@ -586,7 +587,7 @@ function renderRevenueOps(plan){
  '<p>'+esc(t.next_action||"Qualification needed")+'</p>'+
  '<p>'+esc((t.reasons||[]).join(" · "))+'</p>'+
  '<div class="ops-buttons"><button type="button" data-open-priority="'+esc(t.deal_id)+'">Open deal</button>'+
- '<button type="button" data-copy-priority="'+i+'">Copy outreach draft</button></div></div>'
+ (t.draft?'<button type="button" data-copy-priority="'+i+'">Copy outreach draft</button>':'')+'</div></div>'
  ).join("");
  list.querySelectorAll("[data-open-priority]").forEach(button=>button.addEventListener("click",()=>{
    setView("pipeline");selectDeal(button.dataset.openPriority);
@@ -1102,6 +1103,7 @@ function drawDetail(payload){
  const choices=(items,value)=>items.map(k=>'<option '+(k===value?'selected':'')+'>'+esc(k)+'</option>').join('');
  const criteria=["scope_fit","credentials","shared_success","award_contingent","naming_consent","fee_mentioned","no_exploration_fee","conflict_clearance","availability","economic_fit","independence","contact_verified","sender_correct","product_link","deduplicated","independent_review","receipt_verified"];
  const reasons=["STRATEGIC_FIT","SHARED_SUCCESS","CONDITIONAL_WILLINGNESS","FEE_MENTION","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST","COMPETING_EXCLUSIVITY","SCOPE_MISMATCH","NO_RESPONSE","INVALID_EMAIL","DUPLICATE_DRAFT","WRONG_SENDER","MISSING_PRODUCT_LINK","NO_BUYING_TRIGGER","FOUNDER_EXCLUSION","FOUNDER_DIRECTION","EVIDENCE_NEEDED","OTHER"];
+ const economics=rd.economics||{};
  const decisionBox=document.createElement("section");decisionBox.className="commercial-box";
  decisionBox.innerHTML='<h4>Relationship decision workbench</h4><p class="small">Evidence, not intuition alone. Unknown is distinct from No. Records do not authorize sending or spending.</p>'+
  '<form id="relationship-decision" class="fields"><label>Relationship type<select name="relationship_kind">'+choices(["COFOUNDER","PROJECT_TEAM","STRATEGIC_PARTNER","REVIEWER","BUYER","CHANNEL","CONSORTIUM","INVESTOR","SUPPLIER","ADVISOR"],rd.relationship_kind)+'</select></label>'+
@@ -1113,6 +1115,11 @@ function drawDetail(payload){
  '<label class="wide">Counterevidence / uncertainty<textarea name="counterevidence" maxlength="1000">'+esc(rd.counterevidence||"")+'</textarea></label>'+
  '<label class="wide">Evidence URL<input type="url" name="evidence_url" required value="'+esc(rd.evidence_url||"")+'"></label>'+
  '<label class="wide">Next action<input name="next_action" required maxlength="350" value="'+esc(rd.next_action||d.next_action||"")+'"></label>'+
+ '<label>Economic relationship<select name="economic_kind">'+choices(["UNKNOWN","INCOMING_REVENUE","INCOMING_AWARD","INCOMING_CAPITAL","OUTGOING_COST","NON_MONETARY"],economics.kind||"UNKNOWN")+'</select></label>'+
+ '<label>Amount basis<select name="amount_basis">'+choices(["UNKNOWN","ESTIMATE","QUOTE","AWARD_CONTINGENT","ACCEPTED_SCOPE","NOT_APPLICABLE"],economics.amount_basis||"UNKNOWN")+'</select></label>'+
+ '<label class="wide">Economic reason<input name="economic_reason" maxlength="500" value="'+esc(economics.reason||"")+'" placeholder="Who pays whom, and why?"></label>'+
+ '<label class="wide">Economic evidence<input name="economic_evidence" type="url" maxlength="1000" value="'+esc(economics.evidence_url||"")+'" placeholder="https:// original offer or funding source"></label>'+
+ '<p class="wide small">Existing deal estimate: '+esc(money(d.estimated_minor,d.currency))+' · Classification does not authorize payment or verify revenue.</p>'+
  '<div class="wide"><h4>Validation matrix</h4><div class="table-scroll"><table><thead><tr><th>Criterion</th><th>Observed state</th><th>Reason / source</th></tr></thead><tbody>'+criteria.map(k=>'<tr><td>'+esc(k.replaceAll("_"," "))+'</td><td><select aria-label="'+esc(k)+'" name="criterion_'+k+'">'+choices(["UNKNOWN","YES","NO","NOT_APPLICABLE"],rd.criteria?.[k]||"UNKNOWN")+'</select></td><td><input aria-label="Reason for '+esc(k)+'" name="reason_'+k+'" maxlength="500" placeholder="Observed reason" value="'+esc(rd.criterion_details?.[k]?.reason||"")+'"><input aria-label="Evidence for '+esc(k)+'" type="url" name="evidence_'+k+'" maxlength="1000" placeholder="https:// source" value="'+esc(rd.criterion_details?.[k]?.evidence_url||"")+'"></td></tr>').join("")+'</tbody></table></div></div>'+
  '<button type="submit" class="primary">Record evidence-linked decision</button></form>'+
  '<p class="small">Previous decisions remain in relationship activity. A recorded do-not-reengage decision cannot be reopened by this form.</p>';
@@ -1123,6 +1130,7 @@ function drawDetail(payload){
    const decision={relationship_kind:v.get("relationship_kind"),mission:v.get("mission"),decision:v.get("decision"),
      reason_codes:v.getAll("reason_codes"),reason:v.get("reason"),counterevidence:v.get("counterevidence"),
      next_action:v.get("next_action"),expected_decision_id:rd.id||null,
+     economics:{kind:v.get("economic_kind"),amount_basis:v.get("amount_basis"),reason:v.get("economic_reason"),evidence_url:v.get("economic_evidence")},
      criteria:Object.fromEntries(criteria.map(k=>[k,v.get("criterion_"+k)])),
      criterion_details:Object.fromEntries(criteria.filter(k=>v.get("reason_"+k)||v.get("evidence_"+k)).map(k=>[k,{reason:v.get("reason_"+k),evidence_url:v.get("evidence_"+k)}]))};
    try{const saved=await api("/api/corporate-crm/deals/"+encodeURIComponent(d.id)+"/activities",{method:"POST",data:{kind:"RELATIONSHIP_DECISION",actor:v.get("actor"),note:decision.reason,evidence_url:v.get("evidence_url"),decision}});

@@ -81,6 +81,8 @@ def build_revenue_plan(board: dict[str, Any], *, as_of: str | None = None) -> di
     rows = board.get("deals") or []
     tasks: list[dict[str, Any]] = []
     forecast: dict[str, int] = {"USD": 0, "CAD": 0}
+    economic_breakdown={key:{"USD":0,"CAD":0} for key in (
+        "INCOMING_REVENUE","INCOMING_AWARD","INCOMING_CAPITAL","OUTGOING_COST","NON_MONETARY","UNKNOWN")}
     stages: Counter[str] = Counter()
     sources: Counter[str] = Counter()
     for item in rows:
@@ -91,16 +93,29 @@ def build_revenue_plan(board: dict[str, Any], *, as_of: str | None = None) -> di
         value = int(item.get("estimated_minor") or 0)
         decision=item.get("relationship_decision") or {}
         inactive=decision.get("decision") in {"ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"}
+        economic_kind=(decision.get("economics") or {}).get("kind","UNKNOWN")
+        if economic_kind not in economic_breakdown:
+            economic_kind="UNKNOWN"
         if currency in forecast and value >= 0 and stage not in _TERMINAL and not inactive:
-            forecast[currency] += value
-        if stage in _TERMINAL or inactive:
+            economic_breakdown[economic_kind][currency] += value
+            # Legacy forecast remains compatible; classified customer revenue is separate.
+            if economic_kind in {"INCOMING_REVENUE","UNKNOWN"}:
+                forecast[currency] += value
+        paid = (item.get("payment") or {}).get("status")
+        if (stage in _TERMINAL or inactive) and paid != "REVERSED":
             continue
         score, reasons = 0, []
         due = str(item.get("next_date") or "")
-        paid = (item.get("payment") or {}).get("status")
         if paid == "REVERSED":
             score += 100
             reasons.append("Payment reversal: verify ledger and contact the owner")
+        if inactive or stage in _TERMINAL:
+            tasks.append({"deal_id":str(item.get("id") or ""),"account":str(item.get("account_name") or ""),
+                "offer":str(item.get("offer") or ""),"stage":stage,"owner":str(item.get("owner") or "UNASSIGNED"),
+                "due":None,"next_action":"Reconcile payment reversal internally; preserve contact disposition",
+                "score":100,"priority":"CRITICAL","reasons":reasons,"draft":None,
+                "execution_state":"SUGGESTED_NOT_EXECUTED"})
+            continue
         if due and due <= current:
             score += 45
             reasons.append("Follow-up is due or overdue")
@@ -116,6 +131,8 @@ def build_revenue_plan(board: dict[str, Any], *, as_of: str | None = None) -> di
         if not item.get("contact_name"):
             score += 10
             reasons.append("Decision-maker not linked")
+        if decision.get("reason"):
+            reasons.append("Relationship decision: "+str(decision["reason"]))
         if not reasons:
             score += 5
             reasons.append("Continue the existing next action")
@@ -123,10 +140,10 @@ def build_revenue_plan(board: dict[str, Any], *, as_of: str | None = None) -> di
             "deal_id": str(item.get("id") or ""), "account": str(item.get("account_name") or ""),
             "offer": str(item.get("offer") or ""), "stage": stage,
             "owner": str(item.get("owner") or "UNASSIGNED"),
-            "due": due or None, "next_action": str(item.get("next_action") or ""),
+            "due": due or None, "next_action": str(decision.get("next_action") or item.get("next_action") or ""),
             "score": score,
             "priority": "CRITICAL" if score >= 90 else ("HIGH" if score >= 45 else "NORMAL"),
-            "reasons": reasons, "draft": outreach_draft(item),
+            "reasons": reasons, "draft": outreach_draft(item) if (not decision.get("relationship_kind") or decision.get("relationship_kind") in {"BUYER","CHANNEL"}) and decision.get("decision")!="REWRITE" else None,
             "execution_state": "SUGGESTED_NOT_EXECUTED",
         })
     tasks.sort(key=lambda r: (-r["score"], r["due"] or "9999-12-31", r["deal_id"]))
@@ -142,6 +159,8 @@ def build_revenue_plan(board: dict[str, Any], *, as_of: str | None = None) -> di
         "sales_stages_sample": dict(sorted(stages.items())),
         "source_coverage_sample": dict(sorted(sources.items())),
         "forecast_estimated_minor_sample": forecast,
+        "economic_estimate_breakdown_minor_sample": economic_breakdown,
+        "forecast_includes_unclassified_legacy_estimates": True,
         "matched_paid_checkouts_minor_all": {
             "USD": int(paid.get("USD") or 0), "CAD": int(paid.get("CAD") or 0)
         },
