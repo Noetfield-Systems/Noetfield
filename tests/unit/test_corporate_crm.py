@@ -484,3 +484,33 @@ def test_mailbox_observation_checks_exact_provider_id_and_envelope():
     mailbox.uid.side_effect=[("OK",[b"7"]),("OK",[(b"7 (X-GM-MSGID "+number+b" BODY[] {100}",message.as_bytes())])]
     with patch("imaplib.IMAP4_SSL",return_value=mailbox),pytest.raises(ValueError,match="GMAIL_SENT_ENVELOPE_MISMATCH"):
         observe_mailbox_item("operations@noetfield.com","fixture-password",item)
+
+
+def test_channel_and_consortium_commercial_economics_do_not_trigger_recruitment_exclusion():
+    from noetfield_governance.relationship_decision import validate_decision
+    base={"relationship_kind":"CHANNEL","mission":"Client funded delivery","decision":"CONTINUE",
+        "reason_codes":["FEE_MENTION"],"reason":"Commercial revenue share proposal","next_action":"Verify payer"}
+    for role in ("CHANNEL","CONSORTIUM","BUYER","SUPPLIER"):
+        assert validate_decision({**base,"relationship_kind":role})["decision"]=="CONTINUE"
+    for role in ("CHANNEL","CONSORTIUM"):
+        data={**base,"relationship_kind":role,"criteria":{"strategic_recruitment":"YES"},
+            "criterion_details":{"strategic_recruitment":{"reason":"Actual team recruitment","evidence_url":"https://example.org/evidence"}}}
+        with pytest.raises(ValueError,match="FOUNDER_ALIGNMENT_EXCLUSION_REQUIRED"):
+            validate_decision(data)
+        assert validate_decision({**data,"decision":"DO_NOT_REENGAGE"})["decision"]=="DO_NOT_REENGAGE"
+
+
+def test_capacity_archive_is_distinct_from_founder_exclusion():
+    from noetfield_governance.corporate_agent_readback import validate_mailbox_item
+    mid="1a243c297da29c8d"
+    receipt="https://mail.google.com/mail/u/?authuser=operations%40noetfield.com#all/"+mid
+    base={"message_id":mid,"direction":"INBOUND","organization":"Synthetic Lab",
+        "contact_name":"Lab Team","contact_email":"lab@research.example.org",
+        "source_url":receipt,"relationship_kind":"PROJECT_TEAM",
+        "reason":"Declined because of capacity","next_action":"No active followup",
+        "decision":"ARCHIVE","reason_codes":["CAPACITY_UNAVAILABLE"],"decision_source":receipt}
+    assert validate_mailbox_item(base)["decision"]=="ARCHIVE"
+    with pytest.raises(ValueError,match="CAPACITY_DISPOSITION_EVIDENCE"):
+        validate_mailbox_item({**base,"decision_source":""})
+    with pytest.raises(ValueError,match="EXCLUSION_NEEDS_INBOUND"):
+        validate_mailbox_item({**base,"direction":"SENT"})
