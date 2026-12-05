@@ -540,14 +540,14 @@ function metrics(){
 function dealRows(){
  const term=$("#search").value.trim().toLowerCase(),stage=$("#stage-filter").value,offer=$("#offer-filter").value;
  return state.board.deals.filter(d=>(!stage||d.stage===stage)&&(!offer||d.offer===offer)&&
- (!term||(d.account_name+" "+d.summary+" "+d.offer+" "+(d.engineering_stream||"")+" "+(d.engineering_practice||"")+" "+(d.engineering_offer||"")).toLowerCase().includes(term)));
+ (!term||(d.account_name+" "+d.summary+" "+d.offer+" "+(d.engineering_stream||"")+" "+(d.engineering_practice||"")+" "+(d.engineering_offer||"")+" "+(d.relationship_decision?.disposition||"")+" "+(d.relationship_decision?.reason_code||"")+" "+(d.relationship_decision?.reason||"")).toLowerCase().includes(term)));
 }
 function drawList(){
  let html="";
  if(state.view==="pipeline"){
  const rows=dealRows();$("#records-label").textContent=rows.length+" opportunities · true cash only from Stripe";
- html=rows.length?'<table><thead><tr><th>Company / mandate</th><th>Stage</th><th>Value</th><th>Next step</th></tr></thead><tbody>'+
- rows.map(d=>'<tr class="data-row '+(d.id===state.selected?"selected":"")+'" data-deal="'+esc(d.id)+'" tabindex="0"><td><b>'+esc(d.account_name)+'</b><span class="muted">'+esc(offerName[d.offer]||(d.offer==='engineering_services'?'Engineering services':d.offer))+(d.engineering_offer?' · '+esc(d.engineering_offer):'')+'</span></td><td><span class="tag '+(d.stage==="LOST"?"negative":d.next_due?"warm":"")+'">'+esc(d.stage.replaceAll("_"," "))+'</span></td><td>'+money(d.estimated_minor,d.currency)+(d.payment?.status==="PAID_LIVE"?'<span class="muted">Stripe paid and linked</span>':'<span class="muted">Estimated only</span>')+'</td><td>'+esc(d.owner)+'<span class="muted">'+esc(due(d.next_date))+(d.next_due?" · Due":"")+'</span></td></tr>').join("")+'</tbody></table>':
+ html=rows.length?'<table><thead><tr><th>Company / mandate</th><th>Stage</th><th>Decision / reason</th><th>Value</th><th>Next step</th></tr></thead><tbody>'+
+ rows.map(d=>'<tr class="data-row '+(d.id===state.selected?"selected":"")+'" data-deal="'+esc(d.id)+'" tabindex="0"><td><b>'+esc(d.account_name)+'</b><span class="muted">'+esc(offerName[d.offer]||(d.offer==='engineering_services'?'Engineering services':d.offer))+(d.engineering_offer?' · '+esc(d.engineering_offer):'')+'</span></td><td><span class="tag '+(d.stage==="LOST"?"negative":d.next_due?"warm":"")+'">'+esc(d.stage.replaceAll("_"," "))+'</span></td><td><b>'+esc(d.relationship_decision?.disposition||'Not assessed')+'</b><span class="muted">'+esc(d.relationship_decision?.reason_code||'')+'</span><span class="muted">'+esc(d.relationship_decision?.reason||'')+'</span></td><td>'+money(d.estimated_minor,d.currency)+(d.payment?.status==="PAID_LIVE"?'<span class="muted">Stripe paid and linked</span>':'<span class="muted">Estimated only</span>')+'</td><td>'+esc(d.owner)+'<span class="muted">'+esc(due(d.next_date))+(d.next_due?" · Due":"")+'</span></td></tr>').join("")+'</tbody></table>':
  '<div class="empty">No corporate opportunities match these filters. Import a real Noetfield enquiry or create a qualified opportunity.</div>';
  }else{
  let rows=[];
@@ -1097,6 +1097,46 @@ function drawDetail(payload){
  '<label>Evidence URL (if external action)<input name="evidence_url" type="url" placeholder="https://"></label>'+
  '<label class="wide">What happened?<textarea name="note" required maxlength="2000"></textarea></label>'+
  '<button type="submit" class="ghost">Add activity record</button></form></div>';
+ // Structured decision editor on the original deal, not a separate CRM.
+ const decision=d.relationship_decision||{};
+ const decisionBox=document.createElement("section");decisionBox.className="commercial-box";
+ const optionList=(values,selected)=>values.map(v=>'<option value="'+esc(v)+'"'+(v===selected?' selected':'')+'>'+esc(v.replaceAll("_"," "))+'</option>').join("");
+ const checks=["identity_verified","source_verified","founder_fit","fee_mentioned","buyer_trigger","customer_funded","scope_defined","commercial_value","conflict_free","contact_verified","product_link_correct","editorial_reviewed","sender_correct"];
+ decisionBox.innerHTML='<h4>Relationship decision · evidence and reasons</h4>'+
+ '<p class="small">Current: '+esc(decision.disposition||"NOT ASSESSED")+' · '+esc(decision.reason_code||"No recorded reason")+'</p>'+
+ '<p>'+esc(decision.reason||"Record observed facts. Unknown is not No.")+'</p>'+
+ '<form class="fields" id="relationship-decision">'+
+ '<label>Relationship lane<select name="lane">'+optionList(["CUSTOMER","CORE_TEAM","CO_FOUNDER","STRATEGIC_PARTNER","FUNDED_SUPPLIER","RESEARCH_COLLABORATOR","INVESTOR","PROCUREMENT","OTHER"],decision.lane||"OTHER")+'</select></label>'+
+ '<label>Disposition<select name="disposition">'+optionList(["CONTINUE","REWRITE","WAIT","ARCHIVE","EXCLUDE","REOPEN"],decision.disposition||"WAIT")+'</select></label>'+
+ '<label class="wide">Reason code<select name="reason_code">'+optionList(["BUYER_TRIGGER","MUTUAL_VALUE","RESEARCH_FIT","FEE_MENTION","CONFLICT","DECLINED","INELIGIBLE","INVALID_CONTACT","DUPLICATE","WRONG_SENDER","MISSING_EVIDENCE","NO_CURRENT_DEMAND","WAITING_RESPONSE","COPY_QUALITY","OTHER"],decision.reason_code||"OTHER")+'</select></label>'+
+ '<div class="wide small">YES / NO / UNKNOWN / NA · select only what the evidence supports.</div>'+
+ checks.map(k=>'<label>'+esc(k.replaceAll("_"," "))+'<select name="check_'+k+'">'+optionList(["UNKNOWN","YES","NO","NA"],decision.checks?.[k]||"UNKNOWN")+'</select></label>').join("")+
+ '<label class="wide">Observed fact<textarea name="observed_fact" required maxlength="1200">'+esc(decision.observed_fact||"")+'</textarea></label>'+
+ '<label class="wide">Why this decision?<textarea name="reason" required maxlength="1200">'+esc(decision.reason||"")+'</textarea></label>'+
+ '<label class="wide">Private source evidence URL<input name="evidence_url" type="url" required value="'+esc(decision.evidence_url||"")+'"></label>'+
+ '<label>Recorded by<input name="actor" required value="'+esc(decision.actor||d.owner)+'"></label>'+
+ '<label class="wide">Next action<input name="next_action" maxlength="400" required value="'+esc(d.next_action||"")+'"></label>'+
+ '<label>Next date<input name="next_date" type="date" value="'+esc(d.next_date||"")+'"></label>'+
+ '<button type="submit" class="primary">Record decision and reason</button></form>'+
+ '<p class="small" role="status" id="relationship-decision-status"></p>';
+ els.panel.querySelector(".detail").prepend(decisionBox);
+ decisionBox.querySelector("form").addEventListener("submit",async event=>{
+   event.preventDefault();const v=Object.fromEntries(new FormData(event.currentTarget));
+   const closed=["EXCLUDE","ARCHIVE"].includes(v.disposition);
+   const status=decisionBox.querySelector("#relationship-decision-status");
+   try{
+     const stage=closed?"LOST":v.disposition==="REOPEN"?"QUALIFYING":d.stage;
+     await api("/api/corporate-crm/deals/"+encodeURIComponent(d.id),{method:"PATCH",data:{
+       expected_revision:d.revision,stage,owner:d.owner,next_action:v.next_action,
+       next_date:closed?"":v.next_date,estimated_minor:Number(d.estimated_minor||0),
+       summary:d.summary||"",accepted_scope_url:d.accepted_scope_url||"",
+       relationship_decision:{lane:v.lane,disposition:v.disposition,reason_code:v.reason_code,
+         reason:v.reason,observed_fact:v.observed_fact,evidence_url:v.evidence_url,actor:v.actor,
+         checks:Object.fromEntries(checks.map(k=>[k,v["check_"+k]]))}}});
+     message("Relationship decision saved with evidence. No message sent.",true);
+     await reload();await selectDeal(d.id);
+   }catch(error){status.textContent=String(error.message||error)}
+ });
  // BIJAN is a supporting advisor layer ON the original CRM, not a new product.
  const bijanBox=document.createElement("section");bijanBox.className="commercial-box";
  bijanBox.innerHTML='<h4>BIJAN · Private Advisor Preparation</h4>'+
