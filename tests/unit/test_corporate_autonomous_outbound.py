@@ -12,6 +12,15 @@ from noetfield_governance.corporate_outbound import (
 )
 
 
+@pytest.fixture(autouse=True)
+def installed_crm_disposition_schema():
+    # Sender tests use an AsyncMock database, not a PostgreSQL instance.
+    # The trigger installer and terminal decision invariant have their own tests.
+    with patch("noetfield_governance.crm_terminal_disposition.ensure_terminal_disposition",
+               new_callable=AsyncMock):
+        yield
+
+
 def _rows():
     return [
       {"deal_id":uuid.uuid4(),"account_name":"Acme Business",
