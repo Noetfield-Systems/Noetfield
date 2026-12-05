@@ -16,6 +16,11 @@ if [ -n "$_deploy_sha" ]; then
   export GIT_SHA="$_deploy_sha"
 fi
 
+# One-time, source-owned CF349 database cutover; original path remains default.
+if [ "${PLATFORM_CUTOVER_TO_NEON:-0}" = "1" ]; then
+  exec python3 -m noetfield_governance.platform_cutover
+fi
+
 # Railway / Render often provide postgresql:// — normalize for asyncpg consumers.
 case "${DATABASE_URL:-}" in
   postgresql://*)
