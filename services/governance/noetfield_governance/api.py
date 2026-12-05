@@ -3320,7 +3320,7 @@ async def corporate_crm_add_activity(
     from noetfield_governance.corporate_crm import CorporateCRMError, activity_create
     _require_connect_desk_operator(request)
     try:
-        return await activity_create(settings,deal_id=deal_id,**body.model_dump())
+        return await activity_create(settings,deal_id=deal_id,**body.model_dump(exclude_none=True))
     except CorporateCRMError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
