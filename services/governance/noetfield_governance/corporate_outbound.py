@@ -356,7 +356,8 @@ async def _qualify_corporate_copy(subject,body,entry,sender,recipient,reply_to):
 
 async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
                                 body:str, actor:str, action_id:str|None=None,
-                                quality_observation:dict|None=None)->dict[str,Any]:
+                                quality_observation:dict|None=None,
+                                expected_relationship_decision_id:str|None=None)->dict[str,Any]:
     try:
         key=uuid.UUID(deal_id)
     except (ValueError,TypeError) as exc:
@@ -411,6 +412,8 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
         if (entry["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"} or entry["stage"]=="LOST"
                 or entry.get("relationship_decision") in {"ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"}):
             raise CorporateCRMError("OUTREACH_SUPPRESSED")
+        if expected_relationship_decision_id is not None and (entry.get("relationship_decision_id") or "")!=expected_relationship_decision_id:
+            raise CorporateCRMError("RELATIONSHIP_CONTEXT_CHANGED_RELOAD")
         if entry["contact_basis"]=="PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL" and (
             entry["publication_no_solicitation_confirmed"] is not True or
             len(str(entry["outreach_role_relevance"] or "").strip()) < 20

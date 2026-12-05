@@ -81,3 +81,41 @@ def test_native_sender_never_sends_if_decision_changes_during_editorial():
             provider.assert_not_called()
             assert db.fetchrow.await_count==1
     asyncio.run(run())
+
+
+def test_native_context_uses_same_private_communication_identity(monkeypatch):
+    monkeypatch.setenv("NOETFIELD_NATIVE_COMMUNICATION_KEY","x"*40)
+    async def run():
+        key=str(uuid4())
+        async with AsyncClient(transport=ASGITransport(app=app),base_url="http://test") as c:
+            url="/api/communication/context/"+key
+            assert (await c.get(url)).status_code==403
+            with patch("noetfield_governance.corporate_agent_readback.relationship_context",
+                new_callable=AsyncMock,return_value={"deal_id":key,"routing_state":"CLOSED_HISTORY_ONLY","active_candidate":False,"send_authorized":False}) as lookup:
+                result=await c.get(url,headers={"Authorization":"Bearer "+"x"*40})
+                assert result.status_code==200 and result.json()["routing_state"]=="CLOSED_HISTORY_ONLY"
+                lookup.assert_awaited_once()
+                assert lookup.await_args.kwargs["deal_id"]==key
+    asyncio.run(run())
+
+
+def test_stale_expected_decision_never_reaches_copy_or_provider():
+    from noetfield_governance.corporate_outbound import send_sourced_outreach
+    async def run():
+        db=AsyncMock()
+        db.fetchrow.return_value={"email":"fixture@example.org","contact_basis":"OPTED_IN","contact_evidence":"https://example.org/consent",
+            "review_status":"CONTACT_CHANNEL_VERIFIED","stage":"QUALIFYING","relationship_decision":"QUALIFY",
+            "relationship_decision_id":str(uuid4())}
+        with patch("noetfield_governance.corporate_outbound._database_url",return_value="postgresql://unused"),patch(
+            "noetfield_governance.corporate_outbound.asyncpg.connect",new_callable=AsyncMock,return_value=db),patch(
+            "noetfield_governance.corporate_outbound._schema",new_callable=AsyncMock),patch(
+            "noetfield_governance.corporate_outbound._mailbox",return_value=("operations@noetfield.com","fixture")),patch(
+            "noetfield_governance.corporate_outbound._sender_footer",return_value="footer"),patch(
+            "noetfield_governance.corporate_outbound._qualify_corporate_copy",new_callable=AsyncMock) as draft,patch(
+            "noetfield_governance.corporate_outbound._send_provider") as provider:
+            with pytest.raises(CorporateCRMError,match="RELATIONSHIP_CONTEXT_CHANGED_RELOAD"):
+                await send_sourced_outreach(object(),deal_id=str(uuid4()),subject="Fixture proposal",
+                    body="Fixture body for an existing recipient",actor="Revenue",expected_relationship_decision_id=str(uuid4()))
+            draft.assert_not_called()
+            provider.assert_not_called()
+    asyncio.run(run())
