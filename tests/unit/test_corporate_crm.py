@@ -334,3 +334,26 @@ def test_engineering_deal_write_binds_attribution_to_canonical_intake():
     assert insert[-3:] == ("agent-enablement","agent-enablement","agent-ready-api")
     assert result["engineering_offer"] == "agent-ready-api"
     assert result["engineering_stream"] == "agent-enablement"
+
+
+def test_relationship_decision_evidence_and_founder_alignment():
+    from noetfield_governance.relationship_decision import validate_decision
+    base={"relationship_kind":"PROJECT_TEAM","mission":"ISC","decision":"QUALIFY",
+          "reason_codes":["CONDITIONAL_WILLINGNESS"],"reason":"Post-award availability",
+          "next_action":"Review scope","expected_decision_id":None}
+    result=validate_decision(base)
+    assert result["criteria"]["credentials"]=="UNKNOWN"
+    assert result["decision"]=="QUALIFY"
+    with pytest.raises(ValueError,match="FOUNDER_ALIGNMENT_EXCLUSION_REQUIRED"):
+        validate_decision({**base,"reason_codes":["PREAWARD_PAID_OFFER"]})
+    exclusion=validate_decision({**base,"decision":"DO_NOT_REENGAGE","reason_codes":["PREAWARD_PAID_OFFER"]})
+    assert exclusion["decision"]=="DO_NOT_REENGAGE"
+    with pytest.raises(ValueError,match="FOUNDER_REVERSAL"):
+        validate_decision({**base,"expected_decision_id":"old"}, {**exclusion,"id":"old"})
+    with pytest.raises(ValueError,match="STALE"):
+        validate_decision(base,{**exclusion,"id":"old"})
+    assert validate_decision({**base,"relationship_kind":"SUPPLIER","reason_codes":["RETAINER_REQUEST"]})["decision"]=="QUALIFY"
+    with pytest.raises(ValueError,match="INVALID_REASON"):
+        validate_decision({**base,"reason":""})
+    with pytest.raises(ValueError,match="INVALID_DECISION_CRITERIA"):
+        validate_decision({**base,"criteria":{"credentials":True}})
