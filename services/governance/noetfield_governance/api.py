@@ -2818,6 +2818,25 @@ async def corporate_agent_eligibility_inquiry(body:CorporateEligibilityInquiryRe
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
 
+class CorporateMailboxReconcileRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    items: list[dict] = Field(min_length=1,max_length=20)
+
+
+@app.post("/api/corporate-crm/agent/mailbox-reconcile",tags=["operations"],include_in_schema=False)
+async def corporate_agent_mailbox_reconcile(body:CorporateMailboxReconcileRequest,request:Request):
+    from noetfield_governance import corporate_agent_readback as ops
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        run=await ops.authorize(request.headers.get("authorization",""))
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=401,detail=str(exc)) from exc
+    try:
+        return {**await ops.reconcile_mailbox_batch(settings,body.items),"workflow_run":run}
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
 class CorporateResearchPromoteRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     source_key: str = Field(min_length=5,max_length=200)
