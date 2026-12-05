@@ -196,6 +196,83 @@ async def capture(archive: Path) -> dict[str, Any]:
     }
 
 
+
+async def restore_managed(archive: Path, manifest: dict[str, Any], value: str) -> dict[str, Any]:
+    """Populate only the newly provisioned empty Platform destination, never the source."""
+    u = urlsplit(value)
+    host = "ep-autumn-cake-bfu61c7g.c-5.us-west-2.aws.neon.tech"
+    if (
+        u.scheme not in {"postgres", "postgresql"}
+        or u.hostname != host
+        or unquote(u.path.lstrip("/")) != "noetfield"
+        or unquote(u.username or "") != "platform_owner"
+        or not u.password
+        or u.port not in (None, 5432)
+        or parse_qs(u.query).get("sslmode") != ["verify-full"]
+    ):
+        raise ValueError("managed target identity mismatch")
+    env = {
+        "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+        "PGHOST": host, "PGPORT": "5432", "PGDATABASE": "noetfield",
+        "PGUSER": "platform_owner", "PGPASSWORD": unquote(u.password),
+        "PGSSLMODE": "verify-full", "PGSSLROOTCERT": "system",
+        "PGCONNECT_TIMEOUT": "15",
+    }
+    import ssl
+
+    async def connect():
+        return await asyncpg.connect(
+            host=host, port=5432, database="noetfield", user="platform_owner",
+            password=unquote(u.password), ssl=ssl.create_default_context(),
+            timeout=20, command_timeout=45,
+        )
+
+    db = await connect()
+    try:
+        if int(await db.fetchval("SHOW server_version_num")) // 10000 != 18:
+            raise ValueError("managed target major mismatch")
+        if await db.fetch(TABLES_SQL):
+            raise ValueError("managed target not empty")
+    finally:
+        await db.close()
+    proc = await asyncio.create_subprocess_exec(
+        "/usr/bin/pg_restore", "--exit-on-error", "--single-transaction",
+        "--no-owner", "--no-acl", "--no-password", "--dbname=noetfield", str(archive),
+        env=env, stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+    )
+    try:
+        await asyncio.wait_for(proc.wait(), 180)
+    except BaseException:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+        raise
+    if proc.returncode != 0:
+        raise ValueError("managed restore failed")
+    db = await connect()
+    try:
+        async with db.transaction(isolation="repeatable_read", readonly=True):
+            expected = {(t["schema"], t["name"]): t["rows"] for t in manifest["tables"]}
+            actual = {}
+            for t in await db.fetch(TABLES_SQL):
+                actual[(t["schema"], t["name"])] = int(
+                    await db.fetchval("SELECT count(*) FROM ONLY " + t["qualified"])
+                )
+            if actual != expected:
+                raise ValueError("managed target counts mismatch")
+            ext = {r["extname"] for r in await db.fetch("SELECT extname FROM pg_extension")}
+            if not {"pgcrypto", "uuid-ossp", "vector"}.issubset(ext):
+                raise ValueError("managed target extensions missing")
+            return {
+                "project": "noisy-hill-82052804", "tables": len(actual),
+                "total_rows": sum(actual.values()), "archive_sha256": manifest["sha256"],
+                "all_table_counts_match": True, "source_retained": True,
+                "role_and_acl_parity": False, "cutover": False,
+            }
+    finally:
+        await db.close()
+
+
 @router.post("/api/internal/migration/postgres-snapshot", include_in_schema=False)
 async def export_snapshot(request: Request) -> Any:
     headers = {"Cache-Control": "no-store, private", "X-Content-Type-Options": "nosniff"}
@@ -216,6 +293,11 @@ async def export_snapshot(request: Request) -> Any:
         archive = Path(temp.name) / "platform.dump"
         try:
             manifest = await asyncio.wait_for(capture(archive), 120)
+            target = os.environ.get("PLATFORM_MIGRATION_TARGET_DATABASE_URL", "")
+            if target:
+                manifest["managed_restore"] = await asyncio.wait_for(
+                    restore_managed(archive, manifest, target), 240
+                )
             encoded = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()
             if len(encoded) > 1024 * 1024:
                 raise ValueError("manifest too large")
