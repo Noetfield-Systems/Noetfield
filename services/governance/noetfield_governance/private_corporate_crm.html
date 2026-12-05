@@ -1125,8 +1125,10 @@ function drawDetail(payload){
      next_action:v.get("next_action"),expected_decision_id:rd.id||null,
      criteria:Object.fromEntries(criteria.map(k=>[k,v.get("criterion_"+k)])),
      criterion_details:Object.fromEntries(criteria.filter(k=>v.get("reason_"+k)||v.get("evidence_"+k)).map(k=>[k,{reason:v.get("reason_"+k),evidence_url:v.get("evidence_"+k)}]))};
-   try{await api("/api/corporate-crm/deals/"+encodeURIComponent(d.id)+"/activities",{method:"POST",data:{kind:"RELATIONSHIP_DECISION",actor:v.get("actor"),note:decision.reason,evidence_url:v.get("evidence_url"),decision}});
-   message("Relationship decision recorded.",true);await reload();await selectDeal(d.id)}
+   try{const receipt=await api("/api/corporate-crm/deals/"+encodeURIComponent(d.id)+"/activities",{method:"POST",data:{kind:"RELATIONSHIP_DECISION",actor:v.get("actor"),note:decision.reason,evidence_url:v.get("evidence_url"),decision}});
+   await reload();await selectDeal(d.id);
+   if(state.detail?.deal?.relationship_decision?.id!==receipt.id)throw Error("Decision write acknowledged; readback not confirmed. Refresh before retrying.");
+   message("Relationship decision recorded.",true)}
    catch(err){message(err.message);button.disabled=false}
  });
  // BIJAN is a supporting advisor layer ON the original CRM, not a new product.
