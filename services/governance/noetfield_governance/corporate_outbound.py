@@ -717,7 +717,7 @@ async def reconcile_real_replies(settings:object, *, limit:int=120)->dict[str,An
             sends=await db.fetch("""SELECT id,provider_message_id,recipient_hash,status
                 FROM noetfield.corp_outreach_sends
                 WHERE lower(provider_message_id)=ANY($1::text[])
-                  AND status IN ('PROVIDER_ACCEPTED','FAILED_UNCONFIRMED','CLAIMED')""",refs)
+                  AND status IN ('PROVIDER_ACCEPTED','FAILED_UNCONFIRMED','CLAIMED','MAILBOX_SENT_OBSERVED')""",refs)
             known={str(row["provider_message_id"]).strip().lower():dict(row) for row in sends}
             all_sent=await db.fetch("""SELECT DISTINCT recipient_hash
                 FROM noetfield.corp_outreach_sends WHERE recipient_hash=ANY($1::text[])""",sender_hashes)
