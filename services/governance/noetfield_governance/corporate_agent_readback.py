@@ -234,12 +234,25 @@ def observe_mailbox_item(mailbox, password, item):
         status,ids=imap.uid("SEARCH",None,"X-GM-MSGID",number)
         if status!="OK" or not ids or len((ids[0] or b"").split())!=1:
             raise CorporateCRMError("EXACT_GMAIL_MESSAGE_NOT_FOUND")
-        status,parts=imap.uid("FETCH",ids[0].strip(),"(X-GM-MSGID BODY.PEEK[])")
+        status,parts=imap.uid("FETCH",ids[0].strip(),"(X-GM-MSGID INTERNALDATE BODY.PEEK[])")
         raw=next((part for part in (parts or []) if isinstance(part,tuple) and isinstance(part[1],bytes)),None)
         tokens=raw[0].replace(b"(",b" ").replace(b")",b" ").split() if raw else []
         if status!="OK" or not raw or not any(left==b"X-GM-MSGID" and right==number.encode()
                 for left,right in zip(tokens,tokens[1:])):
             raise CorporateCRMError("GMAIL_ID_READBACK_MISMATCH")
+    # Provider INTERNALDATE is an observed Sent Mail timestamp, not a caller
+    # supplied date or a claim that a recipient received the message.
+    observed_day=None
+    if item["direction"]=="SENT":
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        date_match=re.search(rb'INTERNALDATE "([^"]{1,40})"',raw[0])
+        if date_match:
+            try:
+                stamp=datetime.strptime(date_match.group(1).decode("ascii").strip(),"%d-%b-%Y %H:%M:%S %z")
+                observed_day=stamp.astimezone(ZoneInfo("America/Vancouver")).date().isoformat()
+            except (ValueError,UnicodeError):
+                pass
     msg=BytesParser(policy=default).parsebytes(raw[1])
     sender=[addr.lower() for _,addr in getaddresses(msg.get_all("From",[]))]
     to=[addr.lower() for _,addr in getaddresses(msg.get_all("To",[]))]
@@ -267,7 +280,8 @@ def observe_mailbox_item(mailbox, password, item):
             and all(c not in "<>" and not c.isspace() for c in mid[1:-1])):
         raise CorporateCRMError("GMAIL_RFC_MESSAGE_ID_REQUIRED")
     return {"message_id":mid,"mime_sha256":hashlib.sha256(raw[1]).hexdigest(),
-            "automatic":automatic,"subject":subject[:160],"references":references}
+            "automatic":automatic,"subject":subject[:160],"references":references,
+            "sent_mailbox_observed_day_vancouver":observed_day}
 
 async def reconcile_mailbox_item(settings,db,item,proof):
     """One exact message, one scoped relationship, one append-only decision."""
@@ -376,7 +390,8 @@ async def reconcile_mailbox_item(settings,db,item,proof):
                         event_id,deal_id,hashlib.sha256(item["contact_email"].encode()).hexdigest(),
                         hashlib.sha256(("gmail:"+item["message_id"]).encode()).hexdigest(),proof["message_id"],
                         item["contact_email"],json.dumps({"sent_mailbox_state":"EXTERNAL_MAILBOX_CONTENT_OBSERVED",
-                        "mime_sha256":proof["mime_sha256"],"gmail_message_id":item["message_id"],"independent_review":"NOT_VERIFIED"}))
+                        "mime_sha256":proof["mime_sha256"],"gmail_message_id":item["message_id"],"independent_review":"NOT_VERIFIED",
+                        "sent_mailbox_observed_day_vancouver":proof.get("sent_mailbox_observed_day_vancouver")}))
     row=await db.fetchrow("""SELECT a.id,a.deal_id,a.evidence_url,a.source_status,
         (SELECT x.decision_data->>'decision' FROM noetfield.corp_crm_activities x WHERE x.deal_id=a.deal_id AND x.kind='RELATIONSHIP_DECISION'
         ORDER BY x.created_at DESC,x.id DESC LIMIT 1) AS decision
