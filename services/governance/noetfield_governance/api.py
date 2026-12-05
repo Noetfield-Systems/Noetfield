@@ -2604,6 +2604,7 @@ class CorporateDealUpdateRequest(BaseModel):
     estimated_minor: int = Field(default=0,ge=0,le=1000000000000)
     summary: str = Field(default="",max_length=2200)
     accepted_scope_url: str = Field(default="",max_length=1000)
+    relationship_decision: dict | None = None
 
 
 class CorporateActivityRequest(BaseModel):
@@ -3284,7 +3285,7 @@ async def corporate_crm_update_deal(
     from noetfield_governance.corporate_crm import CorporateCRMError, deal_update
     _require_connect_desk_operator(request)
     try:
-        return await deal_update(settings,deal_id=deal_id,**body.model_dump())
+        return await deal_update(settings,deal_id=deal_id,**body.model_dump(exclude_none=True))
     except CorporateCRMError as exc:
         raise HTTPException(status_code=409,detail=str(exc)) from exc
 
