@@ -334,3 +334,53 @@ def test_engineering_deal_write_binds_attribution_to_canonical_intake():
     assert insert[-3:] == ("agent-enablement","agent-enablement","agent-ready-api")
     assert result["engineering_offer"] == "agent-ready-api"
     assert result["engineering_stream"] == "agent-enablement"
+
+
+def _decision(**changes):
+    value={"disposition":"EXCLUDE","lane":"STRATEGIC_PARTNER","reason_code":"FEE_MENTION",
+           "reason":"Founder personal recruitment preference","observed_fact":"Candidate mentioned a retainer.",
+           "evidence_url":"https://mail.google.com/mail/u/0/#all/source","actor":"Operator",
+           "checks":{"fee_mentioned":"YES"}}
+    value.update(changes)
+    return value
+
+
+def test_relationship_decision_is_scoped_and_unknown_is_not_no():
+    from noetfield_governance.corporate_crm import normalize_relationship_decision
+    result=normalize_relationship_decision(_decision(),"LOST")
+    assert result["checks"]["fee_mentioned"]=="YES"
+    assert result["checks"]["buyer_trigger"]=="UNKNOWN"
+    assert result["source_status"]=="OPERATOR_REPORTED_NOT_INDEPENDENTLY_ATTESTED"
+    with pytest.raises(CorporateCRMError,match="FEE_MENTION_IS_SCOPED"):
+        normalize_relationship_decision(_decision(lane="FUNDED_SUPPLIER"),"LOST")
+    with pytest.raises(CorporateCRMError,match="FOUNDER_PERSONAL_FEE_MENTION"):
+        normalize_relationship_decision(_decision(disposition="CONTINUE",reason_code="OTHER"),"QUALIFYING")
+    with pytest.raises(CorporateCRMError,match="CLOSED_DECISION"):
+        normalize_relationship_decision(_decision(),"QUALIFYING")
+    with pytest.raises(CorporateCRMError,match="CLOSED_DECISION"):
+        normalize_relationship_decision(_decision(),"LOST","2027-01-01")
+    with pytest.raises(CorporateCRMError,match="DECISION_EVIDENCE_REQUIRED"):
+        normalize_relationship_decision(_decision(evidence_url=""),"LOST")
+    with pytest.raises(CorporateCRMError,match="INVALID_DECISION_CHECKS"):
+        normalize_relationship_decision(_decision(checks={"fee_mentioned":True}),"LOST")
+    supplier=normalize_relationship_decision(_decision(lane="FUNDED_SUPPLIER",
+        disposition="CONTINUE",reason_code="OTHER"),"QUALIFYING")
+    assert supplier["checks"]["fee_mentioned"]=="YES"
+
+
+def test_relationship_decision_api_preserves_private_operator_boundary():
+    async def run():
+        deal=str(uuid4())
+        body={"expected_revision":0,"stage":"LOST","owner":"Operator","next_action":"No recruiting follow-up",
+              "relationship_decision":_decision()}
+        async with AsyncClient(transport=ASGITransport(app=app),base_url="http://test") as client:
+            unauth=await client.patch("/api/corporate-crm/deals/"+deal,json=body)
+            assert unauth.status_code in (403,503)
+            with patch("noetfield_governance.api._require_connect_desk_operator",return_value=None),patch(
+                "noetfield_governance.corporate_crm.deal_update",new_callable=AsyncMock,
+                return_value={"id":deal,"stage":"LOST","relationship_decision":_decision()}
+            ) as write:
+                reply=await client.patch("/api/corporate-crm/deals/"+deal,json=body)
+                assert reply.status_code==200
+                assert write.await_args.kwargs["relationship_decision"]==_decision()
+    asyncio.run(run())
