@@ -2990,6 +2990,7 @@ class NativeCommunicationRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     deal_id: UUID
     purpose: Literal["commercial"]
+    expected_relationship_decision_id: str | None = Field(default=None,max_length=36)
     action_id: str | None = Field(default=None,min_length=12,max_length=120)
     subject: str = Field(min_length=4,max_length=160)
     body: str = Field(min_length=20,max_length=5000)
@@ -3023,7 +3024,8 @@ async def native_communication_execute(body:NativeCommunicationRequest,request:R
     from noetfield_governance.corporate_crm import CorporateCRMError
     try:
         return await send_sourced_outreach(settings,deal_id=str(body.deal_id),
-            subject=body.subject,body=body.body,actor="Native corporate communication adapter",action_id=body.action_id)
+            subject=body.subject,body=body.body,actor="Native corporate communication adapter",action_id=body.action_id,
+            expected_relationship_decision_id=body.expected_relationship_decision_id)
     except CorporateCRMError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
 
