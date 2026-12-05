@@ -35,6 +35,15 @@ CONSTRAINTS="""
 SELECT conname,contype,pg_get_constraintdef(oid,true) AS definition,convalidated
 FROM pg_constraint WHERE conrelid=$1::text::regclass ORDER BY conname
 """
+FOREIGN_KEYS="""
+SELECT format('%I.%I',cn.nspname,cc.relname) AS child,
+       format('%I.%I',pn.nspname,pc.relname) AS parent,
+       f.condeferrable AS deferrable
+FROM pg_constraint f
+JOIN pg_class cc ON cc.oid=f.conrelid JOIN pg_namespace cn ON cn.oid=cc.relnamespace
+JOIN pg_class pc ON pc.oid=f.confrelid JOIN pg_namespace pn ON pn.oid=pc.relnamespace
+WHERE f.contype='f' ORDER BY 1,2,3
+"""
 POLICIES="""
 SELECT schemaname,tablename,policyname,permissive,roles::text,cmd,qual,with_check
 FROM pg_policies WHERE schemaname NOT IN ('pg_catalog','information_schema')
@@ -64,6 +73,27 @@ def append_difference(source,target):
     if t-s:
         return None
     return s-t
+
+def delta_insert_order(tables,foreign_keys):
+    """Order only changed tables by actual immediate FK dependencies.
+
+    Deferred FK edges are checked at commit. Self references are checked by
+    one multi-row INSERT statement per table, not row-wise executemany.
+    Refuse an unresolved immediate cycle rather than disabling constraints.
+    """
+    remaining=set(tables)
+    prerequisites={t:set() for t in remaining}
+    for row in foreign_keys:
+        child,parent=row["child"],row["parent"]
+        if child in remaining and parent in remaining and child!=parent and not row["deferrable"]:
+            prerequisites[child].add(parent)
+    result=[]
+    while remaining:
+        ready=sorted(t for t in remaining if not (prerequisites[t]&remaining))
+        if not ready:raise ValueError("immediate foreign key dependency cycle")
+        result.extend(ready)
+        remaining.difference_update(ready)
+    return result
 
 async def destination(value):
     u=urlsplit(value)
@@ -178,8 +208,17 @@ async def reconcile(source_dsn,target_dsn):
                 # other native constraints remain enforced; an error rolls back all rows.
                 phase="defer_constraints"
                 await dst.execute("SET CONSTRAINTS ALL DEFERRED")
+                phase="foreign_key_order"
+                source_fk=await src.fetch(FOREIGN_KEYS)
+                target_fk=await dst.fetch(FOREIGN_KEYS)
+                if [tuple(x) for x in source_fk]!=[tuple(x) for x in target_fk]:
+                    raise ValueError("foreign key catalog mismatch")
+                by_table={q:(columns,delta) for q,columns,delta in changed}
+                insertion_order=delta_insert_order(by_table,source_fk)
+                result["delta_insert_order"]=insertion_order
                 written_bytes=0
-                for q,columns,delta in changed:
+                for q in insertion_order:
+                    columns,delta=by_table[q]
                     cols=insertable_columns(columns)
                     phase="delta_read"
                     payload=await src.fetch("SELECT to_jsonb(t)::text AS row FROM ONLY "+q+" t WHERE "+HASH+"=ANY($1::text[])",list(delta))
@@ -187,9 +226,13 @@ async def reconcile(source_dsn,target_dsn):
                     values=[x["row"] for x in payload]
                     written_bytes+=sum(len(v.encode()) for v in values)
                     if written_bytes>MAX_BYTES:raise ValueError("delta payload bound")
-                    statement="INSERT INTO "+q+" ("+cols+") OVERRIDING SYSTEM VALUE SELECT "+cols+" FROM jsonb_populate_record(NULL::"+q+",$1::jsonb)"
+                    statement="INSERT INTO "+q+" ("+cols+") OVERRIDING SYSTEM VALUE SELECT "+cols+" FROM jsonb_populate_recordset(NULL::"+q+",$1::jsonb)"
                     phase="delta_insert"
-                    await dst.executemany(statement,[(v,) for v in values])
+                    # Build one JSON array from source JSON objects without
+                    # round-tripping numeric or timestamp data through Python.
+                    batch="["+(",".join(values))+"]"
+                    if len(batch.encode())>MAX_BYTES:raise ValueError("delta batch bound")
+                    await dst.execute(statement,batch)
                 if cursor_update:
                     q,sa,da=cursor_update
                     phase="cursor_cas"
