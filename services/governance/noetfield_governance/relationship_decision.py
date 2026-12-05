@@ -8,8 +8,8 @@ from urllib.parse import urlsplit
 
 RELATIONSHIPS = frozenset({"COFOUNDER","PROJECT_TEAM","STRATEGIC_PARTNER","REVIEWER","BUYER","CHANNEL","CONSORTIUM","INVESTOR","SUPPLIER","ADVISOR"})
 DECISIONS = frozenset({"CONTINUE","QUALIFY","REWRITE","ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"})
-REASONS = frozenset({"STRATEGIC_FIT","SHARED_SUCCESS","CONDITIONAL_WILLINGNESS","FEE_MENTION","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST","COMPETING_EXCLUSIVITY","SCOPE_MISMATCH","NO_RESPONSE","INVALID_EMAIL","DUPLICATE_DRAFT","WRONG_SENDER","MISSING_PRODUCT_LINK","NO_BUYING_TRIGGER","FOUNDER_EXCLUSION","FOUNDER_DIRECTION","EVIDENCE_NEEDED","OTHER"})
-CRITERIA = ("scope_fit","credentials","shared_success","award_contingent","naming_consent","fee_mentioned","no_exploration_fee","conflict_clearance","availability","economic_fit","independence","contact_verified","sender_correct","product_link","deduplicated","independent_review","receipt_verified")
+REASONS = frozenset({"STRATEGIC_FIT","SHARED_SUCCESS","CONDITIONAL_WILLINGNESS","FEE_MENTION","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST","COMPETING_EXCLUSIVITY","SCOPE_MISMATCH","CAPACITY_UNAVAILABLE","NO_RESPONSE","INVALID_EMAIL","DUPLICATE_DRAFT","WRONG_SENDER","MISSING_PRODUCT_LINK","NO_BUYING_TRIGGER","FOUNDER_EXCLUSION","FOUNDER_DIRECTION","EVIDENCE_NEEDED","OTHER"})
+CRITERIA = ("scope_fit","credentials","shared_success","award_contingent","naming_consent","fee_mentioned","strategic_recruitment","no_exploration_fee","conflict_clearance","availability","economic_fit","independence","contact_verified","sender_correct","product_link","deduplicated","independent_review","receipt_verified")
 STATES = frozenset({"YES","NO","UNKNOWN","NOT_APPLICABLE"})
 RULE = "SG-184/EMAIL-4"
 ECONOMIC_KINDS = frozenset({"UNKNOWN","INCOMING_REVENUE","INCOMING_AWARD","INCOMING_CAPITAL","OUTGOING_COST","NON_MONETARY"})
@@ -80,8 +80,11 @@ def validate_decision(data, previous=None):
         raise ValueError("STALE_RELATIONSHIP_DECISION")
     if previous.get("decision")=="DO_NOT_REENGAGE" and decision!="DO_NOT_REENGAGE":
         raise ValueError("FOUNDER_REVERSAL_REQUIRES_SEPARATE_AUTHORITY")
-    partnership=kind in {"COFOUNDER","PROJECT_TEAM","STRATEGIC_PARTNER","CHANNEL","CONSORTIUM"}
-    # One mention suffices for this private Founder preference.
+    # Core recruitment remains subject to the Founder preference. Channel or
+    # consortium economics are commercial unless actual recruitment is evidenced.
+    partnership=(kind in {"COFOUNDER","PROJECT_TEAM","STRATEGIC_PARTNER"} or
+        (kind in {"CHANNEL","CONSORTIUM"} and states.get("strategic_recruitment")=="YES"))
+    # One observed mention suffices within the applicable recruitment scope.
     fee_signal=states.get("fee_mentioned")=="YES" or bool(set(codes)&{"FEE_MENTION","PREAWARD_PAID_OFFER","RETAINER_REQUEST","SUBSCRIPTION_REQUEST"})
     if partnership and fee_signal and decision!="DO_NOT_REENGAGE":
         raise ValueError("FOUNDER_ALIGNMENT_EXCLUSION_REQUIRED")
