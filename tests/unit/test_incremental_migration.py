@@ -9,3 +9,17 @@ def test_append_only_multiset():
 
 def test_sql_ident():
     assert ident('a"b')=='"a""b"'
+
+
+def test_delta_writable_columns_use_normalized_pg_catalog_flags():
+    from noetfield_governance.incremental_migration import COLS, insertable_columns
+    assert 'a.attgenerated::text AS generated' in COLS
+    assert 'a.attidentity::text AS identity' in COLS
+    assert insertable_columns([{'name':'id','generated':''},{'name':'calculated','generated':'s'},{'name':'payload','generated':''}]) == '\"id\",\"payload\"'
+
+
+def test_delta_rejects_empty_insert_column_list():
+    import pytest
+    from noetfield_governance.incremental_migration import insertable_columns
+    with pytest.raises(ValueError, match='no writable columns'):
+        insertable_columns([{'name':'computed','generated':'s'}])
