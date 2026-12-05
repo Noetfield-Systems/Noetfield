@@ -531,3 +531,19 @@ def test_terminal_relationship_cannot_be_reopened_by_stale_agent(prior):
     with pytest.raises(ValueError,match="FOUNDER_REVERSAL_REQUIRES_SEPARATE_AUTHORITY"):
         validate_decision(data,previous)
     assert validate_decision({**data,"decision":prior},previous)["decision"]==prior
+
+
+def test_terminal_disposition_installer_is_idempotent():
+    import asyncio
+    from unittest.mock import AsyncMock, MagicMock
+    from noetfield_governance.crm_terminal_disposition import ensure_terminal_disposition, INSTALL_SQL
+    db=MagicMock()
+    db.fetchval=AsyncMock(side_effect=[0,0,2])
+    db.execute=AsyncMock()
+    transaction=AsyncMock()
+    db.transaction.return_value=transaction
+    asyncio.run(ensure_terminal_disposition(db))
+    asyncio.run(ensure_terminal_disposition(db))
+    assert db.transaction.call_count==1
+    assert db.execute.await_count==2
+    assert db.execute.await_args_list[-1].args[0]==INSTALL_SQL
