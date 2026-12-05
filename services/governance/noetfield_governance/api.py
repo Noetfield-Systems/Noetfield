@@ -2995,6 +2995,22 @@ class NativeCommunicationRequest(BaseModel):
     body: str = Field(min_length=20,max_length=5000)
 
 
+@app.get("/api/communication/context/{deal_id}",tags=["operations"],include_in_schema=False)
+async def native_communication_context(deal_id:UUID,request:Request)->dict[str,object]:
+    # Same existing server-to-server identity and deal scope as execute.
+    # Never accept agent-supplied recipient or CRM records as authority.
+    secret=os.environ.get("NOETFIELD_NATIVE_COMMUNICATION_KEY","")
+    presented=request.headers.get("Authorization","")
+    if not secret or len(secret)<32 or not hmac.compare_digest(presented,"Bearer "+secret):
+        raise HTTPException(status_code=403,detail="Native corporate communication identity required")
+    from noetfield_governance.corporate_agent_readback import relationship_context
+    from noetfield_governance.corporate_crm import CorporateCRMError
+    try:
+        return await relationship_context(settings,deal_id=str(deal_id))
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=404,detail="RELATIONSHIP_CONTEXT_NOT_FOUND") from exc
+
+
 @app.post("/api/communication/execute",tags=["operations"],include_in_schema=False)
 async def native_communication_execute(body:NativeCommunicationRequest,request:Request)->dict[str,object]:
     # Dedicated server credential, restricted to this native corporate route.
