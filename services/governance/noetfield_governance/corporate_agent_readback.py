@@ -240,12 +240,17 @@ def observe_mailbox_item(mailbox, password, item):
             raise CorporateCRMError("AEGIS_PRODUCT_SCOPE_MISMATCH")
     elif sender!=[expected] or mailbox not in to:
         raise CorporateCRMError("GMAIL_INBOUND_ENVELOPE_MISMATCH")
+    subject=str(msg.get("Subject") or "")
+    automatic=str(msg.get("Auto-Submitted") or "").lower().strip() not in {"","no"}
+    if item["direction"]=="INBOUND" and not ("aegis" in subject.casefold() or "EN578-24ISC4/100" in subject):
+        raise CorporateCRMError("AEGIS_INBOUND_SCOPE_MISMATCH")
+    if item["decision"]!="QUALIFY" and automatic:
+        raise CorporateCRMError("AUTOMATIC_REPLY_NOT_EXCLUSION_EVIDENCE")
     mid=str(msg.get("Message-ID") or "").strip()
     if not re.fullmatch(r"<[^<>\s]+>",mid) or len(mid)>250:
         raise CorporateCRMError("GMAIL_RFC_MESSAGE_ID_REQUIRED")
     return {"message_id":mid,"mime_sha256":hashlib.sha256(raw[1]).hexdigest(),
-            "automatic":str(msg.get("Auto-Submitted") or "").lower().strip() not in {"","no"},
-            "subject":str(msg.get("Subject") or "")[:160]}
+            "automatic":automatic,"subject":subject[:160]}
 
 async def reconcile_mailbox_item(settings,db,item,proof):
     """One exact message, one scoped relationship, one append-only decision."""
@@ -318,7 +323,7 @@ async def reconcile_mailbox_item(settings,db,item,proof):
                     decision_id,deal_id,item["reason"],item["decision_source"] or receipt_url,json.dumps(decision))
             event="EMAIL_SENT_REPORTED" if item["direction"]=="SENT" else "REPLY_REPORTED"
             note=("Exact Gmail mailbox observation; "+("automatic response; " if proof["automatic"] else "")+
-                  "not delivery, acceptance or payment. MIME sha256:"+proof["mime_sha256"])
+                  "not delivery, acceptance or payment. Subject: "+proof["subject"]+" | MIME sha256:"+proof["mime_sha256"])
             await db.execute("""INSERT INTO noetfield.corp_crm_activities
                 (id,deal_id,kind,actor,note,evidence_url,source_status)
                 VALUES($1,$2,$3,'operations@noetfield.com',$4,$5,'GMAIL_MAILBOX_OBSERVED')""",
