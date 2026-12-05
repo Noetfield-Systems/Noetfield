@@ -187,7 +187,10 @@ def validate_mailbox_item(item):
     for key,limit in (("organization",200),("contact_name",140),("contact_email",254),("reason",1000),("next_action",350)):
         x[key]=required(x[key],limit,key.upper())
     x["contact_email"]=x["contact_email"].lower()
-    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+",x["contact_email"]):
+    local,sep,domain=x["contact_email"].partition("@")
+    if (not sep or not local or "@" in domain or "." not in domain
+            or any(not label for label in domain.split("."))
+            or any(c.isspace() or ord(c)<32 for c in x["contact_email"])):
         raise CorporateCRMError("INVALID_CONTACT_EMAIL")
     if not re.fullmatch(r"[0-9a-f]{16}",x["message_id"]):
         raise CorporateCRMError("INVALID_GMAIL_MESSAGE_ID")
@@ -200,7 +203,10 @@ def validate_mailbox_item(item):
     if x["direction"]=="SENT" and x["decision"]!="QUALIFY":
         raise CorporateCRMError("EXCLUSION_NEEDS_INBOUND_EVIDENCE")
     if x["decision"]!="QUALIFY":
-        if not re.fullmatch(r"https://github\.com/Noetfield-Systems/sina_founder_os/issues/607#issuecomment-[0-9]+",x["decision_source"]):
+        prefix="https://github.com/Noetfield-Systems/sina_founder_os/issues/607#issuecomment-"
+        decision_source=x["decision_source"]
+        suffix=decision_source[len(prefix):] if isinstance(decision_source,str) and decision_source.startswith(prefix) else ""
+        if not (1<=len(suffix)<=24 and suffix.isascii() and suffix.isdigit()):
             raise CorporateCRMError("FOUNDER_DECISION_SOURCE_REQUIRED")
         if x["reason_codes"] not in (["FOUNDER_DIRECTION"],["COMPETING_EXCLUSIVITY"]):
             raise CorporateCRMError("INVALID_EXCLUSION_REASON")
@@ -226,7 +232,9 @@ def observe_mailbox_item(mailbox, password, item):
             raise CorporateCRMError("EXACT_GMAIL_MESSAGE_NOT_FOUND")
         status,parts=imap.uid("FETCH",ids[0].strip(),"(X-GM-MSGID BODY.PEEK[])")
         raw=next((part for part in (parts or []) if isinstance(part,tuple) and isinstance(part[1],bytes)),None)
-        if status!="OK" or not raw or not re.search(rb"X-GM-MSGID "+number.encode()+rb"(?:[ )]|$)",raw[0]):
+        tokens=raw[0].replace(b"(",b" ").replace(b")",b" ").split() if raw else []
+        if status!="OK" or not raw or not any(left==b"X-GM-MSGID" and right==number.encode()
+                for left,right in zip(tokens,tokens[1:])):
             raise CorporateCRMError("GMAIL_ID_READBACK_MISMATCH")
     msg=BytesParser(policy=default).parsebytes(raw[1])
     sender=[addr.lower() for _,addr in getaddresses(msg.get_all("From",[]))]
@@ -247,7 +255,8 @@ def observe_mailbox_item(mailbox, password, item):
     if item["decision"]!="QUALIFY" and automatic:
         raise CorporateCRMError("AUTOMATIC_REPLY_NOT_EXCLUSION_EVIDENCE")
     mid=str(msg.get("Message-ID") or "").strip()
-    if not re.fullmatch(r"<[^<>\s]+>",mid) or len(mid)>250:
+    if not (3<=len(mid)<=250 and mid.startswith("<") and mid.endswith(">")
+            and all(c not in "<>" and not c.isspace() for c in mid[1:-1])):
         raise CorporateCRMError("GMAIL_RFC_MESSAGE_ID_REQUIRED")
     return {"message_id":mid,"mime_sha256":hashlib.sha256(raw[1]).hexdigest(),
             "automatic":automatic,"subject":subject[:160]}
