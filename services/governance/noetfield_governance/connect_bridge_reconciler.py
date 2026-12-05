@@ -47,7 +47,7 @@ class ConnectBridgeReconciler:
     async def connect(self) -> None:
         if self.pool is not None:
             return
-        self.pool = await asyncpg.create_pool(self.database_url, min_size=1, max_size=2)
+        self.pool = await asyncpg.create_pool(self.database_url, min_size=0, max_size=2, max_inactive_connection_lifetime=30)
         async with self.pool.acquire() as db:
             await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.connect_workforce_delivery (
                 source_intake_id text PRIMARY KEY,
