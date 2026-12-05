@@ -103,6 +103,52 @@ def json_obj(value: Any) -> dict[str, Any]:
     return dict(value) if isinstance(value, dict) else {}
 
 
+DECISION_LANES = frozenset({"CUSTOMER","CORE_TEAM","CO_FOUNDER","STRATEGIC_PARTNER",
+    "FUNDED_SUPPLIER","RESEARCH_COLLABORATOR","INVESTOR","PROCUREMENT","OTHER"})
+DECISION_DISPOSITIONS = frozenset({"CONTINUE","REWRITE","WAIT","ARCHIVE","EXCLUDE","REOPEN"})
+DECISION_REASONS = frozenset({"BUYER_TRIGGER","MUTUAL_VALUE","RESEARCH_FIT","FEE_MENTION",
+    "CONFLICT","DECLINED","INELIGIBLE","INVALID_CONTACT","DUPLICATE","WRONG_SENDER",
+    "MISSING_EVIDENCE","NO_CURRENT_DEMAND","WAITING_RESPONSE","COPY_QUALITY","OTHER"})
+DECISION_CHECKS = ("identity_verified","source_verified","founder_fit","fee_mentioned",
+    "buyer_trigger","customer_funded","scope_defined","commercial_value","conflict_free",
+    "contact_verified","product_link_correct","editorial_reviewed","sender_correct")
+CHECK_STATES = frozenset({"YES","NO","UNKNOWN","NA"})
+
+
+def normalize_relationship_decision(value: dict, target: str, next_date: str = "") -> dict:
+    """Scoped operator observations, not independently attested evidence or authority."""
+    keys={"disposition","lane","reason_code","reason","observed_fact","evidence_url","checks","actor"}
+    if not isinstance(value,dict) or set(value)!=keys:
+        raise CorporateCRMError("INVALID_RELATIONSHIP_DECISION")
+    if any(not isinstance(value[k],str) for k in keys-{"checks"}):
+        raise CorporateCRMError("INVALID_RELATIONSHIP_DECISION")
+    lane=choices(value["lane"],DECISION_LANES,"DECISION_LANE")
+    disposition=choices(value["disposition"],DECISION_DISPOSITIONS,"DECISION_DISPOSITION")
+    code=choices(value["reason_code"],DECISION_REASONS,"DECISION_REASON")
+    checks=value["checks"]
+    if not isinstance(checks,dict) or set(checks)-set(DECISION_CHECKS) or any(
+            not isinstance(v,str) or v not in CHECK_STATES for v in checks.values()):
+        raise CorporateCRMError("INVALID_DECISION_CHECKS")
+    checks={k:checks.get(k,"UNKNOWN") for k in DECISION_CHECKS}
+    evidence=source_url(value["evidence_url"])
+    if not evidence:
+        raise CorporateCRMError("DECISION_EVIDENCE_REQUIRED")
+    recruiting=lane in {"CORE_TEAM","CO_FOUNDER","STRATEGIC_PARTNER"}
+    if recruiting and checks["fee_mentioned"]=="YES" and disposition!="EXCLUDE":
+        raise CorporateCRMError("FOUNDER_PERSONAL_FEE_MENTION_EXCLUSION")
+    if code=="FEE_MENTION" and (not recruiting or checks["fee_mentioned"]!="YES" or disposition!="EXCLUDE"):
+        raise CorporateCRMError("FEE_MENTION_IS_SCOPED_RECRUITMENT_EXCLUSION")
+    if disposition in {"EXCLUDE","ARCHIVE"} and (target!="LOST" or next_date):
+        raise CorporateCRMError("CLOSED_DECISION_REQUIRES_LOST_AND_NO_FOLLOWUP")
+    if disposition=="REOPEN" and target not in {"NEW","QUALIFYING","DISCOVERY","SCOPE_SENT","NEGOTIATING"}:
+        raise CorporateCRMError("REOPEN_REQUIRES_ACTIVE_STAGE")
+    return {"schema":"noetfield.relationship-decision.v1","disposition":disposition,
+            "lane":lane,"reason_code":code,"reason":required(value["reason"],1200,"DECISION_REASON_TEXT"),
+            "observed_fact":required(value["observed_fact"],1200,"DECISION_OBSERVED_FACT"),
+            "evidence_url":evidence,"checks":checks,"actor":required(value["actor"],120,"DECISION_ACTOR"),
+            "source_status":"OPERATOR_REPORTED_NOT_INDEPENDENTLY_ATTESTED"}
+
+
 def as_row(row: Any) -> dict[str, Any]:
     data = dict(row)
     for key, value in tuple(data.items()):
@@ -110,6 +156,8 @@ def as_row(row: Any) -> dict[str, Any]:
             data[key] = str(value)
         elif isinstance(value, (datetime, date)):
             data[key] = value.isoformat()
+        elif key in {"relationship_decision","decision_snapshot"}:
+            data[key] = json_obj(value)
     return data
 
 
@@ -150,7 +198,8 @@ async def schema(db: asyncpg.Connection) -> None:
     await db.execute("""ALTER TABLE noetfield.corp_crm_deals
         ADD COLUMN IF NOT EXISTS engineering_stream text NOT NULL DEFAULT '',
         ADD COLUMN IF NOT EXISTS engineering_practice text NOT NULL DEFAULT '',
-        ADD COLUMN IF NOT EXISTS engineering_offer text NOT NULL DEFAULT ''""")
+        ADD COLUMN IF NOT EXISTS engineering_offer text NOT NULL DEFAULT '',
+        ADD COLUMN IF NOT EXISTS relationship_decision jsonb NOT NULL DEFAULT '{}'::jsonb""")
     await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_crm_intake_offer_unique
         ON noetfield.corp_crm_deals(source_intake_id,offer)
         WHERE source_intake_id IS NOT NULL""")
@@ -163,6 +212,8 @@ async def schema(db: asyncpg.Connection) -> None:
         source_status text NOT NULL DEFAULT 'OPERATOR_REPORTED',
         created_at timestamptz NOT NULL DEFAULT now()
     )""")
+    await db.execute("""ALTER TABLE noetfield.corp_crm_activities
+        ADD COLUMN IF NOT EXISTS decision_snapshot jsonb NOT NULL DEFAULT '{}'::jsonb""")
     await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
         ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
 
@@ -432,7 +483,8 @@ async def auto_import_inbound(settings: object, record: object) -> dict[str, obj
 async def deal_update(settings: object, *, deal_id: str, expected_revision: int,
                       stage: str, owner: str, next_action: str,
                       next_date: str = "", estimated_minor: int = 0,
-                      summary: str = "", accepted_scope_url: str = "") -> dict[str, Any]:
+                      summary: str = "", accepted_scope_url: str = "",
+                      relationship_decision: dict | None = None) -> dict[str, Any]:
     identifier=uuid.UUID(uuid_text(deal_id,"DEAL_ID"))
     target=choices(stage,STAGE,"STAGE")
     if type(estimated_minor) is not int or not 0 <= estimated_minor <= 10**12:
@@ -440,13 +492,48 @@ async def deal_update(settings: object, *, deal_id: str, expected_revision: int,
     scope=source_url(accepted_scope_url)
     if target in {"SIGNED","IN_DELIVERY","DELIVERED","RETAINED"} and not scope:
         raise CorporateCRMError("SIGNED_SCOPE_EVIDENCE_REQUIRED")
+    decision=(normalize_relationship_decision(relationship_decision,target,next_date)
+              if relationship_decision is not None else None)
     db=await asyncpg.connect(_database_url(settings))
     try:
         await schema(db)
+        if decision is not None:
+            async with db.transaction():
+                old=await db.fetchrow("SELECT stage, relationship_decision FROM noetfield.corp_crm_deals WHERE id=$1 AND revision=$2 FOR UPDATE",
+                                      identifier,expected_revision)
+                if old is None:
+                    raise CorporateCRMError("DEAL_NOT_FOUND_OR_REVISION_CONFLICT")
+                if decision["disposition"] in {"EXCLUDE","ARCHIVE"} and old["stage"] in {"SIGNED","IN_DELIVERY","DELIVERED","RETAINED"}:
+                    raise CorporateCRMError("CANNOT_CLOSE_ACCEPTED_DELIVERY_WITH_RECRUITING_DECISION")
+                if json_obj(old["relationship_decision"]).get("disposition") in {"EXCLUDE","ARCHIVE"} and target!="LOST" and decision["disposition"]!="REOPEN":
+                    raise CorporateCRMError("EXPLICIT_REOPEN_DECISION_REQUIRED")
+                decision["recorded_at"]=datetime.now(UTC).isoformat()
+                decision["previous_stage"]=old["stage"]
+                decision["stage"]=target
+                decision["next_action"]=required(next_action,400,"NEXT_ACTION")
+                snapshot=json.dumps(decision)
+                row=await db.fetchrow("""UPDATE noetfield.corp_crm_deals SET
+                    stage=$3,owner=$4,next_action=$5,next_date=$6,estimated_minor=$7,
+                    summary=$8,accepted_scope_url=$9,relationship_decision=$10::jsonb,
+                    revision=revision+1,updated_at=now()
+                    WHERE id=$1 AND revision=$2 RETURNING *""",
+                    identifier,expected_revision,target,required(owner,120,"OWNER"),
+                    decision["next_action"],date_only(next_date),estimated_minor,
+                    bounded(summary,2200),scope,snapshot)
+                if row is None:
+                    raise CorporateCRMError("DEAL_NOT_FOUND_OR_REVISION_CONFLICT")
+                await db.execute("""INSERT INTO noetfield.corp_crm_activities
+                    (id,deal_id,kind,actor,note,evidence_url,decision_snapshot)
+                    VALUES($1,$2,'RELATIONSHIP_DECISION',$3,$4,$5,$6::jsonb)""",
+                    uuid.uuid4(),identifier,decision["actor"],
+                    decision["disposition"]+": "+decision["reason"],decision["evidence_url"],snapshot)
+                return as_row(row)
         row=await db.fetchrow("""UPDATE noetfield.corp_crm_deals SET
           stage=$3,owner=$4,next_action=$5,next_date=$6,estimated_minor=$7,
           summary=$8,accepted_scope_url=$9,revision=revision+1,updated_at=now()
-          WHERE id=$1 AND revision=$2 RETURNING *""",identifier,expected_revision,target,
+          WHERE id=$1 AND revision=$2
+            AND ($3='LOST' OR coalesce(relationship_decision->>'disposition','') NOT IN ('EXCLUDE','ARCHIVE'))
+          RETURNING *""",identifier,expected_revision,target,
           required(owner,120,"OWNER"),required(next_action,400,"NEXT_ACTION"),
           date_only(next_date),estimated_minor,bounded(summary,2200),scope)
         if row is None:
