@@ -173,6 +173,8 @@ async def schema(db: asyncpg.Connection) -> None:
     await db.execute("""ALTER TABLE noetfield.corp_crm_activities ADD COLUMN IF NOT EXISTS decision_data jsonb""")
     await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
         ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
+    from noetfield_governance.crm_terminal_disposition import ensure_terminal_disposition
+    await ensure_terminal_disposition(db)
 
 
 @asynccontextmanager

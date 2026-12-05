@@ -78,7 +78,9 @@ def validate_decision(data, previous=None):
     previous=previous or {}
     if data.get("expected_decision_id") != previous.get("id"):
         raise ValueError("STALE_RELATIONSHIP_DECISION")
-    if previous.get("decision")=="DO_NOT_REENGAGE" and decision!="DO_NOT_REENGAGE":
+    terminal={"ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"}
+    prior=previous.get("decision")
+    if prior in terminal and (decision not in terminal or (prior!="ARCHIVE" and decision!=prior)):
         raise ValueError("FOUNDER_REVERSAL_REQUIRES_SEPARATE_AUTHORITY")
     # Core recruitment remains subject to the Founder preference. Channel or
     # consortium economics are commercial unless actual recruitment is evidenced.

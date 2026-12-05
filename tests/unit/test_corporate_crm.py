@@ -519,3 +519,31 @@ def test_capacity_archive_is_distinct_from_founder_exclusion():
         validate_mailbox_item({**base,"decision_source":""})
     with pytest.raises(ValueError,match="EXCLUSION_NEEDS_INBOUND"):
         validate_mailbox_item({**base,"direction":"SENT"})
+
+
+@pytest.mark.parametrize("prior",["ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"])
+def test_terminal_relationship_cannot_be_reopened_by_stale_agent(prior):
+    from noetfield_governance.relationship_decision import validate_decision
+    previous={"id":"decision-1","decision":prior}
+    data={"relationship_kind":"PROJECT_TEAM","mission":"original scoped recruitment",
+          "decision":"QUALIFY","reason_codes":["EVIDENCE_NEEDED"],"reason":"Stale candidate recommendation",
+          "next_action":"Contact again","expected_decision_id":"decision-1"}
+    with pytest.raises(ValueError,match="FOUNDER_REVERSAL_REQUIRES_SEPARATE_AUTHORITY"):
+        validate_decision(data,previous)
+    assert validate_decision({**data,"decision":prior},previous)["decision"]==prior
+
+
+def test_terminal_disposition_installer_is_idempotent():
+    import asyncio
+    from unittest.mock import AsyncMock, MagicMock
+    from noetfield_governance.crm_terminal_disposition import ensure_terminal_disposition, INSTALL_SQL
+    db=MagicMock()
+    db.fetchval=AsyncMock(side_effect=[0,0,2])
+    db.execute=AsyncMock()
+    transaction=AsyncMock()
+    db.transaction.return_value=transaction
+    asyncio.run(ensure_terminal_disposition(db))
+    asyncio.run(ensure_terminal_disposition(db))
+    assert db.transaction.call_count==1
+    assert db.execute.await_count==2
+    assert db.execute.await_args_list[-1].args[0]==INSTALL_SQL
