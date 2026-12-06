@@ -1,0 +1,74 @@
+"""IFCT Studio: browser behavior and privacy boundary checks on built artifacts."""
+import functools
+import json
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "ifct-browser-receipts"
+OUT.mkdir(exist_ok=True)
+server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(SimpleHTTPRequestHandler, directory=str(ROOT / "www-pages-dist")))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f"http://127.0.0.1:{server.server_port}"
+results = []
+try:
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for width, height in [(1440, 900), (390, 844), (320, 800)]:
+            ctx = browser.new_context(viewport={"width": width, "height": height}, accept_downloads=True, reduced_motion="reduce")
+            foreign = []
+            def guard(route):
+                if route.request.method == "GET" and route.request.url.startswith(base + "/"):
+                    route.continue_()
+                else:
+                    foreign.append(route.request.url)
+                    route.abort()
+            ctx.route("**/*", guard)
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            assert page.goto(base + "/inquiry/ifct/", wait_until="networkidle").ok
+            assert page.locator("h1").is_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
+            page.screenshot(path=str(OUT / f"studio-{width}.png"), animations="disabled", full_page=width != 320)
+            page.locator('[data-layer="2"]').click()
+            assert page.locator("#layer-title").inner_text() == "Collective knowledge"
+            assert page.locator('[data-layer="2"]').get_attribute("aria-pressed") == "true"
+            assert page.locator("#match-exact").inner_text() == "64.15%"
+            page.locator("#opportunities").fill("1")
+            assert page.locator("#match-exact").inner_text() == "5.00%"
+            page.locator("#match-run").click()
+            assert "10,000 matches" in page.locator("#match-result").inner_text()
+            page.locator("#accuracy").fill("100")
+            page.locator("#agreement-run").click()
+            assert "100.00% simulated" in page.locator("#agreement-result").inner_text()
+            page.locator("#noise").fill("0")
+            assert page.locator("#clean-wave").get_attribute("points") == page.locator("#mixed-wave").get_attribute("points")
+            page.locator("#claim-filter").select_option("unsupported")
+            assert page.locator(".claim:visible").count() == 2
+            page.locator("#observation").fill("Synthetic QA observation <b>not HTML</b>")
+            page.locator("#note-form button[type=submit]").click()
+            assert page.locator("#note-count").inner_text() == "1"
+            assert page.locator("#note-list b").count() == 0
+            assert page.evaluate("localStorage.getItem('noetfield.inquiry.ifct.notes.v1')") is None
+            page.locator("#persist").check()
+            page.reload(wait_until="networkidle")
+            assert page.locator("#note-count").inner_text() == "1"
+            with page.expect_download() as dl:
+                page.locator("#export-notes").click()
+            assert dl.value.suggested_filename == "ifct-observations.json"
+            page.once("dialog", lambda dialog: dialog.accept())
+            page.locator("#clear-notes").click()
+            assert page.locator("#note-count").inner_text() == "0"
+            assert page.evaluate("localStorage.getItem('noetfield.inquiry.ifct.notes.v1')") is None
+            assert not errors, errors
+            assert not foreign, foreign
+            results.append({"viewport": [width,height], "interaction": "PASS", "external_requests": 0, "page_errors": 0})
+            ctx.close()
+        browser.close()
+finally:
+    server.shutdown()
+(OUT / "receipt.json").write_text(json.dumps({"results":results}, indent=2))
+print("IFCT Studio browser checks: PASS", results)
