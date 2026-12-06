@@ -462,7 +462,7 @@ def test_inquiry_archive_has_public_reading_routes_and_source_boundary() -> None
     manifest = json.loads(read(ROOT / "governance" / "www-public-artifact-v1.json"))
     home = read(ROOT / "inquiry" / "index.html")
     routes = sorted(set(re.findall(r'href="(/inquiry/[^/#]+/)"', home)))
-    routes = [route for route in routes if route != "/inquiry/ifct/"]
+    routes = [route for route in routes if route not in ("/inquiry/ifct/", "/inquiry/campus/")]
     assert len(routes) == 9
     assert 'id="query"' in home and 'id="domain"' in home
     assert 'role="status"' in home and 'id="empty"' in home
@@ -492,3 +492,18 @@ def test_ifct_studio_is_allowlisted_and_private_drafts_are_excluded() -> None:
     js = read(ROOT / "inquiry/ifct/studio.js")
     assert "localStorage" in js and "createTextNode" in js
     assert "fetch(" not in js and "innerHTML" not in js
+
+
+def test_inquiry_campus_has_real_learning_and_honest_exchange_boundaries() -> None:
+    manifest = json.loads(read(ROOT / "governance" / "www-public-artifact-v1.json"))
+    page = read(ROOT / "inquiry/campus/index.html")
+    js = read(ROOT / "inquiry/campus/campus.js")
+    assert page.count('class="lesson"') == 12
+    assert page.count('class="course"') == 4
+    assert page.count('class="module"') == 10
+    assert "not a hosted chatbot" in page and "not a public discussion feed" in page
+    assert "mailto:operations@noetfield.com" in js
+    assert "fetch(" not in js and "innerHTML" not in js
+    for rel in ("inquiry/campus/index.html", "inquiry/campus/campus.js", "inquiry/campus/campus.css"):
+        assert rel in manifest["static_files"]
+    assert 'href="/inquiry/campus/"' in read(ROOT / "inquiry/index.html")
