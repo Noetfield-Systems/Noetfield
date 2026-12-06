@@ -1,0 +1,19 @@
+{
+  "id": "/inquiry/campus/",
+  "name": "Noetfield Inquiry Campus",
+  "short_name": "INQUIRY",
+  "description": "Open learning, research and human knowledge exchange.",
+  "start_url": "/inquiry/campus/",
+  "scope": "/inquiry/campus/",
+  "display": "standalone",
+  "background_color": "#f5f3eb",
+  "theme_color": "#f5f3eb",
+  "icons": [
+    {
+      "src": "/inquiry/campus/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
