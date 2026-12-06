@@ -498,8 +498,8 @@ def test_inquiry_campus_has_real_learning_and_honest_exchange_boundaries() -> No
     manifest = json.loads(read(ROOT / "governance" / "www-public-artifact-v1.json"))
     page = read(ROOT / "inquiry/campus/index.html")
     js = read(ROOT / "inquiry/campus/campus.js")
-    assert page.count('class="lesson"') == 12
-    assert page.count('class="course"') == 4
+    assert page.count('class="lesson"') == 18
+    assert page.count('class="course"') == 6
     assert page.count('class="module"') == 10
     assert "not a hosted chatbot" in page and "not a public discussion feed" in page
     assert "mailto:operations@noetfield.com" in js
@@ -507,3 +507,16 @@ def test_inquiry_campus_has_real_learning_and_honest_exchange_boundaries() -> No
     for rel in ("inquiry/campus/index.html", "inquiry/campus/campus.js", "inquiry/campus/campus.css"):
         assert rel in manifest["static_files"]
     assert 'href="/inquiry/campus/"' in read(ROOT / "inquiry/index.html")
+
+
+def test_inquiry_campus_v2_has_scoped_offline_shell_and_research_tools() -> None:
+    import json
+    manifest = json.loads(read(ROOT / "inquiry/campus/app.webmanifest"))
+    assert manifest["scope"] == "/inquiry/campus/"
+    assert manifest["start_url"] == "/inquiry/campus/"
+    html = read(ROOT / "inquiry/campus/index.html")
+    assert 'id="brief-form"' in html and 'id="course-search"' in html
+    assert 'id="continue-learning"' in html and html.count('class="practice"') == 6
+    sw = read(ROOT / "inquiry/campus/sw.js")
+    assert 'e.request.method!=="GET"' in sw and '!SHELL.includes(u.pathname)' in sw
+    assert 'localStorage' not in sw and '/api/' not in sw

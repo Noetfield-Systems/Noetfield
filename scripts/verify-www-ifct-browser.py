@@ -65,15 +65,15 @@ try:
             assert page.evaluate("localStorage.getItem('noetfield.inquiry.ifct.notes.v1')") is None
             assert page.goto(base + "/inquiry/campus/", wait_until="networkidle").ok
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
-            assert page.locator(".lesson").count() == 12
+            assert page.locator(".lesson").count() == 18
             page.locator("#thinking-1 summary").click()
             page.locator('input[name="thinking-1"][value="0"]').check()
             page.locator('[data-lesson="thinking-1"]').click()
-            assert "1 / 12" in page.locator("#progress-text").inner_text()
+            assert "1 / 18" in page.locator("#progress-text").inner_text()
             assert page.evaluate("localStorage.getItem('noetfield.inquiry.academy.progress.v1')") is None
             page.locator("#save-progress").check()
             page.reload(wait_until="networkidle")
-            assert "1 / 12" in page.locator("#progress-text").inner_text()
+            assert "1 / 18" in page.locator("#progress-text").inner_text()
             page.locator('[data-node="culture"]').click()
             assert page.locator("#node-title").inner_text() == "Culture"
             page.locator("#question").fill("How can knowledge converge?")
@@ -81,6 +81,33 @@ try:
             assert "How can knowledge converge?" in page.locator("#dialogue-result").inner_text()
             assert page.locator("#copy-dialogue").is_enabled()
             assert page.locator("#contribution-form").is_visible()
+            page.locator("#course-search").fill("causation")
+            assert page.locator(".course:visible").count() == 1
+            page.locator("#course-search").fill("")
+            page.locator("#level-filter").select_option("Intermediate")
+            assert page.locator(".course:visible").count() == 2
+            page.locator("#level-filter").select_option("all")
+            page.locator("#continue-learning").click()
+            assert page.locator("#thinking-2").evaluate("(e)=>e.open")
+            page.locator('[data-practice="method"]').click()
+            assert "one-page protocol" in page.locator("#brief-title").input_value()
+            page.locator("#brief-form button[type=submit]").click()
+            assert "Research question" in page.locator("#brief-result").inner_text()
+            with page.expect_download() as dl:
+                page.locator("#brief-download").click()
+            assert dl.value.suggested_filename == "inquiry-research-brief.md"
+            assert page.locator("#brief-dialogue").is_enabled()
+            page.locator("#brief-dialogue").click()
+            assert page.locator("#lens").input_value() == "research"
+            assert page.locator('[data-node="evidence"]').count() == 1
+            assert page.evaluate("navigator.serviceWorker.getRegistration('/inquiry/campus/').then(r=>!!r)")
+            page.evaluate("navigator.serviceWorker.ready")
+            assert page.evaluate("navigator.serviceWorker.getRegistration('/inquiry/ifct/').then(r=>!r)")
+            ctx.set_offline(True)
+            page.reload(wait_until="domcontentloaded")
+            assert page.locator(".lesson").count() == 18
+            ctx.set_offline(False)
+
             page.screenshot(path=str(OUT / f"campus-{width}.png"), animations="disabled", full_page=width != 320)
             assert not errors, errors
             assert not foreign, foreign
