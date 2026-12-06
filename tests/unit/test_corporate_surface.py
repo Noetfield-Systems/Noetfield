@@ -462,6 +462,7 @@ def test_inquiry_archive_has_public_reading_routes_and_source_boundary() -> None
     manifest = json.loads(read(ROOT / "governance" / "www-public-artifact-v1.json"))
     home = read(ROOT / "inquiry" / "index.html")
     routes = sorted(set(re.findall(r'href="(/inquiry/[^/#]+/)"', home)))
+    routes = [route for route in routes if route != "/inquiry/ifct/"]
     assert len(routes) == 9
     assert 'id="query"' in home and 'id="domain"' in home
     assert 'role="status"' in home and 'id="empty"' in home
@@ -476,3 +477,18 @@ def test_inquiry_archive_has_public_reading_routes_and_source_boundary() -> None
         assert 'Noetfield-Systems/INQUIRY' not in page
     assert "inquiry/feed.xml" in manifest["static_files"]
     assert len(ET.parse(ROOT / "inquiry" / "feed.xml").findall("./channel/item")) == len(routes)
+
+
+def test_ifct_studio_is_allowlisted_and_private_drafts_are_excluded() -> None:
+    manifest = json.loads(read(ROOT / "governance" / "www-public-artifact-v1.json"))
+    for rel in ("inquiry/ifct/index.html", "inquiry/ifct/studio.css", "inquiry/ifct/studio.js"):
+        assert rel in manifest["static_files"]
+    page = read(ROOT / "inquiry/ifct/index.html")
+    assert page.count('class="layer"') == 7
+    assert page.count('class="claim"') == 12
+    assert 'href="/inquiry/ifct/"' in read(ROOT / "inquiry/index.html")
+    assert "not an established physical theory" in page.lower()
+    assert "research/private/" not in page and "Symbolic Case 001" not in page
+    js = read(ROOT / "inquiry/ifct/studio.js")
+    assert "localStorage" in js and "createTextNode" in js
+    assert "fetch(" not in js and "innerHTML" not in js

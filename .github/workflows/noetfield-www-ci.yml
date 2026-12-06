@@ -209,6 +209,16 @@ jobs:
           path: homepage-browser-receipts/
           if-no-files-found: error
 
+      - name: IFCT Studio desktop and mobile interaction QA
+        run: python scripts/verify-www-ifct-browser.py
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ifct-browser-receipts
+          path: ifct-browser-receipts/
+          if-no-files-found: ignore
+
       - name: UI/UX grade vs golden homepage
         run: bash scripts/verify-www-ui-grade.sh
 
