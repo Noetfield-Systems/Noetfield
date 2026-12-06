@@ -1,15 +1,16 @@
-# Developer tools — GEL and noetfield-gate
+# Developer tools - GEL and noetfield-gate
 
-## Public developer entry point
+## Public developer entry points
 
-- GEL product page: https://www.noetfield.com/gel/
-- Public API documentation: https://www.noetfield.com/openapi.json
-- Hosted API base: https://api.noetfield.com
-- Free developer sandbox: https://www.noetfield.com/start/
+- Developer orientation: https://www.noetfield.com/developers/
+- GEL specialized lane: https://www.noetfield.com/gel/
+- Public discovery and intake API documentation: https://www.noetfield.com/openapi.json
+- Hosted GEL API base: https://api.noetfield.com
+- Published developer sandbox: https://www.noetfield.com/start/
 
 ## noetfield-gate
 
-The public Python package is named `noetfield-gate`.
+The Python package is listed at https://pypi.org/project/noetfield-gate/.
 
 ```bash
 pip install noetfield-gate
@@ -17,16 +18,12 @@ noetfield gate
 noetfield decide --sample
 ```
 
-The local gate command produces a local decision report. Hosted API calls require a provisioned API key; never place API keys in browser code or commit them to source control.
+The local gate command writes a local decision report. Hosted decisions require a provisioned API key. Consult the package documentation for current configuration and scope; never commit API keys or expose them in browser code.
 
 ## Environment
 
-| Variable | Purpose |
-|---|---|
-| `NOETFIELD_API_URL` | GEL API base URL; defaults to `https://api.noetfield.com` |
-| `NOETFIELD_API_KEY` | Server-side API key for hosted decision requests |
-| `NOETFIELD_ROOT` | Optional repository root override |
+- NOETFIELD_API_URL: GEL API base URL; documented default https://api.noetfield.com.
+- NOETFIELD_API_KEY: server-side hosted decision key.
+- NOETFIELD_ROOT: optional full repository root override.
 
-## Keep the product boundary clear
-
-GEL is the Governance Execution Layer behind governed workflows. It is not a payment gateway, custody service, generic chatbot catalog, or an exchange.
+GEL is a specialized governance control layer, not a payment gateway, custody service, generic chatbot catalog, or exchange.
