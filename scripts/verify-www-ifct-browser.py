@@ -63,6 +63,25 @@ try:
             page.locator("#clear-notes").click()
             assert page.locator("#note-count").inner_text() == "0"
             assert page.evaluate("localStorage.getItem('noetfield.inquiry.ifct.notes.v1')") is None
+            assert page.goto(base + "/inquiry/campus/", wait_until="networkidle").ok
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
+            assert page.locator(".lesson").count() == 12
+            page.locator("#thinking-1 summary").click()
+            page.locator('input[name="thinking-1"][value="0"]').check()
+            page.locator('[data-lesson="thinking-1"]').click()
+            assert "1 / 12" in page.locator("#progress-text").inner_text()
+            assert page.evaluate("localStorage.getItem('noetfield.inquiry.academy.progress.v1')") is None
+            page.locator("#save-progress").check()
+            page.reload(wait_until="networkidle")
+            assert "1 / 12" in page.locator("#progress-text").inner_text()
+            page.locator('[data-node="culture"]').click()
+            assert page.locator("#node-title").inner_text() == "Culture"
+            page.locator("#question").fill("How can knowledge converge?")
+            page.locator("#dialogue-form button").click()
+            assert "How can knowledge converge?" in page.locator("#dialogue-result").inner_text()
+            assert page.locator("#copy-dialogue").is_enabled()
+            assert page.locator("#contribution-form").is_visible()
+            page.screenshot(path=str(OUT / f"campus-{width}.png"), animations="disabled", full_page=width != 320)
             assert not errors, errors
             assert not foreign, foreign
             results.append({"viewport": [width,height], "interaction": "PASS", "external_requests": 0, "page_errors": 0})
