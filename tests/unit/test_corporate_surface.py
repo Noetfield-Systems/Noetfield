@@ -455,3 +455,24 @@ def test_company_os_ai_sales_pilot_has_real_intake_and_bounded_scope() -> None:
     assert 'new URLSearchParams(location.search)' in forms
     assert 'data-nf-intake-form' in contact
     assert "written scope before payment" in company_os
+
+
+def test_inquiry_archive_has_public_reading_routes_and_source_boundary() -> None:
+    from xml.etree import ElementTree as ET
+    manifest = json.loads(read(ROOT / "governance" / "www-public-artifact-v1.json"))
+    home = read(ROOT / "inquiry" / "index.html")
+    routes = sorted(set(re.findall(r'href="(/inquiry/[^/#]+/)"', home)))
+    assert len(routes) == 9
+    assert 'id="query"' in home and 'id="domain"' in home
+    assert 'role="status"' in home and 'id="empty"' in home
+    assert 'href="/inquiry/"' in read(ROOT / "index.html")
+    for route in routes:
+        rel = route.lstrip("/") + "index.html"
+        assert rel in manifest["static_files"]
+        page = read(ROOT / rel)
+        assert 'name="inquiry-source-revision"' in page
+        assert 'not peer reviewed' in page
+        assert 'https://www.noetfield.com' + route in page
+        assert 'Noetfield-Systems/INQUIRY' not in page
+    assert "inquiry/feed.xml" in manifest["static_files"]
+    assert len(ET.parse(ROOT / "inquiry" / "feed.xml").findall("./channel/item")) == len(routes)
