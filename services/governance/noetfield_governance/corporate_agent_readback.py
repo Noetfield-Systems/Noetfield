@@ -344,10 +344,15 @@ async def reconcile_mailbox_item(settings,db,item,proof):
                     WHERE id=$1 AND stage IN ('NEW','QUALIFYING','DISCOVERY')
                     AND accepted_scope_url='' AND source_intake_id IS NULL""",deal_id)
                 if not safe or not previous:
-                    raise CorporateCRMError("ARCHIVE_REQUIRES_OPEN_UNCOMMITTED_RELATIONSHIP")
-            # New correspondence never overwrites a live decision. Explicit Founder
-            # exclusions can supersede an earlier open decision in this same scope.
-            if previous is None or (item["decision"]!="QUALIFY" and previous["decision"] not in {"DO_NOT_REENGAGE","EXCLUDE_PROJECT"}):
+                    # A verified withdrawal on a previously closed relationship
+                    # is historical correspondence, not a new stage transition.
+                    closed=await db.fetchval("""SELECT 1 FROM noetfield.corp_crm_deals
+                        WHERE id=$1 AND stage='LOST' AND accepted_scope_url='' AND source_intake_id IS NULL""",deal_id)
+                    if not closed or not previous or previous["decision"] not in {"ARCHIVE","DO_NOT_REENGAGE","EXCLUDE_PROJECT","STOP_ADDRESS"}:
+                        raise CorporateCRMError("ARCHIVE_REQUIRES_OPEN_UNCOMMITTED_RELATIONSHIP")
+            # Existing terminal disposition is immutable here. The linked email
+            # is still appended as an independently observed historical event.
+            if previous is None or (item["decision"]!="QUALIFY" and previous["decision"] not in {"ARCHIVE","DO_NOT_REENGAGE","EXCLUDE_PROJECT","STOP_ADDRESS"}):
                 data={"relationship_kind":item["relationship_kind"],"mission":MAIL_MISSION,
                     "decision":item["decision"],"reason_codes":item["reason_codes"],"reason":item["reason"],
                     "next_action":item["next_action"],"expected_decision_id":previous["id"] if previous else None,
