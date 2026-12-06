@@ -703,4 +703,15 @@
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://www.noetfield.com/inquiry/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url><loc>https://www.noetfield.com/inquiry/consciousness-interface/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/inquiry/convergent-discovery/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/inquiry/mathematical-reality/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/inquiry/ocean-and-river/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/inquiry/meaning-coincidence/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://www.noetfield.com/inquiry/mind-computation-ai/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>

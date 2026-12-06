@@ -46,8 +46,8 @@
       "visibility": "public",
       "source_label": "Canada regulatory context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-06T00:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
+      "updated_at": "2026-12-06T00:00:00Z",
+      "valid_until": "2027-01-05T00:00:00Z",
       "content_hash": "570fca67a93ff2d13c8215d66a723192fbb8ff7025a83b21a2d3d680c532a4c9",
       "superseded": false
     },
@@ -56,9 +56,9 @@
       "visibility": "public",
       "source_label": "Developer tools",
       "source_url": "/faq/",
-      "updated_at": "2026-11-06T00:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
-      "content_hash": "f89dd179a649ae95d32e5003cf3cfa085e2572c2abcbd035e1f0f3530a668316",
+      "updated_at": "2026-12-06T00:00:00Z",
+      "valid_until": "2027-01-05T00:00:00Z",
+      "content_hash": "02a10de19e9ef302ddf307a83dfeeef6fefa62809acb315218604be614ada05d",
       "superseded": false
     },
     {
@@ -86,8 +86,8 @@
       "visibility": "public",
       "source_label": "GEL runtime public context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-06T00:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
+      "updated_at": "2026-12-06T00:00:00Z",
+      "valid_until": "2027-01-05T00:00:00Z",
       "content_hash": "e1b6ed245854164cdfef8449fe2c4d9926b2ae3747d810684ed4b4afe674b82c",
       "superseded": false
     },
@@ -96,9 +96,9 @@
       "visibility": "public",
       "source_label": "Intelligence lane public context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-06T00:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
-      "content_hash": "7b0213861acbc63046f92c84d461f38b7df252ed8c7fd12a70a29c5317e8d017",
+      "updated_at": "2026-12-06T00:00:00Z",
+      "valid_until": "2027-01-05T00:00:00Z",
+      "content_hash": "dbcc458b6640f5c7e47446f75d627c1c7d64f2258bd1541d93c3e4d596d1cc47",
       "superseded": false
     },
     {
@@ -106,8 +106,8 @@
       "visibility": "public",
       "source_label": "Investor public context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-06T00:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
+      "updated_at": "2026-12-06T00:00:00Z",
+      "valid_until": "2027-01-05T00:00:00Z",
       "content_hash": "042f836436be78360f27812ba48e86a07a3bd1657408ec49be3d5d50eee714b1",
       "superseded": false
     },
@@ -126,8 +126,8 @@
       "visibility": "public",
       "source_label": "Partner control layer",
       "source_url": "/faq/",
-      "updated_at": "2026-11-06T00:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
+      "updated_at": "2026-12-06T00:00:00Z",
+      "valid_until": "2027-01-05T00:00:00Z",
       "content_hash": "bd7172a64fad769d69da1210e84b89107af640400e5e668d5f1f404d0a41bbf5",
       "superseded": false
     },
@@ -166,8 +166,8 @@
       "visibility": "public",
       "source_label": "Trust Ledger public context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-06T00:00:00Z",
-      "valid_until": "2026-12-06T00:00:00Z",
+      "updated_at": "2026-12-06T00:00:00Z",
+      "valid_until": "2027-01-05T00:00:00Z",
       "content_hash": "17ba2cade60bf9b93cae8365eee21e8a210fd6b4b2dfa217873ad291ca482d99",
       "superseded": false
     },
@@ -192,5 +192,5 @@
       "superseded": false
     }
   ],
-  "reviewed_at": "2026-11-29T00:00:00Z"
+  "reviewed_at": "2026-12-06T00:00:00Z"
 }
