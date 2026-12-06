@@ -81,7 +81,7 @@ try:
             assert "How can knowledge converge?" in page.locator("#dialogue-result").inner_text()
             assert page.locator("#copy-dialogue").is_enabled()
             assert page.locator("#contribution-form").is_visible()
-            page.locator("#course-search").fill("causation")
+            page.locator("#course-search").fill("operational definitions")
             assert page.locator(".course:visible").count() == 1
             page.locator("#course-search").fill("")
             page.locator("#level-filter").select_option("Intermediate")
