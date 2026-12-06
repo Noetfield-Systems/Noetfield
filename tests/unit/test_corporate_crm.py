@@ -547,3 +547,13 @@ def test_terminal_disposition_installer_is_idempotent():
     assert db.transaction.call_count==1
     assert db.execute.await_count==2
     assert db.execute.await_args_list[-1].args[0]==INSTALL_SQL
+
+
+def test_linked_historical_archive_preserves_prior_terminal_decision():
+    from noetfield_governance.corporate_agent_readback import mailbox_decision_append
+    for prior in ("ARCHIVE","DO_NOT_REENGAGE","EXCLUDE_PROJECT","STOP_ADDRESS"):
+        assert not mailbox_decision_append({"decision":prior},"ARCHIVE")
+        assert not mailbox_decision_append({"decision":prior},"QUALIFY")
+    assert mailbox_decision_append({"decision":"QUALIFY"},"ARCHIVE")
+    assert mailbox_decision_append({"decision":"ARCHIVE"},"DO_NOT_REENGAGE")
+    assert not mailbox_decision_append({"decision":"STOP_ADDRESS"},"EXCLUDE_PROJECT")
