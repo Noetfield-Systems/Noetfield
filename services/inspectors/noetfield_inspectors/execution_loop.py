@@ -75,7 +75,7 @@ class PostgresInspectorRunStore:
 
     async def connect(self) -> None:
         if self._pool is None:
-            self._pool = await asyncpg.create_pool(self._database_url)
+            self._pool = await asyncpg.create_pool(self._database_url, min_size=0, max_size=4, max_inactive_connection_lifetime=30)
 
     async def close(self) -> None:
         if self._pool is not None:
