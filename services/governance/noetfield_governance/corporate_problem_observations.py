@@ -20,7 +20,8 @@ REPO_ID="1449180560"
 OWNER_ID="299319023"
 WORKFLOW=REPO+"/.github/workflows/noetfield-commercial-discovery.yml@refs/heads/main"
 OPERATOR_WORKFLOW=REPO+"/.github/workflows/founder-coding-oidc-relay.yml@refs/heads/main"
-SIGNALS={"explicit_pending_migration","declared_dependency","explicit_open_procurement"}
+SIGNALS={"explicit_pending_migration","declared_dependency","explicit_open_procurement","third_party_workflow_observation"}
+THIRD_PARTY_FIELDS={"identity_binding_url","identity_binding_note"}
 FIELDS={"organization","website","source_url","source_id","signal","excerpt","text_sha256","event_date","observed_on","deadline","source_run"}
 
 def verify_claims(claims, *, audience=AUDIENCE):
@@ -66,7 +67,7 @@ async def authenticate(bearer, *, jwks=None, audience=AUDIENCE):
         raise CorporateCRMError("SOURCE_WORKFLOW_AUTH_INVALID") from exc
 
 def validate(item):
-    if not isinstance(item,dict) or set(item)!=FIELDS:raise CorporateCRMError("INVALID_PROBLEM_OBSERVATION_FIELDS")
+    if not isinstance(item,dict) or set(item) not in (FIELDS,FIELDS|THIRD_PARTY_FIELDS):raise CorporateCRMError("INVALID_PROBLEM_OBSERVATION_FIELDS")
     x=dict(item)
     limits={"organization":180,"website":1000,"source_url":1000,"source_id":100,"signal":100,"excerpt":600,"text_sha256":64,"observed_on":10,"deadline":10,"source_run":32}
     for k,n in limits.items():
@@ -75,7 +76,22 @@ def validate(item):
         source_url(x[k])
         u=urlsplit(x[k])
         if u.port not in (None,443) or u.fragment:raise CorporateCRMError("INVALID_PROBLEM_PUBLIC_URL")
-    if _host(x["website"])!=_host(x["source_url"]):raise CorporateCRMError("PROBLEM_SOURCE_HOST_MISMATCH")
+    third_party=x["signal"]=="third_party_workflow_observation"
+    different_host=_host(x["website"])!=_host(x["source_url"])
+    if different_host:
+        if not third_party or set(x)!=FIELDS|THIRD_PARTY_FIELDS:
+            raise CorporateCRMError("PROBLEM_SOURCE_HOST_MISMATCH")
+        binding=x["identity_binding_url"]
+        note=x["identity_binding_note"]
+        if not isinstance(binding,str) or not binding or len(binding)>1000 or not isinstance(note,str) or not 20<=len(note.strip())<=1200:
+            raise CorporateCRMError("INVALID_PROBLEM_IDENTITY_BINDING")
+        source_url(binding)
+        u=urlsplit(binding)
+        if u.scheme!="https" or u.port not in (None,443) or u.fragment or _host(binding)!=_host(x["website"]):
+            raise CorporateCRMError("INVALID_PROBLEM_IDENTITY_BINDING")
+    elif third_party or set(x)!=FIELDS:
+        raise CorporateCRMError("INVALID_PROBLEM_SOURCE_CLASS")
+
     if x["signal"] not in SIGNALS or not re.fullmatch(r"named:[a-z0-9-]{1,80}",x["source_id"]) or not re.fullmatch(r"[0-9]+-[0-9]+",x["source_run"]):
         raise CorporateCRMError("INVALID_PROBLEM_SIGNAL")
     if hashlib.sha256(x["excerpt"].encode()).hexdigest()!=x["text_sha256"]:raise CorporateCRMError("PROBLEM_EXCERPT_HASH_MISMATCH")
@@ -108,7 +124,17 @@ async def ingest(settings,items,workflow_run):
             existing=[dict(x) for x in await db.fetch("SELECT source_key,organization,original_url,website,lane,review_status FROM noetfield.corp_research_sources")]
             for x in clean:
                 candidate={"organization":x["organization"],"website":x["website"],"evidence_url":x["source_url"]}
-                matches=matching_sources(existing,candidate)
+                third_party=x["signal"]=="third_party_workflow_observation"
+                # A shared forum URL must never merge distinct organizations.
+                # Bind reported third-party observations to an existing account
+                # research identity; they are not independently verified buyer need.
+                if third_party:
+                    matches=[r for r in existing if _host(r["website"])==_host(x["website"])
+                             and r["organization"].strip().casefold()==x["organization"].strip().casefold()]
+                    if not matches:
+                        results.append({"organization":x["organization"],"state":"RECONCILE_EXISTING_SOURCE"});continue
+                else:
+                    matches=matching_sources(existing,candidate)
                 if len(matches)>1 or (matches and matches[0]["lane"]!="CORPORATE"):
                     results.append({"organization":x["organization"],"state":"RECONCILE_EXISTING_SOURCE"});continue
                 if matches:
@@ -124,13 +150,18 @@ async def ingest(settings,items,workflow_run):
                     if not added:
                         results.append({"organization":x["organization"],"state":"RECONCILE_EXISTING_SOURCE"});continue
                     existing.append({"source_key":key,"organization":x["organization"],"original_url":x["source_url"],"website":x["website"],"lane":"CORPORATE","review_status":"DISCOVERED_ACCOUNT"})
-                oid=hashlib.sha256((x["source_url"]+"\n"+x["text_sha256"]+"\n"+x["signal"]).encode()).hexdigest()
+                oid_input=x["source_url"]+"\n"+x["text_sha256"]+"\n"+x["signal"]
+                if third_party:
+                    oid_input=key+"\n"+oid_input
+                oid=hashlib.sha256(oid_input.encode()).hexdigest()
                 raw=json.dumps(x,sort_keys=True)
                 await db.execute("""INSERT INTO noetfield.corp_problem_observations(observation_id,source_key,observation_json,workflow_run)
                     VALUES($1,$2,$3::jsonb,$4) ON CONFLICT DO NOTHING""",oid,key,raw,workflow_run)
                 read=await db.fetchrow("SELECT source_key,observation_json FROM noetfield.corp_problem_observations WHERE observation_id=$1",oid)
                 v=json.loads(read["observation_json"]) if isinstance(read["observation_json"],str) else read["observation_json"]
                 verified=read["source_key"]==key and v["text_sha256"]==x["text_sha256"] and v["signal"]==x["signal"] and v["source_url"]==x["source_url"]
+                if third_party:
+                    verified=verified and v["identity_binding_url"]==x["identity_binding_url"] and v["identity_binding_note"]==x["identity_binding_note"]
                 if not verified:raise CorporateCRMError("PROBLEM_READBACK_MISMATCH")
                 results.append({"organization":x["organization"],"state":"RESEARCH_OBSERVED","source_key":key,"observation_id":oid})
         return {"schema":"noetfield.problem-observation-ingest.v1","workflow_run":workflow_run,"items":results,
