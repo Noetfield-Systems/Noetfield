@@ -255,3 +255,11 @@ def test_founder_cockpit_language_and_manual_ops_are_secondary():
     assert "/api/corporate-crm/founder/scout/run" in src
     assert "data-founder-scan" in src
     assert "No unverified names, customers" in src
+
+
+def test_missing_metadata_uses_observed_first_party_text():
+    html='<html><head><title>Example</title><script>Invisible fake commercial evidence</script></head><body><h1>Professional engineering and integration services</h1><p>We support clients with existing operational workflows.</p></body></html>'
+    result=_page_summary("https://example.org/",html)
+    assert "Professional engineering and integration services" in result["description"]
+    assert "existing operational workflows" in result["description"]
+    assert "Invisible fake" not in result["description"]

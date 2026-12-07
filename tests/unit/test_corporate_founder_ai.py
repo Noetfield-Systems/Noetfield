@@ -544,3 +544,20 @@ def test_buyer_first_scoped_workers_ai_receipt():
     assert result["model_route"]=="AGENT_FABRIC_CLOUDFLARE_WORKERS_AI"
     assert result["cost_usd"] is None
     assert "Only discuss Noetfield" not in ai._SYSTEM
+
+
+def test_native_source_execution_states_are_distinct():
+    from noetfield_governance.corporate_founder_ai import source_execution_state,_source_signature
+    base={**SAMPLE,"website":"https://example.org/","review_status":"NEW","scan_state":"PUBLIC_CONTACT_PAGE"}
+    assert source_execution_state(base)=="ELIGIBLE"
+    for overrides,expected in (
+        ({"promoted_deal_id":"existing"},"NATIVE_DEAL_OWNED"),
+        ({"review_status":"DO_NOT_CONTACT"},"COMMERCIAL_EXCLUSION"),
+        ({"website":""},"OFFICIAL_SOURCE_DISCOVERY_REQUIRED"),
+        ({"scan_state":None},"SOURCE_ACQUISITION_REQUIRED"),
+        ({"scan_state":"SOURCE_UNAVAILABLE"},"SOURCE_UNAVAILABLE"),
+        ({"stale":True},"STALE_SOURCE_EVIDENCE"),
+        ({"site_title":"","site_description":""},"INSUFFICIENT_SOURCE_EVIDENCE"),
+        ({"source_signature":_source_signature(base),"analyzed_at":"observed"},"UNCHANGED_EVIDENCE"),
+    ):
+        assert source_execution_state({**base,**overrides})==expected
