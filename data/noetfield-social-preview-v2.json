@@ -464,6 +464,12 @@
     },
     "/trust-ledger/": {
       "description": "Explore the Trust Ledger workspace and the lifecycle of Trust Ledger Entries, with resources for understanding the governance evidence model."
+    },
+    "/agent-atlas/": {
+      "title": "Noetfield Agent Atlas",
+      "description": "Explore the canonical public Agent Atlas, free Academy and source-backed product reference.",
+      "canonical_url": "https://atlas.noetfield.com/",
+      "skip_webpage_json_ld": true
     }
   },
   "source_sync_routes": [

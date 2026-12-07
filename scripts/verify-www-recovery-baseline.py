@@ -165,6 +165,25 @@ def main() -> int:
     if not DIST.is_dir():
         raise SystemExit("missing www-pages-dist; run scripts/build-www-pages-dist.sh")
 
+    # The former corporate catalog is an alias, never a second data source.
+    for retired in ("agent-atlas/catalog.json", "assets/agent-atlas.css", "assets/agent-atlas.js"):
+        if (DIST / retired).exists():
+            failures.append(f"duplicate Atlas artifact: {retired}")
+    aliases = {
+        "/agent-atlas": "https://atlas.noetfield.com/",
+        "/agent-atlas/": "https://atlas.noetfield.com/",
+        "/agent-atlas/catalog.json": "https://atlas.noetfield.com/api/catalog",
+    }
+    redirects = (DIST / "_redirects").read_text(encoding="utf-8").splitlines()
+    for source, destination in aliases.items():
+        if f"{source} {destination} 301" not in redirects:
+            failures.append(f"missing canonical Atlas redirect: {source}")
+    stub = DIST / "agent-atlas/index.html"
+    if not stub.is_file() or 'rel="canonical" href="https://atlas.noetfield.com/"' not in stub.read_text(encoding="utf-8"):
+        failures.append("missing canonical Atlas fallback")
+    if 'href="/agent-atlas/"' not in (DIST / "index.html").read_text(encoding="utf-8"):
+        failures.append("missing corporate Atlas navigation")
+
     for route, relative in ROUTES.items():
         path = DIST / relative
         if not path.is_file():
