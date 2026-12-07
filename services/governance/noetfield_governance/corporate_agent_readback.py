@@ -283,6 +283,15 @@ def observe_mailbox_item(mailbox, password, item):
             "automatic":automatic,"subject":subject[:160],"references":references,
             "sent_mailbox_observed_day_vancouver":observed_day}
 
+def mailbox_decision_append(previous,decision):
+    if previous is None:return True
+    if decision=="QUALIFY":return False
+    terminal={"ARCHIVE","DO_NOT_REENGAGE","EXCLUDE_PROJECT","STOP_ADDRESS"}
+    if decision=="ARCHIVE" and previous["decision"] in terminal:return False
+    # Preserve prior stronger exclusions; an explicitly authorized stronger
+    # Founder exclusion may still supersede a simple archive.
+    return previous["decision"] not in {"DO_NOT_REENGAGE","EXCLUDE_PROJECT","STOP_ADDRESS"}
+
 async def reconcile_mailbox_item(settings,db,item,proof):
     """One exact message, one scoped relationship, one append-only decision."""
     from noetfield_governance.corporate_crm import normalize_account,decision_projection
@@ -344,10 +353,15 @@ async def reconcile_mailbox_item(settings,db,item,proof):
                     WHERE id=$1 AND stage IN ('NEW','QUALIFYING','DISCOVERY')
                     AND accepted_scope_url='' AND source_intake_id IS NULL""",deal_id)
                 if not safe or not previous:
-                    raise CorporateCRMError("ARCHIVE_REQUIRES_OPEN_UNCOMMITTED_RELATIONSHIP")
-            # New correspondence never overwrites a live decision. Explicit Founder
-            # exclusions can supersede an earlier open decision in this same scope.
-            if previous is None or (item["decision"]!="QUALIFY" and previous["decision"] not in {"DO_NOT_REENGAGE","EXCLUDE_PROJECT"}):
+                    # A verified withdrawal on a previously closed relationship
+                    # is historical correspondence, not a new stage transition.
+                    closed=await db.fetchval("""SELECT 1 FROM noetfield.corp_crm_deals
+                        WHERE id=$1 AND stage='LOST' AND accepted_scope_url='' AND source_intake_id IS NULL""",deal_id)
+                    if not closed or not previous or previous["decision"] not in {"ARCHIVE","DO_NOT_REENGAGE","EXCLUDE_PROJECT","STOP_ADDRESS"}:
+                        raise CorporateCRMError("ARCHIVE_REQUIRES_OPEN_UNCOMMITTED_RELATIONSHIP")
+            # Existing terminal disposition is immutable here. The linked email
+            # is still appended as an independently observed historical event.
+            if mailbox_decision_append(previous,item["decision"]):
                 data={"relationship_kind":item["relationship_kind"],"mission":MAIL_MISSION,
                     "decision":item["decision"],"reason_codes":item["reason_codes"],"reason":item["reason"],
                     "next_action":item["next_action"],"expected_decision_id":previous["id"] if previous else None,
