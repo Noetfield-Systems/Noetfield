@@ -30,45 +30,45 @@ def today() -> str:
 
 
 def outreach_draft(deal: dict[str, Any]) -> dict[str, str]:
-    """Draft only; no claims of prior contact, ROI, budget, or signed consent."""
+    """Existing qualified relationship: offer a bounded outcome, not an interview."""
     company = str(deal.get("account_name") or "").strip()[:160]
     offer = deal.get("offer")
     if offer == "rwa_technical_sprint":
         subject = "RWA technical readiness discussion"
         opening = ("We help asset operators examine ownership, data, investor-facing "
                    "controls and execution readiness before committing to a larger mandate.")
-        question = "Would a short discussion about a scoped RWA Technical Sprint be useful?"
+        question = "Start with a scoped technical-readiness sprint and a documented findings report."
     elif offer == "ai_sales_os_pilot":
         subject = "AI Sales OS pilot — workflow discovery"
         opening = ("Noetfield helps teams assess lead qualification, follow-up "
                    "and sales operations workflows through a bounded AI Sales OS pilot.")
-        question = "Would a brief workflow discovery call be relevant?"
+        question = "We propose a bounded pilot covering one workflow, with documented results and acceptance criteria."
     elif offer == "engineering_services":
         subject = "Engineering project enquiry"
         opening = ("We can define the intended engineering outcome, "
                    "scope and acceptance criteria before quoting.")
-        question = "Would a brief scope discussion be useful?"
+        question = "Our proposed first step is a defined engineering work package with deliverables and acceptance criteria."
     elif offer == "clinic_technology_assessment":
         subject = "Technology and cybersecurity consultation"
         opening = ("Noetfield Clinic can discuss "
                    "the systems, operational impact and evidence needed to define an assessment.")
-        question = "Would a brief conversation about scope and desired outcomes be useful?"
+        question = "Start with a scoped assessment and a prioritized remediation plan."
     elif offer == "strategic_partnership":
         subject = "Potential corporate collaboration"
         opening = ("Noetfield is exploring practical delivery and referral "
                    "partnerships linked to defined customer outcomes.")
-        question = "Is there an appropriate person to discuss potential collaboration?"
+        question = "We propose starting with one defined delivery or referral opportunity."
     else:
         subject = "Operations workflow discussion"
         opening = ("Noetfield supports scoped operational automation "
                    "and AI implementation for commercial teams.")
-        question = "Would it be useful to compare your current workflow priorities?"
+        question = "We propose starting with one bounded automation implementation and a measurable acceptance outcome."
     proof_url, _title = showcase(offer)
     return {
         "subject": subject,
         "body": ("Hello" + (" " + company + " team" if company else "") + ",\n\n"
                  + opening + "\n\nRelated public offering: " + proof_url + "\n\n" + question
-                 + "\n\nBest,\nNoetfield Systems"),
+                 + "\n\nIf this fits your current plans, reply to arrange the next step.\n\nBest,\nNoetfield Systems"),
         "status": "DRAFT_ONLY_NOT_SENT",
         "offer_url": proof_url,
         "delivery_provider_ack": False,
