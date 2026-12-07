@@ -106,6 +106,16 @@ def load_config() -> dict[str, Any]:
     return config
 
 
+def canonical_for_route(config: dict[str, Any], route: str) -> str:
+    override = config["metadata_overrides"].get(route, {}).get("canonical_url")
+    if override:
+        # Explicit owner-controlled alias only; no arbitrary external canonical destinations.
+        if route != "/agent-atlas/" or override != "https://atlas.noetfield.com/":
+            raise ValueError("unsupported external canonical override")
+        return override
+    return f"{config['site_origin']}{route}"
+
+
 def html_static_files() -> list[str]:
     allowlist = load_json(ALLOWLIST_PATH)
     files = allowlist.get("static_files")
@@ -372,7 +382,7 @@ def article_metadata_lines(row: RouteMetadata) -> str:
 def json_ld_webpage_block(row: RouteMetadata, config: dict[str, Any]) -> str:
     if row.og_type != "website" or row.skip_webpage_json_ld:
         return ""
-    canonical = f"{config['site_origin']}{row.route}"
+    canonical = canonical_for_route(config, row.route)
     payload = {
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -399,7 +409,7 @@ def json_ld_webpage_block(row: RouteMetadata, config: dict[str, Any]) -> str:
 def json_ld_article_block(row: RouteMetadata, config: dict[str, Any]) -> str:
     if row.og_type != "article":
         return ""
-    canonical = f"{config['site_origin']}{row.route}"
+    canonical = canonical_for_route(config, row.route)
     image = card_url_for_row(row, config)
     author_name = row.author_name or str(config["site_name"])
     author_url = row.author_url or f"{config['site_origin']}/about/"
@@ -435,7 +445,7 @@ def json_ld_article_block(row: RouteMetadata, config: dict[str, Any]) -> str:
 
 
 def metadata_block(row: RouteMetadata, config: dict[str, Any]) -> str:
-    canonical = f"{config['site_origin']}{row.route}"
+    canonical = canonical_for_route(config, row.route)
     image = card_url_for_row(row, config)
     card = config["cards"][row.profile]
     alt = row.image_alt or str(card["alt"])
@@ -744,7 +754,7 @@ def verify_package(artifact: Path, receipt_path: Path) -> tuple[dict[str, Any], 
             continue
         text = path.read_text(encoding="utf-8")
         document = parse_document(text)
-        canonical = f"{config['site_origin']}{route}"
+        canonical = canonical_for_route(config, route)
         expected_image = card_url_for_row(expected, config)
         required_names = {
             "description": expected.description,
