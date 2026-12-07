@@ -37,36 +37,13 @@ _TRANSACTION_RESEARCH_TARGET=100
 _TERMINAL={"SUPPRESSED","OUT_OF_SCOPE","VERIFIED_DELIVERY"}
 
 
-def compose_review_draft(row:dict[str,Any],analysis:dict[str,Any]) -> dict[str,str]|None:
-    """Internal draft only, with actual first-party public phrase as context."""
-    email=str(row.get("published_general_channel") or "").strip().lower()
-    quote=str(analysis.get("evidence_phrase") or "").strip()
-    if not email or not quote:
+def compose_review_draft(row:dict[str,Any],analysis:dict[str,Any]) -> dict[str,Any]|None:
+    """A fit hypothesis is research context, not a prospect-specific pitch."""
+    proposal=proposal_from_row(row)
+    contact=str(row.get("published_general_channel") or "").strip()
+    if not proposal or not contact:
         return None
-    lane=row.get("lane")
-    name=str(row.get("organization") or "your team").strip()[:100]
-    if lane=="RWA":
-        offer_url,_=showcase("rwa_technical_sprint")
-        subject="RWA technical feasibility — potential collaboration"
-        offer=("Noetfield works on scoped RWA technical-readiness reviews, "
-               "including the supporting technology and controls.")
-        question="Would that type of technical feasibility discussion be relevant to your team?"
-    else:
-        offer_url,_=showcase("ai_sales_os_pilot")
-        subject="Sales workflow and AI operations — potential collaboration"
-        offer=("Noetfield helps businesses evaluate sales follow-up "
-               "and qualification workflows through a scoped AI Sales OS pilot.")
-        question="Would an initial discussion be useful for your organization?"
-    # Quote is already strictly validated against the source by the model
-    # adapter; it is not presented as a known need, budget or purchase intent.
-    text=("Hello "+name+" team,\n\n"
-          "I found your public description mentioning “"+quote[:110]+"”. "
-          +offer+"\n\nRelated offering: "+offer_url+"\n\n"+question+"\n\n"
-          "Regards,\nNoetfield Systems")
-    return {"to_public_business_channel":email,"subject":subject,
-        "body":text,"status":"DRAFT_ONLY_NOT_SENT","offer_url":offer_url,
-        "showcase_readback_verified":False,
-        "send_permission_verified":False,"company_need_verified":False}
+    return proposal_draft(proposal,contact)
 
 
 def transaction_priority(row, state, engineering, *, today=None):
@@ -205,12 +182,24 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
         state="CONTACT_RESEARCH_PENDING"
         action="Find a documented business contact path, not an inferred personal email."
     engineering=proposal_from_row(row)
+    if state=="INTRO_REVIEW_READY" and not engineering:
+        state="AGENT_RESEARCH_PENDING"
+        action=("Research the named workflow and corroborate the current residual problem; "
+                "compare existing alternatives, then prepare a specific feasible deliverable, "
+                "indicative price and acceptance in the existing engineering proposal record. "
+                "Do not send a generic introduction or ask the prospect to do our research.")
+    priority_context=transaction_priority(row,state,engineering)
+    if not promoted and state not in _TERMINAL and priority_context["tier"]==2 and not engineering:
+        action=("Inspect the current explicit problem or procurement evidence at "+priority_context["evidence"]["source_url"]+
+                "; resolve material scope, eligibility and delivery facts, prepare a concrete proposal "
+                "through the existing engineering owner. Use the prescribed procurement channel; "
+                "ask only a material unresolved clarification.")
     if engineering and state not in _TERMINAL and state in {"SOURCE_RESEARCH_PENDING","AGENT_RESEARCH_PENDING","CONTACT_RESEARCH_PENDING","PEOPLE_RESEARCH_PENDING","INTRO_REVIEW_READY","QUALIFIED_CRM_RECORD","OFFICIAL_SOURCE_NEEDED"}:
         draft=proposal_draft(engineering,contact)
         if not promoted:
             action="Verify the named buyer role, published contact basis and proposal relevance; use the attached engineering proposal, not generic outreach."
     else:
-        draft=(compose_review_draft(row,analysis) if state=="INTRO_REVIEW_READY" else None)
+        draft=None
     # Use the existing native send ledger, not a new learning database.
     # A quality receipt is an observed asset, not evidence of recipient approval.
     quality=row.get("quality_observation_json")
@@ -234,7 +223,8 @@ def _plain(row:dict[str,Any])->dict[str,Any]:
         "lane":row.get("lane"),"offer":(
             "strategic_partnership" if engineering else "rwa_technical_sprint" if row.get("lane")=="RWA" else "ai_sales_os_pilot"),
         "engineering_proposal":engineering,
-        "transaction_priority":transaction_priority(row,state,engineering),
+        "transaction_priority":priority_context,
+        "commercial_copy_state":"SOURCE_OWNED_OFFER_DRAFT" if draft else "NO_NEW_PITCH_GENERATED",
         "state":state,"priority":priority,
         "next_action":action,"source_url":str(row.get("original_url") or ""),
         "contact_evidence_url":str(row.get("channel_evidence_url") or ""),
