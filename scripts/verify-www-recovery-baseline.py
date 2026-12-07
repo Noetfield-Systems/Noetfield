@@ -118,6 +118,12 @@ class PageParser(HTMLParser):
         return self.normalized(self.h1_parts)
 
 
+def is_corporate_reference(parsed: urllib.parse.SplitResult) -> bool:
+    # Private route names belong to the corporate origin, not external vendor docs.
+    # Continue rejecting relative and absolute references to private corporate paths.
+    return not parsed.netloc or parsed.hostname in {"noetfield.com", "www.noetfield.com", "noetfield-www.pages.dev"}
+
+
 def local_target(reference: str) -> Path | None:
     parsed = urllib.parse.urlsplit(reference)
     if parsed.scheme or parsed.netloc or not parsed.path.startswith("/"):
@@ -151,6 +157,11 @@ def main() -> int:
     failures: list[str] = []
     rows: list[tuple[str, str, str, str]] = []
 
+    # Regression: external vendor documentation is not a corporate private route.
+    assert not is_corporate_reference(urllib.parse.urlsplit("https://docs.apollo.io/docs/api-pricing"))
+    for ref in ("/docs/private", "https://www.noetfield.com/docs/private", "//noetfield.com/docs/private", "https://noetfield-www.pages.dev/docs/private"):
+        assert is_corporate_reference(urllib.parse.urlsplit(ref))
+
     if not DIST.is_dir():
         raise SystemExit("missing www-pages-dist; run scripts/build-www-pages-dist.sh")
 
@@ -177,7 +188,7 @@ def main() -> int:
         for reference in parser.references:
             parsed = urllib.parse.urlsplit(reference)
             local_path = urllib.parse.unquote(parsed.path)
-            if local_path.startswith(NON_PUBLIC_LINK_PREFIXES):
+            if is_corporate_reference(parsed) and local_path.startswith(NON_PUBLIC_LINK_PREFIXES):
                 failures.append(f"non-public reference from {relative}: {reference}")
             target = local_target(reference)
             if target is not None and not target.is_file():
