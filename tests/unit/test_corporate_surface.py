@@ -462,7 +462,7 @@ def test_inquiry_archive_has_public_reading_routes_and_source_boundary() -> None
     manifest = json.loads(read(ROOT / "governance" / "www-public-artifact-v1.json"))
     home = read(ROOT / "inquiry" / "index.html")
     routes = sorted(set(re.findall(r'href="(/inquiry/[^/#]+/)"', home)))
-    routes = [route for route in routes if route not in ("/inquiry/ifct/", "/inquiry/campus/", "/inquiry/atlas/")]
+    routes = [route for route in routes if route not in ("/inquiry/ifct/", "/inquiry/campus/", "/inquiry/atlas/", "/inquiry/studio/")]
     assert len(routes) == 9
     assert 'id="query"' in home and 'id="domain"' in home
     assert 'role="status"' in home and 'id="empty"' in home
@@ -530,3 +530,11 @@ def test_inquiry_universal_atlas_public_surface():
     assert 'href="/inquiry/atlas/"' in read(ROOT / 'inquiry/index.html')
     assert 'href="/inquiry/atlas/"' in read(ROOT / 'inquiry/campus/index.html')
     assert 'src="./data.js"' in read(ROOT / 'inquiry/atlas/index.html')
+
+
+def test_inquiry_living_studio_public_surface():
+    manifest = json.loads(read(ROOT / 'governance' / 'www-public-artifact-v1.json'))
+    for rel in ('inquiry/studio/index.html', 'inquiry/studio/studio.js', 'inquiry/studio/studio.css'):
+        assert rel in manifest['static_files']
+        assert (ROOT / rel).is_file()
+    assert 'href="/inquiry/studio/"' in read(ROOT / 'inquiry/index.html')
