@@ -61,3 +61,43 @@ def test_native_readback_replay_suppression():
             three=await m.ingest(object(),[r],"125")
             assert three["items"][0]["state"]=="PRESERVE_SUPPRESSION"
     asyncio.run(scenario())
+
+def third_party_record(r):
+    return {**r,"source_url":"https://community.example.net/topic/123",
+            "signal":"third_party_workflow_observation",
+            "identity_binding_url":r["website"]+"/about",
+            "identity_binding_note":"Public business identity corroborates the reported organization."}
+
+def test_third_party_validation_requires_explicit_provenance():
+    r=record()
+    x=third_party_record(r)
+    assert m.validate(x)==x
+    for bad in ({**x,"identity_binding_url":"https://unrelated.example.org/about"},
+                {**x,"signal":"explicit_pending_migration"},
+                {**x,"identity_binding_note":"unknown"},
+                {**x,"source_url":r["source_url"]}):
+        with pytest.raises(CorporateCRMError):m.validate(bad)
+
+@pytest.mark.skipif(not os.getenv("CONNECT_TEST_POSTGRES_URL"),reason="CI disposable PostgreSQL required")
+def test_third_party_shared_source_preserves_distinct_identity_and_suppression():
+    async def scenario():
+        url=os.environ["CONNECT_TEST_POSTGRES_URL"]
+        a,b=record(),record()
+        with patch.object(m,"_database_url",return_value=url):
+            absent=await m.ingest(object(),[third_party_record(a)],"123")
+            assert absent["verified"]==0
+            assert absent["items"][0]["state"]=="RECONCILE_EXISTING_SOURCE"
+            await m.ingest(object(),[a,b],"123")
+            one=await m.ingest(object(),[third_party_record(a),third_party_record(b)],"124")
+            assert one["verified"]==2 and one["deals_created"]==0
+            assert one["items"][0]["source_key"]!=one["items"][1]["source_key"]
+            assert one["items"][0]["observation_id"]!=one["items"][1]["observation_id"]
+            replay=await m.ingest(object(),[third_party_record(a)],"125")
+            assert replay["items"][0]["observation_id"]==one["items"][0]["observation_id"]
+            db=await asyncpg.connect(url)
+            try:
+                await db.execute("UPDATE noetfield.corp_research_sources SET review_status='DO_NOT_CONTACT' WHERE source_key=$1",one["items"][0]["source_key"])
+            finally:await db.close()
+            suppressed=await m.ingest(object(),[third_party_record(a)],"126")
+            assert suppressed["items"][0]["state"]=="PRESERVE_SUPPRESSION"
+    asyncio.run(scenario())
