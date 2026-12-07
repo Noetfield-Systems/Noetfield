@@ -420,6 +420,24 @@ async def prepare_ai(db:asyncpg.Connection)->None:
        ON noetfield.corp_founder_ai_attempts(attempted_at)""")
 
 
+def source_execution_state(row):
+    if row.get("promoted_deal_id"):return "NATIVE_DEAL_OWNED"
+    if row.get("review_status") in {"DO_NOT_CONTACT","DISQUALIFIED"}:return "COMMERCIAL_EXCLUSION"
+    if not row.get("website"):return "OFFICIAL_SOURCE_DISCOVERY_REQUIRED"
+    scan=row.get("scan_state")
+    if not scan:return "SOURCE_ACQUISITION_REQUIRED"
+    if scan=="NO_USABLE_WEBSITE":return "OFFICIAL_SOURCE_DISCOVERY_REQUIRED"
+    if scan=="SOURCE_UNAVAILABLE":return "SOURCE_UNAVAILABLE"
+    if row.get("stale"):return "STALE_SOURCE_EVIDENCE"
+    if scan not in {"PUBLISHED_GENERAL_BUSINESS_EMAIL","PUBLIC_CONTACT_PAGE","PUBLIC_TEAM_PAGE","NO_CHANNEL_OBSERVED"}:
+        return "RESEARCH_SPECIALIST_REQUIRED"
+    if len(str(row.get("site_title") or "")+str(row.get("site_description") or ""))<=24:
+        return "INSUFFICIENT_SOURCE_EVIDENCE"
+    if row.get("analyzed_at") and row.get("source_signature")==_source_signature(row):
+        return "UNCHANGED_EVIDENCE"
+    return "ELIGIBLE"
+
+
 async def run_ai_batch(settings:object,*,limit:int=2,
                        source_key:str="")->dict[str,Any]:
     """2 or fewer actual model calls per action, <=12 daily across all callers."""
@@ -431,33 +449,29 @@ async def run_ai_batch(settings:object,*,limit:int=2,
     try:
         await prepare_ai(db)
         rows=await db.fetch("""SELECT r.source_key,r.organization,r.lane,
-          r.original_url,s.page_url,s.site_title,s.site_description,
-          s.scan_state,a.source_signature,a.analyzed_at
+          r.original_url,r.website,r.review_status,r.promoted_deal_id,
+          s.page_url,s.site_title,s.site_description,s.scan_state,s.scanned_at,
+          (s.scanned_at < now()-interval '7 days') AS stale,
+          a.source_signature,a.analyzed_at
           FROM noetfield.corp_research_sources r
-          JOIN noetfield.corp_founder_scout s ON s.source_key=r.source_key
+          LEFT JOIN noetfield.corp_founder_scout s ON s.source_key=r.source_key
           LEFT JOIN noetfield.corp_founder_ai a ON a.source_key=r.source_key
-          WHERE r.promoted_deal_id IS NULL
-            AND r.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')
-            AND s.scan_state IN ('PUBLISHED_GENERAL_BUSINESS_EMAIL',
-              'PUBLIC_CONTACT_PAGE','PUBLIC_TEAM_PAGE','NO_CHANNEL_OBSERVED')
-            AND length(s.site_title || s.site_description)>24
-            AND ($1::text='' OR r.source_key=$1)
-          ORDER BY r.score DESC,s.scanned_at DESC""",source_key.strip())
+          WHERE ($1::text='' OR r.source_key=$1)
+          ORDER BY r.score DESC,s.scanned_at DESC NULLS LAST""",source_key.strip())
         candidates=[]
-        unchanged=0
+        classifications={}
         for row in rows:
             record=dict(row)
-            signature=_source_signature(record)
-            if record.get("source_signature")==signature and record.get("analyzed_at"):
-                unchanged+=1
-                continue
-            candidates.append((record,signature))
-            if len(candidates)>=count:
-                break
+            state=source_execution_state(record)
+            classifications[state]=classifications.get(state,0)+1
+            if state=="ELIGIBLE":
+                candidates.append((record,_source_signature(record)))
+        unchanged=classifications.get("UNCHANGED_EVIDENCE",0)
         reserved=[]
         budget_exhausted=False
         already_reserved=0
         for row,signature in candidates:
+            if len(reserved)>=count:break
             async with db.transaction():
                 await db.execute("SELECT pg_advisory_xact_lock(hashtext('corporate_founder_ai_daily_cap'))")
                 daily=await db.fetchval("""SELECT count(*)::int
@@ -471,6 +485,8 @@ async def run_ai_batch(settings:object,*,limit:int=2,
                 if inflight:
                     already_reserved+=1
                     continue
+                completed_signature=await db.fetchval("SELECT source_signature FROM noetfield.corp_founder_ai WHERE source_key=$1",row["source_key"])
+                if completed_signature==signature:continue
                 attempt_id=uuid.uuid4()
                 await db.execute("""INSERT INTO noetfield.corp_founder_ai_attempts
                    (id,source_key) VALUES($1,$2)""",attempt_id,row["source_key"])
@@ -522,7 +538,7 @@ async def run_ai_batch(settings:object,*,limit:int=2,
                   SET state='FAILED' WHERE id=$1""",attempt_id)
         return {"state":("DAILY_CAPACITY_EXHAUSTED" if budget_exhausted else "ALREADY_RESERVED" if already_reserved else "UNCHANGED_EVIDENCE" if unchanged else "NO_ELIGIBLE_EVIDENCE") if not reserved else
                 "COMPLETE" if completed==len(reserved) else "PARTIAL_OR_FAILED",
-            "eligible_evidence_rows":len(rows),"unchanged_evidence":unchanged,"capacity_exhausted":budget_exhausted,"already_reserved":already_reserved,
+            "source_classifications":classifications,"eligible_evidence_rows":len(candidates),"unchanged_evidence":unchanged,"capacity_exhausted":budget_exhausted,"already_reserved":already_reserved,
             "attempted":len(reserved),"completed":completed,
             "models_called":len(reserved),"failed":failures,
             "daily_limit":_MAX_DAILY_ATTEMPTS,"no_contact_auto_qualified":True,
