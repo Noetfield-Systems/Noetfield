@@ -442,17 +442,21 @@ async def run_ai_batch(settings:object,*,limit:int=2,
               'PUBLIC_CONTACT_PAGE','PUBLIC_TEAM_PAGE','NO_CHANNEL_OBSERVED')
             AND length(s.site_title || s.site_description)>24
             AND ($1::text='' OR r.source_key=$1)
-          ORDER BY r.score DESC,s.scanned_at DESC LIMIT 100""",source_key.strip())
+          ORDER BY r.score DESC,s.scanned_at DESC""",source_key.strip())
         candidates=[]
+        unchanged=0
         for row in rows:
             record=dict(row)
             signature=_source_signature(record)
             if record.get("source_signature")==signature and record.get("analyzed_at"):
+                unchanged+=1
                 continue
             candidates.append((record,signature))
             if len(candidates)>=count:
                 break
         reserved=[]
+        budget_exhausted=False
+        already_reserved=0
         for row,signature in candidates:
             async with db.transaction():
                 await db.execute("SELECT pg_advisory_xact_lock(hashtext('corporate_founder_ai_daily_cap'))")
@@ -461,7 +465,12 @@ async def run_ai_batch(settings:object,*,limit:int=2,
                   WHERE attempted_at >= date_trunc('day',now() at time zone 'America/Vancouver')
                     AT TIME ZONE 'America/Vancouver'""")
                 if int(daily or 0)>=_MAX_DAILY_ATTEMPTS:
+                    budget_exhausted=True
                     break
+                inflight=await db.fetchval("""SELECT EXISTS(SELECT 1 FROM noetfield.corp_founder_ai_attempts WHERE source_key=$1 AND state='RESERVED' AND attempted_at>now()-interval '5 minutes')""",row["source_key"])
+                if inflight:
+                    already_reserved+=1
+                    continue
                 attempt_id=uuid.uuid4()
                 await db.execute("""INSERT INTO noetfield.corp_founder_ai_attempts
                    (id,source_key) VALUES($1,$2)""",attempt_id,row["source_key"])
@@ -511,8 +520,9 @@ async def run_ai_batch(settings:object,*,limit:int=2,
                 logger.warning("corporate_founder_ai_provider_failure=%s",err_code)
                 await db.execute("""UPDATE noetfield.corp_founder_ai_attempts
                   SET state='FAILED' WHERE id=$1""",attempt_id)
-        return {"state":"NO_ELIGIBLE_EVIDENCE" if not reserved else
+        return {"state":("DAILY_CAPACITY_EXHAUSTED" if budget_exhausted else "ALREADY_RESERVED" if already_reserved else "UNCHANGED_EVIDENCE" if unchanged else "NO_ELIGIBLE_EVIDENCE") if not reserved else
                 "COMPLETE" if completed==len(reserved) else "PARTIAL_OR_FAILED",
+            "eligible_evidence_rows":len(rows),"unchanged_evidence":unchanged,"capacity_exhausted":budget_exhausted,"already_reserved":already_reserved,
             "attempted":len(reserved),"completed":completed,
             "models_called":len(reserved),"failed":failures,
             "daily_limit":_MAX_DAILY_ATTEMPTS,"no_contact_auto_qualified":True,
