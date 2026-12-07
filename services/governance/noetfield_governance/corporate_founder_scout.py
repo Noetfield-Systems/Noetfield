@@ -51,9 +51,18 @@ class _PageSignals(HTMLParser):
         self._json_active = False
         self._json_parts: list[str] = []
         self.jsonld: list[str] = []
+        self._visible_blocks: list[str] = []
+        self._visible_tag = None
+        self._visible_parts: list[str] = []
+        self._hidden_depth = 0
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         fields = {key.lower(): (value or "") for key, value in attrs}
+        if tag in {"script","style","template","noscript"}:
+            self._hidden_depth += 1
+        if tag in {"p","h1","h2","h3"} and not self._hidden_depth and self._visible_tag is None:
+            self._visible_tag=tag
+            self._visible_parts=[]
         if tag == "title":
             self.in_title = True
         elif tag == "meta":
@@ -68,6 +77,8 @@ class _PageSignals(HTMLParser):
             self._json_parts = []
 
     def handle_data(self, data: str) -> None:
+        if self._visible_tag and not self._hidden_depth and sum(map(len,self._visible_parts))<800:
+            self._visible_parts.append(data[:800])
         if self._json_active and sum(map(len,self._json_parts)) < 40000:
             self._json_parts.append(data[:40000])
         if self.in_title and len(self.title) < 220:
@@ -76,6 +87,14 @@ class _PageSignals(HTMLParser):
             self._anchor_text.append(data[:100])
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in {"script","style","template","noscript"}:
+            self._hidden_depth=max(0,self._hidden_depth-1)
+        if tag==self._visible_tag:
+            block=re.sub(r"\s+"," "," ".join(self._visible_parts)).strip()
+            if len(block)>=25 and len(self._visible_blocks)<12:
+                self._visible_blocks.append(block[:400])
+            self._visible_tag=None
+            self._visible_parts=[]
         if tag == "script" and self._json_active:
             self._json_active = False
             if self._json_parts and len(self.jsonld) < 6:
@@ -189,7 +208,7 @@ def _page_summary(page_url: str, raw_html: str) -> dict[str, Any]:
             team_url = url
     return {
         "title": re.sub(r"\s+", " ", parsed.title).strip()[:180],
-        "description": re.sub(r"\s+", " ", parsed.description).strip()[:400],
+        "description": (re.sub(r"\s+", " ", parsed.description).strip() or " ".join(parsed._visible_blocks))[:400],
         "public_channel": published_channel,
         "contact_url": contact_url,
         "team_url": team_url,
