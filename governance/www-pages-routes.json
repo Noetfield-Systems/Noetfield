@@ -794,6 +794,21 @@
       "source": "/apple-touch-icon.png",
       "destination": "/noetfield-favicon-512.png",
       "statusCode": 301
+    },
+    {
+      "source": "/agent-atlas",
+      "destination": "https://atlas.noetfield.com/",
+      "statusCode": 301
+    },
+    {
+      "source": "/agent-atlas/",
+      "destination": "https://atlas.noetfield.com/",
+      "statusCode": 301
+    },
+    {
+      "source": "/agent-atlas/catalog.json",
+      "destination": "https://atlas.noetfield.com/api/catalog",
+      "statusCode": 301
     }
   ]
 }
