@@ -51,15 +51,12 @@ def source_row(**changes):
     return row
 
 
-def test_ai_source_to_real_public_channel_generates_reviewable_draft_not_send():
+def test_generic_fit_and_contact_do_not_become_a_customer_pitch():
     out=_plain(source_row())
-    assert out["state"]=="INTRO_REVIEW_READY"
-    assert out["priority"]>70
+    assert out["state"]=="AGENT_RESEARCH_PENDING"
     assert out["fit_hypothesis"]=="POSSIBLE_FIT"
-    assert out["buyer_role_to_research"]=="Operations Lead"
-    assert out["draft"]["to_public_business_channel"]=="partnerships@example.org"
-    assert out["draft"]["status"]=="DRAFT_ONLY_NOT_SENT"
-    assert "business automation" in out["draft"]["body"]
+    assert out["draft"] is None
+    assert "residual problem" in out["next_action"]
     assert out["permission_to_send_inferred"] is False
     assert out["email_sent_by_mission"] is False
     assert out["paid_checkout_inferred"] is False
@@ -255,7 +252,7 @@ def test_real_postgres_one_evidence_one_idempotent_mission_and_no_fake_deal(monk
             board=await founder_mission_board(object(),limit=40)
         assert first["state"]=="COMPLETE"
         assert again["created_or_changed"]==0
-        assert any(m["source_key"]==key and m["state"]=="INTRO_REVIEW_READY"
+        assert any(m["source_key"]==key and m["state"]=="AGENT_RESEARCH_PENDING"
                    for m in board["missions"])
         db=await asyncpg.connect(url)
         try:
@@ -285,13 +282,28 @@ def test_founder_cockpit_responsive_text_without_manual_primary_work():
     assert "/api/corporate-crm/founder/missions?limit=12" in html
 
 
-def test_research_draft_links_match_source_owned_commercial_lane():
-    for lane,route in [("RWA","/solutions/offers/rwa-feasibility/"),("CORPORATE","/solutions/offers/agent-workflow/")]:
-        draft=compose_review_draft(source_row(lane=lane),MODEL)
-        assert draft["offer_url"]=="https://www.noetfield.com"+route
-        assert draft["offer_url"] in draft["body"]
-        assert not draft["showcase_readback_verified"]
-        assert not draft["send_permission_verified"]
+def test_fit_hypothesis_does_not_select_a_generic_offer_by_lane():
+    for lane in ("RWA","CORPORATE"):
+        assert compose_review_draft(source_row(lane=lane),MODEL) is None
+
+def test_specific_owner_offer_preserved_and_no_new_permission():
+    from noetfield_governance.corporate_engineering_proposals import ENGINEERING_URL
+    from datetime import date
+    proposal={"organization":"Example Business Systems","website":"https://example.org",
+      "evidence_url":"https://example.org/our-work","evidence_observation":"Named workflow migration announced",
+      "related_source_url":"","buyer_role":"Operations Lead","contact_path":"Official business channel",
+      "observed_on":date.today().isoformat(),"source_status":"RECHECKED_PRIMARY","evidence_grade":"A",
+      "offer_id":"agent-ready-api","proposal_scope":"Deliver scoped integration and acceptance tests",
+      "business_value":"Reduce manual migration steps","proposed_price_usd":2490,
+      "subject":"Proposed migration integration","email_body":"We propose a scoped migration integration with acceptance tests. "+ENGINEERING_URL+"#agent-ready-api"}
+    row=source_row(engineering_proposal_json=json.dumps(proposal))
+    draft=compose_review_draft(row,MODEL)
+    assert draft["subject"]==proposal["subject"]
+    assert draft["body"]==proposal["email_body"]
+    assert _plain(row)["draft"]==draft
+    assert not draft["send_permission_verified"]
+    assert not _plain({**row,"review_status":"DO_NOT_CONTACT"})["draft"]
+
 
 def test_outcome_projection_keeps_asset_observation_separate_from_buyer_reply():
     data={"state":"SIGNED_OUT_HTTP_CONTENT_OBSERVED","subject_body_sha256":"a"*64}
