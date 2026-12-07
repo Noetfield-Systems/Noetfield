@@ -21,7 +21,7 @@
     },
     {
       "name": "Customer Experience",
-      "coverage": "research pending"
+      "coverage": "initial profiles"
     },
     {
       "name": "HR and Workforce",
@@ -29,11 +29,11 @@
     },
     {
       "name": "Legal and Contracts",
-      "coverage": "research pending"
+      "coverage": "initial profiles"
     },
     {
       "name": "Cybersecurity",
-      "coverage": "research pending"
+      "coverage": "initial profiles"
     },
     {
       "name": "AI Governance",
@@ -45,7 +45,7 @@
     },
     {
       "name": "Research and Science",
-      "coverage": "research pending"
+      "coverage": "initial profiles"
     },
     {
       "name": "Investment Intelligence",
@@ -53,7 +53,7 @@
     },
     {
       "name": "E-commerce",
-      "coverage": "research pending"
+      "coverage": "initial profiles"
     },
     {
       "name": "Real Estate",
@@ -97,7 +97,7 @@
     },
     {
       "name": "Agentic Commerce",
-      "coverage": "research pending"
+      "coverage": "initial profiles"
     }
   ],
   "entries": [
@@ -206,6 +206,198 @@
         "https://docs.langchain.com/oss/python/learn"
       ],
       "alternatives": "A deterministic state machine may suffice for a bounded task.",
+      "verified_on": "2026-12-07",
+      "evidence_status": "Official documentation reviewed; independent execution and comparative benchmarking not performed."
+    },
+    {
+      "id": "fin",
+      "name": "Intercom Fin",
+      "domain": "Customer Experience",
+      "type": "Commercial product",
+      "availability": "Hosted; usable with Intercom or supported helpdesks.",
+      "capabilities": [
+        "Answers based on knowledge sources",
+        "support procedures",
+        "human handoff"
+      ],
+      "limitations": "Resolution definitions and knowledge quality affect measured outcomes. Voice and channels may have distinct charges.",
+      "pricing": "Published chat/email outcome pricing: $0.99 per outcome, subject to applicable plan and channel terms.",
+      "integrations": [
+        "Intercom",
+        "Zendesk",
+        "Salesforce"
+      ],
+      "sources": [
+        "https://www.intercom.com/pricing",
+        "https://www.intercom.com/help/en/articles/8205718-fin-ai-agent-outcomes",
+        "https://www.intercom.com/help/en/articles/8344190-pricing-faqs"
+      ],
+      "alternatives": "Compare a retrieval-based assistant with explicit human escalation; assess total support costs.",
+      "verified_on": "2026-12-07",
+      "evidence_status": "Official documentation reviewed; independent execution and comparative benchmarking not performed."
+    },
+    {
+      "id": "sidekick",
+      "name": "Shopify Sidekick",
+      "domain": "E-commerce",
+      "type": "Commercial product",
+      "availability": "Built into Shopify admin; requires Shopify store access.",
+      "capabilities": [
+        "Store analytics",
+        "content creation",
+        "assistance with admin tasks"
+      ],
+      "limitations": "Uses Shopify context; app-specific capabilities depend on support and account permissions. Draft recommendations are not sales outcomes.",
+      "pricing": "Included with Shopify plans; store subscription remains applicable.",
+      "integrations": [
+        "Shopify admin",
+        "supported Shopify apps"
+      ],
+      "sources": [
+        "https://www.shopify.com/sidekick",
+        "https://help.shopify.com/en/manual/ai-powered-tools/sidekick/index",
+        "https://help.shopify.com/en/manual/ai-powered-tools/sidekick/help-and-guidance",
+        "https://apps.shopify.com/built-in-features/sidekick"
+      ],
+      "alternatives": "A merchant-authorized API workflow may cover a narrow, deterministic task.",
+      "verified_on": "2026-12-07",
+      "evidence_status": "Official documentation reviewed; independent execution and comparative benchmarking not performed."
+    },
+    {
+      "id": "security-copilot",
+      "name": "Microsoft Security Copilot",
+      "domain": "Cybersecurity",
+      "type": "Commercial product",
+      "availability": "Microsoft security environment; eligibility and capacity vary by subscription.",
+      "capabilities": [
+        "Security incident analysis",
+        "risk assessment",
+        "plugin-grounded responses"
+      ],
+      "limitations": "Permission and data quality dependent; validate security conclusions independently.",
+      "pricing": "Security Compute Units, with inclusion options for eligible Microsoft subscriptions; see regional pricing.",
+      "integrations": [
+        "Defender XDR",
+        "Entra",
+        "Intune",
+        "plugins"
+      ],
+      "sources": [
+        "https://learn.microsoft.com/copilot/security/microsoft-security-copilot",
+        "https://learn.microsoft.com/en-us/copilot/security/security-compute-units-capacity",
+        "https://www.microsoft.com/en-ca/security/pricing/microsoft-security-copilot/"
+      ],
+      "alternatives": "Compare a deterministic incident triage playbook and existing SIEM rules.",
+      "verified_on": "2026-12-07",
+      "evidence_status": "Official documentation reviewed; independent execution and comparative benchmarking not performed."
+    },
+    {
+      "id": "harvey",
+      "name": "Harvey",
+      "domain": "Legal and Contracts",
+      "type": "Commercial product",
+      "availability": "Legal and professional services platform; access subject to service agreement.",
+      "capabilities": [
+        "Legal research",
+        "contract review",
+        "document workflows",
+        "agent builder"
+      ],
+      "limitations": "Professional verification remains necessary. Jurisdiction and source access matter; custom workflows may require separate terms.",
+      "pricing": "Exact public price not established; request applicable quote.",
+      "integrations": [
+        "Legal sources",
+        "document workspace",
+        "Microsoft Word"
+      ],
+      "sources": [
+        "https://www.harvey.ai/platform",
+        "https://www.harvey.ai/platform/agents",
+        "https://www.harvey.ai/blog/top-harvey-use-cases",
+        "https://www.harvey.ai/legal/platform-agreement"
+      ],
+      "alternatives": "Evaluate local document retrieval against a verified legal corpus; not a substitute for licensed legal advice.",
+      "verified_on": "2026-12-07",
+      "evidence_status": "Official documentation reviewed; independent execution and comparative benchmarking not performed."
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity Research / Computer",
+      "domain": "Research and Science",
+      "type": "Commercial product",
+      "availability": "Individual and enterprise subscriptions, with feature and usage differences.",
+      "capabilities": [
+        "Source-linked research",
+        "multistep analysis",
+        "file and asset generation"
+      ],
+      "limitations": "Citations and primary sources need independent checking; proprietary benchmark results are not established here.",
+      "pricing": "Free entry and paid individual/enterprise plans; consult current pricing and limits.",
+      "integrations": [
+        "Search",
+        "connected tools",
+        "API platform"
+      ],
+      "sources": [
+        "https://www.perplexity.ai/pro",
+        "https://www.perplexity.ai/enterprise/pricing",
+        "https://www.perplexity.ai/help-center/en/articles/10352986-enterprise-pricing-and-billing-frequently-asked-questions"
+      ],
+      "alternatives": "Compare a reproducible retrieval and synthesis pipeline using identical source documents.",
+      "verified_on": "2026-12-07",
+      "evidence_status": "Official documentation reviewed; independent execution and comparative benchmarking not performed."
+    },
+    {
+      "id": "stripe-agentic",
+      "name": "Stripe Agentic Commerce",
+      "domain": "Agentic Commerce",
+      "type": "Commercial infrastructure",
+      "availability": "Provider-supported agentic commerce capabilities; integration and regional eligibility apply.",
+      "capabilities": [
+        "Product discovery",
+        "intent-scoped payment tokens",
+        "agentic payment initiation"
+      ],
+      "limitations": "Tokens do not alone prove settlement or delivery. Supported payment methods and merchant eligibility vary.",
+      "pricing": "Specific agentic commerce fees not established by cited sources; obtain current applicable terms.",
+      "integrations": [
+        "Stripe",
+        "supported payment networks",
+        "merchant integrations"
+      ],
+      "sources": [
+        "https://stripe.com/guides/agentic-commerce-primer",
+        "https://stripe.com/blog/supporting-additional-payment-methods-for-agentic-commerce"
+      ],
+      "alternatives": "Evaluate provider-authorized checkout and receipt reconciliation; never transmit raw payment credentials.",
+      "verified_on": "2026-12-07",
+      "evidence_status": "Official documentation reviewed; independent execution and comparative benchmarking not performed."
+    },
+    {
+      "id": "hubspot-customer",
+      "name": "HubSpot Customer Agent",
+      "domain": "Sales and Lead Intelligence",
+      "type": "Commercial product",
+      "availability": "Available in eligible Professional and Enterprise subscriptions.",
+      "capabilities": [
+        "Customer conversations",
+        "qualification",
+        "ticket resolution"
+      ],
+      "limitations": "Outcome billing and available channels depend on subscription and configuration. Qualification is not buyer commitment.",
+      "pricing": "HubSpot Credits; outcome-based pricing announced April 2026.",
+      "integrations": [
+        "HubSpot CRM",
+        "chat",
+        "email",
+        "voice",
+        "social"
+      ],
+      "sources": [
+        "https://www.hubspot.com/products/artificial-intelligence/ai-customer-service-agent",
+        "https://www.hubspot.com/company-news/hubspots-customer-agent-and-prospecting-agent-now-you-pay-when-the-task-is-complete"
+      ],
+      "alternatives": "Compare with existing CRM routing and manually qualified inbound requests.",
       "verified_on": "2026-12-07",
       "evidence_status": "Official documentation reviewed; independent execution and comparative benchmarking not performed."
     }
