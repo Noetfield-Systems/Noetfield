@@ -103,3 +103,6 @@ Existing consent-bearing enquiries continue via /connect/ and the documented int
 
 ## INQUIRY — Atlas of Thought
 - https://www.noetfield.com/inquiry/atlas/ — non-commercial, source-linked intellectual traditions, human limits, comparative research; foundational editorial corpus, not verified empirical claims.
+
+## Living Inquiry Studio
+- https://www.noetfield.com/inquiry/studio/ — local research notebook, revision history, editorial circles and user-initiated correspondence. No live member directory.
