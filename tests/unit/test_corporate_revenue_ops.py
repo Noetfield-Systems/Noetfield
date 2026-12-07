@@ -57,7 +57,9 @@ def test_draft_does_not_impersonate_buyer_or_claim_a_meeting():
     draft = outreach_draft({"offer": "ai_sales_os_pilot", "account_name": "Acme Ltd"})
     assert draft["status"] == "DRAFT_ONLY_NOT_SENT"
     assert "Acme Ltd" in draft["body"]
-    assert "Would a brief" in draft["body"]
+    assert "bounded pilot" in draft["body"]
+    assert "acceptance criteria" in draft["body"]
+    assert "Would a brief" not in draft["body"]
     assert "we spoke" not in draft["body"].lower()
 
 
