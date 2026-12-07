@@ -462,7 +462,7 @@ def test_inquiry_archive_has_public_reading_routes_and_source_boundary() -> None
     manifest = json.loads(read(ROOT / "governance" / "www-public-artifact-v1.json"))
     home = read(ROOT / "inquiry" / "index.html")
     routes = sorted(set(re.findall(r'href="(/inquiry/[^/#]+/)"', home)))
-    routes = [route for route in routes if route not in ("/inquiry/ifct/", "/inquiry/campus/")]
+    routes = [route for route in routes if route not in ("/inquiry/ifct/", "/inquiry/campus/", "/inquiry/atlas/")]
     assert len(routes) == 9
     assert 'id="query"' in home and 'id="domain"' in home
     assert 'role="status"' in home and 'id="empty"' in home
@@ -520,3 +520,13 @@ def test_inquiry_campus_v2_has_scoped_offline_shell_and_research_tools() -> None
     sw = read(ROOT / "inquiry/campus/sw.js")
     assert 'e.request.method!=="GET"' in sw and '!SHELL.includes(u.pathname)' in sw
     assert 'localStorage' not in sw and '/api/' not in sw
+
+
+def test_inquiry_universal_atlas_public_surface():
+    manifest = json.loads(read(ROOT / 'governance' / 'www-public-artifact-v1.json'))
+    for rel in ('inquiry/atlas/index.html', 'inquiry/atlas/data.js'):
+        assert rel in manifest['static_files']
+        assert (ROOT / rel).is_file()
+    assert 'href="/inquiry/atlas/"' in read(ROOT / 'inquiry/index.html')
+    assert 'href="/inquiry/atlas/"' in read(ROOT / 'inquiry/campus/index.html')
+    assert 'src="./data.js"' in read(ROOT / 'inquiry/atlas/index.html')
