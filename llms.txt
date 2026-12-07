@@ -100,3 +100,6 @@ Existing consent-bearing enquiries continue via /connect/ and the documented int
 - [Engineering services](https://www.noetfield.com/engineering/): Customer projects, white-label and specialist engineering.
 - [Engineering offer catalog](https://www.noetfield.com/engineering/catalog.json): Ten scoped offers with published indicative prices and delivery terms.
 - [Project enquiry](https://www.noetfield.com/engineering/#project-enquiry): Existing commercial intake; confirmed persistence requires an intake ID.
+
+## INQUIRY — Atlas of Thought
+- https://www.noetfield.com/inquiry/atlas/ — non-commercial, source-linked intellectual traditions, human limits, comparative research; foundational editorial corpus, not verified empirical claims.
