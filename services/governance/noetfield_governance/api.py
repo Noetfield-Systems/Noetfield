@@ -2821,7 +2821,7 @@ async def corporate_agent_eligibility_inquiry(body:CorporateEligibilityInquiryRe
 
 
 @app.get("/api/corporate-crm/agent/relationship-context/{deal_id}",tags=["operations"],include_in_schema=False)
-async def corporate_agent_relationship_context(deal_id:str,request:Request):
+async def corporate_agent_relationship_context(deal_id:str,request:Request,mission:str="AEGIS/#607"):
     from noetfield_governance import corporate_agent_readback as ops
     from noetfield_governance.corporate_crm import CorporateCRMError
     try:
@@ -2829,7 +2829,9 @@ async def corporate_agent_relationship_context(deal_id:str,request:Request):
     except CorporateCRMError as exc:
         raise HTTPException(status_code=401,detail=str(exc)) from exc
     try:
-        return {**await ops.relationship_context(settings,deal_id=deal_id,mission=ops.MAIL_MISSION),"workflow_run":run}
+        if mission not in ops.MAIL_MISSIONS:
+            raise CorporateCRMError("INVALID_MAILBOX_MISSION")
+        return {**await ops.relationship_context(settings,deal_id=deal_id,mission=mission),"workflow_run":run}
     except CorporateCRMError as exc:
         raise HTTPException(status_code=404,detail="RELATIONSHIP_CONTEXT_NOT_FOUND") from exc
 
