@@ -42,9 +42,9 @@ try:
             assert page.locator("#nf-gateway-query").is_visible()
             assert page.locator("#nf-gateway-index-list button:visible").count() == 11
             assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
-            page.locator("#nf-gateway-index-list button[data-index=7]").click()
+            page.locator("#nf-gateway-index-list button[data-index='7']").click()
             assert page.locator("#outcome-8 a[href='https://payable.win/']").is_visible()
-            assert page.locator("#nf-gateway-index-list button[data-index=7]").get_attribute("aria-expanded") == "true"
+            assert page.locator("#nf-gateway-index-list button[data-index='7']").get_attribute("aria-expanded") == "true"
             page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
             page.locator("#nf-gateway-form button[type=submit]").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
