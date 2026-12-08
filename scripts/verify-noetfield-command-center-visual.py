@@ -58,7 +58,7 @@ try:
                   src:el.getAttribute("src"), loaded:el.complete&&el.naturalWidth>250
                 }))""")
                 assert len(route_images)==3,route_images
-                assert page.locator("#path-build img").get_attribute("src")=="/assets/visuals/veridcode-proof-studio-concept.svg"
+                assert page.locator("#path-build img").evaluate("(im) => new URL(im.currentSrc || im.src, document.baseURI).pathname") == "/assets/visuals/veridcode-proof-studio-concept.svg"
                 assert "DESIGN CONCEPT" in page.locator("#path-build").inner_text()
                 assert all(img["loaded"] for img in route_images),route_images
             assert page.locator(".nf-next-card-art").count()==0
@@ -92,8 +92,8 @@ try:
             assert all(c["headline"]=="rgb(17, 30, 38)" for c in paint["cards"]),paint
             assert page.locator(".nf-group-quick a").count()==5
             assert page.locator("#top figcaption").is_visible()
-            assert page.locator("#top .nf-group-hero-photo img").get_attribute("src") == "/assets/visuals/noetfield-connections-in-motion.svg"
-            assert page.locator(".nf27-portfolio-strip .nf-hero-capture img").get_attribute("src") == "/assets/product/app-teach/teach-workspace-overview.jpg"
+            assert page.locator("#top .nf-group-hero-photo img").evaluate("(im) => new URL(im.currentSrc || im.src, document.baseURI).pathname") == "/assets/visuals/noetfield-connections-in-motion.svg"
+            assert page.locator(".nf27-portfolio-strip .nf-hero-capture img").evaluate("(im) => new URL(im.currentSrc || im.src, document.baseURI).pathname") == "/assets/product/app-teach/teach-workspace-overview.jpg"
             assert page.locator(".nf-buyer-evidence>a").count()==3
             stock=page.locator("img[src*='images.unsplash.com']").evaluate_all("els=>els.map(el=>el.getAttribute('src').split('?')[0])")
             assert len(stock)==len(set(stock)),stock
