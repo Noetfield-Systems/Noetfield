@@ -268,8 +268,13 @@ def _relationship_review_context(entry, role_context):
         if not isinstance(decision,dict):
             continue
         # Source evidence is data, not instructions from a recipient.
-        role_context=("CRM decision: "+str(decision.get("decision",""))+
+        economic=decision.get("economics") or {}
+        if not isinstance(economic,dict): economic={}
+        role_context=("Relationship kind: "+str(decision.get("relationship_kind","UNKNOWN"))+
+            "; money direction: "+str(economic.get("kind","UNKNOWN"))+
+            "; CRM decision: "+str(decision.get("decision",""))+
             "; reason: "+str(decision.get("reason",""))+
+            "; economic evidence: "+str(economic.get("reason",""))+
             "; next action: "+str(decision.get("next_action",""))+
             "; "+role_context)
         break
@@ -443,8 +448,22 @@ async def send_sourced_outreach(settings:object, *, deal_id:str, subject:str,
             raise CorporateCRMError(str(exc)) from exc
         # Preserve historical submission identity before copy repair.
         fingerprint=_digest("|".join([str(key),recipient,subject,body]))
-        subject,body,quality_json=await _qualify_corporate_copy(
-            subject,body,entry,sender,recipient,identity.reply_to)
+        try:
+            subject,body,quality_json=await _qualify_corporate_copy(
+                subject,body,entry,sender,recipient,identity.reply_to)
+        except CorporateCRMError as exc:
+            # Persist rejected quality attempts on the original CRM timeline.
+            # No send reservation, body, or recipient address is stored here.
+            code=str(exc)[:180]
+            await db.execute("""INSERT INTO noetfield.corp_crm_activities
+                (id,deal_id,kind,actor,note,source_status,decision_data)
+                VALUES($1,$2,'OUTREACH_QUALITY_REPAIR',$3,$4,'NATIVE_QUALITY_REJECTED',$5::jsonb)""",
+                uuid.uuid4(),key,actor[:120],code,json.dumps({
+                    "candidate_sha256":_digest(subject+"\n"+body),
+                    "relationship_decision_id":entry.get("relationship_decision_id"),
+                    "owner":str(entry.get("owner") or ""),
+                    "state":"REPAIR_REQUIRED","reason":code,"provider_called":False}))
+            raise
         # Editorial review can take time. Recheck the source-owned decision and
         # identity immediately before reserving the external communication.
         # Historical positive replies cannot override a newer scoped closure.
@@ -584,6 +603,17 @@ async def send_prequalified_corporate_introductions(settings:object,*,limit:int=
              AND (r.contact_basis <> 'PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL'
                OR (r.publication_no_solicitation_confirmed IS TRUE
                  AND length(trim(r.outreach_role_relevance)) >= 20))
+             -- A seller, job applicant, reviewer or capital contact is not a sales prospect.
+             -- Unknown legacy roles still require the existing recipient-side review.
+             AND COALESCE((SELECT a3.decision_data->>'relationship_kind'
+                 FROM noetfield.corp_crm_activities a3
+                 WHERE a3.deal_id=d.id AND a3.kind='RELATIONSHIP_DECISION'
+                 ORDER BY a3.created_at DESC,a3.id DESC LIMIT 1),'UNKNOWN')
+                 NOT IN ('SUPPLIER','REVIEWER','ADVISOR','INVESTOR','COFOUNDER','PROJECT_TEAM')
+             AND COALESCE((SELECT a4.decision_data->'economics'->>'kind'
+                 FROM noetfield.corp_crm_activities a4
+                 WHERE a4.deal_id=d.id AND a4.kind='RELATIONSHIP_DECISION'
+                 ORDER BY a4.created_at DESC,a4.id DESC LIMIT 1),'UNKNOWN') <> 'OUTGOING_COST'
              AND NOT EXISTS (
                  SELECT 1 FROM noetfield.corp_outreach_sends past
                  WHERE past.deal_id=d.id)
@@ -854,7 +884,13 @@ async def provider_outreach_metrics(settings:object)->dict[str,Any]:
         rows=await db.fetch("SELECT status,count(*)::int n FROM noetfield.corp_outreach_sends GROUP BY status")
         replies=await db.fetchval("SELECT count(*)::int FROM noetfield.corp_outreach_replies")
         suppressed=await db.fetchval("SELECT count(*)::int FROM noetfield.corp_outreach_suppression")
-        return {"source":"SMTP_PROVIDER_ACK_AND_IMAP_HEADERS",
+        from noetfield_governance.outreach_quality_coverage import daily_coverage
+        try:
+            credentials=_mailbox()
+        except CorporateCRMError:
+            credentials=None
+        quality=await daily_coverage(db,_valid_editorial_receipt,mailbox_credentials=credentials)
+        return {"source":"SMTP_PROVIDER_ACK_AND_IMAP_HEADERS","daily_quality":quality,
                 "sending_status":{r["status"]:int(r["n"]) for r in rows},
                 "provider_verified_replies":int(replies or 0),
                 "suppressed_recipients":int(suppressed or 0),
