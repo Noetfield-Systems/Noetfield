@@ -936,6 +936,12 @@ async function refreshOutboundMetrics(){
     " · verified inbound replies: "+(r.provider_verified_replies||0)+
     " · suppressed: "+(r.suppressed_recipients||0)+
     " · booked meetings: 0 until independently evidenced";
+   const q=r.daily_quality;
+   if(q){
+     const m=q.mailbox||{};
+     const owners=(q.by_owner||[]).map(o=>o.owner+": "+o.accepted_with_receipt+"/"+o.provider_accepted+" accepted with receipt, "+o.quality_rejected_before_provider+" repair").join(" | ");
+     $("#outreach-status").textContent+=" · Today ("+q.date_vancouver+"): "+q.accepted_with_receipt+"/"+q.provider_accepted+" native accepted with valid receipt; "+q.accepted_without_valid_receipt+" exceptions; "+q.quality_rejected_before_provider+" blocked for repair. Mailbox: "+m.state+(m.sent_messages_observed!=null?" · "+m.matched_review_receipt+"/"+m.sent_messages_observed+" matched; "+m.unattributed_or_ambiguous+" unattributed; "+m.exact_mime_readback+" exact MIME readback":"")+(owners?" · Owners: "+owners:"");
+   }
  }catch(err){$("#outreach-status").textContent="Outreach provider metrics unavailable: "+err.message}
 }
 $("#outreach-reconcile").addEventListener("click",async()=>{
