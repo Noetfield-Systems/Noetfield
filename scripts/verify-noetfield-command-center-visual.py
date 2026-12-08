@@ -114,7 +114,7 @@ try:
             assert page.locator("#nf-gateway-query").is_visible()
             assert page.locator(".nf-solution-nav button").count()==5
             assert page.locator("#solution-finder .nf-gateway-row:visible").count()==1
-            assert page.locator("#top .nf-group-hero-photo img").evaluate("(e)=>getComputedStyle(e).objectFit")=="contain"
+            assert page.locator("#top .nf-group-hero-photo img").evaluate("(e)=>getComputedStyle(e).objectFit")=="cover"
             page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
             page.locator("#nf-gateway-form button[type=submit]").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count()==1
