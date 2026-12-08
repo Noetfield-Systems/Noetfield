@@ -21,7 +21,7 @@
  <script src="/assets/noetfield-shell.js?v=42" defer></script>
  <script src="/assets/noetfield-intake-core.js?v=42" defer></script>
  <script src="/assets/noetfield-forms.js?v=42" defer></script>
-</head>
+<style id="nf-mobile-table-repair">.nf-cookie-table-wrap{width:100%;max-width:100%;overflow-x:auto}.nf-cookie-table-wrap table{width:100%;min-width:0}.nf-cookie-table-wrap td,.nf-cookie-table-wrap th{overflow-wrap:anywhere}@media(max-width:600px){.nf-cookie-table-wrap table{table-layout:fixed}.nf-cookie-table-wrap td,.nf-cookie-table-wrap th{padding:8px 5px;font-size:12px}}</style></head>
 <body class="nf-www nf-site-v14">
  <div class="bg" aria-hidden="true"></div>
  <a class="skip" href="#main">Skip to content</a>
@@ -37,9 +37,9 @@
  </header>
  <div class="nf-prose">
  <section><h2>Essential (always on)</h2><p>Required to remember your cookie choice while using this site.</p>
- <table><thead><tr><th>Name</th><th>Storage</th><th>Purpose</th></tr></thead>
+ <div class="nf-cookie-table-wrap" role="region" aria-label="Cookie details" tabindex="0"><table><thead><tr><th>Name</th><th>Storage</th><th>Purpose</th></tr></thead>
  <tbody><tr><td><code>noetfield_cookie_consent_v1</code></td><td>localStorage</td><td>Stores your consent decision</td></tr>
- <tr><td><code>nf_rid</code></td><td>sessionStorage</td><td>Request ID for intake threading</td></tr></tbody></table></section>
+ <tr><td><code>nf_rid</code></td><td>sessionStorage</td><td>Request ID for intake threading</td></tr></tbody></table></div></section>
  <section><h2>Analytics (optional)</h2><p>If you opt in, we record first-party page and CTA events to <code>/api/analytics/event</code> on noetfield.com. No third-party ad trackers are used.</p></section>
  <section><h2>Manage preferences</h2><p>Use <button type="button" class="nf-cookie-manage-link" data-cookie-manage>Cookie preferences</button> in the footer or the button above. See also <a href="/privacy/">Privacy</a>.</p></section>
  </div>

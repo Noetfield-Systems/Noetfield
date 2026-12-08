@@ -2,9 +2,8 @@
   "schema": "nf-www-onchain-route-bridge-v1",
   "enabled": true,
   "origin": "https://onchain-os-staging.up.railway.app",
-  "note": "Only new standalone app routes and the dedicated architect/public-provider APIs are proxied; old RWA, Hub, Policy, Agents, Stablecoin, Whitepaper and site APIs stay on Cloudflare Pages.",
+  "note": "Corporate Onchain landing stays on Cloudflare Pages. Dedicated standalone app routes and architect/provider APIs remain proxied. No change to payment, wallet or provider actions.",
   "paths": [
-    "/onchain/",
     "/onchain/architect",
     "/onchain/network",
     "/onchain/economy",

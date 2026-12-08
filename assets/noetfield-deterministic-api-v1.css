@@ -409,3 +409,6 @@ body.nf-dapi-page .nf-corp-footer__base nav {
     padding-top: 3rem;
   }
 }
+
+/* Keep technical examples scrollable within their own panel. */
+@media(max-width:900px){.nf-dapi-hero__grid,.nf-dapi-key-grid,.nf-dapi-ref,.nf-dapi-grid{grid-template-columns:minmax(0,1fr)}.nf-dapi-grid>*,.nf-dapi-hero__grid>*,.nf-dapi-key-grid>*,.nf-dapi-ref>*{min-width:0;max-width:100%}.nf-dapi-page pre{max-width:100%;min-width:0;overflow-x:auto}.nf-dapi-page .nf-dapi-code code{white-space:pre}.nf-dapi-page .nf-corp-footer__base nav{flex-wrap:wrap}}
