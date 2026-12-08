@@ -117,7 +117,8 @@ try:
             assert page.locator("#solution-finder .nf-gateway-row:visible").count()==1
             assert "security vulnerabilities" in page.locator("#solution-finder .nf-gateway-row:visible").inner_text()
             page.locator("#nf-gateway-form button[type=reset]").click()
-            assert page.locator("#solution-finder .nf-gateway-row:visible").count()==11
+            assert page.locator("#nf-gateway-index-list button:visible").count()==11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count()==1
             # Both the hero CTA and the navigation Build link may target the app.
             builder = page.locator("#top").get_by_role("link", name="Open the AI Software Builder", exact=True)
             assert builder.count()==1 and builder.get_attribute("href")=="https://app.noetfield.com/" and builder.is_visible()
