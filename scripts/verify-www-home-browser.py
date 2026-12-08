@@ -143,9 +143,10 @@ try:
             if parser.global_count:
                 assert parser.global_count == 1, str(file)
                 chrome_pages.append("/"+file.relative_to(DIST).as_posix().removesuffix("index.html"))
-        core = ["/solutions/","/engineering/","/clinic/cybersecurity/","/applications/","/company-os/","/real-world-capital/","/developers/","/about/","/investors/","/partners/","/connect/","/solutions/offers/agent-ready-api/"]
+        core = ["/solutions/","/engineering/","/clinic/cybersecurity/","/applications/","/company-os/","/real-world-capital/","/developers/","/about/","/investors/","/partners/","/connect/","/solutions/offers/agent-ready-api/","/onchain/","/onchain/rwa/","/onchain/policy/","/onchain/stablecoin/","/onchain/agents/","/onchain/hub/","/onchain/whitepaper/"]
         expected = ["/solutions/","/engineering/","/clinic/cybersecurity/","/applications/","/company-os/","/real-world-capital/","/developers/","/about/"]
         receipt["corporate_chrome"] = {"pages":chrome_pages,"browser_checks":[]}
+        assert all(route in chrome_pages for route in core), sorted(set(core)-set(chrome_pages))
         for width,height in [(1440,900),(768,1024),(390,844),(320,800)]:
             ctx=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce")
             ctx.route("**/*",lambda route: route.continue_() if route.request.method=="GET" and route.request.url.startswith((base+"/","https://images.unsplash.com/","https://fonts.googleapis.com/","https://fonts.gstatic.com/")) else route.abort())
@@ -181,6 +182,28 @@ try:
                 page.locator(".nf-ins-top-links a[href='/solutions/']").click()
             assert page.url.endswith("/solutions/"), page.url
             ctx.close()
+        # Audit every delivered HTML page, including specialized and protected flows,
+        # using the local artifact; never submit forms or make production writes.
+        receipt["sitewide_mobile_audit"] = []
+        ctx = browser.new_context(viewport={"width":390,"height":844},reduced_motion="reduce")
+        ctx.route("**/*",lambda route:route.continue_() if route.request.method=="GET" and route.request.url.startswith(base+"/") else route.abort())
+        page=ctx.new_page()
+        for file in sorted(DIST.rglob("*.html")):
+            route="/"+file.relative_to(DIST).as_posix().removesuffix("index.html")
+            errors=[]
+            def capture_error(error): errors.append(str(error))
+            page.on("pageerror",capture_error)
+            try:
+                res=page.goto(base+route,wait_until="domcontentloaded",timeout=10000)
+                stats=page.evaluate("""()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,viewportTag:!!document.querySelector('meta[name=viewport]'),headings:document.querySelectorAll('h1').length,globalNav:document.querySelectorAll('[data-nf-global-nav]').length})""")
+                receipt["sitewide_mobile_audit"].append({"route":route,"status":res.status if res else None,"overflow":stats["width"]>stats["viewport"]+2,"viewport_tag":stats["viewportTag"],"headings":stats["headings"],"global_nav":stats["globalNav"],"page_errors":errors})
+            except Exception as error:
+                receipt["sitewide_mobile_audit"].append({"route":route,"error":str(error)[:250]})
+            finally:
+                page.remove_listener("pageerror",capture_error)
+        ctx.close()
+        sitewide=receipt["sitewide_mobile_audit"]
+        print("SITEWIDE_MOBILE_AUDIT="+json.dumps({"pages":len(sitewide),"overflow":[x["route"] for x in sitewide if x.get("overflow")],"missing_viewport":[x["route"] for x in sitewide if x.get("viewport_tag") is False],"navigation_errors":[x for x in sitewide if x.get("error") or x.get("status",200)!=200],"page_errors":[x for x in sitewide if x.get("page_errors")]}),flush=True)
         print("CORPORATE_NAVIGATION_AUDIT="+json.dumps({"pages":len(chrome_pages),"browser_checks":len(receipt["corporate_chrome"]["browser_checks"]),"overflow":[x for x in receipt["corporate_chrome"]["browser_checks"] if x["horizontal_overflow"]]}),flush=True)
         for name,url in [("ibm","https://www.ibm.com/"),("thoughtworks","https://www.thoughtworks.com/"),("accenture","https://www.accenture.com/us-en")]:
             for width,height in [(1440,900),(390,844)]:
