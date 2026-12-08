@@ -40,6 +40,14 @@ try:
             cta.click()
             assert page.locator("#solution-finder").is_visible()
             assert page.locator("#nf-gateway-query").is_visible()
+            assert page.locator("#solution-finder .nf-gateway-row").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 3
+            assert page.locator(".nf-discovery-switch button").count() == 6
+            for area, count in [(0,3),(1,2),(2,2),(3,2),(4,2)]:
+                page.locator(f".nf-discovery-switch button[data-area='{area}']").click()
+                assert page.locator("#solution-finder .nf-gateway-row:visible").count() == count
+                assert page.locator(f".nf-discovery-image[data-area-image='{area}']").is_visible()
+            page.locator(".nf-discovery-switch button[data-area='all']").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
             page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
             page.locator("#nf-gateway-form button[type=submit]").click()
