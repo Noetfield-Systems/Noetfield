@@ -452,6 +452,101 @@ def verify_exact(
     return receipt, errors
 
 
+
+# Corporate chrome is generated from the actual homepage navigation, not a second
+# hand-maintained menu. Preserve product-specific and in-page local controls.
+def unify_corporate_chrome(static_files: list[str]) -> int:
+    home = (DIST / "index.html").read_text(encoding="utf-8")
+    match = re.search(r'<div class="nf-ins-top-links"[^>]*>(.*?)</div>', home, re.S)
+    if not match:
+        raise ValueError("homepage corporate navigation missing")
+    nav = match.group(1)
+    routes = re.findall(r'href="([^"]+)"', nav)
+    if len(routes) != 8 or any(not (DIST / x.lstrip("/") / "index.html").is_file() for x in routes):
+        raise ValueError("corporate navigation does not resolve to eight public destinations")
+    # Distinct product UIs, account flows and white-label surfaces retain their own chrome.
+    exclusions = ("auth/", "portal/", "console/", "login/", "signup/", "app/", "gate/", "invest/", "deterministic-api/workspace/", "deterministic-api/signin/", "inquiry/", "onchain/", "applications/trustfield/", "tools/embed/", "trust-ledger/output", "trust-ledger/online-report/")
+    common_css = """
+<style id="nf-canonical-corporate-chrome">
+.nf-global-bar{box-sizing:border-box;position:relative;z-index:51;background:#f6f5f2!important;color:#202927!important;border-bottom:1px solid #d5d9d2!important;margin:0;padding:0!important;font:500 13px/1.5 Inter,system-ui,sans-serif!important;text-align:left}
+.nf-global-bar *{box-sizing:border-box}
+.nf-global-bar .nf-global-wrap{width:min(calc(100% - 2 * clamp(16px,3vw,48px)),1560px);margin:auto;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.nf-global-bar .nf-global-brand{display:flex;align-items:center;gap:12px;color:#202927!important;text-decoration:none!important;flex:none}
+.nf-global-bar .nf-global-brand b{font-size:36px;line-height:1;font-style:italic;letter-spacing:-.09em}
+.nf-global-bar .nf-global-brand strong{font-size:20px;line-height:1.05;letter-spacing:-.045em;display:block}
+.nf-global-bar .nf-global-brand small{display:block;font-size:8px;letter-spacing:.2em;margin-top:5px}
+.nf-global-bar .nf-global-links{display:flex;justify-content:flex-end;align-items:center;gap:clamp(9px,1.05vw,18px);flex-wrap:nowrap;min-width:0}
+.nf-global-bar .nf-global-links a,.nf-global-bar .nf-global-mobile a{color:#202927!important;text-decoration:none!important;font:500 12px/1.35 Inter,system-ui,sans-serif!important;white-space:nowrap}
+.nf-global-bar a:hover,.nf-global-bar a[aria-current=page]{text-decoration:underline!important;text-underline-offset:5px}
+.nf-global-bar .nf-global-actions{display:flex;gap:9px;flex:none;align-items:center}
+.nf-global-bar .nf-global-actions a,.nf-global-bar .nf-global-mobile .nf-global-cta{display:inline-flex;align-items:center;padding:10px 13px;border-radius:3px;border:1px solid #a5b2aa;font:600 12px/1.4 Inter,system-ui,sans-serif!important;color:#263639!important;text-decoration:none!important;white-space:nowrap;min-height:42px}
+.nf-global-bar .nf-global-actions a:last-child,.nf-global-bar .nf-global-mobile .nf-global-cta{background:#263639!important;border-color:#263639!important;color:#f7f4ee!important}
+.nf-global-bar .nf-global-menu{display:none}
+.nf-global-bar a:focus-visible,.nf-global-bar summary:focus-visible{outline:2px solid #263639!important;outline-offset:3px}
+[data-nf-legacy-global]{display:none!important}
+[data-nf-section-nav]{position:relative!important;top:auto!important;z-index:auto!important;background:#f6f5f2!important;color:#202927!important;border-bottom:1px solid #d5d9d2!important}
+[data-nf-section-nav] .logo,[data-nf-section-nav] .brand,[data-nf-section-nav] .identity,[data-nf-section-nav] .v5-brand{display:none!important}
+[data-nf-section-nav] nav a{color:#263639!important}
+[data-nf-section-nav] .header-inner,[data-nf-section-nav]>.wrap{min-height:48px!important}
+@media(max-width:1180px){.nf-global-bar .nf-global-links,.nf-global-bar .nf-global-actions{display:none!important}.nf-global-bar .nf-global-menu{display:block;margin:0}.nf-global-bar .nf-global-menu summary{list-style:none;cursor:pointer;padding:10px 14px;border:1px solid #a5b2aa;color:#263639;background:#f6f5f2;min-height:44px;border-radius:3px;font:600 13px/1.6 Inter,system-ui,sans-serif}.nf-global-bar .nf-global-menu summary::-webkit-details-marker{display:none}.nf-global-bar .nf-global-mobile{position:absolute;top:100%;left:0;right:0;max-height:75vh;overflow:auto;background:#f6f5f2;padding:18px 24px;border-bottom:1px solid #a5b2aa;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;box-shadow:0 10px 24px #101c1e18}.nf-global-bar .nf-global-mobile a{white-space:normal;display:flex;align-items:center;min-height:44px;border-bottom:1px solid #d5d9d2;padding:8px 0}.nf-global-bar .nf-global-mobile .nf-global-cta{padding:10px 12px;justify-content:center}}
+@media(max-width:400px){.nf-global-bar .nf-global-mobile{grid-template-columns:1fr}.nf-global-bar .nf-global-wrap{gap:10px}.nf-global-bar .nf-global-brand strong{font-size:19px}}
+/* Restore contrast and corporate palette only on the public corporate pages. */
+body[data-nf-corporate-palette]{--nf-e-paper:#f6f5f2;--nf-e-ink:#202927;--nf-e-muted:#47544f;--nf-e-cobalt:#263639;--nf-e-blue-dark:#234b49;--nf-e-pale:#e6eae3;--nf-e-line:#d5d9d2;--nf-e-navy:#101c1e}
+body[data-nf-corporate-palette].nf-editorial{background:#f6f5f2!important;color:#202927}
+body[data-nf-corporate-palette] .nf-corp-footer{background:#101c1e!important;color:#f7f4ee!important;border-color:#52635f!important}
+body[data-nf-corporate-palette] .nf-corp-footer .nf-corp-brand,body[data-nf-corporate-palette] .nf-corp-footer .nf-corp-brand__mark,body[data-nf-corporate-palette] .nf-corp-footer .nf-corp-brand small{color:#f7f4ee!important;-webkit-text-fill-color:#f7f4ee!important}
+body[data-nf-corporate-palette] .nf-corp-footer p,body[data-nf-corporate-palette] .nf-corp-footer nav a,body[data-nf-corporate-palette] .nf-corp-footer__base{color:#c6d0c9!important}
+body[data-nf-corporate-palette] .nf-corp-footer nav strong{color:#dcc2a2!important}
+body[data-nf-corporate-palette] .nf-e-action,body[data-nf-corporate-palette] .nf-corp-nav__cta,body[data-nf-corporate-palette] .nf-editorial .nav-cta{background:#263639!important;border-color:#263639!important;color:#f7f4ee!important}
+body[data-nf-corporate-palette].nf-e-engineering .button:not(.secondary):not(.light),body[data-nf-corporate-palette].nf-e-operations .btn:not(.alt),body[data-nf-corporate-palette].nf-e-operations .navcta{background:#263639!important;border-color:#263639!important;color:#f7f4ee!important}
+body[data-nf-corporate-palette].nf-e-engineering .audience>span{color:#47544f!important}
+body[data-nf-corporate-palette].nf-e-engineering .hero h1,body[data-nf-corporate-palette].nf-e-engineering .hero h1 em{color:#202927!important}
+body[data-nf-corporate-palette].nf-e-engineering .hero-description{color:#47544f!important}
+body[data-nf-corporate-palette].nf-e-engineering .partnership,body[data-nf-corporate-palette].nf-e-operations .visual,body[data-nf-corporate-palette].nf-e-operations .nf-cos-proof{background:#101c1e!important}
+body[data-nf-corporate-palette].nf-e-engineering .partnership p{color:#c6d0c9!important}
+body[data-nf-corporate-palette].nf-e-engineering .partnership .eyebrow{color:#dcc2a2!important}
+body[data-nf-corporate-palette].nf-e-operations .nf-cos-proof .proof-item{background:#263639!important}
+body[data-nf-corporate-palette].nf-e-capital .btn--dark,body[data-nf-corporate-palette].nf-e-capital .nav-cta,body[data-nf-corporate-palette].nf-e-community .button--primary,body[data-nf-corporate-palette].nf-e-community .join,body[data-nf-corporate-palette].nf-e-institutional .im-cta:not(.im-secondary){background:#263639!important;border-color:#263639!important;color:#f7f4ee!important}
+body[data-nf-corporate-palette] a:focus-visible,body[data-nf-corporate-palette] button:focus-visible,body[data-nf-corporate-palette] summary:focus-visible{outline-color:#52766b!important}
+</style>
+"""
+    count = 0
+    for rel in static_files:
+        if not rel.endswith(".html") or rel == "index.html" or rel.startswith(exclusions):
+            continue
+        path = DIST / rel
+        html = path.read_text(encoding="utf-8")
+        body = re.search(r"<body\b[^>]*>", html, re.I)
+        if not body:
+            continue
+        # Existing public corporate shell, editorial surfaces and offer detail pages.
+        first = re.search(r"<header\b[^>]*>.*?</header>", html[body.end():], re.S | re.I)
+        if not first:
+            continue
+        header = first.group()
+        if not ("nf-editorial" in body.group() or "nf-corp" in body.group() or 'id="nfHeader"' in header or rel.startswith("solutions/offers/") or rel == "onchain/index.html"):
+            continue
+        # Preserve local menus, including engineering's tested in-page mobile toggle.
+        # Pure global legacy nav is superseded; shell DOM stays available to RID and intake code.
+        local = bool(re.search(r'href="#[^"]+"', header)) or rel in {"engineering/index.html", "company-os/index.html", "real-world-capital/index.html"}
+        flag = "data-nf-section-nav" if local else "data-nf-legacy-global"
+        legacy = header.replace("<header", "<header "+flag, 1)
+        route = "/" + rel.removesuffix("index.html")
+        def active(m):
+            href = m.group(1)
+            return m.group(0).replace(">", ' aria-current="page">', 1) if route == href or route.startswith(href) else m.group(0)
+        menu = re.sub(r'<a href="([^"]+)">[^<]+</a>', active, nav)
+        actions = '<a href="/investors/">For Investors</a><a href="/engineering/#project-enquiry">Discuss a Project ↗</a>'
+        global_header = '<div class="nf-global-bar" role="banner" data-nf-global-nav><div class="nf-global-wrap"><a class="nf-global-brand" href="/" aria-label="Noetfield Systems homepage"><b aria-hidden="true">N</b><span><strong>Noetfield</strong><small>SYSTEMS</small></span></a><nav class="nf-global-links" aria-label="Corporate navigation">'+menu+'</nav><div class="nf-global-actions">'+actions+'</div><details class="nf-global-menu"><summary>Menu ☰</summary><nav class="nf-global-mobile" aria-label="Corporate mobile navigation">'+menu+'<a href="/investors/">For Investors</a><a class="nf-global-cta" href="/engineering/#project-enquiry">Discuss a Project ↗</a></nav></details></div></div>'
+        start, end = body.end()+first.start(), body.end()+first.end()
+        rendered = html[:start]+global_header+legacy+html[end:]
+        rendered = rendered.replace(body.group(), body.group()[:-1]+" data-nf-corporate-palette>", 1)
+        rendered = re.sub(r"</head>", lambda _:common_css+"</head>", rendered, count=1, flags=re.I)
+        path.write_text(rendered, encoding="utf-8")
+        count += 1
+    return count
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("build", "verify"), required=True)
@@ -482,6 +577,8 @@ def main() -> int:
             applied = apply_metadata_to_artifact(ROOT, DIST, [
                 rel for rel in static_files if rel.endswith(".html")
             ])
+            corporate_pages = unify_corporate_chrome(static_files)
+            print(f'CORPORATE_CHROME_PAGES={corporate_pages}', flush=True)
             rewrite_css_imports(static_files)
             rewrite_html_asset_references(static_files)
             if "version.json" in generated_files:
