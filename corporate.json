@@ -132,7 +132,8 @@
     "institutional_markets": "https://www.noetfield.com/institutional/capabilities.json",
     "engineering_catalog": "https://www.noetfield.com/engineering/catalog.json",
     "uhail": "https://www.noetfield.com/.well-known/uhail.json",
-    "technology_directory": "https://www.noetfield.com/corporate.json#technology_directory"
+    "technology_directory": "https://www.noetfield.com/corporate.json#technology_directory",
+    "llms_full": "https://www.noetfield.com/llms-full.txt"
   },
   "agent_actions": [
     {
