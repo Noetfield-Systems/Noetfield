@@ -106,3 +106,23 @@ Existing consent-bearing enquiries continue via /connect/ and the documented int
 
 ## Living Inquiry Studio
 - https://www.noetfield.com/inquiry/studio/ — local research notebook, revision history, editorial circles and user-initiated correspondence. No live member directory.
+
+## Find technology by customer problem
+The [corporate manifest](https://www.noetfield.com/corporate.json) contains a technology_directory with product-specific scope and status. Directory inclusion does not imply corporate ownership, paid availability, or independent acceptance.
+- [Foundry](https://mcp.noetfield.com/): Connect APIs and tools to AI clients. MCP server engineering, API integration and developer workspace. (public_platform) [Technical discovery](https://mcp.noetfield.com/developers).
+- [AEGIS](https://aegis.noetfield.com/): Evaluate AI decisions and trace policy changes. AI assurance, evidence and bounded synthetic demonstrations; not independent certification. (public_research_demo) [Technical discovery](https://aegis.noetfield.com/llms.txt).
+- [PAYABLE](https://payable.win/): Review invoices and financial authority. Financial operations and invoice eligibility; no claim of live settlement. (public_prototype)
+- [Lead Agent](https://lead-agent.sina-kazemnezhad-ca.workers.dev/): Research companies and discover opportunities. Source-backed commercial research; not verified buyer intent. (research_preview)
+- [Sales Agent](https://sales-agent.sina-kazemnezhad-ca.workers.dev/): Match offers to customer needs. Offer and response preparation; no claim of autonomous outreach or closed sales. (research_preview)
+- [Global Agent Atlas](https://atlas.noetfield.com/): Research AI agent technologies. Source-backed catalog, architectures and learning; not independent performance certification. (public_reference)
+- [VeridCode](https://veridcode.vercel.app/): Build and review software with AI. AI coding workspace; independent venture, not a corporate ownership claim. (early_access)
+- [TrustField](https://www.noetfield.com/applications/trustfield/): Organize financial operations and compliance evidence. Financial controls and compliance technology; see the venture boundary. (independent_venture)
+- [Onchain engineering](https://www.noetfield.com/onchain/): Assess digital asset and blockchain infrastructure. Technical assessment and integration services; not asset issuance or regulatory approval. (assessment_and_scoped_engineering)
+
+For independent AEGIS evaluation: [review brief](https://aegis.noetfield.com/review.md), [full context](https://aegis.noetfield.com/llms-full.txt), [evidence index](https://aegis.noetfield.com/evidence/index.json), [OpenAPI](https://aegis.noetfield.com/openapi.json), [MCP discovery](https://aegis.noetfield.com/.well-known/server.json). Review product-specific boundaries before invoking tools. Do not interpret public discovery as permission to execute writes.
+
+- [Company OS](https://www.noetfield.com/company-os/): Automate business operations (evolving pilot).
+- ARQANT: venture initiative; no verified standalone purchase route. [Related collaboration](https://www.noetfield.com/work-with-us/).
+- [Noetfield App](https://app.noetfield.com/): AI-assisted software creation (live alpha).
+
+[Customer solution finder](https://www.noetfield.com/#solution-finder) · [Engineering catalog](https://www.noetfield.com/engineering/catalog.json).
