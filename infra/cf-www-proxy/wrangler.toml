@@ -7,6 +7,10 @@ routes = [
   { pattern = "noetfield.com/*", zone_name = "noetfield.com" },
   { pattern = "www.noetfield.com/*", zone_name = "noetfield.com" },
   { pattern = "www.noetfield.com/solutions/offers/*", zone_name = "noetfield.com" },
+  { pattern = "www.noetfield.com/solutions/", zone_name = "noetfield.com" },
+  { pattern = "www.noetfield.com/solutions", zone_name = "noetfield.com" },
+  { pattern = "www.noetfield.com/onchain/", zone_name = "noetfield.com" },
+  { pattern = "www.noetfield.com/onchain", zone_name = "noetfield.com" },
   { pattern = "status.noetfield.com/*", zone_name = "noetfield.com" }
 ]
 

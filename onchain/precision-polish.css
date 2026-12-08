@@ -442,3 +442,16 @@ body[data-onchain-design="v6"] #nfChatFab[aria-expanded="true"]{
  .v5-hero-features small{font-size:10.5px;margin-top:2px}
  .v8-network-entry>span:last-child{display:none}
 }
+
+/* Narrow-phone service headers: keep the brand, service menu and existing
+   commercial CTA reachable instead of forcing three rigid columns. */
+@media(max-width:380px){
+ .nf-header .nf-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-block:10px;min-width:0}
+ .nf-header .nf-brand{min-width:0;max-width:100%;white-space:normal;font-size:13px}
+ .nf-header .nf-menu{grid-column:2;grid-row:1;margin:0;flex:none}
+ .nf-header .nf-head-cta{grid-column:1/-1;justify-self:stretch;text-align:center;white-space:normal;min-height:40px}
+ .nf-header .nf-nav{max-width:100%;min-width:0;overflow-wrap:anywhere}
+ .nf-hero-content,.nf-hero-copy,.nf-hero-right,.nf-capability,.nf-proof-card,.nf-close-buttons{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .nf-hero h1{font-size:clamp(36px,11.5vw,48px)}
+ .nf-actions .nf-button,.nf-close-buttons .nf-button{max-width:100%;white-space:normal}
+}
