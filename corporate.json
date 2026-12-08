@@ -243,7 +243,8 @@
         "url": "https://mcp.noetfield.com/",
         "status": "public_platform",
         "scope": "MCP server engineering, API integration and developer workspace.",
-        "docs": "https://mcp.noetfield.com/developers"
+        "docs": "https://mcp.noetfield.com/developers",
+        "relationship": "noetfield_systems_product"
       },
       {
         "id": "aegis",
@@ -254,7 +255,8 @@
         "scope": "AI assurance, evidence and bounded synthetic demonstrations; not independent certification.",
         "docs": "https://aegis.noetfield.com/llms.txt",
         "evidence_index": "https://aegis.noetfield.com/evidence/index.json",
-        "mcp_discovery": "https://aegis.noetfield.com/.well-known/server.json"
+        "mcp_discovery": "https://aegis.noetfield.com/.well-known/server.json",
+        "relationship": "noetfield_systems_operated_product"
       },
       {
         "id": "payable",
@@ -270,7 +272,8 @@
         "job": "Research companies and discover opportunities",
         "url": "https://lead-agent.sina-kazemnezhad-ca.workers.dev/",
         "status": "research_preview",
-        "scope": "Source-backed commercial research; not verified buyer intent."
+        "scope": "Source-backed commercial research; not verified buyer intent.",
+        "relationship": "independent_noetfield_product"
       },
       {
         "id": "sales-agent",
@@ -278,7 +281,8 @@
         "job": "Match offers to customer needs",
         "url": "https://sales-agent.sina-kazemnezhad-ca.workers.dev/",
         "status": "research_preview",
-        "scope": "Offer and response preparation; no claim of autonomous outreach or closed sales."
+        "scope": "Offer and response preparation; no claim of autonomous outreach or closed sales.",
+        "relationship": "independent_noetfield_product"
       },
       {
         "id": "agent-atlas",
@@ -336,7 +340,8 @@
         "job": "Build software with AI",
         "url": "https://app.noetfield.com/",
         "status": "live_alpha",
-        "scope": "Bounded software creation workspace."
+        "scope": "Bounded software creation workspace.",
+        "relationship": "noetfield_systems_application"
       }
     ],
     "solution_finder": "https://www.noetfield.com/#solution-finder",
@@ -376,7 +381,18 @@
           "white-label-sprint",
           "marketplace-build"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://www.noetfield.com/proof/agentic-coding-reliability-case-001/",
+            "label": "Software delivery evidence"
+          },
+          {
+            "url": "https://veridcode.vercel.app/",
+            "label": "Explore VeridCode early access"
+          }
+        ],
+        "id": "outcome-1"
       },
       {
         "outcome": "Integrate AI into a product",
@@ -408,7 +424,18 @@
           "inference-tune",
           "enterprise-ai"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://mcp.noetfield.com/solutions",
+            "label": "Foundry engineering services"
+          },
+          {
+            "url": "https://www.noetfield.com/proof/",
+            "label": "Technical evidence"
+          }
+        ],
+        "id": "outcome-2"
       },
       {
         "outcome": "Connect APIs and AI agents",
@@ -439,7 +466,22 @@
           "agent-ready-api",
           "runtime-license"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://mcp.noetfield.com/solutions",
+            "label": "Readiness Audit and Fix & Ship"
+          },
+          {
+            "url": "https://mcp.noetfield.com/#quickstart",
+            "label": "Public API Quickstart — purchase option"
+          },
+          {
+            "url": "https://mcp.noetfield.com/developers",
+            "label": "Developer documentation"
+          }
+        ],
+        "id": "outcome-3"
       },
       {
         "outcome": "Fix security vulnerabilities",
@@ -465,7 +507,18 @@
           }
         ],
         "related_offer_ids": [],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://www.noetfield.com/clinic/cybersecurity/",
+            "label": "Cybersecurity assessment and remediation"
+          },
+          {
+            "url": "https://www.noetfield.com/clinic/evidence/",
+            "label": "Clinic evidence"
+          }
+        ],
+        "id": "outcome-4"
       },
       {
         "outcome": "Evaluate AI reliability and assurance",
@@ -499,7 +552,26 @@
           "governance-assessment",
           "language-benchmark"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://aegis.noetfield.com/tour",
+            "label": "AEGIS product tour"
+          },
+          {
+            "url": "https://www.noetfield.com/copilot/pilot/",
+            "label": "Copilot Governance Pack — existing purchase route"
+          },
+          {
+            "url": "https://www.noetfield.com/trust-brief/",
+            "label": "Trust Brief — existing purchase route"
+          },
+          {
+            "url": "https://www.noetfield.com/proof/",
+            "label": "Assurance evidence"
+          }
+        ],
+        "id": "outcome-5"
       },
       {
         "outcome": "Find customers and grow sales",
@@ -526,7 +598,18 @@
           }
         ],
         "related_offer_ids": [],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://www.noetfield.com/applications/#sales-intelligence",
+            "label": "Explore research previews"
+          },
+          {
+            "url": "https://www.noetfield.com/tools/crm-followup/",
+            "label": "Free CRM follow-up tool"
+          }
+        ],
+        "id": "outcome-6"
       },
       {
         "outcome": "Automate business processes",
@@ -556,7 +639,18 @@
           "agent-workflow",
           "agentic-os"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://www.noetfield.com/workflows/",
+            "label": "Workflow demonstrations"
+          },
+          {
+            "url": "https://www.noetfield.com/tools/workflow-review/",
+            "label": "Free workflow review"
+          }
+        ],
+        "id": "outcome-7"
       },
       {
         "outcome": "Build financial infrastructure",
@@ -586,7 +680,22 @@
           "financial-infrastructure",
           "investor-pilot"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://payable.win/",
+            "label": "PAYABLE prototype"
+          },
+          {
+            "url": "https://www.noetfield.com/applications/trustfield/",
+            "label": "TrustField relationship and access"
+          },
+          {
+            "url": "https://www.noetfield.com/bank-pilot/",
+            "label": "Bank Pilot — request scope"
+          }
+        ],
+        "id": "outcome-8"
       },
       {
         "outcome": "Build onchain and digital asset systems",
@@ -618,7 +727,18 @@
           "tokenization-prototype",
           "rwa-platform"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://scan.noetfield.com/rwa-clinic/",
+            "label": "RWA readiness demonstration"
+          },
+          {
+            "url": "https://www.noetfield.com/onchain/rwa/",
+            "label": "RWA engineering"
+          }
+        ],
+        "id": "outcome-9"
       },
       {
         "outcome": "Expand into global markets",
@@ -650,7 +770,14 @@
           "global-ai-pilot",
           "language-benchmark"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry",
+        "additional_routes": [
+          {
+            "url": "https://www.noetfield.com/engineering/#localization-engineering",
+            "label": "Localization engineering scope"
+          }
+        ],
+        "id": "outcome-10"
       },
       {
         "outcome": "Develop a product or technology partnership",
@@ -683,7 +810,18 @@
           "marketplace-build",
           "dedicated-capacity"
         ],
-        "commercial_enquiry_url": "https://www.noetfield.com/partners/"
+        "commercial_enquiry_url": "https://www.noetfield.com/partners/",
+        "additional_routes": [
+          {
+            "url": "https://www.noetfield.com/partners/",
+            "label": "Co-delivery and agency partnerships"
+          },
+          {
+            "url": "https://www.noetfield.com/work-with-us/",
+            "label": "Venture collaboration"
+          }
+        ],
+        "id": "outcome-11"
       }
     ],
     "offer_lookup": {
