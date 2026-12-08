@@ -26,7 +26,9 @@ try:
             assert response.status==200,response.status
             page.locator("#top .nf-group-hero-photo img").wait_for()
             title=page.locator("h1#hero-title").inner_text()
-            assert "engineering intelligence" in title.lower() and "building what" in title.lower(),title
+            assert title == "What are you trying to solve?",title
+            assert page.locator("#nf-hero-query").is_visible()
+            assert page.locator(".nf-hero-portfolio > a").count()==10
             assert page.locator("a[href='/solutions/']").count()>0
             lead=page.locator("#top .nf-ins-lead").inner_text()
             assert all(term in lead.lower() for term in ("build software", "automate business operations", "real-world assets")),lead
@@ -90,14 +92,14 @@ try:
             assert all(c["headline"]=="rgb(17, 30, 38)" for c in paint["cards"]),paint
             assert page.locator(".nf-group-quick a").count()==5
             assert page.locator("#top figcaption").is_visible()
-            assert "images.unsplash.com/photo-1758762641372-e3b52bf061d4" in page.locator("#top .nf-group-hero-photo img").get_attribute("src")
+            assert "/assets/product/app-teach/teach-workspace-overview.jpg" in page.locator("#top .nf-group-hero-photo img").get_attribute("src")
             assert page.locator(".nf-buyer-evidence>a").count()==3
             stock=page.locator("img[src*='images.unsplash.com']").evaluate_all("els=>els.map(el=>el.getAttribute('src').split('?')[0])")
             assert len(stock)==len(set(stock)),stock
             hero_box=page.locator("#top .nf-group-hero-photo").bounding_box()
             assert hero_box and hero_box["width"]>=280 and hero_box["height"]>=300,hero_box
             if width<=700:
-                assert hero_box["y"]<height+200, f"Photographic hero too far below first screen: {hero_box}"
+                assert page.locator("#nf-hero-query").bounding_box()["y"]<height, "Customer search must be available in the first mobile viewport"
                 brand_box=page.locator(".nf-ins-header .nf-corp-brand").bounding_box()
                 menu_box=page.locator(".nf-q-menu").bounding_box()
                 assert brand_box and menu_box and abs(brand_box["y"]-menu_box["y"]) < 20, f"Mobile header wraps: {brand_box}, {menu_box}"
