@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import subprocess
 from pathlib import Path
 
@@ -220,6 +221,8 @@ test "$(cat "$counter")" -eq 12
 
 def test_content_comparison_retries_a_transient_pages_404(tmp_path: Path) -> None:
     function = _shell_function("compare_release_content", "confirm_proxy_pin")
+    offer_count = len(json.loads((ROOT / "solutions/catalog.json").read_text())["offers"])
+    path_count = 7 + offer_count
     counter = tmp_path / "calls"
     counter.write_text("0", encoding="utf-8")
     script = f"""
@@ -239,7 +242,7 @@ sha256_url() {{
 }}
 {function}
 compare_release_content https://immutable.example https://canonical.example {SHA}
-test "$(cat "$counter")" -eq 9
+test "$(cat "$counter")" -eq {2 * path_count + 1}
 """
     result = subprocess.run(
         ["bash", "-c", script, "bash", str(counter)],
@@ -249,7 +252,9 @@ test "$(cat "$counter")" -eq 9
     )
     assert result.returncode == 0, result.stderr
     assert "release content pending path=/" in result.stdout
-    assert result.stdout.count("release content match path=") == 4
+    assert result.stdout.count("release content match path=") == path_count
+    for offer in json.loads((ROOT / "solutions/catalog.json").read_text())["offers"]:
+        assert "release content match path=/solutions/offers/" + offer["id"] + "/" in result.stdout
     assert "release content match path=/engineering/" in result.stdout
 
 
