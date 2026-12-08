@@ -70,7 +70,7 @@ def scan_sent_ids(mailbox,password,day,*,limit=500):
             if len(records)!=len(batch): complete=False
             seen=set()
             for part in records:
-                uid_match=re.search(rb"\\bUID (\\d+)",part[0])
+                uid_match=re.search(rb"\bUID (\d+)",part[0])
                 if not uid_match or uid_match.group(1) not in batch or uid_match.group(1) in seen:
                     complete=False;continue
                 seen.add(uid_match.group(1))
