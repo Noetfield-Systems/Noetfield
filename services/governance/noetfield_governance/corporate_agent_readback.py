@@ -284,7 +284,7 @@ def observe_mailbox_item(mailbox, password, item):
         if mailbox_scope(item)==MAIL_MISSION:
             if "https://aegis.noetfield.com/" not in content:
                 raise CorporateCRMError("AEGIS_PRODUCT_SCOPE_MISMATCH")
-        elif "Noetfield Systems Inc." not in content or not ("https://noetfield.com/engineering/" in content or ("CAN-2026-012" in content and "https://noetfield.com" in content)):
+        elif "Noetfield Systems Inc." not in content or not re.search(r"https://(?:www\.)?noetfield\.com(?:/|(?=\s|$))",content):
             raise CorporateCRMError("M01_CORPORATE_SCOPE_MISMATCH")
     elif sender!=[expected] or mailbox not in to:
         raise CorporateCRMError("GMAIL_INBOUND_ENVELOPE_MISMATCH")
@@ -354,6 +354,8 @@ async def reconcile_mailbox_item(settings,db,item,proof):
                 person=await person_create(settings,account_id=str(account_id),full_name=item["contact_name"],
                     email=item["contact_email"],source_ref=item["source_url"],consent_marketing=False,_db=db)
                 person_id=uuid.UUID(person["id"])
+            if mission==M01_MAIL_MISSION:
+                await db.execute("SELECT pg_advisory_xact_lock(hashtext($1))","corp-mailbox-account:"+str(account_id))
             matches=await db.fetch("""SELECT d.id,d.source_channel,
                 (SELECT a.decision_data->>'mission' FROM noetfield.corp_crm_activities a
                  WHERE a.deal_id=d.id AND a.kind='RELATIONSHIP_DECISION' ORDER BY a.created_at DESC,a.id DESC LIMIT 1) AS mission
@@ -391,7 +393,7 @@ async def reconcile_mailbox_item(settings,db,item,proof):
                     AND recipient_hash=$3 LIMIT 1""",deal_id,proof["references"],
                     hashlib.sha256(item["contact_email"].encode()).hexdigest())
                 if not linked:
-                    raise CorporateCRMError("MAILBOX_REPLY_PARENT_NOT_VERIFIED")
+                    raise CorporateCRMError("ARCHIVE_REPLY_PARENT_NOT_VERIFIED" if item["decision"]=="ARCHIVE" else "MAILBOX_REPLY_PARENT_NOT_VERIFIED")
             if item["decision"]=="ARCHIVE":
                 safe=await db.fetchval("""SELECT 1 FROM noetfield.corp_crm_deals
                     WHERE id=$1 AND stage IN ('NEW','QUALIFYING','DISCOVERY')
