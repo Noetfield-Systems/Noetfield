@@ -68,6 +68,17 @@ def audit_artifact(dist, output):
                 continue
             if target.fragment and not target.fragment.startswith(":~:") and unquote(target.fragment) not in pages[local].ids:
                 findings.append({"page": path, "href": raw, "kind": "fragment_requires_review"})
+    # Every canonical corporate tab and Onchain service is represented in the XML sitemap.
+    from xml.etree import ElementTree as ET
+    sitemap = ET.parse(dist/"sitemap.xml")
+    sitemap_urls = {el.text for el in sitemap.getroot().iter() if el.tag.endswith("}loc") or el.tag == "loc"}
+    core_routes = {"/", "/solutions/", "/engineering/", "/clinic/cybersecurity/", "/applications/", "/company-os/", "/real-world-capital/", "/developers/", "/about/", "/onchain/", "/onchain/rwa/", "/onchain/policy/", "/onchain/stablecoin/", "/onchain/agents/", "/onchain/hub/", "/onchain/whitepaper/"}
+    assert {SITE+r for r in core_routes} <= sitemap_urls
+    assert core_routes <= pages.keys()
+    for loc in sorted(sitemap_urls):
+        target = urlsplit(loc)
+        if target.hostname not in HOSTS or target.path not in pages:
+            findings.append({"page":"/sitemap.xml","href":loc,"kind":"sitemap_target_requires_review"})
     # Core new journeys must resolve exactly from the source-owned catalog.
     catalog = json.loads((dist/"solutions/catalog.json").read_text())
     manifest = json.loads((dist/"corporate.json").read_text())
@@ -81,7 +92,7 @@ def audit_artifact(dist, output):
         assert href in pages, href
         assert offer["detailUrl"] in pages[href].canonicals, href
         assert ('data-offer-id="'+offer["id"]+'"') in home, offer["id"]
-    report = {"schema":"noetfield.customer-artifact-audit.v1", "scope":"static built artifact; dynamic routes, JS forms, external links and live delivery require separate verification", "pages":len(pages), "forms":sum(len(p.forms) for p in pages.values()), "link_counts":dict(counts), "unique_external_routes":len(external), "external_routes":sorted(external), "offer_pages_verified":len(ids), "findings_by_kind":dict(Counter(x["kind"] for x in findings)), "findings":findings, "page_inventory":rows}
+    report = {"schema":"noetfield.customer-artifact-audit.v1", "scope":"static built artifact; dynamic routes, JS forms, external links and live delivery require separate verification", "pages":len(pages), "forms":sum(len(p.forms) for p in pages.values()), "link_counts":dict(counts), "unique_external_routes":len(external), "external_routes":sorted(external), "offer_pages_verified":len(ids),"sitemap_urls":len(sitemap_urls),"sitemap_core_routes_verified":len(core_routes), "findings_by_kind":dict(Counter(x["kind"] for x in findings)), "findings":findings, "page_inventory":rows}
     output.write_text(json.dumps(report,indent=2)+"\n")
     summary = {k:v for k,v in report.items() if k not in {"page_inventory","findings","external_routes"}}
     print("CUSTOMER_ARTIFACT_AUDIT="+json.dumps(summary),flush=True)
