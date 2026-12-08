@@ -76,7 +76,7 @@ try:
                 page.screenshot(path=str(OUT/f"candidate-{width}-full.png"), full_page=True, animations="disabled")
             img = page.locator(".nf-group-hero-image img")
             media_loaded = img.evaluate("(e)=>e.complete && e.naturalWidth>0")
-            assert img.evaluate("(e)=>getComputedStyle(e).objectFit") == "contain"
+            assert img.evaluate("(e)=>getComputedStyle(e).objectFit") == "cover"
             cards = page.locator("#commercial-practices article")
             assert cards.count() == 8
             product = page.locator("#path-build .nf-build-art img")
