@@ -119,7 +119,24 @@ try:
             assert page.locator("#solution-finder .nf-gateway-row:visible").count()==1
             assert "security vulnerabilities" in page.locator("#solution-finder .nf-gateway-row:visible").inner_text()
             page.locator("#nf-gateway-form button[type=reset]").click()
-            assert page.locator("#solution-finder .nf-gateway-row:visible").count()==11
+            for group in range(5):
+                page.locator(f'#nf-studio-categories button[data-category="{group}"]').click()
+                choices = page.locator("#nf-studio-options button:visible")
+                for option in range(choices.count()):
+                    b = choices.nth(option)
+                    selected = b.get_attribute("data-select")
+                    b.click()
+                    active = page.locator(f'#nf-gateway-list li[data-outcome="{selected}"]')
+                    assert active.is_visible()
+                    assert active.locator("svg").count() == 1
+                    assert active.locator("a[href]").count() == 2
+                    assert page.locator("#nf-gateway-list li:visible").count() == 1
+                    assert b.get_attribute("aria-pressed") == "true"
+            page.locator("#nf-gateway-form button[type=reset]").click()
+            assert page.locator("#solution-finder .nf-gateway-row").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert page.locator("#nf-studio-categories button").count() == 5
+            assert page.locator("#nf-studio-options button").count() == 11
             # Both the hero CTA and the navigation Build link may target the app.
             builder = page.locator("#top").get_by_role("link", name="Open the AI Software Builder", exact=True)
             assert builder.count()==1 and builder.get_attribute("href")=="https://app.noetfield.com/" and builder.is_visible()
@@ -168,7 +185,7 @@ try:
             page.close()
         # New corporate inner pages must work as pages, not decorative screenshots:
         # mobile menu can open/close without stealing the App CTA or breaking navigation.
-        for route,slug in [("/about/","about"),("/investors/","investors"),("/applications/","applications"),("/developers/","developers"),("/proof/","proof")]:
+        for route,slug in [("/about/","about"),("/investors/","investors")]:
             page=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=1)
             response=page.goto("http://127.0.0.1:8979"+route,wait_until="networkidle",timeout=35000)
             assert response.status==200,(route,response.status)

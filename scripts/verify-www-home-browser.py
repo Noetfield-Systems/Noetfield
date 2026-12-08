@@ -38,13 +38,33 @@ try:
             cta.click()
             assert page.locator("#solution-finder").is_visible()
             assert page.locator("#nf-gateway-query").is_visible()
-            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert page.locator("#nf-studio-categories button").count() == 5
+            assert page.locator("#nf-studio-options button").count() == 11
             page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
             page.locator("#nf-gateway-form button[type=submit]").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
             assert "security vulnerabilities" in page.locator("#solution-finder .nf-gateway-row:visible").inner_text()
             page.locator("#nf-gateway-form button[type=reset]").click()
-            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
+            for group in range(5):
+                page.locator(f'#nf-studio-categories button[data-category="{group}"]').click()
+                choices = page.locator("#nf-studio-options button:visible")
+                for option in range(choices.count()):
+                    b = choices.nth(option)
+                    selected = b.get_attribute("data-select")
+                    b.click()
+                    active = page.locator(f'#nf-gateway-list li[data-outcome="{selected}"]')
+                    assert active.is_visible()
+                    assert active.locator("svg").count() == 1
+                    assert active.locator("a[href]").count() == 2
+                    assert page.locator("#nf-gateway-list li:visible").count() == 1
+                    assert b.get_attribute("aria-pressed") == "true"
+            page.locator("#nf-gateway-form button[type=reset]").click()
+            assert page.locator("#solution-finder .nf-gateway-row").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert page.locator("#nf-studio-categories button").count() == 5
+            assert page.locator("#nf-studio-options button").count() == 11
             page.evaluate("window.scrollTo(0,0)")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"), f"homepage overflow at {width}"
             page.screenshot(path=str(OUT/f"candidate-{width}-viewport.png"), animations="disabled")
