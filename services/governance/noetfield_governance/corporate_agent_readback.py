@@ -178,12 +178,31 @@ async def operator_next_action(settings, *, deal_id, expected_revision, next_act
 MAIL_MISSION = "AEGIS/#607"
 MAIL_OWNER = "Corporate Revenue"
 MAIL_SOURCE = "CORPORATE_MAILBOX_OBSERVATION"
+M01_MAIL_MISSION = "M01/#628"
+M01_MAIL_SOURCE = "CORPORATE_M01_MAILBOX_OBSERVATION"
+MAIL_MISSIONS = frozenset({MAIL_MISSION, M01_MAIL_MISSION})
+
+def mailbox_scope(item):
+    return item.get("mission", MAIL_MISSION)
+
+def mailbox_source(mission):
+    return MAIL_SOURCE if mission == MAIL_MISSION else M01_MAIL_SOURCE
 
 def validate_mailbox_item(item):
     from noetfield_governance.relationship_decision import RELATIONSHIPS
-    if not isinstance(item,dict) or set(item)!={"message_id","direction","organization","contact_name","contact_email","source_url","relationship_kind","reason","next_action","decision","reason_codes","decision_source"}:
+    fields={"message_id","direction","organization","contact_name","contact_email","source_url","relationship_kind","reason","next_action","decision","reason_codes","decision_source"}
+    if not isinstance(item,dict) or not fields.issubset(item) or set(item)-fields-{"mission","expected_subject"}:
         raise CorporateCRMError("INVALID_MAILBOX_ITEM")
     x=dict(item)
+    mission=mailbox_scope(x)
+    if not isinstance(mission,str) or mission not in MAIL_MISSIONS:
+        raise CorporateCRMError("INVALID_MAILBOX_MISSION")
+    if mission==M01_MAIL_MISSION:
+        if x["relationship_kind"] not in {"BUYER","CHANNEL","SUPPLIER","CONSORTIUM"}:
+            raise CorporateCRMError("M01_COMMERCIAL_RELATIONSHIP_REQUIRED")
+        x["expected_subject"]=required(x.get("expected_subject",""),160,"EXPECTED_SUBJECT")
+    elif "expected_subject" in x:
+        raise CorporateCRMError("INVALID_LEGACY_MAILBOX_FIELD")
     for key,limit in (("organization",200),("contact_name",140),("contact_email",254),("reason",1000),("next_action",350)):
         x[key]=required(x[key],limit,key.upper())
     x["contact_email"]=x["contact_email"].lower()
@@ -207,7 +226,7 @@ def validate_mailbox_item(item):
         if x["reason_codes"]!=["CAPACITY_UNAVAILABLE"] or x["decision_source"]!=expected:
             raise CorporateCRMError("CAPACITY_DISPOSITION_EVIDENCE_REQUIRED")
     elif x["decision"]!="QUALIFY":
-        prefix="https://github.com/Noetfield-Systems/sina_founder_os/issues/607#issuecomment-"
+        prefix="https://github.com/Noetfield-Systems/sina_founder_os/issues/"+("607" if mission==MAIL_MISSION else "628")+"#issuecomment-"
         decision_source=x["decision_source"]
         suffix=decision_source[len(prefix):] if isinstance(decision_source,str) and decision_source.startswith(prefix) else ""
         if not (1<=len(suffix)<=24 and suffix.isascii() and suffix.isdigit()):
@@ -261,18 +280,26 @@ def observe_mailbox_item(mailbox, password, item):
         if sender!=[mailbox] or to!=[expected] or msg.get_all("Cc") or msg.get_all("Bcc"):
             raise CorporateCRMError("GMAIL_SENT_ENVELOPE_MISMATCH")
         body=msg.get_body(preferencelist=("plain","html"))
-        if not body or "https://aegis.noetfield.com/" not in body.get_content():
-            raise CorporateCRMError("AEGIS_PRODUCT_SCOPE_MISMATCH")
+        content=body.get_content() if body else ""
+        if mailbox_scope(item)==MAIL_MISSION:
+            if "https://aegis.noetfield.com/" not in content:
+                raise CorporateCRMError("AEGIS_PRODUCT_SCOPE_MISMATCH")
+        elif "Noetfield Systems Inc." not in content or not ("https://noetfield.com/engineering/" in content or ("CAN-2026-012" in content and "https://noetfield.com" in content)):
+            raise CorporateCRMError("M01_CORPORATE_SCOPE_MISMATCH")
     elif sender!=[expected] or mailbox not in to:
         raise CorporateCRMError("GMAIL_INBOUND_ENVELOPE_MISMATCH")
     subject=str(msg.get("Subject") or "")
+    if mailbox_scope(item)==M01_MAIL_MISSION and subject!=item["expected_subject"]:
+        raise CorporateCRMError("M01_EXACT_SUBJECT_MISMATCH")
     automatic=str(msg.get("Auto-Submitted") or "").lower().strip() not in {"","no"}
     from noetfield_governance.corporate_outbound import _reply_references
     references=_reply_references(msg)
     if item["decision"]=="ARCHIVE" and not references:
         raise CorporateCRMError("ARCHIVE_REQUIRES_LINKED_REPLY")
-    if item["direction"]=="INBOUND" and item["decision"]!="ARCHIVE" and not ("aegis" in subject.casefold() or "EN578-24ISC4/100" in subject):
+    if mailbox_scope(item)==MAIL_MISSION and item["direction"]=="INBOUND" and item["decision"]!="ARCHIVE" and not ("aegis" in subject.casefold() or "EN578-24ISC4/100" in subject):
         raise CorporateCRMError("AEGIS_INBOUND_SCOPE_MISMATCH")
+    if mailbox_scope(item)==M01_MAIL_MISSION and item["direction"]=="INBOUND" and not references:
+        raise CorporateCRMError("M01_INBOUND_REQUIRES_LINKED_REPLY")
     if item["decision"]!="QUALIFY" and automatic:
         raise CorporateCRMError("AUTOMATIC_REPLY_NOT_EXCLUSION_EVIDENCE")
     mid=str(msg.get("Message-ID") or "").strip()
@@ -296,16 +323,22 @@ async def reconcile_mailbox_item(settings,db,item,proof):
     """One exact message, one scoped relationship, one append-only decision."""
     from noetfield_governance.corporate_crm import normalize_account,decision_projection
     from noetfield_governance.relationship_decision import validate_decision
+    mission=mailbox_scope(item)
+    scoped_source=mailbox_source(mission)
     event_id=uuid.uuid5(NAMESPACE,"mailbox-observation:"+item["message_id"])
     receipt_url="https://mail.google.com/mail/u/?authuser=operations%40noetfield.com#all/"+item["message_id"]
     decision_id=uuid.uuid5(NAMESPACE,"mailbox-decision:"+item["message_id"])
     async with db.transaction():
+        await db.execute("SELECT pg_advisory_xact_lock(hashtext($1))","corp-mailbox-message:"+item["message_id"])
         await db.execute("SELECT pg_advisory_xact_lock(hashtext($1))","corp-mailbox:"+item["contact_email"])
         prior=await db.fetchrow("SELECT * FROM noetfield.corp_crm_activities WHERE id=$1",event_id)
         if prior:
             if prior["evidence_url"]!=receipt_url or proof["mime_sha256"] not in prior["note"]:
                 raise CorporateCRMError("MAILBOX_RECEIPT_CONFLICT")
             deal_id=prior["deal_id"]
+            prior_mission=await db.fetchval("""SELECT decision_data->>'mission' FROM noetfield.corp_crm_activities WHERE deal_id=$1 AND kind='RELATIONSHIP_DECISION' ORDER BY created_at DESC,id DESC LIMIT 1""",deal_id)
+            if prior_mission!=mission:
+                raise CorporateCRMError("MAILBOX_RECEIPT_SCOPE_CONFLICT")
         else:
             people=await db.fetch("""SELECT p.id,p.account_id,a.normalized_name FROM noetfield.corp_crm_people p
                 JOIN noetfield.corp_crm_accounts a ON a.id=p.account_id WHERE lower(p.email)=$1""",item["contact_email"])
@@ -325,7 +358,9 @@ async def reconcile_mailbox_item(settings,db,item,proof):
                 (SELECT a.decision_data->>'mission' FROM noetfield.corp_crm_activities a
                  WHERE a.deal_id=d.id AND a.kind='RELATIONSHIP_DECISION' ORDER BY a.created_at DESC,a.id DESC LIMIT 1) AS mission
                 FROM noetfield.corp_crm_deals d WHERE d.person_id=$1""",person_id)
-            scoped=[r for r in matches if r["mission"]==MAIL_MISSION or r["source_channel"]==MAIL_SOURCE]
+            scoped=[r for r in matches if r["mission"]==mission or (not r["mission"] and r["source_channel"]==scoped_source)]
+            if mission==M01_MAIL_MISSION and item["direction"]=="INBOUND" and len(scoped)!=1:
+                raise CorporateCRMError("M01_INBOUND_REQUIRES_EXISTING_SCOPED_RELATIONSHIP")
             if item["decision"]=="ARCHIVE" and len(scoped)!=1:
                 raise CorporateCRMError("ARCHIVE_REQUIRES_EXISTING_SCOPED_RELATIONSHIP")
             if len(scoped)>1 or (matches and not scoped):
@@ -333,22 +368,31 @@ async def reconcile_mailbox_item(settings,db,item,proof):
             if scoped:
                 deal_id=scoped[0]["id"]
             else:
-                deal_id=uuid.uuid5(NAMESPACE,"aegis-607:"+str(person_id))
+                if mission==M01_MAIL_MISSION:
+                    suppressed=await db.fetchval("SELECT 1 FROM noetfield.corp_outreach_suppression WHERE recipient_hash=$1",hashlib.sha256(item["contact_email"].encode()).hexdigest())
+                    if suppressed:
+                        raise CorporateCRMError("EXISTING_SUPPRESSION_REQUIRES_OWNER_RECONCILIATION")
+                    # Do not create a second relationship on a previously owned account.
+                    other=await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE account_id=$1 LIMIT 1",account_id)
+                    if other:
+                        raise CorporateCRMError("EXISTING_ACCOUNT_RELATIONSHIP_NEEDS_RECONCILIATION")
+                deal_id=uuid.uuid5(NAMESPACE,("aegis-607:" if mission==MAIL_MISSION else "m01-628:")+str(person_id))
                 await db.execute("""INSERT INTO noetfield.corp_crm_deals
                     (id,account_id,person_id,offer,stage,estimated_minor,currency,owner,next_action,source_channel,summary)
                     VALUES($1,$2,$3,'other','NEW',0,'usd',$4,$5,$6,$7)""",
-                    deal_id,account_id,person_id,MAIL_OWNER,item["next_action"],MAIL_SOURCE,"AEGIS/#607: "+item["reason"])
+                    deal_id,account_id,person_id,MAIL_OWNER,item["next_action"],scoped_source,mission+": "+item["reason"])
             await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE id=$1 FOR UPDATE",deal_id)
             previous=decision_projection(await db.fetchrow("""SELECT id,decision_data,evidence_url,actor,created_at
                 FROM noetfield.corp_crm_activities WHERE deal_id=$1 AND kind='RELATIONSHIP_DECISION'
                 ORDER BY created_at DESC,id DESC LIMIT 1""",deal_id))
-            if item["decision"]=="ARCHIVE":
+            if item["decision"]=="ARCHIVE" or (mission==M01_MAIL_MISSION and item["direction"]=="INBOUND"):
                 linked=await db.fetchval("""SELECT 1 FROM noetfield.corp_outreach_sends
                     WHERE deal_id=$1 AND lower(provider_message_id)=ANY($2::text[])
                     AND recipient_hash=$3 LIMIT 1""",deal_id,proof["references"],
                     hashlib.sha256(item["contact_email"].encode()).hexdigest())
                 if not linked:
-                    raise CorporateCRMError("ARCHIVE_REPLY_PARENT_NOT_VERIFIED")
+                    raise CorporateCRMError("MAILBOX_REPLY_PARENT_NOT_VERIFIED")
+            if item["decision"]=="ARCHIVE":
                 safe=await db.fetchval("""SELECT 1 FROM noetfield.corp_crm_deals
                     WHERE id=$1 AND stage IN ('NEW','QUALIFYING','DISCOVERY')
                     AND accepted_scope_url='' AND source_intake_id IS NULL""",deal_id)
@@ -362,7 +406,7 @@ async def reconcile_mailbox_item(settings,db,item,proof):
             # Existing terminal disposition is immutable here. The linked email
             # is still appended as an independently observed historical event.
             if mailbox_decision_append(previous,item["decision"]):
-                data={"relationship_kind":item["relationship_kind"],"mission":MAIL_MISSION,
+                data={"relationship_kind":item["relationship_kind"],"mission":mission,
                     "decision":item["decision"],"reason_codes":item["reason_codes"],"reason":item["reason"],
                     "next_action":item["next_action"],"expected_decision_id":previous["id"] if previous else None,
                     "counterevidence":"Mailbox observation alone does not establish consent, acceptance, funding or independent review.",
@@ -408,9 +452,11 @@ async def reconcile_mailbox_item(settings,db,item,proof):
                         "sent_mailbox_observed_day_vancouver":proof.get("sent_mailbox_observed_day_vancouver")}))
     row=await db.fetchrow("""SELECT a.id,a.deal_id,a.evidence_url,a.source_status,
         (SELECT x.decision_data->>'decision' FROM noetfield.corp_crm_activities x WHERE x.deal_id=a.deal_id AND x.kind='RELATIONSHIP_DECISION'
-        ORDER BY x.created_at DESC,x.id DESC LIMIT 1) AS decision
+        ORDER BY x.created_at DESC,x.id DESC LIMIT 1) AS decision,
+        (SELECT x.decision_data->>'mission' FROM noetfield.corp_crm_activities x WHERE x.deal_id=a.deal_id AND x.kind='RELATIONSHIP_DECISION'
+        ORDER BY x.created_at DESC,x.id DESC LIMIT 1) AS mission
         FROM noetfield.corp_crm_activities a WHERE a.id=$1""",event_id)
-    if not row or row["evidence_url"]!=receipt_url or row["source_status"]!="GMAIL_MAILBOX_OBSERVED":
+    if not row or row["evidence_url"]!=receipt_url or row["source_status"]!="GMAIL_MAILBOX_OBSERVED" or row["mission"]!=mission:
         raise CorporateCRMError("MAILBOX_NATIVE_READBACK_MISMATCH")
     return {"message_id":item["message_id"],"record":as_row(row),"state":"NATIVE_READBACK_VERIFIED","deduped":prior is not None}
 
@@ -421,6 +467,10 @@ async def reconcile_mailbox_batch(settings,items):
     if not isinstance(items,list) or not 1<=len(items)<=20:
         raise CorporateCRMError("INVALID_MAILBOX_BATCH")
     clean=[validate_mailbox_item(x) for x in items]
+    scopes={mailbox_scope(x) for x in clean}
+    if len(scopes)!=1:
+        raise CorporateCRMError("MIXED_MAILBOX_MISSIONS")
+    mission=next(iter(scopes))
     if len({x["message_id"] for x in clean})!=len(clean):
         raise CorporateCRMError("DUPLICATE_MAILBOX_ID")
     mailbox,password=_mailbox()
@@ -439,7 +489,7 @@ async def reconcile_mailbox_batch(settings,items):
                 results.append({"message_id":item["message_id"],"state":"UNRESOLVED","reason":str(exc)})
             except (OSError,imaplib.IMAP4.error,ValueError):
                 results.append({"message_id":item["message_id"],"state":"UNRESOLVED","reason":"MAILBOX_OBSERVATION_FAILED"})
-        return {"schema":"noetfield.corporate-crm.mailbox-reconcile.v1","scope":MAIL_MISSION,
+        return {"schema":"noetfield.corporate-crm.mailbox-reconcile.v1","scope":mission,
             "items":results,"verified":sum(x["state"]=="NATIVE_READBACK_VERIFIED" for x in results),
             "emails_sent":0,"payments_created":0}
     finally:
