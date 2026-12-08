@@ -14,6 +14,8 @@ server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(SimpleHTTPReque
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}"
 receipt = {"candidate": [], "references": [], "visual_parity": "not assessed", "production_write": False}
+from verify_customer_artifact import audit_artifact
+receipt["public_artifact_audit"] = audit_artifact(DIST, OUT / "public-artifact-audit.json")
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -42,9 +44,18 @@ try:
             page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
             page.locator("#nf-gateway-form button[type=submit]").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert page.locator("#solution-finder .nf-gateway-row:visible .nf-gateway-options").evaluate("(e)=>e.open")
+            assert page.locator("#solution-finder .nf-gateway-row:visible a[href='/clinic/evidence/']").is_visible()
             assert "security vulnerabilities" in page.locator("#solution-finder .nf-gateway-row:visible").inner_text()
             page.locator("#nf-gateway-form button[type=reset]").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
+            page.locator("#nf-gateway-query").fill("oauth mcp")
+            page.locator("#nf-gateway-form button[type=submit]").click()
+            assert page.locator("#outcome-3 a[data-offer-id='agent-ready-api']").is_visible()
+            page.locator("#outcome-3 a[data-offer-id='agent-ready-api']").click()
+            assert page.locator("h1").inner_text() == "Agent-Ready API / MCP Integration"
+            assert page.locator("a.v2cta[href*='offer=agent-ready-api']").first.is_visible()
+            page.goto(base+"/",wait_until="domcontentloaded")
             page.evaluate("window.scrollTo(0,0)")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"), f"homepage overflow at {width}"
             page.screenshot(path=str(OUT/f"candidate-{width}-viewport.png"), animations="disabled")
