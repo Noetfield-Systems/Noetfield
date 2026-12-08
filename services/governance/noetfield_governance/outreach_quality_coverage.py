@@ -61,22 +61,30 @@ def scan_sent_ids(mailbox,password,day,*,limit=500):
         if typ!="OK" or not data: raise ValueError("SENT_SEARCH_FAILED")
         uids=(data[0] or b"").split()
         if len(uids)>limit: complete=False
-        for uid in uids[-limit:]:
-            typ,parts=conn.uid("FETCH",uid.decode("ascii"),"(INTERNALDATE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
+        selected=uids[-limit:]
+        for offset in range(0,len(selected),50):
+            batch=selected[offset:offset+50]
+            typ,parts=conn.uid("FETCH",b",".join(batch).decode("ascii"),"(UID INTERNALDATE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])")
             if typ!="OK" or not parts: complete=False;continue
-            part=next((p for p in parts if isinstance(p,tuple) and isinstance(p[0],bytes) and isinstance(p[1],bytes)),None)
-            if part is None: complete=False;continue
-            m=re.search(rb'INTERNALDATE "([^"]+)"',part[0])
-            try:
-                when=parsedate_to_datetime(m.group(1).decode("ascii")) if m else None
-                if when is None or when.tzinfo is None: raise ValueError()
-            except (ValueError,TypeError,UnicodeError): complete=False;continue
-            if when.astimezone(TZ).date()!=day: continue
-            msg=BytesParser(policy=default).parsebytes(part[1])
-            mid=str(msg.get("Message-ID") or "").strip().lower()
-            if len(msg.get_all("Message-ID",[]))!=1 or not re.fullmatch(r"<[^<>\s]+>",mid):
-                unknown+=1;continue
-            ids.append(mid)
+            records=[p for p in parts if isinstance(p,tuple) and isinstance(p[0],bytes) and isinstance(p[1],bytes)]
+            if len(records)!=len(batch): complete=False
+            seen=set()
+            for part in records:
+                uid_match=re.search(rb"\\bUID (\\d+)",part[0])
+                if not uid_match or uid_match.group(1) not in batch or uid_match.group(1) in seen:
+                    complete=False;continue
+                seen.add(uid_match.group(1))
+                m=re.search(rb'INTERNALDATE "([^"]+)"',part[0])
+                try:
+                    when=parsedate_to_datetime(m.group(1).decode("ascii")) if m else None
+                    if when is None or when.tzinfo is None: raise ValueError()
+                except (ValueError,TypeError,UnicodeError): complete=False;continue
+                if when.astimezone(TZ).date()!=day: continue
+                msg=BytesParser(policy=default).parsebytes(part[1])
+                mid=str(msg.get("Message-ID") or "").strip().lower()
+                if len(msg.get_all("Message-ID",[]))!=1 or not re.fullmatch(r"<[^<>\s]+>",mid):
+                    unknown+=1;continue
+                ids.append(mid)
     return {"ids":ids,"missing_message_ids":unknown,"scan_complete":complete}
 
 def mailbox_coverage(scan,rows,validate):
@@ -104,7 +112,7 @@ def mailbox_coverage(scan,rows,validate):
         "exact_mime_readback":counts["exact_mime_readback"],
         "matched_without_valid_receipt":counts["matched_without_valid_receipt"],
         "unattributed_or_ambiguous":counts["unattributed_or_ambiguous"]+scan["missing_message_ids"],
-        "all_mailbox_sends_covered":bool(scan["scan_complete"] and counts["matched_review_receipt"]==total),
+        "all_mailbox_sends_covered":bool(scan["scan_complete"] and counts["matched_review_receipt"]==total and counts["exact_mime_readback"]==total),
         "unattributed_does_not_prove_agent_bypass":True}
 
 async def daily_coverage(db,validate,*,mailbox_credentials=None):
