@@ -62,7 +62,6 @@ try:
             assert page.locator("#nf27-categories button").count() == 5
             page.locator("#nf-gateway-query").fill("oauth mcp")
             page.locator("#nf-gateway-form button[type=submit]").click()
-            page.locator("#outcome-3 details summary").click()
             assert page.locator("#outcome-3 a[data-offer-id='agent-ready-api']").is_visible()
             page.locator("#outcome-3 a[data-offer-id='agent-ready-api']").click()
             assert page.locator("h1").inner_text() == "Agent-Ready API / MCP Integration"
@@ -86,7 +85,8 @@ try:
             page.wait_for_function("document.querySelector('#path-build img').complete && document.querySelector('#path-build img').naturalWidth > 250", timeout=12000)
             assert page.locator("#path-build").get_attribute("href") == "https://veridcode.vercel.app/"
             assert page.locator(".nf-product-directory-grid>a").count() == 4
-            assert "/assets/product/app-teach/teach-workspace-overview.jpg" in img.get_attribute("src")
+            assert img.get_attribute("src") == "/assets/visuals/noetfield-connections-in-motion.svg"
+            assert page.locator(".nf27-portfolio-strip .nf-hero-capture img").get_attribute("src") == "/assets/product/app-teach/teach-workspace-overview.jpg"
             stock = page.locator("img[src*='images.unsplash.com']").evaluate_all("els=>els.map(el=>el.getAttribute('src').split('?')[0])")
             assert len(stock) == len(set(stock)), stock
             for anchor in page.locator(".nf-buyer-evidence>a").all():

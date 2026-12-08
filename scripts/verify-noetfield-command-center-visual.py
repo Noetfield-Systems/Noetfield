@@ -92,7 +92,8 @@ try:
             assert all(c["headline"]=="rgb(17, 30, 38)" for c in paint["cards"]),paint
             assert page.locator(".nf-group-quick a").count()==5
             assert page.locator("#top figcaption").is_visible()
-            assert "/assets/product/app-teach/teach-workspace-overview.jpg" in page.locator("#top .nf-group-hero-photo img").get_attribute("src")
+            assert page.locator("#top .nf-group-hero-photo img").get_attribute("src") == "/assets/visuals/noetfield-connections-in-motion.svg"
+            assert page.locator(".nf27-portfolio-strip .nf-hero-capture img").get_attribute("src") == "/assets/product/app-teach/teach-workspace-overview.jpg"
             assert page.locator(".nf-buyer-evidence>a").count()==3
             stock=page.locator("img[src*='images.unsplash.com']").evaluate_all("els=>els.map(el=>el.getAttribute('src').split('?')[0])")
             assert len(stock)==len(set(stock)),stock
