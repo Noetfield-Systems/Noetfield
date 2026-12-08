@@ -885,7 +885,11 @@ async def provider_outreach_metrics(settings:object)->dict[str,Any]:
         replies=await db.fetchval("SELECT count(*)::int FROM noetfield.corp_outreach_replies")
         suppressed=await db.fetchval("SELECT count(*)::int FROM noetfield.corp_outreach_suppression")
         from noetfield_governance.outreach_quality_coverage import daily_coverage
-        quality=await daily_coverage(db,_valid_editorial_receipt)
+        try:
+            credentials=_mailbox()
+        except CorporateCRMError:
+            credentials=None
+        quality=await daily_coverage(db,_valid_editorial_receipt,mailbox_credentials=credentials)
         return {"source":"SMTP_PROVIDER_ACK_AND_IMAP_HEADERS","daily_quality":quality,
                 "sending_status":{r["status"]:int(r["n"]) for r in rows},
                 "provider_verified_replies":int(replies or 0),
