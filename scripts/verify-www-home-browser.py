@@ -185,25 +185,57 @@ try:
         # Audit every delivered HTML page, including specialized and protected flows,
         # using the local artifact; never submit forms or make production writes.
         receipt["sitewide_mobile_audit"] = []
+        receipt["sitewide_return_navigation"] = []
         ctx = browser.new_context(viewport={"width":390,"height":844},reduced_motion="reduce")
         ctx.route("**/*",lambda route:route.continue_() if route.request.method=="GET" and route.request.url.startswith(base+"/") else route.abort())
         page=ctx.new_page()
         for file in sorted(DIST.rglob("*.html")):
+            if file.relative_to(DIST).as_posix().startswith("assets/partials/"):
+                continue  # HTML includes are not navigable pages.
             route="/"+file.relative_to(DIST).as_posix().removesuffix("index.html")
             errors=[]
             def capture_error(error): errors.append(str(error))
             page.on("pageerror",capture_error)
             try:
+                # Keep intentional redirects separate from rendering failures.
+                source=file.read_text(encoding="utf-8")
+                import re
+                refresh=re.search(r'<meta\b[^>]*http-equiv=["\']?refresh["\']?[^>]*>',source,re.I)
+                if refresh:
+                    receipt["sitewide_mobile_audit"].append({"route":route,"declared_redirect":True,"redirect_tag":refresh.group()[:250]})
+                    continue
                 res=page.goto(base+route,wait_until="domcontentloaded",timeout=10000)
-                stats=page.evaluate("""()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,viewportTag:!!document.querySelector('meta[name=viewport]'),headings:document.querySelectorAll('h1').length,globalNav:document.querySelectorAll('[data-nf-global-nav]').length})""")
-                receipt["sitewide_mobile_audit"].append({"route":route,"status":res.status if res else None,"overflow":stats["width"]>stats["viewport"]+2,"viewport_tag":stats["viewportTag"],"headings":stats["headings"],"global_nav":stats["globalNav"],"page_errors":errors})
+                for attempt in range(3):
+                    try:
+                        stats=page.evaluate("""()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,viewportTag:!!document.querySelector('meta[name=viewport]'),headings:document.querySelectorAll('h1').length,globalNav:document.querySelectorAll('[data-nf-global-nav]').length,overflowElements:[...document.querySelectorAll('body *')].map(e=>({e,r:e.getBoundingClientRect()})).filter(({e,r})=>r.width>0&&r.right>innerWidth+2&&getComputedStyle(e).position!=='fixed').slice(0,12).map(({e,r})=>({tag:e.tagName,class:String(e.className).slice(0,120),right:Math.round(r.right)}))})""")
+                        break
+                    except Exception:
+                        if attempt==2: raise
+                        page.wait_for_load_state("domcontentloaded",timeout=5000)
+                receipt["sitewide_mobile_audit"].append({"route":route,"final_url":page.url,"status":res.status if res else None,"overflow":stats["width"]>stats["viewport"]+2,"overflow_elements":stats["overflowElements"] if stats["width"]>stats["viewport"]+2 else [],"viewport_tag":stats["viewportTag"],"headings":stats["headings"],"global_nav":stats["globalNav"],"page_errors":errors})
+                if stats["globalNav"]:
+                    shell=page.locator("[data-nf-global-nav]")
+                    crumb=page.locator(".nf-return-nav")
+                    assert shell.count()==1 and crumb.count()==1,route
+                    assert shell.locator(".nf-global-links a").evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==expected,route
+                    assert crumb.locator("a[href='/']").is_visible(),route
+                    shell.locator("summary").click()
+                    menu=shell.locator(".nf-global-mobile")
+                    target="/applications/" if route.startswith("/solutions/") else "/solutions/"
+                    assert menu.locator("a[href='"+target+"']").is_visible(),route
+                    menu.locator("a[href='"+target+"']").click(timeout=5000)
+                    page.wait_for_url(base+target,timeout=5000)
+                    page.locator(".nf-global-brand").click(timeout=5000)
+                    page.wait_for_url(base+"/",timeout=5000)
+                    receipt["sitewide_return_navigation"].append({"route":route,"cross_page":target,"home":True})
             except Exception as error:
                 receipt["sitewide_mobile_audit"].append({"route":route,"error":str(error)[:250]})
             finally:
                 page.remove_listener("pageerror",capture_error)
         ctx.close()
+        print("SITEWIDE_RETURN_NAVIGATION="+json.dumps({"passed":len(receipt["sitewide_return_navigation"]),"expected":len(chrome_pages),"missing":sorted(set(chrome_pages)-{x["route"] for x in receipt["sitewide_return_navigation"]})}),flush=True)
         sitewide=receipt["sitewide_mobile_audit"]
-        print("SITEWIDE_MOBILE_AUDIT="+json.dumps({"pages":len(sitewide),"overflow":[x["route"] for x in sitewide if x.get("overflow")],"missing_viewport":[x["route"] for x in sitewide if x.get("viewport_tag") is False],"navigation_errors":[x for x in sitewide if x.get("error") or x.get("status",200)!=200],"page_errors":[x for x in sitewide if x.get("page_errors")]}),flush=True)
+        print("SITEWIDE_MOBILE_AUDIT="+json.dumps({"pages":len(sitewide),"declared_redirects":sum(bool(x.get("declared_redirect")) for x in sitewide),"overflow":[{"route":x["route"],"elements":x.get("overflow_elements")} for x in sitewide if x.get("overflow")],"missing_viewport":[x["route"] for x in sitewide if x.get("viewport_tag") is False],"navigation_errors":[x for x in sitewide if x.get("error") or x.get("status",200)!=200],"page_errors":[x for x in sitewide if x.get("page_errors")]}),flush=True)
         print("CORPORATE_NAVIGATION_AUDIT="+json.dumps({"pages":len(chrome_pages),"browser_checks":len(receipt["corporate_chrome"]["browser_checks"]),"overflow":[x for x in receipt["corporate_chrome"]["browser_checks"] if x["horizontal_overflow"]]}),flush=True)
         for name,url in [("ibm","https://www.ibm.com/"),("thoughtworks","https://www.thoughtworks.com/"),("accenture","https://www.accenture.com/us-en")]:
             for width,height in [(1440,900),(390,844)]:

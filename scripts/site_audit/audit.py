@@ -154,6 +154,11 @@ def structural_checks(page: dict, html: str, pricing: dict) -> list[tuple[str, s
 
 
 def nav_fingerprint(html: str) -> frozenset[str]:
+    # Production chrome has a defined corporate menu; local product menus and
+    # breadcrumbs are deliberately not part of the global-menu fingerprint.
+    canonical = re.search(r'<(?:nav|div) class="(?:nf-global-links|nf-ins-top-links)"[^>]*>(.*?)</(?:nav|div)>', html, re.S)
+    if canonical:
+        return frozenset(NAV_HREF_RE.findall(canonical.group(1)))
     links: set[str] = set()
     for block in NAV_BLOCK_RE.findall(html):
         links.update(NAV_HREF_RE.findall(block))

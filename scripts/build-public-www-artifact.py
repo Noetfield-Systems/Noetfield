@@ -482,6 +482,13 @@ def unify_corporate_chrome(static_files: list[str]) -> int:
 .nf-global-bar .nf-global-actions a,.nf-global-bar .nf-global-mobile .nf-global-cta{display:inline-flex;align-items:center;padding:10px 13px;border-radius:3px;border:1px solid #a5b2aa;font:600 12px/1.4 Inter,system-ui,sans-serif!important;color:#263639!important;text-decoration:none!important;white-space:nowrap;min-height:42px}
 .nf-global-bar .nf-global-actions a:last-child,.nf-global-bar .nf-global-mobile .nf-global-cta{background:#263639!important;border-color:#263639!important;color:#f7f4ee!important}
 .nf-global-bar .nf-global-menu{display:none}
+.nf-global-bar .nf-global-menu:not([open])>.nf-global-mobile{display:none!important}
+.nf-global-bar .nf-global-menu,.nf-global-bar .nf-global-mobile,.nf-global-bar .nf-global-mobile a{box-sizing:border-box;min-width:0;max-width:100%}
+.nf-return-nav{box-sizing:border-box;background:#f6f5f2!important;border-bottom:1px solid #d5d9d2;color:#47544f!important;font:500 12px/1.5 Inter,system-ui,sans-serif!important;margin:0!important;padding:10px max(clamp(16px,3vw,48px),calc((100vw - 1560px)/2))!important;display:flex;flex-wrap:wrap;align-items:center;gap:8px;position:relative;z-index:1}
+.nf-return-nav a{color:#263639!important;text-decoration:underline!important;text-underline-offset:3px}
+.nf-return-nav span[aria-current]{overflow-wrap:anywhere;min-width:0}
+.nf-return-nav a:focus-visible{outline:2px solid #263639;outline-offset:3px}
+
 .nf-global-bar a:focus-visible,.nf-global-bar summary:focus-visible{outline:2px solid #263639!important;outline-offset:3px}
 [data-nf-legacy-global]{display:none!important}
 [data-nf-section-nav]{position:relative!important;top:auto!important;z-index:auto!important;background:#f6f5f2!important;color:#202927!important;border-bottom:1px solid #d5d9d2!important}
@@ -511,37 +518,55 @@ body[data-nf-corporate-palette].nf-e-capital .btn--dark,body[data-nf-corporate-p
 body[data-nf-corporate-palette] a:focus-visible,body[data-nf-corporate-palette] button:focus-visible,body[data-nf-corporate-palette] summary:focus-visible{outline-color:#52766b!important}
 </style>
 """
+    from html import escape, unescape
+    from xml.etree import ElementTree as ET
+    sitemap_routes = {urlsplit(e.text or "").path for e in ET.parse(DIST / "sitemap.xml").getroot().iter() if e.tag.endswith("}loc") or e.tag == "loc"}
     count = 0
     for rel in static_files:
-        if not rel.endswith(".html") or rel == "index.html" or rel.startswith(exclusions):
+        if not rel.endswith(".html") or rel == "index.html" or rel.startswith("assets/partials/"):
             continue
         path = DIST / rel
         html = path.read_text(encoding="utf-8")
+        route = "/" + rel.removesuffix("index.html")
+        if route not in sitemap_routes and rel.startswith(exclusions):
+            continue
+        if re.search(r'<meta\b[^>]*http-equiv=["\']?refresh\b', html, re.I):
+            continue
         body = re.search(r"<body\b[^>]*>", html, re.I)
         if not body:
             continue
         # Existing public corporate shell, editorial surfaces and offer detail pages.
         first = re.search(r"<header\b[^>]*>.*?</header>", html[body.end():], re.S | re.I)
-        if not first:
-            continue
-        header = first.group()
-        if not ("nf-editorial" in body.group() or "nf-corp" in body.group() or 'id="nfHeader"' in header or rel.startswith("solutions/offers/") or rel.startswith("onchain/")):
+        header = first.group() if first else ""
+        existing_corporate = ("nf-editorial" in body.group() or "nf-corp" in body.group() or 'id="nfHeader"' in header or rel.startswith("solutions/offers/") or rel.startswith("onchain/"))
+        if route not in sitemap_routes and not existing_corporate:
             continue
         # Preserve local menus, including engineering's tested in-page mobile toggle.
         # Pure global legacy nav is superseded; shell DOM stays available to RID and intake code.
         local = bool(re.search(r'href="#[^"]+"', header)) or rel.startswith("onchain/") or rel in {"engineering/index.html", "company-os/index.html", "real-world-capital/index.html"}
         flag = "data-nf-product-local" if rel.startswith("onchain/") else ("data-nf-section-nav" if local else "data-nf-legacy-global")
-        legacy = header.replace("<header", "<header "+flag, 1)
-        route = "/" + rel.removesuffix("index.html")
+        is_menu = bool(re.search(r'<nav\b|id="nfHeader"|aria-label="Primary navigation"', header, re.I))
+        legacy = header.replace("<header", "<header "+flag, 1) if existing_corporate and is_menu else header
+        parents = [p for p in sitemap_routes if p != "/" and p != route and p.endswith("/") and route.startswith(p)]
+        parent = max(parents, key=len, default="/")
+        title_match = re.search(r"<title[^>]*>(.*?)</title>", html, re.S|re.I)
+        title = unescape(re.sub(r"<[^>]+>", "", title_match.group(1))).strip() if title_match else route.strip("/").replace("-", " ")
+        title = re.split(r"\s+[|—]\s+", title, maxsplit=1)[0]
+        label = parent.rstrip("/").split("/")[-1].replace("-", " ").title()
+        breadcrumb = '<nav class="nf-return-nav" aria-label="Breadcrumb"><a href="/">Home</a>'
+        if parent != "/":
+            breadcrumb += '<span aria-hidden="true">/</span><a href="'+escape(parent,quote=True)+'">'+escape(label)+'</a>'
+        breadcrumb += '<span aria-hidden="true">/</span><span aria-current="page">'+escape(title)+'</span></nav>'
         def active(m):
             href = m.group(1)
             return m.group(0).replace(">", ' aria-current="page">', 1) if route == href or route.startswith(href) else m.group(0)
         menu = re.sub(r'<a href="([^"]+)">[^<]+</a>', active, nav)
         actions = '<a href="/investors/">For Investors</a><a href="/engineering/#project-enquiry">Discuss a Project ↗</a>'
         global_header = '<div class="nf-global-bar" role="banner" data-nf-global-nav><div class="nf-global-wrap"><a class="nf-global-brand" href="/" aria-label="Noetfield Systems homepage"><b aria-hidden="true">N</b><span><strong>Noetfield</strong><small>SYSTEMS</small></span></a><nav class="nf-global-links" aria-label="Corporate navigation">'+menu+'</nav><div class="nf-global-actions">'+actions+'</div><details class="nf-global-menu"><summary>Menu ☰</summary><nav class="nf-global-mobile" aria-label="Corporate mobile navigation">'+menu+'<a href="/investors/">For Investors</a><a class="nf-global-cta" href="/engineering/#project-enquiry">Discuss a Project ↗</a></nav></details></div></div>'
-        start, end = body.end()+first.start(), body.end()+first.end()
-        rendered = html[:start]+global_header+legacy+html[end:]
-        rendered = rendered.replace(body.group(), body.group()[:-1]+" data-nf-corporate-palette>", 1)
+        start, end = (body.end()+first.start(), body.end()+first.end()) if first else (body.end(),body.end())
+        rendered = html[:start]+global_header+breadcrumb+legacy+html[end:]
+        if existing_corporate:
+            rendered = rendered.replace(body.group(), body.group()[:-1]+" data-nf-corporate-palette>", 1)
         rendered = re.sub(r"</head>", lambda _:common_css+"</head>", rendered, count=1, flags=re.I)
         path.write_text(rendered, encoding="utf-8")
         count += 1
