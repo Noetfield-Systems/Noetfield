@@ -131,7 +131,8 @@
     "rwa_project_scope": "https://www.noetfield.com/onchain/rwa/#global-industries",
     "institutional_markets": "https://www.noetfield.com/institutional/capabilities.json",
     "engineering_catalog": "https://www.noetfield.com/engineering/catalog.json",
-    "uhail": "https://www.noetfield.com/.well-known/uhail.json"
+    "uhail": "https://www.noetfield.com/.well-known/uhail.json",
+    "technology_directory": "https://www.noetfield.com/corporate.json#technology_directory"
   },
   "agent_actions": [
     {
@@ -229,5 +230,116 @@
       "status": "scoped_enquiry"
     }
   ],
-  "service_catalog": "https://www.noetfield.com/solutions/catalog.json"
+  "service_catalog": "https://www.noetfield.com/solutions/catalog.json",
+  "technology_directory": {
+    "description": "Public discovery of technology by customer problem. Inclusion does not establish legal ownership, paid availability or independent operational acceptance. Follow each product's own current scope and terms.",
+    "human_url": "https://www.noetfield.com/applications/",
+    "items": [
+      {
+        "id": "foundry",
+        "name": "Foundry",
+        "job": "Connect APIs and tools to AI clients",
+        "url": "https://mcp.noetfield.com/",
+        "status": "public_platform",
+        "scope": "MCP server engineering, API integration and developer workspace.",
+        "docs": "https://mcp.noetfield.com/developers"
+      },
+      {
+        "id": "aegis",
+        "name": "AEGIS",
+        "job": "Evaluate AI decisions and trace policy changes",
+        "url": "https://aegis.noetfield.com/",
+        "status": "public_research_demo",
+        "scope": "AI assurance, evidence and bounded synthetic demonstrations; not independent certification.",
+        "docs": "https://aegis.noetfield.com/llms.txt",
+        "evidence_index": "https://aegis.noetfield.com/evidence/index.json",
+        "mcp_discovery": "https://aegis.noetfield.com/.well-known/server.json"
+      },
+      {
+        "id": "payable",
+        "name": "PAYABLE",
+        "job": "Review invoices and financial authority",
+        "url": "https://payable.win/",
+        "status": "public_prototype",
+        "scope": "Financial operations and invoice eligibility; no claim of live settlement."
+      },
+      {
+        "id": "lead-agent",
+        "name": "Lead Agent",
+        "job": "Research companies and discover opportunities",
+        "url": "https://lead-agent.sina-kazemnezhad-ca.workers.dev/",
+        "status": "research_preview",
+        "scope": "Source-backed commercial research; not verified buyer intent."
+      },
+      {
+        "id": "sales-agent",
+        "name": "Sales Agent",
+        "job": "Match offers to customer needs",
+        "url": "https://sales-agent.sina-kazemnezhad-ca.workers.dev/",
+        "status": "research_preview",
+        "scope": "Offer and response preparation; no claim of autonomous outreach or closed sales."
+      },
+      {
+        "id": "agent-atlas",
+        "name": "Global Agent Atlas",
+        "job": "Research AI agent technologies",
+        "url": "https://atlas.noetfield.com/",
+        "status": "public_reference",
+        "scope": "Source-backed catalog, architectures and learning; not independent performance certification."
+      },
+      {
+        "id": "veridcode",
+        "name": "VeridCode",
+        "job": "Build and review software with AI",
+        "url": "https://veridcode.vercel.app/",
+        "status": "early_access",
+        "relationship": "independent_founder_venture",
+        "scope": "AI coding workspace; independent venture, not a corporate ownership claim."
+      },
+      {
+        "id": "trustfield",
+        "name": "TrustField",
+        "job": "Organize financial operations and compliance evidence",
+        "url": "https://www.noetfield.com/applications/trustfield/",
+        "status": "independent_venture",
+        "relationship": "independent_venture_in_formation_technically_supported",
+        "scope": "Financial controls and compliance technology; see the venture boundary."
+      },
+      {
+        "id": "onchain",
+        "name": "Onchain engineering",
+        "job": "Assess digital asset and blockchain infrastructure",
+        "url": "https://www.noetfield.com/onchain/",
+        "status": "assessment_and_scoped_engineering",
+        "scope": "Technical assessment and integration services; not asset issuance or regulatory approval."
+      },
+      {
+        "id": "company-os",
+        "name": "Company OS",
+        "job": "Automate business operations",
+        "url": "https://www.noetfield.com/company-os/",
+        "status": "evolving_pilot",
+        "scope": "Scoped workflow demonstrations and implementation enquiries."
+      },
+      {
+        "id": "arqant",
+        "name": "ARQANT",
+        "job": "Explore agent-native economic organization",
+        "status": "venture_initiative",
+        "scope": "No verified branded purchase route or investment offering; related venture collaboration only.",
+        "related_enquiry": "https://www.noetfield.com/work-with-us/"
+      },
+      {
+        "id": "noetfield-app",
+        "name": "Noetfield App",
+        "job": "Build software with AI",
+        "url": "https://app.noetfield.com/",
+        "status": "live_alpha",
+        "scope": "Bounded software creation workspace."
+      }
+    ],
+    "solution_finder": "https://www.noetfield.com/#solution-finder",
+    "service_catalog": "https://www.noetfield.com/engineering/catalog.json",
+    "commercial_enquiry": "https://www.noetfield.com/connect/"
+  }
 }
