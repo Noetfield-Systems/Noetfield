@@ -205,7 +205,7 @@ compare_release_content() {
     [[ "$path" == /solutions/offers/*/ ]] || return 1
     commercial_paths+=("$path")
   done <<< "$commercial_paths_output"
-  for path in / /engineering/ /applications/ /corporate.json /llms-full.txt /assets/noetfield-corporate-v1.css /noetfield-favicon-512.png "${commercial_paths[@]}"; do
+  for path in / /engineering/ /applications/ /solutions/ /clinic/cybersecurity/ /company-os/ /real-world-capital/ /developers/ /about/ /onchain/ /onchain/rwa/ /onchain/policy/ /onchain/stablecoin/ /onchain/agents/ /onchain/hub/ /onchain/whitepaper/ /corporate.json /llms-full.txt /assets/noetfield-corporate-v1.css /noetfield-favicon-512.png "${commercial_paths[@]}"; do
     expected_hash=""
     observed_hash=""
     matched=0
