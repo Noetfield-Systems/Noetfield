@@ -370,7 +370,13 @@
             "url": "https://app.noetfield.com/",
             "label": "Open software builder"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "dedicated-capacity",
+          "white-label-sprint",
+          "marketplace-build"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Integrate AI into a product",
@@ -396,7 +402,13 @@
             "url": "https://mcp.noetfield.com/",
             "label": "Explore Foundry"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "applied-ai-build",
+          "inference-tune",
+          "enterprise-ai"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Connect APIs and AI agents",
@@ -422,7 +434,12 @@
             "url": "https://mcp.noetfield.com/",
             "label": "Open Foundry"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "agent-ready-api",
+          "runtime-license"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Fix security vulnerabilities",
@@ -446,7 +463,9 @@
             "url": "https://www.noetfield.com/engineering/#security-engineering",
             "label": "Request remediation"
           }
-        ]
+        ],
+        "related_offer_ids": [],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Evaluate AI reliability and assurance",
@@ -473,7 +492,14 @@
             "url": "https://aegis.noetfield.com/",
             "label": "Explore AEGIS"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "agent-reliability",
+          "model-evaluation",
+          "governance-assessment",
+          "language-benchmark"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Find customers and grow sales",
@@ -492,13 +518,15 @@
         "destinations": [
           {
             "url": "https://www.noetfield.com/applications/#sales-intelligence",
-            "label": "Lead &amp; Sales Agent"
+            "label": "Lead & Sales Agent"
           },
           {
             "url": "https://www.noetfield.com/company-os/",
             "label": "Explore business operations"
           }
-        ]
+        ],
+        "related_offer_ids": [],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Automate business processes",
@@ -523,7 +551,12 @@
             "url": "https://www.noetfield.com/engineering/#agent-workflow",
             "label": "Request workflow implementation"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "agent-workflow",
+          "agentic-os"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Build financial infrastructure",
@@ -548,7 +581,12 @@
             "url": "https://www.noetfield.com/applications/#financial-technology",
             "label": "Explore financial technologies"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "financial-infrastructure",
+          "investor-pilot"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Build onchain and digital asset systems",
@@ -574,7 +612,13 @@
             "url": "https://scan.noetfield.com/rwa-clinic/",
             "label": "Explore readiness demo"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "rwa-feasibility",
+          "tokenization-prototype",
+          "rwa-platform"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Expand into global markets",
@@ -599,7 +643,14 @@
             "url": "https://www.noetfield.com/engineering/#project-enquiry",
             "label": "Request a proposal"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "locale-ready",
+          "locops-connect",
+          "global-ai-pilot",
+          "language-benchmark"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
       },
       {
         "outcome": "Develop a product or technology partnership",
@@ -626,8 +677,21 @@
             "url": "https://www.noetfield.com/engineering/",
             "label": "Product engineering"
           }
-        ]
+        ],
+        "related_offer_ids": [
+          "white-label-sprint",
+          "marketplace-build",
+          "dedicated-capacity"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/partners/"
       }
-    ]
+    ],
+    "offer_lookup": {
+      "catalog_url": "https://www.noetfield.com/solutions/catalog.json",
+      "offer_id_field": "id",
+      "pricing_note": "Indicative starting quote, subject to SOW, capacity, taxes and external costs; not checkout",
+      "engineering_intake": "https://www.noetfield.com/engineering/#project-enquiry",
+      "existing_governance_offers_field": "existingGovernanceOffers"
+    }
   }
 }
