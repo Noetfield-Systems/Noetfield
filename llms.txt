@@ -17,6 +17,7 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 - [Executive and specialist collaboration](https://www.noetfield.com/careers/)
 
 ## Corporate and commercial discovery
+- [Full customer and AI agent guide](https://www.noetfield.com/llms-full.txt): customer outcome routes, service scopes and product discovery.
 - [Canonical corporate manifest](https://www.noetfield.com/corporate.json): Legal operating identity, ownership boundaries, availability, action semantics and status claims
 - [Work With Us](https://www.noetfield.com/work-with-us/): Founder, human specialist, startup and responsible AI-agent operator collaboration. Customers commission projects through Engineering; companies use Partners; investors use Investors. Real persisted intake only when confirmed by API.
 - [Connect](https://www.noetfield.com/connect/): Commercial scoping and opportunity wizard
