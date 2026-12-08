@@ -189,3 +189,12 @@ if (!wrangler.includes('RELEASE_SHA = "UNSET"')) {
 }
 
 console.log("test-cf-www-proxy: PASS");
+
+// Explicit corporate namespace prevents delivery by the separate app route.
+if (!wrangler.includes('pattern = "www.noetfield.com/solutions/offers/*"')) throw new Error("missing commercial offer route");
+globalThis.fetch = async (target) => { fetchedUrl=String(target); return new Response('<title>Agent-Ready API / MCP Integration</title>',{status:200,headers:{"Content-Type":"text/html"}}); };
+try {
+ const path="/solutions/offers/agent-ready-api/";
+ const res=await worker.fetch(new Request("https://www.noetfield.com"+path+"?source=partner"),{ORIGIN:immutableOrigin,RELEASE_SHA:releaseSha});
+ if(res.status!==200||fetchedUrl!==immutableOrigin+path+"?source=partner"||!(await res.text()).includes("Agent-Ready API"))throw new Error("offer path routing drift");
+}finally{globalThis.fetch=originalFetch;}

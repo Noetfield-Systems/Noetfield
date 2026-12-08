@@ -22,6 +22,10 @@ Ship a new application, modernize an existing system or extend your engineering 
 - Open software builder: https://app.noetfield.com/
 - Related existing offer IDs: dedicated-capacity, white-label-sprint, marketplace-build
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - Software delivery evidence: https://www.noetfield.com/proof/agentic-coding-reliability-case-001/
+  - Explore VeridCode early access: https://veridcode.vercel.app/
+
 
 ### Integrate AI into a product
 Build an AI feature, integrate models or improve inference performance.
@@ -29,6 +33,10 @@ Build an AI feature, integrate models or improve inference performance.
 - Explore Foundry: https://mcp.noetfield.com/
 - Related existing offer IDs: applied-ai-build, inference-tune, enterprise-ai
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - Foundry engineering services: https://mcp.noetfield.com/solutions
+  - Technical evidence: https://www.noetfield.com/proof/
+
 
 ### Connect APIs and AI agents
 Make your APIs usable by AI clients and connect existing systems.
@@ -36,6 +44,11 @@ Make your APIs usable by AI clients and connect existing systems.
 - Open Foundry: https://mcp.noetfield.com/
 - Related existing offer IDs: agent-ready-api, runtime-license
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - Readiness Audit and Fix & Ship: https://mcp.noetfield.com/solutions
+  - Public API Quickstart — purchase option: https://mcp.noetfield.com/#quickstart
+  - Developer documentation: https://mcp.noetfield.com/developers
+
 
 ### Fix security vulnerabilities
 Identify exposure and commission targeted remediation.
@@ -43,6 +56,10 @@ Identify exposure and commission targeted remediation.
 - Request remediation: https://www.noetfield.com/engineering/#security-engineering
 - Related existing offer IDs: No fixed package mapped; use scoped enquiry.
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - Cybersecurity assessment and remediation: https://www.noetfield.com/clinic/cybersecurity/
+  - Clinic evidence: https://www.noetfield.com/clinic/evidence/
+
 
 ### Evaluate AI reliability and assurance
 Test model and agent behavior, examine evidence and investigate control failures.
@@ -50,6 +67,12 @@ Test model and agent behavior, examine evidence and investigate control failures
 - Explore AEGIS: https://aegis.noetfield.com/
 - Related existing offer IDs: agent-reliability, model-evaluation, governance-assessment, language-benchmark
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - AEGIS product tour: https://aegis.noetfield.com/tour
+  - Copilot Governance Pack — existing purchase route: https://www.noetfield.com/copilot/pilot/
+  - Trust Brief — existing purchase route: https://www.noetfield.com/trust-brief/
+  - Assurance evidence: https://www.noetfield.com/proof/
+
 
 ### Find customers and grow sales
 Explore lead research, sales intelligence and customer acquisition workflows.
@@ -57,6 +80,10 @@ Explore lead research, sales intelligence and customer acquisition workflows.
 - Explore business operations: https://www.noetfield.com/company-os/
 - Related existing offer IDs: No fixed package mapped; use scoped enquiry.
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - Explore research previews: https://www.noetfield.com/applications/#sales-intelligence
+  - Free CRM follow-up tool: https://www.noetfield.com/tools/crm-followup/
+
 
 ### Automate business processes
 Connect tools and automate a defined operational task.
@@ -64,6 +91,10 @@ Connect tools and automate a defined operational task.
 - Request workflow implementation: https://www.noetfield.com/engineering/#agent-workflow
 - Related existing offer IDs: agent-workflow, agentic-os
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - Workflow demonstrations: https://www.noetfield.com/workflows/
+  - Free workflow review: https://www.noetfield.com/tools/workflow-review/
+
 
 ### Build financial infrastructure
 Build financial software, payment integrations and operational controls.
@@ -71,6 +102,11 @@ Build financial software, payment integrations and operational controls.
 - Explore financial technologies: https://www.noetfield.com/applications/#financial-technology
 - Related existing offer IDs: financial-infrastructure, investor-pilot
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - PAYABLE prototype: https://payable.win/
+  - TrustField relationship and access: https://www.noetfield.com/applications/trustfield/
+  - Bank Pilot — request scope: https://www.noetfield.com/bank-pilot/
+
 
 ### Build onchain and digital asset systems
 Evaluate and implement digital asset infrastructure without implying custody or issuance.
@@ -78,6 +114,10 @@ Evaluate and implement digital asset infrastructure without implying custody or 
 - Explore readiness demo: https://scan.noetfield.com/rwa-clinic/
 - Related existing offer IDs: rwa-feasibility, tokenization-prototype, rwa-platform
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - RWA readiness demonstration: https://scan.noetfield.com/rwa-clinic/
+  - RWA engineering: https://www.noetfield.com/onchain/rwa/
+
 
 ### Expand into global markets
 Prepare software for multiple languages, markets and international releases.
@@ -85,6 +125,9 @@ Prepare software for multiple languages, markets and international releases.
 - Request a proposal: https://www.noetfield.com/engineering/#project-enquiry
 - Related existing offer IDs: locale-ready, locops-connect, global-ai-pilot, language-benchmark
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+- Additional product and evidence routes:
+  - Localization engineering scope: https://www.noetfield.com/engineering/#localization-engineering
+
 
 ### Develop a product or technology partnership
 Commission product delivery or explore a technology partnership.
@@ -92,6 +135,10 @@ Commission product delivery or explore a technology partnership.
 - Product engineering: https://www.noetfield.com/engineering/
 - Related existing offer IDs: white-label-sprint, marketplace-build, dedicated-capacity
 - Commercial route: https://www.noetfield.com/partners/
+- Additional product and evidence routes:
+  - Co-delivery and agency partnerships: https://www.noetfield.com/partners/
+  - Venture collaboration: https://www.noetfield.com/work-with-us/
+
 
 ## Technology directory
 
