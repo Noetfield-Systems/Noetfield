@@ -51,7 +51,7 @@ def _gov_proxy_block() -> tuple[bool, dict[str, str]]:
 # Only these new app routes may migrate. Never forward legacy RWA/Hub/Whitepaper
 # or unrelated corporate/Stripe webhook paths to the Onchain OS service.
 ONCHAIN_ALLOWED = frozenset((
-    "/onchain/", "/onchain/architect", "/onchain/network",
+    "/onchain/architect", "/onchain/network",
     "/onchain/economy", "/onchain/proof",
     "/onchain/styles.css", "/onchain/app.js",
     "/api/architect", "/api/public/config", "/api/public/network",
