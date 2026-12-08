@@ -40,7 +40,20 @@ try:
             cta.click()
             assert page.locator("#solution-finder").is_visible()
             assert page.locator("#nf-gateway-query").is_visible()
-            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert page.locator(".nf-solution-nav button").count() == 5
+            for area, count in [(0,3),(1,2),(2,2),(3,2),(4,2)]:
+                page.locator(f".nf-solution-nav button[data-area='{area}']").click()
+                options = page.locator(".nf-solution-options button:visible")
+                assert options.count() == count
+                for option in range(count):
+                    button = options.nth(option)
+                    outcome = button.get_attribute("data-select")
+                    button.click()
+                    assert page.locator(f"#outcome-{outcome}").is_visible()
+                    assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+                    assert page.locator(f"#outcome-{outcome} .nf-gateway-links a").count() == 2
             page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
             page.locator("#nf-gateway-form button[type=submit]").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
@@ -63,6 +76,7 @@ try:
                 page.screenshot(path=str(OUT/f"candidate-{width}-full.png"), full_page=True, animations="disabled")
             img = page.locator(".nf-group-hero-image img")
             media_loaded = img.evaluate("(e)=>e.complete && e.naturalWidth>0")
+            assert img.evaluate("(e)=>getComputedStyle(e).objectFit") == "contain"
             cards = page.locator("#commercial-practices article")
             assert cards.count() == 8
             product = page.locator("#path-build .nf-build-art img")
