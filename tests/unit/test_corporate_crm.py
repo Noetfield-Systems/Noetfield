@@ -557,3 +557,39 @@ def test_linked_historical_archive_preserves_prior_terminal_decision():
     assert mailbox_decision_append({"decision":"QUALIFY"},"ARCHIVE")
     assert mailbox_decision_append({"decision":"ARCHIVE"},"DO_NOT_REENGAGE")
     assert not mailbox_decision_append({"decision":"STOP_ADDRESS"},"EXCLUDE_PROJECT")
+
+
+def test_m01_mailbox_scope_validation_and_exact_subject():
+    from noetfield_governance.corporate_agent_readback import validate_mailbox_item, observe_mailbox_item
+    from email.message import EmailMessage
+    from unittest.mock import MagicMock, patch
+    base={"message_id":"1a2542df18a01e29","direction":"SENT","organization":"Synthetic Buyer",
+        "contact_name":"Delivery team","contact_email":"buyer@example.org","source_url":"https://example.org/contact",
+        "relationship_kind":"BUYER","reason":"Qualification inquiry only","next_action":"Review reply",
+        "decision":"QUALIFY","reason_codes":["EVIDENCE_NEEDED"],"decision_source":"",
+        "mission":"M01/#628","expected_subject":"Corporate engineering package"}
+    assert validate_mailbox_item(base)["mission"]=="M01/#628"
+    with pytest.raises(ValueError,match="INVALID_MAILBOX_MISSION"):
+        validate_mailbox_item({**base,"mission":"Unrelated venture"})
+    with pytest.raises(ValueError,match="M01_COMMERCIAL_RELATIONSHIP_REQUIRED"):
+        validate_mailbox_item({**base,"relationship_kind":"PROJECT_TEAM"})
+    message=EmailMessage()
+    message["From"]="operations@noetfield.com"
+    message["To"]=base["contact_email"]
+    message["Subject"]=base["expected_subject"]
+    message["Message-ID"]="<m01-fixture@noetfield.com>"
+    message.set_content("Noetfield Systems Inc.\nhttps://noetfield.com/engineering/")
+    mailbox=MagicMock()
+    mailbox.__enter__.return_value=mailbox
+    mailbox.select.return_value=("OK",[])
+    number=str(int(base["message_id"],16)).encode()
+    def observe(item):
+        mailbox.uid.side_effect=[("OK",[b"7"]),("OK",[(b"7 (X-GM-MSGID "+number+b" BODY[] {100}",message.as_bytes())])]
+        with patch("imaplib.IMAP4_SSL",return_value=mailbox):
+            return observe_mailbox_item("operations@noetfield.com","fixture-password",item)
+    assert observe(base)["subject"]==base["expected_subject"]
+    with pytest.raises(ValueError,match="M01_EXACT_SUBJECT_MISMATCH"):
+        observe({**base,"expected_subject":"Different message"})
+    message.set_content("https://aegis.noetfield.com/")
+    with pytest.raises(ValueError,match="M01_CORPORATE_SCOPE_MISMATCH"):
+        observe(base)
