@@ -1,0 +1,354 @@
+# Noetfield Systems — public customer and agent discovery
+
+This document is derived from the existing corporate manifest and service catalog. It is public orientation, not authorization to execute operations. For current availability and terms, read the linked canonical contracts.
+
+# Noetfield Systems Inc.
+> AI software creation, business automation, and digital infrastructure for real-world assets.
+
+Noetfield Systems Inc. is a Canadian technology company developing an AI software builder, business operations services and digital asset technology for real-world organizations. The App, Company OS and Real-World Capital are distinct customer experiences. TrustField, BuildRelay and Cairn retain separate venture boundaries. Public demos and products have different maturity levels.
+
+## Eight specialist practices
+- Advanced Software & AI Engineering: AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering. (scoped_enquiry)
+- AI Products & Software Development Platforms: AI-native software creation, coding, isolated execution, testing, preview, publishing and lifecycle tools. (active_development)
+- Agentic Operating Systems & Intelligent Operations: Company OS, agent and workforce coordination, workflow execution, commercial, financial and onchain operations. (evolving_pilot)
+- Proprietary AI Runtime & Agent Infrastructure: Model-independent execution, inference optimization, orchestration, sandboxes, MCP/A2A, tools, memory and workflow APIs. (bounded_demonstrations)
+- AI Governance, Assurance & Verification: Policy enforcement, AI evaluation, model and agent verification, decision traces, execution assurance and policy-to-code. (bounded_demonstrations_and_scoped_enquiry)
+- RWA, Tokenization & Onchain Infrastructure: Real-to-onchain engineering bridge: feasibility, asset modeling, issuance technology, investor and issuer portals, lifecycle, marketplaces and authorized provider integrations. (public_demo_and_scoped_enquiry)
+- Financial Intelligence & Investor Systems: Custom investor OS, opportunity research, deal flow, data rooms, portfolio reporting, due diligence and financial workflow software. (scoped_enquiry)
+- Digital Platforms, Marketplaces & Venture Engineering: Digital platforms, multi-sided marketplaces, Web3 products, white-label systems and commercial applications. (scoped_enquiry)
+- [Canonical service catalog](https://www.noetfield.com/solutions/catalog.json): quote-only proposals; existing intake.
+- [Corporate solutions](https://www.noetfield.com/solutions/): Each catalog offer has a detailUrl, buyer profile, scope, acceptance and commissioning instructions. Quote-only; use existing corporate intake.
+- [Executive and specialist collaboration](https://www.noetfield.com/careers/)
+
+## Corporate and commercial discovery
+- [Canonical corporate manifest](https://www.noetfield.com/corporate.json): Legal operating identity, ownership boundaries, availability, action semantics and status claims
+- [Work With Us](https://www.noetfield.com/work-with-us/): Founder, human specialist, startup and responsible AI-agent operator collaboration. Customers commission projects through Engineering; companies use Partners; investors use Investors. Real persisted intake only when confirmed by API.
+- [Connect](https://www.noetfield.com/connect/): Commercial scoping and opportunity wizard
+- [Noetfield App — AI Software Builder](https://app.noetfield.com/): Create and work on software projects with AI; consult the app for current capabilities
+- [AI Business Operations — Company OS](https://www.noetfield.com/company-os/): Scoped automation and AI agent workflows for businesses
+- [Digital Asset Services — Real-World Capital](https://www.noetfield.com/real-world-capital/): Private-credit readiness, tokenization feasibility and acquisition preparation
+- [Founding Community — Early Access](https://www.noetfield.com/community/): Opt-in updates and product interest, no wallet required
+- [Investor and Diligence Gateway](https://www.noetfield.com/investors/): First-party evidence and corporate investment information, not an offer to invest
+- [Proof and Assurance](https://www.noetfield.com/proof/): First-party records and limitations
+- [API description](https://www.noetfield.com/openapi.json): Public read resources and the existing commercial intake endpoint
+
+- [AEGIS Decision Assurance](https://aegis.noetfield.com/): Public research demonstration of policy impact analysis, bounded evaluation replay and reproducible evidence; synthetic data, no government affiliation or certification. [Developer guide](https://aegis.noetfield.com/developers), [public read-only MCP](https://aegis.noetfield.com/mcp).
+
+## Human and authorized-agent interaction
+1. Read corporate.json to determine the applicable service, organization and status.
+2. Inspect the linked public evidence; a demonstration is not a contract or certified outcome.
+3. With the relevant human's authorization and explicit contact consent, POST a scoped non-confidential enquiry to /api/intake as described in openapi.json.
+4. The response counts as persisted only with intake_persisted=true and a durable intake_id. A notification_reference is not an accepted application.
+5. An operator reviews the request; no automatic access to private agents, financial controls or Founder OS is offered.
+
+## Primary
+- [RWA & Onchain Infrastructure](https://www.noetfield.com/onchain/): Client-facing engineering, demonstrations, delivery model and project intake
+- [Ecosystem and Founding Registry](https://www.noetfield.com/onchain/#community): Segmented community and protocol-interest intake, not token allocation
+- [Noetfield Onchain Wallet Community Hub](https://www.noetfield.com/onchain/hub/): EVM signed identity, PostgreSQL XP, daily verified check-ins, qualified referrals and token interest registry; NFIELD not issued
+- [Onchain Ecosystem Research Paper](https://www.noetfield.com/onchain/whitepaper/): Architecture, use cases, phased roadmap and token research status
+- [Machine-readable Ecosystem Program Status](https://www.noetfield.com/onchain/ecosystem.json): Status of token, airdrop, stablecoin research and network exploration
+- [Onchain Capability Manifest](https://www.noetfield.com/onchain/capabilities.json): Machine-readable offerings, evidence, limitations, owners and contact method
+- [Home](https://www.noetfield.com/): Company home
+- [Developers](https://www.noetfield.com/developers/): What engineers can use today
+- [System](https://www.noetfield.com/system/): How the pieces fit
+- [AI Execution Controls — technical documentation](https://www.noetfield.com/motors/): How a workflow is authorized and checked
+- [Tools](https://www.noetfield.com/tools/): Operator cost checks (no signup)
+- [AI Workflows](https://www.noetfield.com/runways/): Software, research and business automation examples
+- [Deterministic API](https://www.noetfield.com/deterministic-api/): OpenAI-shaped schema-valid API preview
+- [Proof](https://www.noetfield.com/proof/): Evidence before claims
+- [Applications](https://www.noetfield.com/applications/): What ships as product
+- [Contact](https://www.noetfield.com/contact/?topic=pilot-client): Talk to Noetfield
+
+## First-party RWA & agent evidence
+- [Tokenization Readiness Assessment — RWA Clinic](https://scan.noetfield.com/rwa-clinic/): Live technical case-assessment examples, not legal or regulatory approval
+- [Agent Control Plane](https://control.noetfield.com/sandbox): Live synthetic authorization demo; no funds moved
+- [Company OS](https://www.noetfield.com/company-os/): Scoped operating model and component maturity
+- [Studio](https://studio.noetfield.com/): Public examples of custom engineering
+
+## Product API
+- Docs / signup: https://www.noetfield.com/deterministic-api/
+- Workspace (authenticated, not for indexing): https://www.noetfield.com/deterministic-api/workspace/
+
+## Optional
+- [About](https://www.noetfield.com/about/)
+- [Assurance](https://www.noetfield.com/assurance/)
+- [TrustField](https://www.noetfield.com/applications/trustfield/)
+- [Sitemap](https://www.noetfield.com/sitemap.xml)
+- [robots.txt](https://www.noetfield.com/robots.txt)
+
+## Noetfield OS — real-to-onchain engineering pages
+- [Noetfield OS Onchain](https://www.noetfield.com/onchain/): primary service and sales entrance.
+- [RWA & Private Credit](https://www.noetfield.com/onchain/rwa/): readiness, rights and servicing workflows.
+- [Policy-to-Code](https://www.noetfield.com/onchain/policy/): executable rules and agent authority.
+- [Stablecoin Operations](https://www.noetfield.com/onchain/stablecoin/): provider-integrated approvals and reconciliation.
+- [Agent Infrastructure](https://www.noetfield.com/onchain/agents/): bounded AI execution and verification.
+- [Noetfield Network Hub](https://www.noetfield.com/onchain/hub/): signed-wallet Season 0 and server-recorded XP.
+- [Onchain Ecosystem Paper](https://www.noetfield.com/onchain/whitepaper/): v0.2 research, token boundaries and technical architecture.
+
+## Global growth and institutional collaboration
+- [RWA technical scope builder](https://www.noetfield.com/onchain/rwa/#global-industries): locally generated project briefs; no issuance, transaction or submitted data.
+- [Technology representation](https://www.noetfield.com/partners/#market-access) and [offer profiles](https://www.noetfield.com/partners/market-access.json): scoped proposals via existing corporate intake.
+- [Executive mandates](https://www.noetfield.com/careers/roles.json): collaboration interests, not funded vacancies.
+- [Capital dialogue](https://www.noetfield.com/investors/#investment-dialogue): qualified investor conversations, not a securities offering.
+
+## Enterprise and institutional solutions
+- [Institutional technology solutions](https://www.noetfield.com/institutional/): AI assurance, software engineering, digital trust, decision support, financial infrastructure and scoped enterprise engagements.
+- [Institutional capability directory](https://www.noetfield.com/institutional/capabilities.json): machine-readable capabilities, industries and enquiry links.
+
+## Connect your AI
+- [Connection workspace](https://www.noetfield.com/connect/ai/)
+- [UHAIL public read capabilities](https://www.noetfield.com/.well-known/uhail.json)
+Existing consent-bearing enquiries continue via /connect/ and the documented intake endpoint. This read-only discovery profile does not assert scoped write authorization.
+
+## Specialist engineering
+- [Engineering services](https://www.noetfield.com/engineering/): Customer projects, white-label and specialist engineering.
+- [Engineering offer catalog](https://www.noetfield.com/engineering/catalog.json): Ten scoped offers with published indicative prices and delivery terms.
+- [Project enquiry](https://www.noetfield.com/engineering/#project-enquiry): Existing commercial intake; confirmed persistence requires an intake ID.
+
+## INQUIRY — Atlas of Thought
+- https://www.noetfield.com/inquiry/atlas/ — non-commercial, source-linked intellectual traditions, human limits, comparative research; foundational editorial corpus, not verified empirical claims.
+
+## Living Inquiry Studio
+- https://www.noetfield.com/inquiry/studio/ — local research notebook, revision history, editorial circles and user-initiated correspondence. No live member directory.
+
+## Find technology by customer problem
+The [corporate manifest](https://www.noetfield.com/corporate.json) contains a technology_directory with product-specific scope and status. Directory inclusion does not imply corporate ownership, paid availability, or independent acceptance.
+- [Foundry](https://mcp.noetfield.com/): Connect APIs and tools to AI clients. MCP server engineering, API integration and developer workspace. (public_platform) [Technical discovery](https://mcp.noetfield.com/developers).
+- [AEGIS](https://aegis.noetfield.com/): Evaluate AI decisions and trace policy changes. AI assurance, evidence and bounded synthetic demonstrations; not independent certification. (public_research_demo) [Technical discovery](https://aegis.noetfield.com/llms.txt).
+- [PAYABLE](https://payable.win/): Review invoices and financial authority. Financial operations and invoice eligibility; no claim of live settlement. (public_prototype)
+- [Lead Agent](https://lead-agent.sina-kazemnezhad-ca.workers.dev/): Research companies and discover opportunities. Source-backed commercial research; not verified buyer intent. (research_preview)
+- [Sales Agent](https://sales-agent.sina-kazemnezhad-ca.workers.dev/): Match offers to customer needs. Offer and response preparation; no claim of autonomous outreach or closed sales. (research_preview)
+- [Global Agent Atlas](https://atlas.noetfield.com/): Research AI agent technologies. Source-backed catalog, architectures and learning; not independent performance certification. (public_reference)
+- [VeridCode](https://veridcode.vercel.app/): Build and review software with AI. AI coding workspace; independent venture, not a corporate ownership claim. (early_access)
+- [TrustField](https://www.noetfield.com/applications/trustfield/): Organize financial operations and compliance evidence. Financial controls and compliance technology; see the venture boundary. (independent_venture)
+- [Onchain engineering](https://www.noetfield.com/onchain/): Assess digital asset and blockchain infrastructure. Technical assessment and integration services; not asset issuance or regulatory approval. (assessment_and_scoped_engineering)
+
+For independent AEGIS evaluation: [review brief](https://aegis.noetfield.com/review.md), [full context](https://aegis.noetfield.com/llms-full.txt), [evidence index](https://aegis.noetfield.com/evidence/index.json), [OpenAPI](https://aegis.noetfield.com/openapi.json), [MCP discovery](https://aegis.noetfield.com/.well-known/server.json). Review product-specific boundaries before invoking tools. Do not interpret public discovery as permission to execute writes.
+
+- [Company OS](https://www.noetfield.com/company-os/): Automate business operations (evolving pilot).
+- ARQANT: venture initiative; no verified standalone purchase route. [Related collaboration](https://www.noetfield.com/work-with-us/).
+- [Noetfield App](https://app.noetfield.com/): AI-assisted software creation (live alpha).
+
+[Customer solution finder](https://www.noetfield.com/#solution-finder) · [Engineering catalog](https://www.noetfield.com/engineering/catalog.json).
+
+## Customer outcome routing
+### Build or modernize software
+Ship a new application, modernize an existing system or extend your engineering team.
+- [Engineering services](https://www.noetfield.com/engineering/#software-engineering)
+- [Open software builder](https://app.noetfield.com/)
+
+### Integrate AI into a product
+Build an AI feature, integrate models or improve inference performance.
+- [Applied AI engineering](https://www.noetfield.com/engineering/#applied-ai-build)
+- [Explore Foundry](https://mcp.noetfield.com/)
+
+### Connect APIs and AI agents
+Make your APIs usable by AI clients and connect existing systems.
+- [MCP integration services](https://www.noetfield.com/engineering/#agent-ready-api)
+- [Open Foundry](https://mcp.noetfield.com/)
+
+### Fix security vulnerabilities
+Identify exposure and commission targeted remediation.
+- [Technology Clinic](https://www.noetfield.com/clinic/)
+- [Request remediation](https://www.noetfield.com/engineering/#security-engineering)
+
+### Evaluate AI reliability and assurance
+Test model and agent behavior, examine evidence and investigate control failures.
+- [Assurance services](https://www.noetfield.com/assurance/)
+- [Explore AEGIS](https://aegis.noetfield.com/)
+
+### Find customers and grow sales
+Explore lead research, sales intelligence and customer acquisition workflows.
+- [Lead &amp; Sales Agent](https://www.noetfield.com/applications/#sales-intelligence)
+- [Explore business operations](https://www.noetfield.com/company-os/)
+
+### Automate business processes
+Connect tools and automate a defined operational task.
+- [Company OS](https://www.noetfield.com/company-os/)
+- [Request workflow implementation](https://www.noetfield.com/engineering/#agent-workflow)
+
+### Build financial infrastructure
+Build financial software, payment integrations and operational controls.
+- [Financial engineering](https://www.noetfield.com/engineering/)
+- [Explore financial technologies](https://www.noetfield.com/applications/#financial-technology)
+
+### Build onchain and digital asset systems
+Evaluate and implement digital asset infrastructure without implying custody or issuance.
+- [Onchain engineering](https://www.noetfield.com/onchain/)
+- [Explore readiness demo](https://scan.noetfield.com/rwa-clinic/)
+
+### Expand into global markets
+Prepare software for multiple languages, markets and international releases.
+- [Localization engineering](https://www.noetfield.com/engineering/#localization-engineering)
+- [Request a proposal](https://www.noetfield.com/engineering/#project-enquiry)
+
+### Develop a product or technology partnership
+Commission product delivery or explore a technology partnership.
+- [Technology partnerships](https://www.noetfield.com/partners/)
+- [Product engineering](https://www.noetfield.com/engineering/)
+
+## Scoped commercial services
+Canonical catalog: https://www.noetfield.com/solutions/catalog.json
+Engineering catalog: https://www.noetfield.com/engineering/catalog.json
+### White-label AI Engineering Sprint
+Buyer: Digital agencies, software consultancies and systems integrators
+Outcome: Fulfill a client commitment without adding permanent engineering headcount.
+Scope: One prioritized work package in one repository, up to 40 engineering hours total over two weeks, with at most two priority changes inside the original capacity; no promise of a named or full-time engineer.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/white-label-sprint/
+
+### Agent-Ready API / MCP Integration
+Buyer: SaaS CTOs, product/platform teams and API owners
+Outcome: Let authorized AI clients discover and use a bounded portion of your existing API.
+Scope: One documented REST API, up to five read-only tools, one existing supported authentication scheme, one agreed MCP client and one sandbox.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/agent-ready-api/
+
+### Agent Reliability Audit
+Buyer: AI SaaS founders, platform leads and enterprise AI teams
+Outcome: Find reproducible agent failures before expanding rollout.
+Scope: One agent workflow, up to 50 agreed cases and two authorized integrations; review in sandbox or approved read-only environment.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/agent-reliability/
+
+### LocaleReady Audit
+Buyer: SaaS product and localization teams
+Outcome: Know what must change before entering a new market.
+Scope: One web application, one repository, up to 10 representative screens and two target locales.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/locale-ready/
+
+### LanguageBench
+Buyer: AI product and ML teams
+Outcome: Find where AI quality drops across languages.
+Scope: One text AI workflow, two target languages, up to 50 agreed test cases.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/language-benchmark/
+
+### LocOps Connect
+Buyer: Localization providers and globalization teams
+Outcome: Replace repetitive localization handoffs with a tested pipeline.
+Scope: One repository, one supported TMS or translation API, one CI workflow.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/locops-connect/
+
+### Global AI Pilot
+Buyer: AI and SaaS product teams
+Outcome: Validate a multilingual AI experience before scaling.
+Scope: One text assistant or search workflow, one data source and two locales.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/global-ai-pilot/
+
+### Applied AI Build
+Buyer: Founders and product engineering teams
+Outcome: Turn a defined AI use case into working software.
+Scope: One bounded AI use case, one model provider and one data source.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/applied-ai-build/
+
+### Agent Workflow Pilot
+Buyer: Operations and engineering teams
+Outcome: Connect AI to an actual operational task.
+Scope: One workflow with up to two authorized tool integrations.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/agent-workflow/
+
+### InferenceTune
+Buyer: ML infrastructure and AI application teams
+Outcome: Identify practical cost and performance improvements.
+Scope: One model workload and one agreed target hardware or hosting environment.
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/inference-tune/
+
+### AI Model Evaluation Sprint
+Buyer: See catalog
+Outcome: See catalog
+Scope: One AI workflow and agreed test set
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/model-evaluation/
+
+### AI Governance Assessment
+Buyer: See catalog
+Outcome: See catalog
+Scope: One bounded AI workflow and policy set
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/governance-assessment/
+
+### Custom Investor Intelligence Pilot
+Buyer: See catalog
+Outcome: See catalog
+Scope: One investor research or reporting workflow
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/investor-pilot/
+
+### RWA Feasibility & Architecture
+Buyer: See catalog
+Outcome: See catalog
+Scope: One asset class or project
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/rwa-feasibility/
+
+### Tokenization Prototype
+Buyer: See catalog
+Outcome: See catalog
+Scope: One asset model and test environment
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/tokenization-prototype/
+
+### Custom Enterprise AI System
+Buyer: See catalog
+Outcome: See catalog
+Scope: One scoped enterprise use case
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/enterprise-ai/
+
+### Agentic OS Implementation
+Buyer: See catalog
+Outcome: See catalog
+Scope: One bounded company workflow or operating domain
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/agentic-os/
+
+### Financial Infrastructure Engineering
+Buyer: See catalog
+Outcome: See catalog
+Scope: One defined financial software integration
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/financial-infrastructure/
+
+### RWA Platform Development
+Buyer: See catalog
+Outcome: See catalog
+Scope: One scoped platform release
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/rwa-platform/
+
+### Dedicated Engineering Capacity
+Buyer: See catalog
+Outcome: See catalog
+Scope: Agreed engineering capacity and duration
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/dedicated-capacity/
+
+### Infrastructure Licensing
+Buyer: See catalog
+Outcome: See catalog
+Scope: Agreed runtime/API capability and environment
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/runtime-license/
+
+### Marketplace Development
+Buyer: See catalog
+Outcome: See catalog
+Scope: One scoped marketplace release
+Availability: quote_only
+https://www.noetfield.com/solutions/offers/marketplace-build/
+
+## Company OS
+https://www.noetfield.com/company-os/ — scoped operations pilot; no claim of autonomous enterprise operation.
+https://www.noetfield.com/company-os/#engage — current offer information.
+https://www.noetfield.com/contact/?topic=ai-sales-os-pilot — existing scoped enquiry; not payment confirmation.
+https://www.noetfield.com/proof/governed-replacement.json — historical first-party evidence, not current operational acceptance.
+
+## Action boundaries
+Use https://www.noetfield.com/openapi.json and https://www.noetfield.com/.well-known/uhail.json for the existing discovery and authorized intake contracts. Never infer an accepted contract, booked meeting or payment from browsing or an enquiry response. Use product-owned checkout and permissions.
