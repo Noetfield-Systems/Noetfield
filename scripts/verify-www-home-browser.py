@@ -47,7 +47,9 @@ try:
             cta.click()
             assert page.locator("#solution-finder").is_visible()
             assert page.locator("#nf-gateway-query").is_visible()
-            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert page.locator("#nf27-categories button").count() == 5
             page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
             page.locator("#nf-gateway-form button[type=submit]").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
@@ -55,9 +57,12 @@ try:
             assert page.locator("#solution-finder .nf-gateway-row:visible a[href='/clinic/evidence/']").is_visible()
             assert "security vulnerabilities" in page.locator("#solution-finder .nf-gateway-row:visible").inner_text()
             page.locator("#nf-gateway-form button[type=reset]").click()
-            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert page.locator("#nf27-categories button").count() == 5
             page.locator("#nf-gateway-query").fill("oauth mcp")
             page.locator("#nf-gateway-form button[type=submit]").click()
+            page.locator("#outcome-3 details summary").click()
             assert page.locator("#outcome-3 a[data-offer-id='agent-ready-api']").is_visible()
             page.locator("#outcome-3 a[data-offer-id='agent-ready-api']").click()
             assert page.locator("h1").inner_text() == "Agent-Ready API / MCP Integration"

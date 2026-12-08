@@ -86,7 +86,7 @@ try:
                 headline:getComputedStyle(el.querySelector("strong")).webkitTextFillColor
               }))
             })""")
-            assert paint["hero"]=="rgb(247, 244, 238)",paint
+            assert paint["hero"]=="rgb(247, 248, 255)",paint
             assert len(paint["cards"])==3,paint
             assert all(c["labelOverlay"]=="none" for c in paint["cards"]),paint
             assert all(c["headline"]=="rgb(17, 30, 38)" for c in paint["cards"]),paint
@@ -119,7 +119,9 @@ try:
             assert page.locator("#solution-finder .nf-gateway-row:visible").count()==1
             assert "security vulnerabilities" in page.locator("#solution-finder .nf-gateway-row:visible").inner_text()
             page.locator("#nf-gateway-form button[type=reset]").click()
-            assert page.locator("#solution-finder .nf-gateway-row:visible").count()==11
+            assert page.locator("#solution-finder .nf-gateway-row").count() == 11
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert page.locator("#nf27-categories button").count() == 5
             # Both the hero CTA and the navigation Build link may target the app.
             builder = page.locator("#top").get_by_role("link", name="Open the AI Software Builder", exact=True)
             assert builder.count()==1 and builder.get_attribute("href")=="https://app.noetfield.com/" and builder.is_visible()
