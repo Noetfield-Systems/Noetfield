@@ -59,7 +59,28 @@ def main() -> int:
     RECEIPTS.mkdir(parents=True, exist_ok=True)
 
     if args.mode == "disk":
-        idx = crawl_mod.crawl_disk(ROOT, snap_dir, max_pages=args.max_pages)
+        # Render the same shared chrome as the public artifact builder, in a
+        # temporary directory. Audit the delivered menu rather than old source
+        # headers that the release supersedes. Source files remain unchanged.
+        import importlib.util
+        import shutil
+        import tempfile
+        spec = importlib.util.spec_from_file_location("public_artifact", ROOT / "scripts/build-public-www-artifact.py")
+        builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(builder)
+        allow = json.loads((ROOT / "governance/www-public-artifact-v1.json").read_text())
+        with tempfile.TemporaryDirectory(prefix="nf-audit-chrome-") as tmp:
+            projected = Path(tmp)
+            static = [p for p in allow["static_files"] if p.endswith(".html") or p == "sitemap.xml"]
+            for rel in static + ["governance/ROUTE_INVENTORY.json"]:
+                dest = projected / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / rel, dest)
+            builder.DIST = projected
+            builder.unify_corporate_chrome(static)
+            idx = crawl_mod.crawl_disk(projected, snap_dir, max_pages=args.max_pages)
+            idx["root"] = "disk://noetfield-public-chrome-projection"
+
     else:
         idx = crawl_mod.crawl_live(args.root, snap_dir, max_pages=args.max_pages)
 
