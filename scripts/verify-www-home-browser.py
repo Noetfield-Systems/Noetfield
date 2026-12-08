@@ -123,6 +123,65 @@ try:
             assert not errors, errors
             receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"clickable_streams":8,"obsolete_product_card_capture":False,"gallery_concept_loaded":True,"product_directory_entries":4,"page_errors":errors})
             ctx.close()
+        # Verify the public, built navigation rather than merely counting source links.
+        from html.parser import HTMLParser
+        class ChromeParser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.global_count = 0
+                self.viewport = False
+            def handle_starttag(self, tag, attrs):
+                a = dict(attrs)
+                if "data-nf-global-nav" in a:
+                    self.global_count += 1
+                if tag == "meta" and a.get("name") == "viewport":
+                    self.viewport = True
+        chrome_pages = []
+        for file in sorted(DIST.rglob("*.html")):
+            parser = ChromeParser()
+            parser.feed(file.read_text(encoding="utf-8"))
+            if parser.global_count:
+                assert parser.global_count == 1, str(file)
+                chrome_pages.append("/"+file.relative_to(DIST).as_posix().removesuffix("index.html"))
+        core = ["/solutions/","/engineering/","/clinic/cybersecurity/","/applications/","/company-os/","/real-world-capital/","/developers/","/about/","/investors/","/partners/","/connect/","/solutions/offers/agent-ready-api/"]
+        expected = ["/solutions/","/engineering/","/clinic/cybersecurity/","/applications/","/company-os/","/real-world-capital/","/developers/","/about/"]
+        receipt["corporate_chrome"] = {"pages":chrome_pages,"browser_checks":[]}
+        for width,height in [(1440,900),(768,1024),(390,844),(320,800)]:
+            ctx=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce")
+            ctx.route("**/*",lambda route: route.continue_() if route.request.method=="GET" and route.request.url.startswith((base+"/","https://images.unsplash.com/","https://fonts.googleapis.com/","https://fonts.gstatic.com/")) else route.abort())
+            page=ctx.new_page()
+            for route in core:
+                res=page.goto(base+route,wait_until="domcontentloaded")
+                assert res and res.ok, (route,width)
+                shell=page.locator("[data-nf-global-nav]")
+                assert shell.count()==1 and shell.is_visible(),(route,width)
+                assert shell.locator(".nf-global-links a").evaluate_all("els=>els.map(e=>e.getAttribute('href'))")==expected, route
+                if width<=1180:
+                    shell.locator("summary").click()
+                    assert shell.locator(".nf-global-mobile a").first.is_visible(), (route,width)
+                    assert shell.locator(".nf-global-mobile a").count()==10, route
+                    shell.locator("summary").click()
+                    assert not shell.locator(".nf-global-mobile a").first.is_visible(), route
+                else:
+                    for link in shell.locator(".nf-global-links a").all():
+                        assert link.is_visible(),(route,width)
+                assert shell.evaluate("(e)=>e.scrollWidth<=innerWidth+2"),(route,width,"global nav overflow")
+                metrics=page.evaluate("()=>({document:document.documentElement.scrollWidth,viewport:innerWidth})")
+                # Keep existing legacy-page layout defects visible in the receipt, not silently hidden.
+                receipt["corporate_chrome"]["browser_checks"].append({"route":route,"width":width,"navigation":True,"horizontal_overflow":metrics["document"]>metrics["viewport"]+2})
+                if width in (1440,390) and route in ("/engineering/","/solutions/","/applications/","/company-os/"):
+                    page.screenshot(path=str(OUT/f"corporate-{route.strip('/').replace('/','-')}-{width}.png"),animations="disabled")
+            # Real cross-page navigation, including the destination of Solutions (not an anchor).
+            page.goto(base+"/",wait_until="domcontentloaded")
+            if width<=1180:
+                page.goto(base+"/engineering/",wait_until="domcontentloaded")
+                page.locator(".nf-global-menu summary").click()
+                page.locator(".nf-global-mobile a[href='/solutions/']").click()
+            else:
+                page.locator(".nf-ins-top-links a[href='/solutions/']").click()
+            assert page.url.endswith("/solutions/"), page.url
+            ctx.close()
+        print("CORPORATE_NAVIGATION_AUDIT="+json.dumps({"pages":len(chrome_pages),"browser_checks":len(receipt["corporate_chrome"]["browser_checks"]),"overflow":[x for x in receipt["corporate_chrome"]["browser_checks"] if x["horizontal_overflow"]]}),flush=True)
         for name,url in [("ibm","https://www.ibm.com/"),("thoughtworks","https://www.thoughtworks.com/"),("accenture","https://www.accenture.com/us-en")]:
             for width,height in [(1440,900),(390,844)]:
                 context=browser.new_context(viewport={"width":width,"height":height},reduced_motion="reduce")
