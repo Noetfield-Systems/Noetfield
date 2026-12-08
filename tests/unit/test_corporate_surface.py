@@ -215,7 +215,15 @@ def test_corporate_primary_nav_is_advisor_consistent() -> None:
         assert nav_match, path
         nav = nav_match.group(1)
         positions = [nav.index(item) for item in order_markers]
-        assert positions == sorted(positions), path
+        if path == ROOT / "index.html":
+            # Founder-directed corporate navigation precedes legacy product links.
+            corporate = ("/solutions/", "/engineering/", "/clinic/cybersecurity/", "/applications/", "/company-os/", "/real-world-capital/", "/developers/", "/about/")
+            top = re.search(r'<div class="nf-ins-top-links"[^>]*>(.*?)</div>', text, flags=re.DOTALL)
+            assert top, path
+            assert tuple(re.findall(r'href="([^"]+)"', top.group(1))) == corporate
+            assert tuple(re.findall(r'href="([^"]+)"', nav)[:len(corporate)]) == corporate
+        else:
+            assert positions == sorted(positions), path
         assert "Open Noetfield App" in nav, path
         assert 'href="/#capabilities"' not in nav, path
         assert ">Ecosystem</a>" not in nav, path
