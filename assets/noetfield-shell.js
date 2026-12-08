@@ -667,3 +667,6 @@
     boot();
   }
 })();
+
+/* Corporate header: scope to explicit opt-in; existing application and injected shell menus unchanged. */
+(function(){function init(){document.querySelectorAll("[data-nf-corporate-nav]").forEach(function(h){var b=h.querySelector(".nx-inner-menu"),n=h.querySelector(".nf-corp-nav");if(!b||!n||h.dataset.menuReady==="true")return;var mq=window.matchMedia("(max-width:1080px)");function set(open){b.setAttribute("aria-expanded",String(open));n.dataset.open=String(open);if(!open){var d=n.querySelector("details[open]");if(d)d.open=false}}function sync(){b.hidden=!mq.matches;set(false)}h.dataset.menuReady="true";sync();b.addEventListener("click",function(){set(b.getAttribute("aria-expanded")!=="true")});n.addEventListener("click",function(e){if(e.target.closest("a")&&mq.matches)set(false)});document.addEventListener("keydown",function(e){if(e.key==="Escape"&&b.getAttribute("aria-expanded")==="true"){set(false);b.focus()}});if(mq.addEventListener)mq.addEventListener("change",sync);else mq.addListener(sync)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();

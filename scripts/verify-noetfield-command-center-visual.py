@@ -168,7 +168,7 @@ try:
             page.close()
         # New corporate inner pages must work as pages, not decorative screenshots:
         # mobile menu can open/close without stealing the App CTA or breaking navigation.
-        for route,slug in [("/about/","about"),("/investors/","investors")]:
+        for route,slug in [("/about/","about"),("/investors/","investors"),("/applications/","applications"),("/developers/","developers"),("/proof/","proof")]:
             page=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=1)
             response=page.goto("http://127.0.0.1:8979"+route,wait_until="networkidle",timeout=35000)
             assert response.status==200,(route,response.status)

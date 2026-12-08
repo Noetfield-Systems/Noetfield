@@ -68,19 +68,10 @@
 </head>
 <body class="nf-corp nf-corp--inner nf-editorial nf-e-investors">
  <a class="nf-skip" href="#main">Skip to main content</a>
- <header class="nf-corp-header">
-  <div class="nf-corp-wrap nf-corp-navrow">
-   <a class="nf-corp-brand" href="/">
+ <header class="nf-corp-header" data-nf-corporate-nav><div class="nf-corp-wrap nf-corp-navrow"><a class="nf-corp-brand" href="/">
     <span class="nf-corp-brand__mark" aria-hidden="true">N</span>
     <span>Noetfield Systems <small>Inc.</small></span>
-   </a>
-   <button class="nx-inner-menu" type="button" aria-controls="nx-inner-nav" aria-expanded="false">Menu ☰</button>
-   <nav class="nf-corp-nav" aria-label="Primary navigation"><a href="/engineering/">Engineering</a><a href="/partners/">Technology partners</a><a href="/work-with-us/">Work with us</a>
-    <a href="/#product">Product</a><a href="/workflows/">Workflows</a><a href="/assurance/">Assurance</a><a href="/tools/">Tools</a><a href="/developers/">Developers</a><a href="/applications/trustfield/" aria-label="TrustField — independent venture">TrustField</a><a href="/clinic/">Technology Clinic</a><a href="/proof/">Proof</a><a href="/about/">Company</a>
-    <a class="nf-corp-nav__cta nf-corp-nav__alpha" href="https://app.noetfield.com/" rel="noopener noreferrer">Open Noetfield App</a>
-   </nav>
-  </div>
- </header>
+   </a><button class="nx-inner-menu" type="button" aria-controls="nx-inner-nav" aria-expanded="false" hidden>Menu <span aria-hidden="true">☰</span></button><nav id="nx-inner-nav" class="nf-corp-nav" aria-label="Primary navigation"><a href="/#solution-finder">Solutions</a><a href="/engineering/">Engineering</a><a href="/applications/">Products</a><a href="/clinic/">Cybersecurity</a><a href="/developers/">Developers</a><a href="/proof/">Evidence</a><a href="/about/">Company</a><details class="nf-corporate-more"><summary>More</summary><div><a href="/workflows/">AI workflows</a><a href="/assurance/">AI assurance</a><a href="/tools/">Free tools</a><a href="/company-os/">AI operations</a><a href="/onchain/">Financial technology</a><a href="/partners/">Technology partners</a><a href="/work-with-us/">Work with us</a><a href="/investors/" aria-current="page">Investors</a><a href="/applications/trustfield/">TrustField</a></div></details><a class="nf-corp-nav__cta nf-corp-nav__alpha" href="https://app.noetfield.com/" rel="noopener noreferrer">Open Noetfield App</a><a class="nf-corporate-contact" href="/connect/">Discuss a project ↗</a></nav></div></header>
  <main id="main">
 
   <section class="nf-inner-hero" aria-labelledby="inv-title">
@@ -137,6 +128,6 @@
   </div>
   <div class="nf-corp-wrap nf-corp-footer__base"><span>© 2026 Noetfield Systems Inc.</span><span>Evidence before claims.</span></div>
  </footer>
-<script>(function(){var b=document.querySelector(".nx-inner-menu"),n=document.querySelector(".nf-corp-header .nf-corp-nav");if(!b||!n)return;n.id="nx-inner-nav";b.addEventListener("click",function(){var open=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!open));n.dataset.open=String(!open)});n.addEventListener("click",function(e){if(e.target.closest("a")){b.setAttribute("aria-expanded","false");n.dataset.open="false"}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){b.setAttribute("aria-expanded","false");n.dataset.open="false"}})})();</script>
+
 </body>
 </html>
