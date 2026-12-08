@@ -32,9 +32,20 @@ try:
             except Exception:
                 pass
             heading = page.locator("#top h1")
-            cta = page.locator("#top a[href='/engineering/#project-enquiry']")
+            cta = page.locator("#top a[href='#solution-finder']")
             box = cta.bounding_box()
             assert heading.is_visible() and cta.is_visible() and box
+            cta.click()
+            assert page.locator("#solution-finder").is_visible()
+            assert page.locator("#nf-gateway-query").is_visible()
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
+            page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
+            page.locator("#nf-gateway-form button[type=submit]").click()
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 1
+            assert "security vulnerabilities" in page.locator("#solution-finder .nf-gateway-row:visible").inner_text()
+            page.locator("#nf-gateway-form button[type=reset]").click()
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count() == 11
+            page.evaluate("window.scrollTo(0,0)")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"), f"homepage overflow at {width}"
             page.screenshot(path=str(OUT/f"candidate-{width}-viewport.png"), animations="disabled")
             if width in (1440,390):

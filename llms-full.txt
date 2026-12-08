@@ -1,0 +1,370 @@
+# Noetfield Systems — public customer and agent context
+
+Canonical website: https://www.noetfield.com
+Noetfield Systems Inc. — Noetfield Systems Inc. is an advanced technology, engineering and intelligent infrastructure company developing AI software, proprietary runtimes, agentic operating systems, governance and verification, financial and investor systems, real-world asset technology and global digital platforms.
+
+## Authoritative public sources
+- Corporate manifest: https://www.noetfield.com/corporate.json
+- Engineering catalog: https://www.noetfield.com/engineering/catalog.json
+- Solutions catalog: https://www.noetfield.com/solutions/catalog.json
+- OpenAPI: https://www.noetfield.com/openapi.json
+- UHAIL: https://www.noetfield.com/.well-known/uhail.json
+- Evidence: https://www.noetfield.com/proof/
+- Human solution finder: https://www.noetfield.com/#solution-finder
+
+This context is informational. Directory inclusion is not proof of ownership, production readiness, paid availability or independent acceptance. Live catalogs and product terms control. No purchase or external write is authorized by reading this file.
+
+## Customer outcomes
+
+### Build or modernize software
+Ship a new application, modernize an existing system or extend your engineering team.
+- Engineering services: https://www.noetfield.com/engineering/#software-engineering
+- Open software builder: https://app.noetfield.com/
+- Related existing offer IDs: dedicated-capacity, white-label-sprint, marketplace-build
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Integrate AI into a product
+Build an AI feature, integrate models or improve inference performance.
+- Applied AI engineering: https://www.noetfield.com/engineering/#applied-ai-build
+- Explore Foundry: https://mcp.noetfield.com/
+- Related existing offer IDs: applied-ai-build, inference-tune, enterprise-ai
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Connect APIs and AI agents
+Make your APIs usable by AI clients and connect existing systems.
+- MCP integration services: https://www.noetfield.com/engineering/#agent-ready-api
+- Open Foundry: https://mcp.noetfield.com/
+- Related existing offer IDs: agent-ready-api, runtime-license
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Fix security vulnerabilities
+Identify exposure and commission targeted remediation.
+- Technology Clinic: https://www.noetfield.com/clinic/
+- Request remediation: https://www.noetfield.com/engineering/#security-engineering
+- Related existing offer IDs: No fixed package mapped; use scoped enquiry.
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Evaluate AI reliability and assurance
+Test model and agent behavior, examine evidence and investigate control failures.
+- Assurance services: https://www.noetfield.com/assurance/
+- Explore AEGIS: https://aegis.noetfield.com/
+- Related existing offer IDs: agent-reliability, model-evaluation, governance-assessment, language-benchmark
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Find customers and grow sales
+Explore lead research, sales intelligence and customer acquisition workflows.
+- Lead & Sales Agent: https://www.noetfield.com/applications/#sales-intelligence
+- Explore business operations: https://www.noetfield.com/company-os/
+- Related existing offer IDs: No fixed package mapped; use scoped enquiry.
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Automate business processes
+Connect tools and automate a defined operational task.
+- Company OS: https://www.noetfield.com/company-os/
+- Request workflow implementation: https://www.noetfield.com/engineering/#agent-workflow
+- Related existing offer IDs: agent-workflow, agentic-os
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Build financial infrastructure
+Build financial software, payment integrations and operational controls.
+- Financial engineering: https://www.noetfield.com/engineering/
+- Explore financial technologies: https://www.noetfield.com/applications/#financial-technology
+- Related existing offer IDs: financial-infrastructure, investor-pilot
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Build onchain and digital asset systems
+Evaluate and implement digital asset infrastructure without implying custody or issuance.
+- Onchain engineering: https://www.noetfield.com/onchain/
+- Explore readiness demo: https://scan.noetfield.com/rwa-clinic/
+- Related existing offer IDs: rwa-feasibility, tokenization-prototype, rwa-platform
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Expand into global markets
+Prepare software for multiple languages, markets and international releases.
+- Localization engineering: https://www.noetfield.com/engineering/#localization-engineering
+- Request a proposal: https://www.noetfield.com/engineering/#project-enquiry
+- Related existing offer IDs: locale-ready, locops-connect, global-ai-pilot, language-benchmark
+- Commercial route: https://www.noetfield.com/engineering/#project-enquiry
+
+### Develop a product or technology partnership
+Commission product delivery or explore a technology partnership.
+- Technology partnerships: https://www.noetfield.com/partners/
+- Product engineering: https://www.noetfield.com/engineering/
+- Related existing offer IDs: white-label-sprint, marketplace-build, dedicated-capacity
+- Commercial route: https://www.noetfield.com/partners/
+
+## Technology directory
+
+### Foundry
+- Status: public_platform
+- Scope: MCP server engineering, API integration and developer workspace.
+- url: https://mcp.noetfield.com/
+- docs: https://mcp.noetfield.com/developers
+
+### AEGIS
+- Status: public_research_demo
+- Scope: AI assurance, evidence and bounded synthetic demonstrations; not independent certification.
+- url: https://aegis.noetfield.com/
+- docs: https://aegis.noetfield.com/llms.txt
+- evidence_index: https://aegis.noetfield.com/evidence/index.json
+- mcp_discovery: https://aegis.noetfield.com/.well-known/server.json
+
+### PAYABLE
+- Status: public_prototype
+- Scope: Financial operations and invoice eligibility; no claim of live settlement.
+- url: https://payable.win/
+
+### Lead Agent
+- Status: research_preview
+- Scope: Source-backed commercial research; not verified buyer intent.
+- url: https://lead-agent.sina-kazemnezhad-ca.workers.dev/
+
+### Sales Agent
+- Status: research_preview
+- Scope: Offer and response preparation; no claim of autonomous outreach or closed sales.
+- url: https://sales-agent.sina-kazemnezhad-ca.workers.dev/
+
+### Global Agent Atlas
+- Status: public_reference
+- Scope: Source-backed catalog, architectures and learning; not independent performance certification.
+- url: https://atlas.noetfield.com/
+
+### VeridCode
+- Status: early_access
+- Scope: AI coding workspace; independent venture, not a corporate ownership claim.
+- Relationship: independent_founder_venture
+- url: https://veridcode.vercel.app/
+
+### TrustField
+- Status: independent_venture
+- Scope: Financial controls and compliance technology; see the venture boundary.
+- Relationship: independent_venture_in_formation_technically_supported
+- url: https://www.noetfield.com/applications/trustfield/
+
+### Onchain engineering
+- Status: assessment_and_scoped_engineering
+- Scope: Technical assessment and integration services; not asset issuance or regulatory approval.
+- url: https://www.noetfield.com/onchain/
+
+### Company OS
+- Status: evolving_pilot
+- Scope: Scoped workflow demonstrations and implementation enquiries.
+- url: https://www.noetfield.com/company-os/
+
+### ARQANT
+- Status: venture_initiative
+- Scope: No verified branded purchase route or investment offering; related venture collaboration only.
+- related_enquiry: https://www.noetfield.com/work-with-us/
+
+### Noetfield App
+- Status: live_alpha
+- Scope: Bounded software creation workspace.
+- url: https://app.noetfield.com/
+
+## Existing scoped commercial offers
+Currency: USD. Indicative starting quote, subject to SOW, capacity, taxes and external costs; not checkout. Exact terms and availability are in https://www.noetfield.com/solutions/catalog.json.
+
+### White-label AI Engineering Sprint (white-label-sprint)
+- Price: USD 4900 indicative starting fee
+- Availability: quote_only
+- Duration: 2 weeks
+- Scope: One prioritized work package in one repository, up to 40 engineering hours total over two weeks, with at most two priority changes inside the original capacity; no promise of a named or full-time engineer.
+- Deliverable: Implementation, source changes, automated tests, deployment instructions, partner-branded handoff if agreed, and a technical readout.
+- Acceptance: Agreed tests for the selected work package pass; source, test receipts and handoff delivered. Unfinished backlog outside agreed scope/capacity is not an acceptance condition.
+- Detail: https://www.noetfield.com/solutions/offers/white-label-sprint/
+
+### Agent-Ready API / MCP Integration (agent-ready-api)
+- Price: USD 2490 indicative starting fee
+- Availability: quote_only
+- Duration: 10 business days
+- Scope: One documented REST API, up to five read-only tools, one existing supported authentication scheme, one agreed MCP client and one sandbox.
+- Deliverable: MCP server source, typed tool schemas, agreed authentication integration, error handling, test fixtures, deployment and client setup instructions.
+- Acceptance: All agreed tool schemas discovered; agreed happy-path, invalid-input and unauthorized-request cases pass in the designated client and sandbox; source, configuration and deployment instructions delivered.
+- Detail: https://www.noetfield.com/solutions/offers/agent-ready-api/
+
+### Agent Reliability Audit (agent-reliability)
+- Price: USD 3500 indicative starting fee
+- Availability: quote_only
+- Duration: 10 business days
+- Scope: One agent workflow, up to 50 agreed cases and two authorized integrations; review in sandbox or approved read-only environment.
+- Deliverable: Evaluation harness, categorized failure evidence, task-success/cost/latency baseline, prioritized fixes and technical readout.
+- Acceptance: Repeatable results for agreed cases, documented failure evidence, measurement limitations and prioritized recommendations; not a guarantee of production accuracy, safety or regulatory compliance.
+- Detail: https://www.noetfield.com/solutions/offers/agent-reliability/
+
+### LocaleReady Audit (locale-ready)
+- Price: USD 750 indicative starting fee
+- Availability: quote_only
+- Duration: 5 business days
+- Scope: One web application, one repository, up to 10 representative screens and two target locales.
+- Deliverable: Prioritized i18n findings, pseudo-localization and RTL checks, remediation roadmap.
+- Acceptance: Reproducible findings with severity, affected surface and proposed fix.
+- Detail: https://www.noetfield.com/solutions/offers/locale-ready/
+
+### LanguageBench (language-benchmark)
+- Price: USD 1200 indicative starting fee
+- Availability: quote_only
+- Duration: 7 business days
+- Scope: One text AI workflow, two target languages, up to 50 agreed test cases.
+- Deliverable: Evaluation dataset, reproducible scoring harness, quality baseline and failure analysis.
+- Acceptance: Run results by locale and documented scoring rubric.
+- Detail: https://www.noetfield.com/solutions/offers/language-benchmark/
+
+### LocOps Connect (locops-connect)
+- Price: USD 2750 indicative starting fee
+- Availability: quote_only
+- Duration: 2–3 weeks
+- Scope: One repository, one supported TMS or translation API, one CI workflow.
+- Deliverable: Working integration, terminology checks, error handling and runbook.
+- Acceptance: A test change flows through the agreed integration with recorded result.
+- Detail: https://www.noetfield.com/solutions/offers/locops-connect/
+
+### Global AI Pilot (global-ai-pilot)
+- Price: USD 3500 indicative starting fee
+- Availability: quote_only
+- Duration: 3 weeks
+- Scope: One text assistant or search workflow, one data source and two locales.
+- Deliverable: Multilingual prototype, retrieval and evaluation baseline, deployment handoff.
+- Acceptance: Agreed test questions executed in both locales with documented results.
+- Detail: https://www.noetfield.com/solutions/offers/global-ai-pilot/
+
+### Applied AI Build (applied-ai-build)
+- Price: USD 3100 indicative starting fee
+- Availability: quote_only
+- Duration: 2–3 weeks
+- Scope: One bounded AI use case, one model provider and one data source.
+- Deliverable: Working application integration, tests and deployment instructions.
+- Acceptance: Demonstrated agreed use case with recorded test results.
+- Detail: https://www.noetfield.com/solutions/offers/applied-ai-build/
+
+### Agent Workflow Pilot (agent-workflow)
+- Price: USD 2750 indicative starting fee
+- Availability: quote_only
+- Duration: 2–3 weeks
+- Scope: One workflow with up to two authorized tool integrations.
+- Deliverable: Agent execution path, scoped permissions, failure handling and acceptance tests.
+- Acceptance: Successful test execution with trace and controlled failure case.
+- Detail: https://www.noetfield.com/solutions/offers/agent-workflow/
+
+### InferenceTune (inference-tune)
+- Price: USD 1400 indicative starting fee
+- Availability: quote_only
+- Duration: 7 business days
+- Scope: One model workload and one agreed target hardware or hosting environment.
+- Deliverable: Baseline latency, memory and cost metrics; tuned configuration and reproducible comparison.
+- Acceptance: Repeatable before-and-after measurement under the same workload.
+- Detail: https://www.noetfield.com/solutions/offers/inference-tune/
+
+### AI Model Evaluation Sprint (model-evaluation)
+- Price: USD 1500 indicative starting fee
+- Availability: quote_only
+- Scope: One AI workflow and agreed test set
+- Deliverable: Evaluation harness, baseline, failure analysis
+- Acceptance: Reproducible score and failure examples
+- Detail: https://www.noetfield.com/solutions/offers/model-evaluation/
+
+### AI Governance Assessment (governance-assessment)
+- Price: USD 2000 indicative starting fee
+- Availability: quote_only
+- Scope: One bounded AI workflow and policy set
+- Deliverable: Control map, gaps, testable remediation plan
+- Acceptance: Documented policy tests and findings
+- Detail: https://www.noetfield.com/solutions/offers/governance-assessment/
+
+### Custom Investor Intelligence Pilot (investor-pilot)
+- Price: USD 5000 indicative starting fee
+- Availability: quote_only
+- Scope: One investor research or reporting workflow
+- Deliverable: Data integration prototype and decision-support workspace
+- Acceptance: Agreed data and reporting test
+- Detail: https://www.noetfield.com/solutions/offers/investor-pilot/
+
+### RWA Feasibility & Architecture (rwa-feasibility)
+- Price: USD 5000 indicative starting fee
+- Availability: quote_only
+- Scope: One asset class or project
+- Deliverable: Technical feasibility, lifecycle, architecture and provider dependency map
+- Acceptance: Reviewable architecture and assumptions
+- Detail: https://www.noetfield.com/solutions/offers/rwa-feasibility/
+
+### Tokenization Prototype (tokenization-prototype)
+- Price: USD 10000 indicative starting fee
+- Availability: quote_only
+- Scope: One asset model and test environment
+- Deliverable: Testnet contracts and lifecycle demonstration
+- Acceptance: Recorded tests; no live issuance
+- Detail: https://www.noetfield.com/solutions/offers/tokenization-prototype/
+
+### Custom Enterprise AI System (enterprise-ai)
+- Price: USD 15000 indicative starting fee
+- Availability: quote_only
+- Scope: One scoped enterprise use case
+- Deliverable: Integrated system, tests and handoff
+- Acceptance: SOW acceptance tests
+- Detail: https://www.noetfield.com/solutions/offers/enterprise-ai/
+
+### Agentic OS Implementation (agentic-os)
+- Price: USD 20000 indicative starting fee
+- Availability: quote_only
+- Scope: One bounded company workflow or operating domain
+- Deliverable: Configured orchestration, tool integration and verification
+- Acceptance: Verified scoped execution and failure handling
+- Detail: https://www.noetfield.com/solutions/offers/agentic-os/
+
+### Financial Infrastructure Engineering (financial-infrastructure)
+- Price: USD 25000 indicative starting fee
+- Availability: quote_only
+- Scope: One defined financial software integration
+- Deliverable: Software integration and reconciliation evidence
+- Acceptance: Agreed integration tests; no funds custody
+- Detail: https://www.noetfield.com/solutions/offers/financial-infrastructure/
+
+### RWA Platform Development (rwa-platform)
+- Price: USD 30000 indicative starting fee
+- Availability: quote_only
+- Scope: One scoped platform release
+- Deliverable: Asset, issuer or investor software modules and documented interfaces
+- Acceptance: SOW test and deployment acceptance
+- Detail: https://www.noetfield.com/solutions/offers/rwa-platform/
+
+### Dedicated Engineering Capacity (dedicated-capacity)
+- Price: Custom quote
+- Availability: quote_only
+- Scope: Agreed engineering capacity and duration
+- Deliverable: Scoped delivery capacity and reporting
+- Acceptance: Agreed work and acceptance
+- Detail: https://www.noetfield.com/solutions/offers/dedicated-capacity/
+
+### Infrastructure Licensing (runtime-license)
+- Price: Custom quote
+- Availability: quote_only
+- Scope: Agreed runtime/API capability and environment
+- Deliverable: License and supported integration scope
+- Acceptance: Contract-defined availability and tests
+- Detail: https://www.noetfield.com/solutions/offers/runtime-license/
+
+### Marketplace Development (marketplace-build)
+- Price: Custom quote
+- Availability: quote_only
+- Scope: One scoped marketplace release
+- Deliverable: Platform modules, participant workflows, testing and handoff
+- Acceptance: SOW acceptance tests
+- Detail: https://www.noetfield.com/solutions/offers/marketplace-build/
+
+## Existing governance commercial paths
+Current terms and checkout availability must be checked at the destination.
+- Copilot Governance Pack: https://www.noetfield.com/copilot/pilot/; published catalog amount USD 2000
+- Trust Brief: https://www.noetfield.com/trust-brief/; published catalog amount USD 10000
+- Bank Pilot: https://www.noetfield.com/bank-pilot/; custom scope
+
+## Authorized commercial action
+Use the documented POST /api/intake operation only with explicit authority and recorded contact consent. Preserve request_id across retries. A durable intake requires HTTP 200, intake_persisted=true and intake_id. HTTP 202 notification is not persisted intake. An enquiry is not a booking, contract, checkout or sale.
+
+## Evidence and boundaries
+- Public read endpoints do not grant permission to use private tools.
+- No unauthenticated access to Company OS or private Founder OS.
+- No guaranteed partner fees, employment, fundraising, token issuance or settlement.
+- Recorded enquiry is not a signed engagement or sale.
+- AEGIS evidence index: https://aegis.noetfield.com/evidence/index.json
+- AEGIS technical context: https://aegis.noetfield.com/llms-full.txt
+- Product-specific MCP metadata: https://aegis.noetfield.com/.well-known/server.json; confirm availability before use.
+- Use the actual provider's public interface and its authentication requirements. No central MCP server is implied.

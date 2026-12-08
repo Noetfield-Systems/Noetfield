@@ -131,7 +131,9 @@
     "rwa_project_scope": "https://www.noetfield.com/onchain/rwa/#global-industries",
     "institutional_markets": "https://www.noetfield.com/institutional/capabilities.json",
     "engineering_catalog": "https://www.noetfield.com/engineering/catalog.json",
-    "uhail": "https://www.noetfield.com/.well-known/uhail.json"
+    "uhail": "https://www.noetfield.com/.well-known/uhail.json",
+    "technology_directory": "https://www.noetfield.com/corporate.json#technology_directory",
+    "llms_full": "https://www.noetfield.com/llms-full.txt"
   },
   "agent_actions": [
     {
@@ -229,5 +231,467 @@
       "status": "scoped_enquiry"
     }
   ],
-  "service_catalog": "https://www.noetfield.com/solutions/catalog.json"
+  "service_catalog": "https://www.noetfield.com/solutions/catalog.json",
+  "technology_directory": {
+    "description": "Public discovery of technology by customer problem. Inclusion does not establish legal ownership, paid availability or independent operational acceptance. Follow each product's own current scope and terms.",
+    "human_url": "https://www.noetfield.com/applications/",
+    "items": [
+      {
+        "id": "foundry",
+        "name": "Foundry",
+        "job": "Connect APIs and tools to AI clients",
+        "url": "https://mcp.noetfield.com/",
+        "status": "public_platform",
+        "scope": "MCP server engineering, API integration and developer workspace.",
+        "docs": "https://mcp.noetfield.com/developers"
+      },
+      {
+        "id": "aegis",
+        "name": "AEGIS",
+        "job": "Evaluate AI decisions and trace policy changes",
+        "url": "https://aegis.noetfield.com/",
+        "status": "public_research_demo",
+        "scope": "AI assurance, evidence and bounded synthetic demonstrations; not independent certification.",
+        "docs": "https://aegis.noetfield.com/llms.txt",
+        "evidence_index": "https://aegis.noetfield.com/evidence/index.json",
+        "mcp_discovery": "https://aegis.noetfield.com/.well-known/server.json"
+      },
+      {
+        "id": "payable",
+        "name": "PAYABLE",
+        "job": "Review invoices and financial authority",
+        "url": "https://payable.win/",
+        "status": "public_prototype",
+        "scope": "Financial operations and invoice eligibility; no claim of live settlement."
+      },
+      {
+        "id": "lead-agent",
+        "name": "Lead Agent",
+        "job": "Research companies and discover opportunities",
+        "url": "https://lead-agent.sina-kazemnezhad-ca.workers.dev/",
+        "status": "research_preview",
+        "scope": "Source-backed commercial research; not verified buyer intent."
+      },
+      {
+        "id": "sales-agent",
+        "name": "Sales Agent",
+        "job": "Match offers to customer needs",
+        "url": "https://sales-agent.sina-kazemnezhad-ca.workers.dev/",
+        "status": "research_preview",
+        "scope": "Offer and response preparation; no claim of autonomous outreach or closed sales."
+      },
+      {
+        "id": "agent-atlas",
+        "name": "Global Agent Atlas",
+        "job": "Research AI agent technologies",
+        "url": "https://atlas.noetfield.com/",
+        "status": "public_reference",
+        "scope": "Source-backed catalog, architectures and learning; not independent performance certification."
+      },
+      {
+        "id": "veridcode",
+        "name": "VeridCode",
+        "job": "Build and review software with AI",
+        "url": "https://veridcode.vercel.app/",
+        "status": "early_access",
+        "relationship": "independent_founder_venture",
+        "scope": "AI coding workspace; independent venture, not a corporate ownership claim."
+      },
+      {
+        "id": "trustfield",
+        "name": "TrustField",
+        "job": "Organize financial operations and compliance evidence",
+        "url": "https://www.noetfield.com/applications/trustfield/",
+        "status": "independent_venture",
+        "relationship": "independent_venture_in_formation_technically_supported",
+        "scope": "Financial controls and compliance technology; see the venture boundary."
+      },
+      {
+        "id": "onchain",
+        "name": "Onchain engineering",
+        "job": "Assess digital asset and blockchain infrastructure",
+        "url": "https://www.noetfield.com/onchain/",
+        "status": "assessment_and_scoped_engineering",
+        "scope": "Technical assessment and integration services; not asset issuance or regulatory approval."
+      },
+      {
+        "id": "company-os",
+        "name": "Company OS",
+        "job": "Automate business operations",
+        "url": "https://www.noetfield.com/company-os/",
+        "status": "evolving_pilot",
+        "scope": "Scoped workflow demonstrations and implementation enquiries."
+      },
+      {
+        "id": "arqant",
+        "name": "ARQANT",
+        "job": "Explore agent-native economic organization",
+        "status": "venture_initiative",
+        "scope": "No verified branded purchase route or investment offering; related venture collaboration only.",
+        "related_enquiry": "https://www.noetfield.com/work-with-us/"
+      },
+      {
+        "id": "noetfield-app",
+        "name": "Noetfield App",
+        "job": "Build software with AI",
+        "url": "https://app.noetfield.com/",
+        "status": "live_alpha",
+        "scope": "Bounded software creation workspace."
+      }
+    ],
+    "solution_finder": "https://www.noetfield.com/#solution-finder",
+    "service_catalog": "https://www.noetfield.com/engineering/catalog.json",
+    "commercial_enquiry": "https://www.noetfield.com/connect/",
+    "customer_outcomes": [
+      {
+        "outcome": "Build or modernize software",
+        "keywords": [
+          "software",
+          "develop",
+          "modernization",
+          "legacy",
+          "migrate",
+          "web",
+          "app",
+          "saas",
+          "cloud",
+          "application",
+          "code",
+          "backend",
+          "frontend"
+        ],
+        "description": "Ship a new application, modernize an existing system or extend your engineering team.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/engineering/#software-engineering",
+            "label": "Engineering services"
+          },
+          {
+            "url": "https://app.noetfield.com/",
+            "label": "Open software builder"
+          }
+        ],
+        "related_offer_ids": [
+          "dedicated-capacity",
+          "white-label-sprint",
+          "marketplace-build"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Integrate AI into a product",
+        "keywords": [
+          "ai",
+          "ml",
+          "llm",
+          "model",
+          "inference",
+          "chatbot",
+          "rag",
+          "assistant",
+          "integrate",
+          "integration"
+        ],
+        "description": "Build an AI feature, integrate models or improve inference performance.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/engineering/#applied-ai-build",
+            "label": "Applied AI engineering"
+          },
+          {
+            "url": "https://mcp.noetfield.com/",
+            "label": "Explore Foundry"
+          }
+        ],
+        "related_offer_ids": [
+          "applied-ai-build",
+          "inference-tune",
+          "enterprise-ai"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Connect APIs and AI agents",
+        "keywords": [
+          "mcp",
+          "api",
+          "oauth",
+          "plugin",
+          "connector",
+          "integration",
+          "agent",
+          "tool",
+          "developer",
+          "sdk"
+        ],
+        "description": "Make your APIs usable by AI clients and connect existing systems.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/engineering/#agent-ready-api",
+            "label": "MCP integration services"
+          },
+          {
+            "url": "https://mcp.noetfield.com/",
+            "label": "Open Foundry"
+          }
+        ],
+        "related_offer_ids": [
+          "agent-ready-api",
+          "runtime-license"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Fix security vulnerabilities",
+        "keywords": [
+          "cybersecurity",
+          "security",
+          "vulnerability",
+          "pentest",
+          "remediation",
+          "dependency",
+          "authorization",
+          "breach"
+        ],
+        "description": "Identify exposure and commission targeted remediation.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/clinic/",
+            "label": "Technology Clinic"
+          },
+          {
+            "url": "https://www.noetfield.com/engineering/#security-engineering",
+            "label": "Request remediation"
+          }
+        ],
+        "related_offer_ids": [],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Evaluate AI reliability and assurance",
+        "keywords": [
+          "evaluation",
+          "assurance",
+          "compliance",
+          "policy",
+          "governance",
+          "risk",
+          "audit",
+          "hallucination",
+          "testing",
+          "reliability",
+          "model"
+        ],
+        "description": "Test model and agent behavior, examine evidence and investigate control failures.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/assurance/",
+            "label": "Assurance services"
+          },
+          {
+            "url": "https://aegis.noetfield.com/",
+            "label": "Explore AEGIS"
+          }
+        ],
+        "related_offer_ids": [
+          "agent-reliability",
+          "model-evaluation",
+          "governance-assessment",
+          "language-benchmark"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Find customers and grow sales",
+        "keywords": [
+          "sales",
+          "lead",
+          "prospect",
+          "acquisition",
+          "customer",
+          "outreach",
+          "pipeline",
+          "crm",
+          "revenue"
+        ],
+        "description": "Explore lead research, sales intelligence and customer acquisition workflows.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/applications/#sales-intelligence",
+            "label": "Lead & Sales Agent"
+          },
+          {
+            "url": "https://www.noetfield.com/company-os/",
+            "label": "Explore business operations"
+          }
+        ],
+        "related_offer_ids": [],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Automate business processes",
+        "keywords": [
+          "automation",
+          "workflow",
+          "operations",
+          "manual",
+          "repetitive",
+          "process",
+          "spreadsheet",
+          "crm",
+          "reporting"
+        ],
+        "description": "Connect tools and automate a defined operational task.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/company-os/",
+            "label": "Company OS"
+          },
+          {
+            "url": "https://www.noetfield.com/engineering/#agent-workflow",
+            "label": "Request workflow implementation"
+          }
+        ],
+        "related_offer_ids": [
+          "agent-workflow",
+          "agentic-os"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Build financial infrastructure",
+        "keywords": [
+          "finance",
+          "fintech",
+          "payment",
+          "payable",
+          "reconciliation",
+          "accounting",
+          "treasury",
+          "compliance",
+          "financial"
+        ],
+        "description": "Build financial software, payment integrations and operational controls.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/engineering/",
+            "label": "Financial engineering"
+          },
+          {
+            "url": "https://www.noetfield.com/applications/#financial-technology",
+            "label": "Explore financial technologies"
+          }
+        ],
+        "related_offer_ids": [
+          "financial-infrastructure",
+          "investor-pilot"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Build onchain and digital asset systems",
+        "keywords": [
+          "web3",
+          "blockchain",
+          "tokenization",
+          "rwa",
+          "onchain",
+          "digital",
+          "asset",
+          "smart",
+          "contract",
+          "crypto"
+        ],
+        "description": "Evaluate and implement digital asset infrastructure without implying custody or issuance.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/onchain/",
+            "label": "Onchain engineering"
+          },
+          {
+            "url": "https://scan.noetfield.com/rwa-clinic/",
+            "label": "Explore readiness demo"
+          }
+        ],
+        "related_offer_ids": [
+          "rwa-feasibility",
+          "tokenization-prototype",
+          "rwa-platform"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Expand into global markets",
+        "keywords": [
+          "international",
+          "localization",
+          "multilingual",
+          "translation",
+          "rtl",
+          "i18n",
+          "global",
+          "market",
+          "language"
+        ],
+        "description": "Prepare software for multiple languages, markets and international releases.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/engineering/#localization-engineering",
+            "label": "Localization engineering"
+          },
+          {
+            "url": "https://www.noetfield.com/engineering/#project-enquiry",
+            "label": "Request a proposal"
+          }
+        ],
+        "related_offer_ids": [
+          "locale-ready",
+          "locops-connect",
+          "global-ai-pilot",
+          "language-benchmark"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/engineering/#project-enquiry"
+      },
+      {
+        "outcome": "Develop a product or technology partnership",
+        "keywords": [
+          "product",
+          "venture",
+          "startup",
+          "founder",
+          "partner",
+          "partnership",
+          "white",
+          "label",
+          "subcontract",
+          "marketplace",
+          "build"
+        ],
+        "description": "Commission product delivery or explore a technology partnership.",
+        "destinations": [
+          {
+            "url": "https://www.noetfield.com/partners/",
+            "label": "Technology partnerships"
+          },
+          {
+            "url": "https://www.noetfield.com/engineering/",
+            "label": "Product engineering"
+          }
+        ],
+        "related_offer_ids": [
+          "white-label-sprint",
+          "marketplace-build",
+          "dedicated-capacity"
+        ],
+        "commercial_enquiry_url": "https://www.noetfield.com/partners/"
+      }
+    ],
+    "offer_lookup": {
+      "catalog_url": "https://www.noetfield.com/solutions/catalog.json",
+      "offer_id_field": "id",
+      "pricing_note": "Indicative starting quote, subject to SOW, capacity, taxes and external costs; not checkout",
+      "engineering_intake": "https://www.noetfield.com/engineering/#project-enquiry",
+      "existing_governance_offers_field": "existingGovernanceOffers"
+    }
+  }
 }
