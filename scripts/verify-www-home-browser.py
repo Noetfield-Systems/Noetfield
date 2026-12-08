@@ -109,6 +109,17 @@ try:
                 assert res.ok, (route,res.status)
             page.goto(base+"/#walkthrough",wait_until="domcontentloaded")
             assert page.locator("#technical-overview").evaluate("(e)=>e.open"), "existing deep link fails"
+            # Lower homepage sections inherit the existing corporate palette, not legacy cobalt.
+            palette = page.evaluate("""() => {
+                const css=(s,p)=>getComputedStyle(document.querySelector(s))[p];
+                return {access:css('#engage','backgroundColor'),path:css('#engage .path','backgroundColor'),final:css('#boundary','backgroundColor'),copy:css('#boundary .nf-v5-final-wrap > p:not(.nf-v5-final-tag)','color'),primary:css('#boundary .nf-v5-final-actions a:first-child','backgroundColor'),secondary:css('#boundary .nf-v5-final-actions a:nth-child(2)','color'),footer:css('.nf-corp-footer','backgroundColor'),mark:css('.nf-corp-footer .nf-corp-brand__mark','webkitTextFillColor')};
+            }""")
+            assert palette == {"access":"rgb(16, 28, 30)","path":"rgb(38, 54, 57)","final":"rgb(246, 245, 242)","copy":"rgb(71, 84, 79)","primary":"rgb(38, 54, 57)","secondary":"rgb(38, 54, 57)","footer":"rgb(16, 28, 30)","mark":"rgb(247, 244, 238)"}, palette
+            page.locator("#technical-overview").evaluate("(e)=>e.open=false")
+            if width in (1440,390):
+                for section,selector in [("access","#engage"),("final","#boundary"),("footer",".nf-corp-footer")]:
+                    page.locator(selector).screenshot(path=str(OUT/f"lower-{section}-{width}.png"),animations="disabled")
+
             assert not errors, errors
             receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"clickable_streams":8,"obsolete_product_card_capture":False,"gallery_concept_loaded":True,"product_directory_entries":4,"page_errors":errors})
             ctx.close()
