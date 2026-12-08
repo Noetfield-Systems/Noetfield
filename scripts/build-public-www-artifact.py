@@ -465,7 +465,7 @@ def unify_corporate_chrome(static_files: list[str]) -> int:
     if len(routes) != 8 or any(not (DIST / x.lstrip("/") / "index.html").is_file() for x in routes):
         raise ValueError("corporate navigation does not resolve to eight public destinations")
     # Distinct product UIs, account flows and white-label surfaces retain their own chrome.
-    exclusions = ("auth/", "portal/", "console/", "login/", "signup/", "app/", "gate/", "invest/", "deterministic-api/workspace/", "deterministic-api/signin/", "inquiry/", "onchain/", "applications/trustfield/", "tools/embed/", "trust-ledger/output", "trust-ledger/online-report/")
+    exclusions = ("auth/", "portal/", "console/", "login/", "signup/", "app/", "gate/", "invest/", "deterministic-api/workspace/", "deterministic-api/signin/", "inquiry/", "applications/trustfield/", "tools/embed/", "trust-ledger/output", "trust-ledger/online-report/")
     common_css = """
 <style id="nf-canonical-corporate-chrome">
 .nf-global-bar{box-sizing:border-box;position:relative;z-index:51;background:#f6f5f2!important;color:#202927!important;border-bottom:1px solid #d5d9d2!important;margin:0;padding:0!important;font:500 13px/1.5 Inter,system-ui,sans-serif!important;text-align:left}
@@ -489,6 +489,7 @@ def unify_corporate_chrome(static_files: list[str]) -> int:
 [data-nf-section-nav] nav a{color:#263639!important}
 [data-nf-section-nav] .header-inner,[data-nf-section-nav]>.wrap{min-height:48px!important}
 @media(max-width:1180px){.nf-global-bar .nf-global-links,.nf-global-bar .nf-global-actions{display:none!important}.nf-global-bar .nf-global-menu{display:block;margin:0}.nf-global-bar .nf-global-menu summary{list-style:none;cursor:pointer;padding:10px 14px;border:1px solid #a5b2aa;color:#263639;background:#f6f5f2;min-height:44px;border-radius:3px;font:600 13px/1.6 Inter,system-ui,sans-serif}.nf-global-bar .nf-global-menu summary::-webkit-details-marker{display:none}.nf-global-bar .nf-global-mobile{position:absolute;top:100%;left:0;right:0;max-height:75vh;overflow:auto;background:#f6f5f2;padding:18px 24px;border-bottom:1px solid #a5b2aa;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;box-shadow:0 10px 24px #101c1e18}.nf-global-bar .nf-global-mobile a{white-space:normal;display:flex;align-items:center;min-height:44px;border-bottom:1px solid #d5d9d2;padding:8px 0}.nf-global-bar .nf-global-mobile .nf-global-cta{padding:10px 12px;justify-content:center}}
+.nf-global-bar + [data-nf-product-local]{position:relative!important;top:auto!important;min-width:0;max-width:100%;z-index:30!important}
 @media(max-width:400px){.nf-global-bar .nf-global-mobile{grid-template-columns:1fr}.nf-global-bar .nf-global-wrap{gap:10px}.nf-global-bar .nf-global-brand strong{font-size:19px}}
 /* Restore contrast and corporate palette only on the public corporate pages. */
 body[data-nf-corporate-palette]{--nf-e-paper:#f6f5f2;--nf-e-ink:#202927;--nf-e-muted:#47544f;--nf-e-cobalt:#263639;--nf-e-blue-dark:#234b49;--nf-e-pale:#e6eae3;--nf-e-line:#d5d9d2;--nf-e-navy:#101c1e}
@@ -524,12 +525,12 @@ body[data-nf-corporate-palette] a:focus-visible,body[data-nf-corporate-palette] 
         if not first:
             continue
         header = first.group()
-        if not ("nf-editorial" in body.group() or "nf-corp" in body.group() or 'id="nfHeader"' in header or rel.startswith("solutions/offers/") or rel == "onchain/index.html"):
+        if not ("nf-editorial" in body.group() or "nf-corp" in body.group() or 'id="nfHeader"' in header or rel.startswith("solutions/offers/") or rel.startswith("onchain/")):
             continue
         # Preserve local menus, including engineering's tested in-page mobile toggle.
         # Pure global legacy nav is superseded; shell DOM stays available to RID and intake code.
-        local = bool(re.search(r'href="#[^"]+"', header)) or rel in {"engineering/index.html", "company-os/index.html", "real-world-capital/index.html"}
-        flag = "data-nf-section-nav" if local else "data-nf-legacy-global"
+        local = bool(re.search(r'href="#[^"]+"', header)) or rel.startswith("onchain/") or rel in {"engineering/index.html", "company-os/index.html", "real-world-capital/index.html"}
+        flag = "data-nf-product-local" if rel.startswith("onchain/") else ("data-nf-section-nav" if local else "data-nf-legacy-global")
         legacy = header.replace("<header", "<header "+flag, 1)
         route = "/" + rel.removesuffix("index.html")
         def active(m):
