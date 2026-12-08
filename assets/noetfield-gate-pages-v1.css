@@ -412,3 +412,6 @@ body.nf-gate.nf-gate--vc .nf-gate__bg::before {
     transition: none;
   }
 }
+
+/* Evidence tables and code retain full detail within their own scroll area. */
+@media(max-width:720px){body.nf-gate.nf-gate--vc .nf-gate__frame,body.nf-gate.nf-gate--vc .nf-gate__main,.nf-vc-section,.nf-vc-hero,.nf-vc-grid,.nf-vc-grid>*{min-width:0;max-width:100%;width:100%}.nf-vc-strip{flex-wrap:wrap;min-width:0}.nf-vc-pill{white-space:normal;overflow-wrap:anywhere}.nf-vc-section pre,.nf-vc-section .nf-lab-scroll,.nf-vc-section .nf-vc-table-wrap{max-width:100%;overflow-x:auto;min-width:0}.nf-vc-section table:not(.nf-lab-scroll table){display:block;max-width:100%;overflow-x:auto}.nf-vc-section p,.nf-vc-section code{overflow-wrap:anywhere}.nf-vc-site-nav{min-width:0;max-width:100%}}
