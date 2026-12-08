@@ -112,6 +112,9 @@ try:
             assert page.locator("#top .nf-group-actions a").first.get_attribute("href")=="#solution-finder"
             assert page.locator("#solution-finder .nf-gateway-row").count()==11
             assert page.locator("#nf-gateway-query").is_visible()
+            assert page.locator(".nf-solution-nav button").count()==5
+            assert page.locator("#solution-finder .nf-gateway-row:visible").count()==1
+            assert page.locator("#top .nf-group-hero-photo img").evaluate("(e)=>getComputedStyle(e).objectFit")=="contain"
             page.locator("#nf-gateway-query").fill("cybersecurity vulnerability")
             page.locator("#nf-gateway-form button[type=submit]").click()
             assert page.locator("#solution-finder .nf-gateway-row:visible").count()==1
