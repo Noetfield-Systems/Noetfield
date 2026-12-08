@@ -197,7 +197,9 @@ compare_release_content() {
   local observed_base="$2"
   local expected_sha="$3"
   local path attempt expected_hash observed_hash matched
-  for path in / /engineering/ /assets/noetfield-corporate-v1.css /noetfield-favicon-512.png; do
+  local -a commercial_paths
+  mapfile -t commercial_paths < <(python3 -c 'import json, urllib.parse; d=json.load(open("solutions/catalog.json")); print("\\n".join(urllib.parse.urlsplit(o["detailUrl"]).path for o in d["offers"]))')
+  for path in / /engineering/ /applications/ /corporate.json /llms-full.txt /assets/noetfield-corporate-v1.css /noetfield-favicon-512.png "${commercial_paths[@]}"; do
     expected_hash=""
     observed_hash=""
     matched=0
