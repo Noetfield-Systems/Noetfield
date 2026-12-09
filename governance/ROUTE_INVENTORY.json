@@ -1,6 +1,6 @@
 {
   "schema": "noetfield-route-inventory-v1",
-  "updated_at": "2026-07-01",
+  "updated_at": "2026-12-09",
   "owner": "website-platform",
   "purpose": "Single source for public www routes that must remain live. Production E2E reads this file instead of owning route truth in code.",
   "routes": [
@@ -129,6 +129,13 @@
       "owner": "website-platform",
       "purpose": "Public OpenAPI contract",
       "source": "openapi.json"
+    },
+    {
+      "path": "/technology-directory.json",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Canonical public AI-agent technology and venture portfolio directory",
+      "source": "technology-directory.json"
     },
     {
       "path": "/config/gate-ai-factory-design.json",
