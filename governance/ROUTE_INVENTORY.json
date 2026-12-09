@@ -138,6 +138,13 @@
       "source": "technology-directory.json"
     },
     {
+      "path": "/technology-directory.schema.json",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "JSON Schema for canonical AI-agent technology portfolio directory",
+      "source": "technology-directory.schema.json"
+    },
+    {
       "path": "/config/gate-ai-factory-design.json",
       "expected_status": 200,
       "owner": "website-platform",
