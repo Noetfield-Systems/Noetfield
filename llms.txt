@@ -152,3 +152,11 @@ BuildRelay · Earnloop · TrustField.
 ### Read the boundaries before making claims
 SignalForge is a read-only market research product in its documented production scope, not a trade-execution service. PAYABLE is a prototype, not evidence of live settlement. Kivora's documented current experimentation mode is virtual/paper trading; KVRX is proposed and unissued. Cairn, BuildRelay, Kivora and TrustField retain separate project or venture boundaries. ARQANT's public community access does not mean its token has been issued or offered for sale. Earnloop's community XP is non-cash; external reward payouts require separate contracts and settlement. Directory inclusion does not imply shared ownership, consolidated traction, partnership, investment availability or access to private systems.
 
+### Additional independent ventures and products
+- **Gildara Markets** — independent precious-metals and global-wealth research venture: https://gildara-web-production.up.railway.app/ . Its metal research, FX references and models do not represent live brokerage, custody, executable spot pricing or managed investments.
+- **OutboundOS** — independent public early product for prospecting, campaigns, contact records and follow-up workflows: https://outboundos-github-production.up.railway.app/ . Drafts are not sent messages; no customer or revenue claims are implied.
+- **SEEKMESH** — independent Web3 discovery realm: https://seekmesh-web-production.up.railway.app/ . No SEEK token, claim, paid receipt or funded onchain economy has launched.
+- **Proofloom** — independent human × AI builder contribution economy: https://proofloom-global-web-production.up.railway.app/ . Public beta, not a funded marketplace or issued-token economy.
+- **REALBRIDGE** — business-specific economic-rights and onchain marketplace project. Public beta journeys are simulated; no real funds or investment authorization are claimed. Public source: https://github.com/Noetfield-Systems/REALBRIDGE.
+- **Northline** — Base self-custodial trading-interface project. No standalone public app URL is listed; its codebase is a CoW Swap-derived GPL-3.0 fork, not the official CoW Swap site. Listing does not assert legal ownership or live availability.
+
