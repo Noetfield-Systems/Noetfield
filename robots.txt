@@ -31,3 +31,4 @@ Allow: /developers/
 Allow: /system/
 Allow: /services/
 Allow: /technology-directory.json
+Allow: /technology-directory.schema.json
