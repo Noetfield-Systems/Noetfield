@@ -1,0 +1,575 @@
+{
+  "schema": "https://www.noetfield.com/technology-directory.schema.json",
+  "schema_version": "1.0.0",
+  "published": "2026-12-09",
+  "canonical": true,
+  "operator": {
+    "legal_name": "Noetfield Systems Inc.",
+    "jurisdiction": "Canada",
+    "website": "https://www.noetfield.com/"
+  },
+  "purpose": "A public, agent-readable map of Noetfield products, platform components, services, research previews and related independent ventures. Start here to discover the technology portfolio by problem and category.",
+  "ownership_policy": "This directory is not a consolidated-group ownership statement. Each item declares its specific relationship. Independent ventures and independent projects retain their own legal, identity, customer, token, treasury, data and operating boundaries. Inclusion does not establish a subsidiary relationship, shared finances, investment rights or permission to access private systems.",
+  "status_policy": "Statuses describe the published maturity of each surface, not customer adoption or commercial performance. Check the linked product and evidence before relying on a capability.",
+  "discovery_sources": {
+    "corporate_manifest": "https://www.noetfield.com/corporate.json",
+    "llms": "https://www.noetfield.com/llms.txt",
+    "llms_full": "https://www.noetfield.com/llms-full.txt",
+    "human_directory": "https://www.noetfield.com/applications/",
+    "investor_context": "https://www.noetfield.com/investors/",
+    "evidence_register": "https://www.noetfield.com/proof/"
+  },
+  "categories": [
+    {
+      "id": "ai-software-and-developer-platforms",
+      "name": "AI software and developer platforms",
+      "description": "Software creation, coding workspaces, API integration and developer-facing agent tools.",
+      "items": [
+        "noetfield-app",
+        "veridcode",
+        "foundry"
+      ]
+    },
+    {
+      "id": "agentic-operations-runtime-and-assurance",
+      "name": "Agentic operations, runtime and assurance",
+      "description": "Business operations, workforce coordination, execution infrastructure and AI decision assurance.",
+      "items": [
+        "company-os",
+        "ai-motors",
+        "workforceos",
+        "aegis",
+        "agent-atlas"
+      ]
+    },
+    {
+      "id": "market-and-financial-intelligence",
+      "name": "Market and financial intelligence",
+      "description": "Crypto market research, financial workflow prototypes and source-backed commercial research.",
+      "items": [
+        "signalforge",
+        "payable",
+        "lead-agent",
+        "sales-agent",
+        "gildara",
+        "outboundos"
+      ]
+    },
+    {
+      "id": "real-world-capital-and-onchain",
+      "name": "Real-world capital, RWA and onchain infrastructure",
+      "description": "Asset readiness, policy-to-execution, authorized integrations and crypto-native product ventures.",
+      "items": [
+        "onchain-engineering",
+        "rwa-clinic",
+        "agent-control-plane",
+        "kivora",
+        "cairn",
+        "arqant",
+        "northline",
+        "realbridge"
+      ]
+    },
+    {
+      "id": "venture-and-community-economies",
+      "name": "Venture and community economies",
+      "description": "Independent venture projects and community products with explicitly separate ownership and economic boundaries.",
+      "items": [
+        "buildrelay",
+        "earnloop",
+        "trustfield",
+        "proofloom",
+        "seekmesh"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "noetfield-app",
+      "name": "Noetfield App",
+      "category": "ai-software-and-developer-platforms",
+      "kind": "company_product",
+      "job": "Build and publish software with AI.",
+      "summary": "AI software builder and project workspace with bounded execution, revisioned artifacts and product checks.",
+      "status": "live_alpha",
+      "relationship": "noetfield_systems_application",
+      "product_url": "https://app.noetfield.com/",
+      "corporate_profile_url": "https://www.noetfield.com/applications/",
+      "claims_boundary": "Founder-operated live alpha. Capabilities remain bounded to the workflows and checks shown in the product; this is not a claim of universal autonomous software delivery."
+    },
+    {
+      "id": "veridcode",
+      "name": "VeridCode",
+      "category": "ai-software-and-developer-platforms",
+      "kind": "independent_venture",
+      "job": "Build and review software with AI.",
+      "summary": "Independent AI coding venture with an early-access Studio and a separate agentic-engine development track.",
+      "status": "early_access",
+      "relationship": "independent_founder_venture",
+      "product_url": "https://veridcode.vercel.app/",
+      "related_links": [
+        {
+          "label": "Direct access",
+          "url": "https://veridcode.vercel.app/safe"
+        }
+      ],
+      "claims_boundary": "Independent founder venture, not represented as a Noetfield subsidiary. Agentic Engine production readiness and generalized full-stack acceptance are not claimed."
+    },
+    {
+      "id": "foundry",
+      "name": "MCP Foundry",
+      "category": "ai-software-and-developer-platforms",
+      "kind": "company_product",
+      "job": "Connect APIs, MCP servers and tools to AI clients.",
+      "summary": "Developer platform for API and MCP integration, scoped tool access, verification and agent-ready services.",
+      "status": "public_platform",
+      "relationship": "noetfield_systems_product",
+      "product_url": "https://mcp.noetfield.com/",
+      "related_links": [
+        {
+          "label": "Developer documentation",
+          "url": "https://mcp.noetfield.com/developers"
+        },
+        {
+          "label": "Solutions",
+          "url": "https://mcp.noetfield.com/solutions"
+        }
+      ],
+      "claims_boundary": "Capabilities and commercial availability are product-specific. A connected MCP server or passing test does not by itself prove a customer's completed outcome."
+    },
+    {
+      "id": "company-os",
+      "name": "Company OS",
+      "category": "agentic-operations-runtime-and-assurance",
+      "kind": "company_product",
+      "job": "Coordinate AI agents and business workflows.",
+      "summary": "AI Business Operations platform for scoped workflows, role coordination, operational systems and accountable delivery.",
+      "status": "evolving_pilot",
+      "relationship": "noetfield_systems_capability",
+      "product_url": "https://www.noetfield.com/company-os/",
+      "related_links": [
+        {
+          "label": "Commercial pilot",
+          "url": "https://www.noetfield.com/connect/?intent=business&source=technology-directory&topic=company-os"
+        }
+      ],
+      "claims_boundary": "Scoped workflows and demonstrations. Not a claim that every defined role is provisioned, continuously active or autonomously completing customer work."
+    },
+    {
+      "id": "ai-motors",
+      "name": "AI Motors",
+      "category": "agentic-operations-runtime-and-assurance",
+      "kind": "platform_component",
+      "job": "Understand governed AI execution and workflow control.",
+      "summary": "Technical overview of execution services, bounded workers, authority, orchestration and verification boundaries.",
+      "status": "public_technical_overview",
+      "relationship": "noetfield_systems_platform_component",
+      "product_url": "https://www.noetfield.com/motors/",
+      "claims_boundary": "Architecture and technical explanation, not a separate customer product or proof that every runtime component is deployed for every customer."
+    },
+    {
+      "id": "workforceos",
+      "name": "WorkforceOS",
+      "category": "agentic-operations-runtime-and-assurance",
+      "kind": "standalone_product",
+      "job": "Coordinate workforce and operational execution.",
+      "summary": "Standalone product surface for workforce workflows and operational coordination.",
+      "status": "published_product",
+      "relationship": "standalone_product",
+      "product_url": "https://workforce-web-production-2d15bf32.up.railway.app/",
+      "claims_boundary": "Published product surface. Individual integrations, billing, customer deployment and outcomes require separate evidence."
+    },
+    {
+      "id": "aegis",
+      "name": "AEGIS",
+      "category": "agentic-operations-runtime-and-assurance",
+      "kind": "company_product",
+      "job": "Evaluate AI decisions and trace policy changes.",
+      "summary": "AI assurance technology for policy impact analysis, bounded evaluation replay and reproducible evidence.",
+      "status": "public_research_demo",
+      "relationship": "noetfield_systems_operated_product",
+      "product_url": "https://aegis.noetfield.com/",
+      "related_links": [
+        {
+          "label": "Product tour",
+          "url": "https://aegis.noetfield.com/tour"
+        },
+        {
+          "label": "Developer guide",
+          "url": "https://aegis.noetfield.com/developers"
+        },
+        {
+          "label": "Public read-only MCP",
+          "url": "https://aegis.noetfield.com/mcp"
+        }
+      ],
+      "claims_boundary": "Synthetic and bounded research demonstrations; not independent certification, government endorsement or universal AI safety assurance."
+    },
+    {
+      "id": "agent-atlas",
+      "name": "Global Agent Atlas",
+      "category": "agentic-operations-runtime-and-assurance",
+      "kind": "public_reference",
+      "job": "Research AI agent technologies and architectures.",
+      "summary": "Source-backed catalog and reference library for agent technologies, protocols and learning.",
+      "status": "public_reference",
+      "relationship": "public_reference_resource",
+      "product_url": "https://atlas.noetfield.com/",
+      "claims_boundary": "Research and reference resource, not a performance certification or verified partnership directory."
+    },
+    {
+      "id": "signalforge",
+      "name": "SignalForge",
+      "category": "market-and-financial-intelligence",
+      "kind": "market_intelligence_product",
+      "job": "Research crypto markets, explain signals and test strategies.",
+      "summary": "AI-native crypto market intelligence with source-linked market observations, candlestick research, scanner, historical backtesting, token radar and research community.",
+      "status": "public_research_product",
+      "relationship": "separate_noetfield_owned_product",
+      "product_url": "https://signalforge-web-production.up.railway.app/",
+      "related_links": [
+        {
+          "label": "Canonical product source",
+          "url": "https://github.com/Noetfield-Systems/SignalForge"
+        }
+      ],
+      "claims_boundary": "Current documented production scope is research-oriented and read-only. Not a broker, trade-execution service, profit guarantee or investment adviser. Proposed token and future customer agent/trade modules are not represented as shipped."
+    },
+    {
+      "id": "payable",
+      "name": "PAYABLE",
+      "category": "market-and-financial-intelligence",
+      "kind": "financial_workflow_prototype",
+      "job": "Review invoices, payable workflows and financial authority.",
+      "summary": "Agent-native accounts-payable and financial operations prototype.",
+      "status": "public_prototype",
+      "relationship": "published_portfolio_prototype",
+      "product_url": "https://payable.win/",
+      "claims_boundary": "Prototype for financial workflow and eligibility review. No live payment settlement, custody or payment-transmission capability is implied."
+    },
+    {
+      "id": "lead-agent",
+      "name": "Lead Agent",
+      "category": "market-and-financial-intelligence",
+      "kind": "research_preview",
+      "job": "Research companies and discover commercial opportunities.",
+      "summary": "Source-backed company research and opportunity discovery preview.",
+      "status": "research_preview",
+      "relationship": "independent_noetfield_product",
+      "product_url": "https://lead-agent.sina-kazemnezhad-ca.workers.dev/",
+      "claims_boundary": "Research findings are not verified buyer intent, customer consent or proof of a commercial opportunity."
+    },
+    {
+      "id": "sales-agent",
+      "name": "Sales Agent",
+      "category": "market-and-financial-intelligence",
+      "kind": "research_preview",
+      "job": "Match offers to customer needs and prepare sales actions.",
+      "summary": "Offer matching and response preparation preview.",
+      "status": "research_preview",
+      "relationship": "independent_noetfield_product",
+      "product_url": "https://sales-agent.sina-kazemnezhad-ca.workers.dev/",
+      "claims_boundary": "No claim of autonomous external outreach, booked meetings, closed sales or collected revenue."
+    },
+    {
+      "id": "onchain-engineering",
+      "name": "Onchain OS / Real-World Capital Engineering",
+      "category": "real-world-capital-and-onchain",
+      "kind": "engineering_service",
+      "job": "Assess and implement real-to-onchain asset infrastructure.",
+      "summary": "Scoped engineering and the public Onchain OS technical program for RWA feasibility, asset workflows, policy-to-code, issuer integrations and authorized blockchain systems.",
+      "status": "scoping_and_first_party_demonstrations",
+      "relationship": "noetfield_systems_service",
+      "product_url": "https://www.noetfield.com/onchain/",
+      "related_links": [
+        {
+          "label": "RWA engineering",
+          "url": "https://www.noetfield.com/onchain/rwa/"
+        },
+        {
+          "label": "Policy-to-code",
+          "url": "https://www.noetfield.com/onchain/policy/"
+        },
+        {
+          "label": "Stablecoin operations",
+          "url": "https://www.noetfield.com/onchain/stablecoin/"
+        },
+        {
+          "label": "Agent infrastructure",
+          "url": "https://www.noetfield.com/onchain/agents/"
+        },
+        {
+          "label": "Machine-readable onchain ecosystem",
+          "url": "https://www.noetfield.com/onchain/ecosystem.json"
+        }
+      ],
+      "claims_boundary": "Scope-based engineering. No legal opinion, investment solicitation, securities issuance, custody, banking or regulatory approval is implied."
+    },
+    {
+      "id": "rwa-clinic",
+      "name": "RWA Readiness Clinic",
+      "category": "real-world-capital-and-onchain",
+      "kind": "first_party_demo",
+      "job": "Assess private-credit and real-world asset readiness.",
+      "summary": "Public technical assessment demonstration with explicit gates, evidence fields and readiness outputs.",
+      "status": "live_first_party_demo",
+      "relationship": "noetfield_systems_demo",
+      "product_url": "https://scan.noetfield.com/rwa-clinic/",
+      "claims_boundary": "Demonstrates technical readiness assessment only. Does not establish legal rights, regulatory approval, customer issuance, investor demand or funded transactions."
+    },
+    {
+      "id": "agent-control-plane",
+      "name": "Agent Control Plane Sandbox",
+      "category": "real-world-capital-and-onchain",
+      "kind": "first_party_sandbox",
+      "job": "Inspect authorization, confirmation and bounded agent actions.",
+      "summary": "Interactive sandbox demonstrating action authorization, confirmation, mutation blocking and signed technical receipts.",
+      "status": "live_first_party_sandbox",
+      "relationship": "noetfield_systems_demo",
+      "product_url": "https://control.noetfield.com/sandbox",
+      "claims_boundary": "Simulation and technical sandbox only. Does not prove live money movement, production banking authorization or customer financial execution."
+    },
+    {
+      "id": "kivora",
+      "name": "Kivora",
+      "category": "real-world-capital-and-onchain",
+      "kind": "independent_venture",
+      "job": "Explore a Web3-native AI trading and agent economy.",
+      "summary": "Independent founder venture with a wallet-first product direction, Agent Arena, community Genesis and virtual/paper-trading experimentation.",
+      "status": "beta_development",
+      "relationship": "independent_founder_venture",
+      "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-kivora",
+      "related_links": [
+        {
+          "label": "Venture collaboration",
+          "url": "https://www.noetfield.com/work-with-us/"
+        }
+      ],
+      "claims_boundary": "Paper/virtual trading is the documented current experimentation mode. Real-wallet execution and KVRX issuance are separate milestones; KVRX is proposed and not issued. No custody or paid returns are claimed. No standalone public app URL is published in this directory."
+    },
+    {
+      "id": "cairn",
+      "name": "Cairn",
+      "category": "real-world-capital-and-onchain",
+      "kind": "independent_project",
+      "job": "Explore a self-custodial BNB Chain swap and community economy.",
+      "summary": "Independent BNB Chain-native product project with a self-custodial swap interface and wallet-optional community mechanics.",
+      "status": "development_preview",
+      "relationship": "independent_project",
+      "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-cairn",
+      "related_links": [
+        {
+          "label": "Venture collaboration",
+          "url": "https://www.noetfield.com/work-with-us/"
+        }
+      ],
+      "claims_boundary": "Project token, liquidity, public sale and claim availability are not represented as active. No shared wallet, treasury or token relationship with other ventures is implied. No standalone public app URL is published in this directory."
+    },
+    {
+      "id": "arqant",
+      "name": "ARQANT",
+      "category": "real-world-capital-and-onchain",
+      "kind": "venture_initiative",
+      "job": "Explore an agent-native economic organization and token-native agent economy.",
+      "summary": "Public community and product initiative exploring AI-agent work, community participation and onchain economic coordination.",
+      "status": "public_early_access_initiative",
+      "relationship": "separate_venture_initiative",
+      "product_url": "https://arqant-web-production.up.railway.app/",
+      "related_links": [
+        {
+          "label": "Community",
+          "url": "https://arqant-web-production.up.railway.app/community"
+        },
+        {
+          "label": "Product docs",
+          "url": "https://arqant-web-production.up.railway.app/docs"
+        },
+        {
+          "label": "Collaboration",
+          "url": "https://www.noetfield.com/work-with-us/"
+        }
+      ],
+      "claims_boundary": "Public access and community interest do not imply token issuance, a token sale, liquidity, investment offering, real buyer payments or autonomous-worker acceptance. ARQANT token remains unissued."
+    },
+    {
+      "id": "buildrelay",
+      "name": "BuildRelay",
+      "category": "venture-and-community-economies",
+      "kind": "independent_project",
+      "job": "Connect founders and builders through evidence-based Web3 collaboration.",
+      "summary": "Independent Web3 startup-network project focused on builder discovery, contribution evidence, community intelligence and token-native coordination.",
+      "status": "independent_project_in_development",
+      "relationship": "independent_project",
+      "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-buildrelay",
+      "related_links": [
+        {
+          "label": "Venture collaboration",
+          "url": "https://www.noetfield.com/work-with-us/"
+        }
+      ],
+      "claims_boundary": "Independent project. No common Noetfield ownership, shared treasury, issued token, public product endpoint, customer traction or token sale is claimed by this listing."
+    },
+    {
+      "id": "earnloop",
+      "name": "Earnloop",
+      "category": "venture-and-community-economies",
+      "kind": "community_rewards_product",
+      "job": "Run a community rewards and offerwall business.",
+      "summary": "Separate community rewards product with member accounts, XP, referrals and dedicated operating workflows.",
+      "status": "public_product",
+      "relationship": "separate_noetfield_owned_product",
+      "product_url": "https://earnloop-web-production.up.railway.app/",
+      "claims_boundary": "Current XP and community mechanics are non-cash. Advertiser-funded rewards and real payouts depend on approved contracts, verified callbacks and settlement; no funded reward balance or payout volume is implied."
+    },
+    {
+      "id": "trustfield",
+      "name": "TrustField",
+      "category": "venture-and-community-economies",
+      "kind": "independent_venture",
+      "job": "Organize financial operations and compliance evidence.",
+      "summary": "Independent venture in formation for financial controls and compliance workflow technology.",
+      "status": "independent_venture_in_formation",
+      "relationship": "independent_venture_in_formation_technically_supported",
+      "product_url": "https://trustfield.ca/",
+      "related_links": [
+        {
+          "label": "Noetfield relationship boundary",
+          "url": "https://www.noetfield.com/applications/trustfield/"
+        }
+      ],
+      "claims_boundary": "Independent venture, not a Noetfield subsidiary or a claim of Noetfield ownership. Public demonstrations use synthetic data; product-specific terms belong to the venture."
+    },
+    {
+      "id": "gildara",
+      "name": "Gildara Markets",
+      "category": "market-and-financial-intelligence",
+      "kind": "independent_venture",
+      "job": "Research precious metals, FX references and global-wealth costs.",
+      "summary": "Independent precious-metals and global-wealth research venture with sourced indicative references, simulated trading, ownership-cost tools and commercial enquiry flows.",
+      "status": "public_research_product",
+      "relationship": "independent_founder_venture",
+      "product_url": "https://gildara-web-production.up.railway.app/",
+      "related_links": [
+        {
+          "label": "Research terminal",
+          "url": "https://gildara-terminal-production.up.railway.app/"
+        },
+        {
+          "label": "Metal commerce research",
+          "url": "https://gildara-commerce-production.up.railway.app/"
+        }
+      ],
+      "claims_boundary": "No live brokerage, metal custody, asset-backed lending, deposits, managed investments or executable spot quotations. Paper trades and models are simulated; no partner financial account is opened by registration."
+    },
+    {
+      "id": "outboundos",
+      "name": "OutboundOS",
+      "category": "market-and-financial-intelligence",
+      "kind": "independent_product",
+      "job": "Organize prospecting, campaigns and next sales actions.",
+      "summary": "Independent outbound sales workspace with real contact records, campaign drafts, follow-ups, reply handling and evidence separation across plans, reported work, provider events and verified outcomes.",
+      "status": "public_early_product",
+      "relationship": "independent_product",
+      "product_url": "https://outboundos-github-production.up.railway.app/",
+      "related_links": [
+        {
+          "label": "Sales desk",
+          "url": "https://outboundos-github-production.up.railway.app/fa"
+        },
+        {
+          "label": "Workspace",
+          "url": "https://outboundos-github-production.up.railway.app/app"
+        }
+      ],
+      "claims_boundary": "A draft is not a sent message. No claim of configured integrations for every workspace, verified customers, revenue, successful sends or booked meetings."
+    },
+    {
+      "id": "northline",
+      "name": "Northline",
+      "category": "real-world-capital-and-onchain",
+      "kind": "independent_onchain_project",
+      "job": "Explore a self-custodial trading interface for Base.",
+      "summary": "Onchain trading-interface project for Base, currently documented as a CoW Swap-derived codebase with wallet-signed orders and protocol-settled trades.",
+      "status": "development_project",
+      "relationship": "organization_hosted_project_ownership_not_asserted",
+      "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-northline",
+      "related_links": [
+        {
+          "label": "Venture collaboration",
+          "url": "https://www.noetfield.com/work-with-us/"
+        }
+      ],
+      "claims_boundary": "No standalone public app URL is listed. The codebase is a GPL-3.0 CoW Swap fork and is not the official CoW Swap site. Do not infer deployment, independent legal ownership, custody, token issuance or live trading availability from repository presence."
+    },
+    {
+      "id": "realbridge",
+      "name": "REALBRIDGE",
+      "category": "real-world-capital-and-onchain",
+      "kind": "onchain_marketplace_project",
+      "job": "Explore business-specific economic rights and onchain ownership journeys.",
+      "summary": "Public-beta project exploring business-specific economic-rights marketplaces, issuer workflows, sandbox checkout and onchain journeys.",
+      "status": "public_simulation_beta",
+      "relationship": "standalone_onchain_project",
+      "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-realbridge",
+      "related_links": [
+        {
+          "label": "Public source repository",
+          "url": "https://github.com/Noetfield-Systems/REALBRIDGE"
+        }
+      ],
+      "claims_boundary": "Public catalog and investment journeys are simulated. No real funds, investment authorization, securities offering, acquisition fund or platform token is claimed."
+    },
+    {
+      "id": "proofloom",
+      "name": "Proofloom",
+      "category": "venture-and-community-economies",
+      "kind": "independent_venture",
+      "job": "Organize human and AI builder contributions with evidence.",
+      "summary": "Independent human × AI builder contribution economy with a functioning public beta, contributor missions, evidence-backed submissions, review and nontransferable XP.",
+      "status": "public_beta",
+      "relationship": "independent_founder_venture",
+      "product_url": "https://proofloom-global-web-production.up.railway.app/",
+      "related_links": [
+        {
+          "label": "Legacy production fallback",
+          "url": "https://proofloom-web-production.up.railway.app/"
+        }
+      ],
+      "claims_boundary": "Not a funded marketplace or issued-token economy. No paid bounty checkout, genuine independent QA receipts, external commercial revenue or verified community enrollment is claimed."
+    },
+    {
+      "id": "seekmesh",
+      "name": "SEEKMESH",
+      "category": "venture-and-community-economies",
+      "kind": "independent_venture",
+      "job": "Discover Web3 projects, quests, agent tools and community opportunities.",
+      "summary": "Independent Web3 discovery realm with public Quest Rescue, Agent Atlas, Realm OS and Native Market surfaces plus bounded, source-aware discovery workflows.",
+      "status": "public_product",
+      "relationship": "independent_founder_venture",
+      "product_url": "https://seekmesh-web-production.up.railway.app/",
+      "related_links": [
+        {
+          "label": "Quest Rescue",
+          "url": "https://seekmesh-web-production.up.railway.app/migrate"
+        },
+        {
+          "label": "Agent Atlas",
+          "url": "https://seekmesh-web-production.up.railway.app/atlas"
+        },
+        {
+          "label": "Realm OS",
+          "url": "https://seekmesh-web-production.up.railway.app/os"
+        },
+        {
+          "label": "Native Market",
+          "url": "https://seekmesh-web-production.up.railway.app/market"
+        },
+        {
+          "label": "Public whitepaper",
+          "url": "https://seekmesh-web-production.up.railway.app/whitepaper"
+        }
+      ],
+      "claims_boundary": "Independent from Noetfield billing. Logical roles and configured autonomy do not imply thousands of running agents. No SEEK token, claim, real paid receipt or funded onchain economy has launched."
+    }
+  ]
+}

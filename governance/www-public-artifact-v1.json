@@ -28,6 +28,8 @@
     "proof/noetfield.json",
     "research-packs/catalog.json",
     "solutions/catalog.json",
+    "technology-directory.json",
+    "technology-directory.schema.json",
     "version.json",
     "work-with-us/contribute/agent-intake.json",
     "work-with-us/engineering/catalog.json"
@@ -455,6 +457,8 @@
     "start/index.html",
     "status/index.html",
     "system/index.html",
+    "technology-directory.json",
+    "technology-directory.schema.json",
     "templates/index.html",
     "terms/index.html",
     "thanks/index.html",
