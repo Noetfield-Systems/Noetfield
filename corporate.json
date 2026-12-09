@@ -173,7 +173,8 @@
     "uhail": "https://www.noetfield.com/.well-known/uhail.json",
     "technology_directory": "https://www.noetfield.com/technology-directory.json",
     "llms_full": "https://www.noetfield.com/llms-full.txt",
-    "technology_directory_page": "https://www.noetfield.com/applications/"
+    "technology_directory_page": "https://www.noetfield.com/applications/",
+    "technology_directory_schema": "https://www.noetfield.com/technology-directory.schema.json"
   },
   "agent_actions": [
     {
@@ -465,7 +466,7 @@
       },
       {
         "id": "onchain-engineering",
-        "name": "Real-World Capital and Onchain Engineering",
+        "name": "Real-World Capital / Onchain Engineering",
         "job": "Assess and implement real-to-onchain asset infrastructure.",
         "url": "https://www.noetfield.com/onchain/",
         "status": "scoping_and_first_party_demonstrations",
