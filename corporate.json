@@ -543,7 +543,7 @@
             "url": "https://www.noetfield.com/onchain/ecosystem.json"
           }
         ],
-        "docs": "https://www.noetfield.com/onchain/rwa/"
+        "docs": "https://www.noetfield.com/onchain/ecosystem.json"
       },
       {
         "id": "rwa-clinic",
@@ -1344,7 +1344,9 @@
           "signalforge",
           "payable",
           "lead-agent",
-          "sales-agent"
+          "sales-agent",
+          "gildara",
+          "outboundos"
         ]
       },
       {
@@ -1357,7 +1359,9 @@
           "agent-control-plane",
           "kivora",
           "cairn",
-          "arqant"
+          "arqant",
+          "northline",
+          "realbridge"
         ]
       },
       {
@@ -1367,7 +1371,9 @@
         "items": [
           "buildrelay",
           "earnloop",
-          "trustfield"
+          "trustfield",
+          "proofloom",
+          "seekmesh"
         ]
       }
     ]
