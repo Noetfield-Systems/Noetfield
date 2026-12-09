@@ -1,5 +1,5 @@
 {
-  "schema": "https://www.noetfield.com/schemas/technology-directory.v1.json",
+  "schema": "https://www.noetfield.com/technology-directory.schema.json",
   "schema_version": "1.0.0",
   "published": "2026-12-09",
   "canonical": true,
@@ -267,7 +267,7 @@
     },
     {
       "id": "onchain-engineering",
-      "name": "Real-World Capital and Onchain Engineering",
+      "name": "Real-World Capital / Onchain Engineering",
       "category": "real-world-capital-and-onchain",
       "kind": "engineering_service",
       "job": "Assess and implement real-to-onchain asset infrastructure.",
