@@ -154,6 +154,52 @@
       "name": "WorkforceOS",
       "relationship": "standalone_product",
       "product_url": "https://workforce-web-production-2d15bf32.up.railway.app/"
+    },
+    {
+      "id": "gildara",
+      "name": "Gildara Markets",
+      "relationship": "independent_founder_venture",
+      "owned_by_noetfield": false,
+      "product_url": "https://gildara-web-production.up.railway.app/",
+      "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
+    },
+    {
+      "id": "outboundos",
+      "name": "OutboundOS",
+      "relationship": "independent_product",
+      "owned_by_noetfield": false,
+      "product_url": "https://outboundos-github-production.up.railway.app/",
+      "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
+    },
+    {
+      "id": "northline",
+      "name": "Northline",
+      "relationship": "organization_hosted_project_ownership_not_asserted",
+      "owned_by_noetfield": false,
+      "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
+    },
+    {
+      "id": "realbridge",
+      "name": "REALBRIDGE",
+      "relationship": "standalone_onchain_project",
+      "owned_by_noetfield": false,
+      "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
+    },
+    {
+      "id": "proofloom",
+      "name": "Proofloom",
+      "relationship": "independent_founder_venture",
+      "owned_by_noetfield": false,
+      "product_url": "https://proofloom-global-web-production.up.railway.app/",
+      "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
+    },
+    {
+      "id": "seekmesh",
+      "name": "SEEKMESH",
+      "relationship": "independent_founder_venture",
+      "owned_by_noetfield": false,
+      "product_url": "https://seekmesh-web-production.up.railway.app/",
+      "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
     }
   ],
   "agent_discovery": {
@@ -466,11 +512,11 @@
       },
       {
         "id": "onchain-engineering",
-        "name": "Real-World Capital / Onchain Engineering",
+        "name": "Onchain OS / Real-World Capital Engineering",
         "job": "Assess and implement real-to-onchain asset infrastructure.",
         "url": "https://www.noetfield.com/onchain/",
         "status": "scoping_and_first_party_demonstrations",
-        "scope": "Technical feasibility, asset and rights workflows, policy-to-code, issuer integration, stablecoin operations and authorized blockchain integrations.",
+        "scope": "Scoped engineering and the public Onchain OS technical program for RWA feasibility, asset workflows, policy-to-code, issuer integrations and authorized blockchain systems.",
         "claims_boundary": "Scope-based engineering. No legal opinion, investment solicitation, securities issuance, custody, banking or regulatory approval is implied.",
         "relationship": "noetfield_systems_service",
         "kind": "engineering_service",
@@ -491,8 +537,13 @@
           {
             "label": "Agent infrastructure",
             "url": "https://www.noetfield.com/onchain/agents/"
+          },
+          {
+            "label": "Machine-readable onchain ecosystem",
+            "url": "https://www.noetfield.com/onchain/ecosystem.json"
           }
-        ]
+        ],
+        "docs": "https://www.noetfield.com/onchain/rwa/"
       },
       {
         "id": "rwa-clinic",
@@ -629,6 +680,146 @@
           {
             "label": "Noetfield relationship boundary",
             "url": "https://www.noetfield.com/applications/trustfield/"
+          }
+        ]
+      },
+      {
+        "id": "gildara",
+        "name": "Gildara Markets",
+        "job": "Research precious metals, FX references and global-wealth costs.",
+        "url": "https://gildara-web-production.up.railway.app/",
+        "status": "public_research_product",
+        "scope": "Independent precious-metals and global-wealth research venture with sourced indicative references, simulated trading, ownership-cost tools and commercial enquiry flows.",
+        "claims_boundary": "No live brokerage, metal custody, asset-backed lending, deposits, managed investments or executable spot quotations. Paper trades and models are simulated; no partner financial account is opened by registration.",
+        "relationship": "independent_founder_venture",
+        "kind": "independent_venture",
+        "category": "market-and-financial-intelligence",
+        "docs": "https://gildara-terminal-production.up.railway.app/",
+        "related_links": [
+          {
+            "label": "Research terminal",
+            "url": "https://gildara-terminal-production.up.railway.app/"
+          },
+          {
+            "label": "Metal commerce research",
+            "url": "https://gildara-commerce-production.up.railway.app/"
+          }
+        ]
+      },
+      {
+        "id": "outboundos",
+        "name": "OutboundOS",
+        "job": "Organize prospecting, campaigns and next sales actions.",
+        "url": "https://outboundos-github-production.up.railway.app/",
+        "status": "public_early_product",
+        "scope": "Independent outbound sales workspace with real contact records, campaign drafts, follow-ups, reply handling and evidence separation across plans, reported work, provider events and verified outcomes.",
+        "claims_boundary": "A draft is not a sent message. No claim of configured integrations for every workspace, verified customers, revenue, successful sends or booked meetings.",
+        "relationship": "independent_product",
+        "kind": "independent_product",
+        "category": "market-and-financial-intelligence",
+        "docs": "https://outboundos-github-production.up.railway.app/fa",
+        "related_links": [
+          {
+            "label": "Sales desk",
+            "url": "https://outboundos-github-production.up.railway.app/fa"
+          },
+          {
+            "label": "Workspace",
+            "url": "https://outboundos-github-production.up.railway.app/app"
+          }
+        ]
+      },
+      {
+        "id": "northline",
+        "name": "Northline",
+        "job": "Explore a self-custodial trading interface for Base.",
+        "url": "https://www.noetfield.com/applications/#portfolio-northline",
+        "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-northline",
+        "status": "development_project",
+        "scope": "Onchain trading-interface project for Base, currently documented as a CoW Swap-derived codebase with wallet-signed orders and protocol-settled trades.",
+        "claims_boundary": "No standalone public app URL is listed. The codebase is a GPL-3.0 CoW Swap fork and is not the official CoW Swap site. Do not infer deployment, independent legal ownership, custody, token issuance or live trading availability from repository presence.",
+        "relationship": "organization_hosted_project_ownership_not_asserted",
+        "kind": "independent_onchain_project",
+        "category": "real-world-capital-and-onchain",
+        "docs": "https://www.noetfield.com/work-with-us/",
+        "related_links": [
+          {
+            "label": "Venture collaboration",
+            "url": "https://www.noetfield.com/work-with-us/"
+          }
+        ]
+      },
+      {
+        "id": "realbridge",
+        "name": "REALBRIDGE",
+        "job": "Explore business-specific economic rights and onchain ownership journeys.",
+        "url": "https://www.noetfield.com/applications/#portfolio-realbridge",
+        "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-realbridge",
+        "status": "public_simulation_beta",
+        "scope": "Public-beta project exploring business-specific economic-rights marketplaces, issuer workflows, sandbox checkout and onchain journeys.",
+        "claims_boundary": "Public catalog and investment journeys are simulated. No real funds, investment authorization, securities offering, acquisition fund or platform token is claimed.",
+        "relationship": "standalone_onchain_project",
+        "kind": "onchain_marketplace_project",
+        "category": "real-world-capital-and-onchain",
+        "docs": "https://github.com/Noetfield-Systems/REALBRIDGE",
+        "related_links": [
+          {
+            "label": "Public source repository",
+            "url": "https://github.com/Noetfield-Systems/REALBRIDGE"
+          }
+        ]
+      },
+      {
+        "id": "proofloom",
+        "name": "Proofloom",
+        "job": "Organize human and AI builder contributions with evidence.",
+        "url": "https://proofloom-global-web-production.up.railway.app/",
+        "status": "public_beta",
+        "scope": "Independent human × AI builder contribution economy with a functioning public beta, contributor missions, evidence-backed submissions, review and nontransferable XP.",
+        "claims_boundary": "Not a funded marketplace or issued-token economy. No paid bounty checkout, genuine independent QA receipts, external commercial revenue or verified community enrollment is claimed.",
+        "relationship": "independent_founder_venture",
+        "kind": "independent_venture",
+        "category": "venture-and-community-economies",
+        "docs": "https://proofloom-web-production.up.railway.app/",
+        "related_links": [
+          {
+            "label": "Legacy production fallback",
+            "url": "https://proofloom-web-production.up.railway.app/"
+          }
+        ]
+      },
+      {
+        "id": "seekmesh",
+        "name": "SEEKMESH",
+        "job": "Discover Web3 projects, quests, agent tools and community opportunities.",
+        "url": "https://seekmesh-web-production.up.railway.app/",
+        "status": "public_product",
+        "scope": "Independent Web3 discovery realm with public Quest Rescue, Agent Atlas, Realm OS and Native Market surfaces plus bounded, source-aware discovery workflows.",
+        "claims_boundary": "Independent from Noetfield billing. Logical roles and configured autonomy do not imply thousands of running agents. No SEEK token, claim, real paid receipt or funded onchain economy has launched.",
+        "relationship": "independent_founder_venture",
+        "kind": "independent_venture",
+        "category": "venture-and-community-economies",
+        "docs": "https://seekmesh-web-production.up.railway.app/migrate",
+        "related_links": [
+          {
+            "label": "Quest Rescue",
+            "url": "https://seekmesh-web-production.up.railway.app/migrate"
+          },
+          {
+            "label": "Agent Atlas",
+            "url": "https://seekmesh-web-production.up.railway.app/atlas"
+          },
+          {
+            "label": "Realm OS",
+            "url": "https://seekmesh-web-production.up.railway.app/os"
+          },
+          {
+            "label": "Native Market",
+            "url": "https://seekmesh-web-production.up.railway.app/market"
+          },
+          {
+            "label": "Public whitepaper",
+            "url": "https://seekmesh-web-production.up.railway.app/whitepaper"
           }
         ]
       }
