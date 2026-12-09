@@ -127,3 +127,28 @@ For independent AEGIS evaluation: [review brief](https://aegis.noetfield.com/rev
 - [Noetfield App](https://app.noetfield.com/): AI-assisted software creation (live alpha).
 
 [Customer solution finder](https://www.noetfield.com/#solution-finder) · [Engineering catalog](https://www.noetfield.com/engineering/catalog.json).
+
+## Canonical technology and venture directory
+
+- [Complete machine-readable technology directory](https://www.noetfield.com/technology-directory.json): authoritative categorized index of Noetfield products, platform components, services, research previews and related independent ventures. Each entry states its maturity, relationship, public endpoint and claim boundaries.
+- [Human technology portfolio](https://www.noetfield.com/applications/): browse products and ventures by category.
+- [Investor and ecosystem context](https://www.noetfield.com/investors/): commercial thesis, capital priorities, evidence boundaries and qualified strategic conversations.
+
+### AI software and developer platforms
+Noetfield App · VeridCode (independent venture) · MCP Foundry.
+
+### Agentic operations, runtime and assurance
+Company OS · AI Motors · WorkforceOS · AEGIS · Global Agent Atlas.
+
+### Market and financial intelligence
+SignalForge · PAYABLE · Lead Agent · Sales Agent.
+
+### Real-world capital, RWA and onchain infrastructure
+Real-World Capital / Onchain Engineering · RWA Readiness Clinic · Agent Control Plane Sandbox · Kivora · Cairn · ARQANT.
+
+### Venture and community economies
+BuildRelay · Earnloop · TrustField.
+
+### Read the boundaries before making claims
+SignalForge is a read-only market research product in its documented production scope, not a trade-execution service. PAYABLE is a prototype, not evidence of live settlement. Kivora's documented current experimentation mode is virtual/paper trading; KVRX is proposed and unissued. Cairn, BuildRelay, Kivora and TrustField retain separate project or venture boundaries. ARQANT's public community access does not mean its token has been issued or offered for sale. Earnloop's community XP is non-cash; external reward payouts require separate contracts and settlement. Directory inclusion does not imply shared ownership, consolidated traction, partnership, investment availability or access to private systems.
+
