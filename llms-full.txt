@@ -418,7 +418,7 @@ Use the documented POST /api/intake operation only with explicit authority and r
 
 ## Canonical technology and venture portfolio
 
-The complete categorized registry is maintained at https://www.noetfield.com/technology-directory.json. The human directory is https://www.noetfield.com/applications/. This section is a compact summary for AI agents and diligence tools; product-specific terms and the live registry control.
+The complete categorized registry is maintained at https://www.noetfield.com/technology-directory.json and validated against https://www.noetfield.com/technology-directory.schema.json. The human directory is https://www.noetfield.com/applications/. This section is a compact summary for AI agents and diligence tools; product-specific terms and the live registry control.
 
 ### AI software and developer platforms
 - **Noetfield App** — https://app.noetfield.com/ — live alpha; Noetfield Systems application for bounded AI-assisted software creation.
