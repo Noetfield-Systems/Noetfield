@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.noetfield.com/technology-directory.schema.json",
+  "title": "Noetfield public technology directory",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "published",
+    "canonical",
+    "operator",
+    "purpose",
+    "ownership_policy",
+    "status_policy",
+    "categories",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": "https://www.noetfield.com/technology-directory.schema.json"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "published": {
+      "type": "string",
+      "format": "date"
+    },
+    "canonical": {
+      "const": true
+    },
+    "operator": {
+      "type": "object",
+      "required": [
+        "legal_name",
+        "jurisdiction",
+        "website"
+      ],
+      "properties": {
+        "legal_name": {
+          "type": "string"
+        },
+        "jurisdiction": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "additionalProperties": true
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 20
+    },
+    "ownership_policy": {
+      "type": "string",
+      "minLength": 40
+    },
+    "status_policy": {
+      "type": "string",
+      "minLength": 20
+    },
+    "discovery_sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "items"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "kind",
+          "job",
+          "summary",
+          "status",
+          "relationship",
+          "claims_boundary"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "job": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "relationship": {
+            "type": "string"
+          },
+          "product_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "corporate_profile_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "related_links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "label",
+                "url"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "claims_boundary": {
+            "type": "string",
+            "minLength": 15
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}
