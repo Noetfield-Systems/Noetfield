@@ -130,7 +130,7 @@ For independent AEGIS evaluation: [review brief](https://aegis.noetfield.com/rev
 
 ## Canonical technology and venture directory
 
-- [Complete machine-readable technology directory](https://www.noetfield.com/technology-directory.json): authoritative categorized index of Noetfield products, platform components, services, research previews and related independent ventures. Each entry states its maturity, relationship, public endpoint and claim boundaries.
+- [Complete machine-readable technology directory](https://www.noetfield.com/technology-directory.json), validated by the [directory JSON Schema](https://www.noetfield.com/technology-directory.schema.json): authoritative categorized index of Noetfield products, platform components, services, research previews and related independent ventures. Each entry states its maturity, relationship, public endpoint and claim boundaries.
 - [Human technology portfolio](https://www.noetfield.com/applications/): browse products and ventures by category.
 - [Investor and ecosystem context](https://www.noetfield.com/investors/): commercial thesis, capital priorities, evidence boundaries and qualified strategic conversations.
 
