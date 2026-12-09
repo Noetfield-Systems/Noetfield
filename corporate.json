@@ -175,14 +175,12 @@
       "id": "northline",
       "name": "Northline",
       "relationship": "organization_hosted_project_ownership_not_asserted",
-      "owned_by_noetfield": false,
       "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
     },
     {
       "id": "realbridge",
       "name": "REALBRIDGE",
       "relationship": "standalone_onchain_project",
-      "owned_by_noetfield": false,
       "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
     },
     {
