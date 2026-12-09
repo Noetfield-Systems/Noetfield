@@ -458,3 +458,11 @@ The complete categorized registry is maintained at https://www.noetfield.com/tec
 - Tokens described as proposed or unissued are not offered for sale. Community points or XP are not cash or securities.
 - For current statuses, exact product scope, evidence and relationship declarations, read the live machine-readable directory and each product's own terms.
 
+### Additional independent ventures and technology projects
+- **Gildara Markets** — https://gildara-web-production.up.railway.app/ — independent precious-metals and global-wealth research venture with sourced indicative references, simulated trading, ownership-cost tools and B2B enquiries. No live brokerage, custody, deposits, managed investments or executable spot quotations are claimed. Research terminal: https://gildara-terminal-production.up.railway.app/ ; metal commerce research: https://gildara-commerce-production.up.railway.app/.
+- **OutboundOS** — https://outboundos-github-production.up.railway.app/ — independent public early sales workspace with contact records, campaign drafts, follow-ups, replies and evidence distinctions. Drafts are not sent messages; no verified revenue or booked meetings are claimed.
+- **SEEKMESH** — https://seekmesh-web-production.up.railway.app/ — independent Web3 discovery realm with Quest Rescue, Agent Atlas, Realm OS and Native Market. It is independent from Noetfield billing; no SEEK token, claim or paid receipt has launched.
+- **Proofloom** — https://proofloom-global-web-production.up.railway.app/ — independent human × AI builder contribution economy with public beta missions, evidence submissions and reviewed nontransferable XP. Not a funded marketplace or issued-token economy.
+- **REALBRIDGE** — business-specific economic-rights and onchain marketplace project. Public beta and investment journeys are simulated; no real funds, investment authorization or platform token is claimed. Public source repository: https://github.com/Noetfield-Systems/REALBRIDGE.
+- **Northline** — Base self-custodial trading-interface project. No standalone public app URL is listed; its codebase is a GPL-3.0 CoW Swap-derived fork, not the official CoW Swap site. Directory inclusion does not assert a live deployment or legal ownership.
+
