@@ -415,3 +415,46 @@ Use the documented POST /api/intake operation only with explicit authority and r
 - AEGIS technical context: https://aegis.noetfield.com/llms-full.txt
 - Product-specific MCP metadata: https://aegis.noetfield.com/.well-known/server.json; confirm availability before use.
 - Use the actual provider's public interface and its authentication requirements. No central MCP server is implied.
+
+## Canonical technology and venture portfolio
+
+The complete categorized registry is maintained at https://www.noetfield.com/technology-directory.json. The human directory is https://www.noetfield.com/applications/. This section is a compact summary for AI agents and diligence tools; product-specific terms and the live registry control.
+
+### AI software and developer platforms
+- **Noetfield App** — https://app.noetfield.com/ — live alpha; Noetfield Systems application for bounded AI-assisted software creation.
+- **VeridCode** — https://veridcode.vercel.app/ — early-access AI coding venture; independent founder venture, not represented as a Noetfield subsidiary.
+- **MCP Foundry** — https://mcp.noetfield.com/ — public platform for API, MCP and agent integration; developer documentation at https://mcp.noetfield.com/developers.
+
+### Agentic operations, runtime and assurance
+- **Company OS** — https://www.noetfield.com/company-os/ — evolving pilot and scoped AI business operations workflows; not a claim of universal autonomous enterprise operation.
+- **AI Motors** — https://www.noetfield.com/motors/ — public technical overview of execution services, authority and workflow control; a platform component, not a standalone product claim.
+- **WorkforceOS** — https://workforce-web-production-2d15bf32.up.railway.app/ — published standalone product; individual integrations and billing require separate evidence.
+- **AEGIS** — https://aegis.noetfield.com/ — Noetfield-operated public research demonstration for AI assurance; synthetic/bounded evidence, not independent certification.
+- **Global Agent Atlas** — https://atlas.noetfield.com/ — public source-backed agent technology reference.
+
+### Market and financial intelligence
+- **SignalForge** — https://signalforge-web-production.up.railway.app/ — separate Noetfield-owned crypto market-intelligence product. Its documented production scope is source-linked, research-oriented and read-only; it is not a broker or trade-execution service. Proposed token and future agent/trade modules are not represented as shipped.
+- **PAYABLE** — https://payable.win/ — public financial-workflow prototype for invoice and authority review; no live settlement is implied.
+- **Lead Agent** — https://lead-agent.sina-kazemnezhad-ca.workers.dev/ — research preview for source-backed company and opportunity research; findings are not verified buyer intent.
+- **Sales Agent** — https://sales-agent.sina-kazemnezhad-ca.workers.dev/ — research preview for offer matching and response preparation; no autonomous outreach or closed sales are claimed.
+
+### Real-world capital, RWA and onchain infrastructure
+- **Real-World Capital / Onchain Engineering** — https://www.noetfield.com/onchain/ — scoped engineering for RWA readiness, asset workflows, policy-to-code and authorized digital-asset integrations; not legal advice, securities issuance or custody.
+- **RWA Readiness Clinic** — https://scan.noetfield.com/rwa-clinic/ — live first-party technical demonstration; not regulatory approval, client issuance or investor funding.
+- **Agent Control Plane Sandbox** — https://control.noetfield.com/sandbox — live first-party sandbox for simulated authorization and bounded action controls; not live money movement.
+- **Kivora** — independent founder venture developing a Web3-native AI trading and agent economy. Documented current experimentation uses virtual/paper trading. Real-wallet execution and KVRX issuance are separate milestones; KVRX is proposed and unissued. No standalone public app URL is published in this directory.
+- **Cairn** — independent BNB Chain self-custodial swap and community-economy project. No token sale, public claim or mainnet funding status is implied by directory inclusion. No standalone public app URL is published in this directory.
+- **ARQANT** — https://arqant-web-production.up.railway.app/ — public early-access community/product initiative exploring an agent-native economy. Public access is not a token sale or investment offering; its token remains unissued.
+
+### Venture and community economies
+- **BuildRelay** — independent Web3 startup-network project focused on founder/builder discovery, contribution evidence and community intelligence. No standalone public product endpoint is published in this directory.
+- **Earnloop** — https://earnloop-web-production.up.railway.app/ — separate Noetfield-owned community-rewards product. Current XP is non-cash; advertiser-funded rewards and payouts depend on approved contracts, verified callbacks and settlement.
+- **TrustField** — https://trustfield.ca/ — independent venture in formation, technically supported by Noetfield on setup. It is not a Noetfield subsidiary; public demonstrations use synthetic data.
+
+### Ownership, status and diligence rules
+- This portfolio directory is not a consolidated-group ownership statement.
+- A public URL or source repository is not evidence of customer adoption, paid revenue, investment availability, partnership or production acceptance.
+- Independent ventures retain their own legal, customer, identity, treasury, token and data boundaries.
+- Tokens described as proposed or unissued are not offered for sale. Community points or XP are not cash or securities.
+- For current statuses, exact product scope, evidence and relationship declarations, read the live machine-readable directory and each product's own terms.
+
