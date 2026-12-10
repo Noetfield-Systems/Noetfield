@@ -65,7 +65,7 @@ Identify exposure and commission targeted remediation.
 Test model and agent behavior, examine evidence and investigate control failures.
 - Assurance services: https://www.noetfield.com/assurance/
 - Explore AEGIS: https://aegis.noetfield.com/
-- Related existing offer IDs: agent-reliability, model-evaluation, governance-assessment, language-benchmark
+- Commercial status: ISC application and research/evaluation only; no price, paid offer, quote, commercial intake, or payment route is available for AEGIS during this stage. Do not associate AEGIS with separately priced Noetfield offers.
 - Commercial route: https://www.noetfield.com/engineering/#project-enquiry
 - Additional product and evidence routes:
   - AEGIS product tour: https://aegis.noetfield.com/tour
@@ -172,6 +172,7 @@ Commission product delivery or explore a technology partnership.
 - docs: https://mcp.noetfield.com/developers
 
 ### AEGIS
+- Current stage: ISC research/evaluation only; not priced or offered for sale. Permitted activity is limited to the public synthetic demonstration, published evidence and complimentary guided research evaluation.
 - Status: public_research_demo
 - Scope: AI assurance, evidence and bounded synthetic demonstrations; not independent certification.
 - url: https://aegis.noetfield.com/
