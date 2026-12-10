@@ -175,7 +175,7 @@ verify_pages_alias_redirect() {
         "$probe_url" 2>/dev/null)"; then
         code="000"
       fi
-      location="$(awk -F': *' 'tolower($1)=="location" {gsub("\\r", "", $2); print $2}' "$header_file" | tail -1)"
+      location="$(awk 'tolower($1)=="location:" {$1=""; sub(/^[[:space:]]+/, ""); sub(/\r$/, ""); print}' "$header_file" | tail -1)"
       if [[ "$code" == "301" && "$location" == "$expected_location" ]]; then
         matched=1
         log "Pages alias redirect verified path=${suffix%%\?*} (${attempt})"
