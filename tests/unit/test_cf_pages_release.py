@@ -362,8 +362,8 @@ log() {{ printf '%s\\n' "$*"; }}
 sleep() {{ :; }}
 curl() {{
   local header_file="$5"
-  local url="${10}"
-  local suffix="${url#https://noetfield-www.pages.dev}"
+  local url="${{10}}"
+  local suffix="${{url#https://noetfield-www.pages.dev}}"
   printf 'HTTP/2 301\\r\\nLocation: https://www.noetfield.com%s\\r\\n' "$suffix" > "$header_file"
   printf '301'
   printf '%s\\n' "$url" >> "$counter"
@@ -398,8 +398,8 @@ log() {{ printf '%s\\n' "$*"; }}
 sleep() {{ :; }}
 curl() {{
   local header_file="$5"
-  local url="${10}"
-  local suffix="${url#https://noetfield-www.pages.dev}"
+  local url="${{10}}"
+  local suffix="${{url#https://noetfield-www.pages.dev}}"
   local count
   count="$(cat "$counter")"
   printf '%s' "$((count + 1))" > "$counter"
