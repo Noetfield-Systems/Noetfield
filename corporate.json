@@ -1407,7 +1407,16 @@
         "items": [
           "noetfield-app",
           "veridcode",
-          "foundry"
+          "foundry",
+          "machines-open-core"
+        ]
+      },
+      {
+        "id": "workflow-engineering-and-automation",
+        "name": "Workflow engineering and automation",
+        "description": "Cross-industry workflow design, tested automation, systems integration, customer-owned source delivery and specialist construction operations.",
+        "items": [
+          "buildworkflow"
         ]
       },
       {
