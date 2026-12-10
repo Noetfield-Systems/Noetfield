@@ -45,7 +45,7 @@ _EDITORIAL_IDS=frozenset(("email.recipient.03","email.value.01","email.value.02"
     "email.credibility.01","email.credibility.02","email.credibility.03",
     "email.evidence.01","email.copy.01","email.copy.03","email.copy.04",
     "email.copy.05","email.action.01","email.action.02","email.brand.03"))
-_REVIEW_URL="https://noetfield-agent-fabric-staging-staging.up.railway.app/api/internal/v1/communication/review"
+_REVIEW_URL="https://agent-fabric.noetfield.com/api/internal/v1/communication/review"
 
 
 def _mailbox() -> tuple[str,str]:
