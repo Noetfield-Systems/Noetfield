@@ -108,7 +108,7 @@ try:
                 assert page.locator(".nf-corp-nav").get_attribute("data-open")=="false"
             links=paths.evaluate_all("els=>els.map(a=>a.getAttribute('href'))")
             assert links==["https://veridcode.vercel.app/","/company-os/","/real-world-capital/"],links
-            assert page.locator(".nf-product-directory-grid>a").count()==4
+            assert page.locator(".nf-product-directory-grid>a").count()==6
             assert page.locator("#top .nf-group-actions a").first.get_attribute("href")=="#solution-finder"
             assert page.locator("#solution-finder .nf-gateway-row").count()==11
             assert page.locator("#nf-gateway-query").is_visible()
