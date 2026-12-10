@@ -29,8 +29,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Validate redirect automation syntax
-        run: python3 -m py_compile scripts/ensure-pagesdev-alias-redirect.py
+      - name: Validate redirect automation and contract tests
+        run: |
+          python3 -m py_compile scripts/ensure-pagesdev-alias-redirect.py
+          python3 -m unittest tests/test_pages_alias_redirect.py
 
   canonicalize-pages-alias:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
