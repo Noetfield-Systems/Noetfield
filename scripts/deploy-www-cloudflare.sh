@@ -159,6 +159,40 @@ PY
   return 1
 }
 
+verify_pages_alias_redirect() {
+  local alias_base="$1"
+  local canonical_base="$2"
+  local suffix probe_url expected_location header_file code location attempt matched
+
+  header_file="$(mktemp "${TMPDIR:-/tmp}/nf-pages-alias-headers.XXXXXX")"
+  for suffix in "/terms/?nf_alias_check=1" "/"; do
+    probe_url="${alias_base%/}${suffix}"
+    expected_location="${canonical_base%/}${suffix}"
+    matched=0
+    for attempt in $(seq 1 12); do
+      : > "$header_file"
+      if ! code="$(curl -sS --max-redirs 0 -D "$header_file" -o /dev/null -w '%{http_code}' \
+        "$probe_url" 2>/dev/null)"; then
+        code="000"
+      fi
+      location="$(awk -F': *' 'tolower($1)=="location" {gsub("\\r", "", $2); print $2}' "$header_file" | tail -1)"
+      if [[ "$code" == "301" && "$location" == "$expected_location" ]]; then
+        matched=1
+        log "Pages alias redirect verified path=${suffix%%\?*} (${attempt})"
+        break
+      fi
+      log "Pages alias redirect pending status=${code} location=${location:-missing} path=${suffix%%\?*} (${attempt}/12)"
+      sleep 2
+    done
+    if [[ "$matched" != "1" ]]; then
+      rm -f -- "$header_file"
+      log "FAIL: Pages alias must redirect to the canonical host while preserving path and query"
+      return 1
+    fi
+  done
+  rm -f -- "$header_file"
+}
+
 verify_release_surface() {
   local base="$1"
   shift
@@ -463,17 +497,11 @@ verify_release_surface "$IMMUTABLE_URL" --expected-sha "$EXPECTED_SHA" \
 }
 
 if [[ "$BRANCH" == "main" ]]; then
-  wait_for_service_health "$PAGES_ALIAS" "$EXPECTED_SHA" || {
-    log "FAIL: Pages production alias health is unavailable"
-    exit 3
-  }
-  compare_release_content "$IMMUTABLE_URL" "$PAGES_ALIAS" "$EXPECTED_SHA" || {
-    log "FAIL: Pages production alias does not serve the exact deployment content"
-    exit 3
-  }
-  verify_release_surface "$PAGES_ALIAS" --expected-sha "$EXPECTED_SHA" \
-    --surface www --skip-intake-e2e --provider-verified-release || {
-    log "FAIL: Pages production alias surface verification did not stabilize"
+  # The stable Pages hostname intentionally redirects to canonical www. It is
+  # not an origin; validate its 301 contract, then verify release content at the
+  # immutable origin and again at www after the exact Worker pin is promoted.
+  verify_pages_alias_redirect "$PAGES_ALIAS" "$CANONICAL" || {
+    log "FAIL: Pages alias canonical redirect contract is unavailable"
     exit 3
   }
 
