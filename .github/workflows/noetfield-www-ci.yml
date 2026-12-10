@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "**/*.html"
+      - "corporate.json"
+      - "technology-directory.json"
+      - "technology-directory.schema.json"
+      - "llms.txt"
+      - "llms-full.txt"
       - "404.html"
       - "BingSiteAuth.xml"
       - "_redirects"
@@ -68,6 +73,11 @@ on:
   pull_request:
     paths:
       - "**/*.html"
+      - "corporate.json"
+      - "technology-directory.json"
+      - "technology-directory.schema.json"
+      - "llms.txt"
+      - "llms-full.txt"
       - "404.html"
       - "BingSiteAuth.xml"
       - "_redirects"
