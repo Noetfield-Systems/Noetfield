@@ -142,6 +142,29 @@ Commission product delivery or explore a technology partnership.
 
 ## Technology directory
 
+### MACHINES Open Core
+- Publisher: Noetfield Systems Inc.
+- Status: public_alpha · free open-source local-first instruments.
+- Scope: Six read-only operations for document snapshots, quotation integrity, entity candidates, vector retrieval, caller-labelled commercial-signal review and assumption-based opportunity-cost scenarios.
+- Website: https://mos.noetfield.com/
+- MCP: https://mos.noetfield.com/mcp
+- Connect guide: https://mos.noetfield.com/connect
+- Source: https://github.com/Noetfield-Systems/OPEN_CORE
+- Official MCP Registry identity: io.github.Noetfield-Systems/machines-open-core
+- Boundary: local quote containment is not semantic truth or source-authenticity verification. Hosted service remains public alpha; no independent semantic verification or production SLA is claimed.
+
+### BuildWorkflow
+- Operator: Noetfield Systems Inc. (as stated in the public privacy page).
+- Status: public workflow engineering brand with published paid diagnostic and scoped implementation routes.
+- Scope: cross-industry workflow discovery, deterministic local Studio, tested automation, systems integration and customer-owned source delivery; includes a construction change-order and field-to-billing workspace.
+- Website: https://buildworkflow.ca/
+- Product tour: https://buildworkflow.ca/product/
+- Studio: https://buildworkflow.ca/workflow-studio/
+- Pricing: https://buildworkflow.ca/pricing/
+- Contact and paid diagnostic: https://buildworkflow.ca/contact/
+- Developer access: https://buildworkflow.ca/developers/
+- Boundary: public Studio examples use local/sample data and public API examples are fixed fictional read-only samples. Integration-directory brands are potential targets, not verified connected accounts or partnerships. No customer case studies or quantified savings claims are published.
+
 ### Foundry
 - Status: public_platform
 - Scope: MCP server engineering, API integration and developer workspace.
