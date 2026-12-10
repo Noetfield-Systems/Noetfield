@@ -94,7 +94,7 @@ def test_real_fabric_source_job_uses_safely_scoped_credentials_and_receipt(monke
     from noetfield_governance.corporate_founder_ai import _source_signature
     import hashlib
     monkeypatch.setenv("CORPORATE_FABRIC_CRM_BASE_URL",
-                       "https://noetfield-agent-fabric-staging-staging.up.railway.app")
+                       "https://agent-fabric.noetfield.com")
     monkeypatch.setenv("CORPORATE_FABRIC_CRM_BRIDGE_TOKEN","f"*64)
     monkeypatch.delenv("CORPORATE_AI_LLM_API_KEY",raising=False)
     monkeypatch.delenv("OPENROUTER_API_KEY",raising=False)
