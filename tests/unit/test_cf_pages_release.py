@@ -347,3 +347,85 @@ assert_clean_release_source "after build"
     assert blocked.returncode != 0
     assert "tracked worktree changes detected after build" in blocked.stdout
     assert source_path in blocked.stderr
+
+
+def test_pages_alias_is_validated_as_a_canonical_redirect_not_an_origin(
+    tmp_path: Path,
+) -> None:
+    function = _shell_function("verify_pages_alias_redirect", "verify_release_surface")
+    counter = tmp_path / "calls"
+    counter.write_text("", encoding="utf-8")
+    script = f"""
+set -euo pipefail
+counter="$1"
+log() {{ printf '%s\\n' "$*"; }}
+sleep() {{ :; }}
+curl() {{
+  local header_file="$5"
+  local url="${{10}}"
+  local suffix="${{url#https://noetfield-www.pages.dev}}"
+  printf 'HTTP/2 301\\r\\nLocation: https://www.noetfield.com%s\\r\\n' "$suffix" > "$header_file"
+  printf '301'
+  printf '%s\\n' "$url" >> "$counter"
+}}
+{function}
+verify_pages_alias_redirect https://noetfield-www.pages.dev https://www.noetfield.com
+test "$(wc -l < "$counter")" -eq 2
+grep -qF 'https://noetfield-www.pages.dev/terms/?nf_alias_check=1' "$counter"
+grep -qF 'https://noetfield-www.pages.dev/' "$counter"
+"""
+    result = subprocess.run(
+        ["bash", "-c", script, "bash", str(counter)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr + result.stdout
+    assert "Pages alias redirect verified path=/terms/" in result.stdout
+    assert "Pages alias redirect verified path=/" in result.stdout
+
+
+def test_pages_alias_redirect_must_be_exact_and_preserve_path_and_query(
+    tmp_path: Path,
+) -> None:
+    function = _shell_function("verify_pages_alias_redirect", "verify_release_surface")
+    counter = tmp_path / "calls"
+    counter.write_text("0", encoding="utf-8")
+    script = f"""
+set -euo pipefail
+counter="$1"
+log() {{ printf '%s\\n' "$*"; }}
+sleep() {{ :; }}
+curl() {{
+  local header_file="$5"
+  local url="${{10}}"
+  local suffix="${{url#https://noetfield-www.pages.dev}}"
+  local count
+  count="$(cat "$counter")"
+  printf '%s' "$((count + 1))" > "$counter"
+  printf 'HTTP/2 301\\r\\nLocation: https://wrong.example%s\\r\\n' "$suffix" > "$header_file"
+  printf '301'
+}}
+{function}
+if verify_pages_alias_redirect https://noetfield-www.pages.dev https://www.noetfield.com; then
+  exit 9
+fi
+test "$(cat "$counter")" -eq 12
+"""
+    result = subprocess.run(
+        ["bash", "-c", script, "bash", str(counter)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr + result.stdout
+    assert "Pages alias redirect pending status=301" in result.stdout
+    assert "FAIL: Pages alias must redirect to the canonical host" in result.stdout
+
+
+def test_release_deploy_verifies_canonical_content_after_proxy_promotion() -> None:
+    script = (ROOT / "scripts" / "deploy-www-cloudflare.sh").read_text(encoding="utf-8")
+    assert 'verify_pages_alias_redirect "$PAGES_ALIAS" "$CANONICAL"' in script
+    assert 'wait_for_service_health "$PAGES_ALIAS"' not in script
+    assert 'compare_release_content "$IMMUTABLE_URL" "$PAGES_ALIAS"' not in script
+    assert 'compare_release_content "$IMMUTABLE_URL" "$CANONICAL" "$EXPECTED_SHA"' in script
