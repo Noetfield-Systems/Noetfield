@@ -9,6 +9,7 @@ import urllib.request
 
 ACCOUNT_ID = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "0d0b967b77e2e5535455d39ff3dae72c")
 API = f"https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}"
+API_TOKEN = None
 LIST_NAME = "nf_noetfield_www_pagesdev_canonical"
 RULE_REF = "nf_noetfield_pagesdev_to_www"
 SOURCE_URL = "noetfield-www.pages.dev/"
@@ -41,10 +42,76 @@ class CloudflareError(RuntimeError):
     pass
 
 
+def request_json(token, method, url):
+    request = urllib.request.Request(
+        url,
+        method=method,
+        headers={
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": "Noetfield-Pages-Alias-Canonicalizer/1.0",
+        },
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=25) as response:
+            return response.status, json.loads(response.read(1_000_000))
+    except urllib.error.HTTPError as error:
+        try:
+            return error.code, json.loads(error.read(16_384))
+        except Exception:
+            return error.code, {}
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return 0, {}
+
+
+def select_token():
+    global API_TOKEN
+    candidates = (
+        "CLOUDFLARE_API_TOKEN",
+        "CF_NOETFIELD_API_TOKEN",
+        "CF_API_TOKEN",
+    )
+    diagnostics = []
+    for variable in candidates:
+        token = os.environ.get(variable, "")
+        if not token:
+            continue
+        verify_status, verified = request_json(
+            token, "GET", "https://api.cloudflare.com/client/v4/user/tokens/verify"
+        )
+        if verify_status != 200 or verified.get("success") is not True:
+            diagnostics.append(variable + ":token_invalid_or_inactive")
+            continue
+        list_status, list_result = request_json(
+            token, "GET",
+            API + "/rules/lists?kind=redirect&per_page=1&page=1",
+        )
+        if list_status != 200 or list_result.get("success") is not True:
+            diagnostics.append(variable + ":missing_account_filter_list_access")
+            continue
+        rules_status, rules_result = request_json(
+            token, "GET",
+            API + "/rulesets/phases/http_request_redirect/entrypoint",
+        )
+        if rules_status not in (200, 404) or (
+            rules_status == 200 and rules_result.get("success") is not True
+        ):
+            diagnostics.append(variable + ":missing_account_ruleset_access")
+            continue
+        API_TOKEN = token
+        print("CLOUDFLARE_API_CREDENTIAL_SELECTED " + variable)
+        return
+    raise CloudflareError(
+        "NO_USABLE_CLOUDFLARE_ACCOUNT_TOKEN "
+        + ",".join(diagnostics or ["no_token_candidates_present"])
+    )
+
+
 def api(method, path, payload=None, allow_404=False):
-    token = os.environ.get("CLOUDFLARE_API_TOKEN", "")
+    token = API_TOKEN
     if not token:
-        raise CloudflareError("CLOUDFLARE_API_TOKEN_MISSING")
+        raise CloudflareError("CLOUDFLARE_API_TOKEN_NOT_SELECTED")
     body = None if payload is None else json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
         API + path,
@@ -275,6 +342,7 @@ def verify_public_routes():
 def main():
     if len(ACCOUNT_ID) != 32:
         raise CloudflareError("CLOUDFLARE_ACCOUNT_ID_INVALID")
+    select_token()
     list_id = find_or_create_list()
     ensure_redirect_item(list_id)
     ensure_ruleset()
