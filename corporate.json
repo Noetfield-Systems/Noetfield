@@ -1,7 +1,7 @@
 {
   "schema": "https://www.noetfield.com/corporate.json",
   "schema_version": "2.0.0",
-  "published": "2026-12-09",
+  "published": "2026-12-10",
   "operator": {
     "legal_name": "Noetfield Systems Inc.",
     "jurisdiction": "Canada",
@@ -18,6 +18,111 @@
       "Real-World Assets & Digital Economy"
     ]
   },
+  "lead_products": [
+    {
+      "id": "foundry",
+      "name": "MCP Foundry",
+      "url": "https://mcp.noetfield.com/",
+      "agent_entry": "https://mcp.noetfield.com/mcp/foundry",
+      "status": "public_platform",
+      "free_entry": "Free plan for basic discovery and limited server/tool use.",
+      "first_paid_offer": "Public API Quickstart, CA$199 one-time, fixed scope",
+      "offer_url": "https://mcp.noetfield.com/#quickstart",
+      "follow_on_offers": [
+        {
+          "name": "API Agent Launch",
+          "price": "from CA$799",
+          "availability": "proposal_only_experimental",
+          "offer_url": "https://mcp.noetfield.com/solutions"
+        },
+        {
+          "name": "Agent-Ready API / MCP Integration",
+          "price": "from USD 2,490",
+          "availability": "scoped_engineering",
+          "offer_url": "https://www.noetfield.com/solutions/offers/agent-ready-api/"
+        }
+      ],
+      "commercial_path": "Quickstart → scoped API Agent Launch or custom integration engineering"
+    },
+    {
+      "id": "aegis",
+      "name": "AEGIS",
+      "url": "https://aegis.noetfield.com/",
+      "agent_entry": "https://aegis.noetfield.com/mcp",
+      "status": "public_research_demo",
+      "free_entry": "Public read-only synthetic demonstration and complimentary 25-minute guided evaluation.",
+      "first_paid_offer": "Policy-Change Impact & Replay Dossier, USD 3,500, after written scope acceptance",
+      "offer_url": "https://aegis.noetfield.com/",
+      "commercial_path": "Guided evaluation → agreed dossier scope → paid delivery",
+      "claims_boundary": "Synthetic and bounded technical evidence only; not independent certification, government endorsement or universal AI safety assurance."
+    },
+    {
+      "id": "onchain",
+      "name": "Onchain OS / Real-World Capital Engineering",
+      "url": "https://www.noetfield.com/onchain/",
+      "agent_entry": "https://www.noetfield.com/onchain/capabilities.json",
+      "status": "scoping_and_first_party_demonstrations",
+      "free_entry": "No-charge scope request; payment follows written scope acceptance.",
+      "first_paid_offer": "RWA Readiness + Policy-to-Execution Sprint, USD 950 fixed scope; USD 475 deposit after written scope acceptance and USD 475 at the agreed milestone",
+      "offer_url": "https://www.noetfield.com/onchain/#project",
+      "follow_on_offers": [
+        {
+          "name": "RWA Architecture",
+          "price": "from USD 5,000",
+          "offer_url": "https://www.noetfield.com/onchain/rwa/"
+        },
+        {
+          "name": "RWA Prototype",
+          "price": "from USD 10,000",
+          "offer_url": "https://www.noetfield.com/onchain/rwa/"
+        },
+        {
+          "name": "RWA Platform",
+          "price": "from USD 30,000",
+          "offer_url": "https://www.noetfield.com/onchain/rwa/"
+        }
+      ],
+      "commercial_path": "USD 950 sprint → architecture → prototype → platform",
+      "claims_boundary": "Technical and engineering scope only; no legal opinion, investment solicitation, securities issuance, custody, banking or regulatory approval."
+    }
+  ],
+  "open_core": [
+    {
+      "id": "machines-open-core",
+      "name": "MACHINES Open Core",
+      "repo": "https://github.com/Noetfield-Systems/OPEN_CORE",
+      "registry_id": "io.github.Noetfield-Systems/machines-open-core",
+      "registry": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Noetfield-Systems%2Fmachines-open-core",
+      "agent_entry": "https://mos.noetfield.com/mcp",
+      "free_use": "Apache-2.0 local SDK/CLI plus a bounded public MCP and HTTP alpha; no account or API key required for documented public use of non-confidential inputs.",
+      "license": "Apache-2.0",
+      "feeds": [
+        "foundry"
+      ],
+      "limitations": "Six bounded, read-only instruments. Exact quotation containment is not semantic truth or source-authenticity verification; use local execution for sensitive material."
+    }
+  ],
+  "public_mcp_endpoints": [
+    {
+      "id": "foundry",
+      "name": "MCP Foundry",
+      "endpoint": "https://mcp.noetfield.com/mcp/foundry",
+      "registry_id": "io.github.Noetfield-Systems/mcp-foundry",
+      "registry": "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Noetfield-Systems%2Fmcp-foundry/versions/0.2.0",
+      "version": "0.2.0",
+      "repo": "https://github.com/Noetfield-Systems/MCP",
+      "access": "Public anonymous discovery, catalog and planning; authenticated Builder operations remain scoped.",
+      "license_status": "No public repository license declaration verified; registry publication is not an open-source license."
+    },
+    {
+      "id": "aegis",
+      "name": "AEGIS",
+      "endpoint": "https://aegis.noetfield.com/mcp",
+      "discovery": "https://aegis.noetfield.com/.well-known/server.json",
+      "access": "Public read-only synthetic demonstration; no write access or private evidence exposure.",
+      "license_status": "Public endpoint, not an open-source license claim."
+    }
+  ],
   "offerings": [
     {
       "id": "build-business",
