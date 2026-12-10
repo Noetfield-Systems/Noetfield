@@ -570,6 +570,9 @@ def test_machines_and_buildworkflow_are_first_party_public_product_entries() -> 
     relationships = {item.get("id"): item for item in corporate["relationships"] if item.get("id")}
     assert relationships["BuildWorkflow"]["operator"] == "Noetfield Systems Inc."
     assert relationships["MACHINES"]["source_url"] == "https://github.com/Noetfield-Systems/OPEN_CORE"
+    corporate_categories = {c["id"]: c for c in corporate["technology_directory"]["categories"]}
+    assert "machines-open-core" in corporate_categories["ai-software-and-developer-platforms"]["items"]
+    assert corporate_categories["workflow-engineering-and-automation"]["items"] == ["buildworkflow"]
 
     homepage = read(ROOT / "index.html")
     applications = read(ROOT / "applications" / "index.html")
