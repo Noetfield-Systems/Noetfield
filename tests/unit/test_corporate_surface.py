@@ -546,3 +546,40 @@ def test_inquiry_living_studio_public_surface():
         assert rel in manifest['static_files']
         assert (ROOT / rel).is_file()
     assert 'href="/inquiry/studio/"' in read(ROOT / 'inquiry/index.html')
+
+
+def test_machines_and_buildworkflow_are_first_party_public_product_entries() -> None:
+    directory = json.loads(read(ROOT / "technology-directory.json"))
+    entries = {item["id"]: item for item in directory["items"]}
+    machines = entries["machines-open-core"]
+    buildworkflow = entries["buildworkflow"]
+    assert machines["product_url"] == "https://mos.noetfield.com/"
+    assert machines["relationship"] == "noetfield_systems_open_core_product"
+    assert "six read-only" in machines["summary"]
+    assert "not semantic truth" in machines["claims_boundary"]
+    assert buildworkflow["product_url"] == "https://buildworkflow.ca/"
+    assert buildworkflow["relationship"] == "noetfield_systems_operated_brand"
+    assert buildworkflow["status"] == "public_product_and_services"
+    assert "fictional" in buildworkflow["claims_boundary"]
+    assert "workflow-engineering-and-automation" in {c["id"] for c in directory["categories"]}
+
+    corporate = json.loads(read(ROOT / "corporate.json"))
+    corp_entries = {item["id"]: item for item in corporate["technology_directory"]["items"]}
+    assert corp_entries["machines-open-core"]["url"] == "https://mos.noetfield.com/"
+    assert corp_entries["buildworkflow"]["url"] == "https://buildworkflow.ca/"
+    relationships = {item.get("id"): item for item in corporate["relationships"] if item.get("id")}
+    assert relationships["BuildWorkflow"]["operator"] == "Noetfield Systems Inc."
+    assert relationships["MACHINES"]["source_url"] == "https://github.com/Noetfield-Systems/OPEN_CORE"
+
+    homepage = read(ROOT / "index.html")
+    applications = read(ROOT / "applications" / "index.html")
+    for marker in ("MACHINES by Noetfield Systems", "https://mos.noetfield.com/", "BuildWorkflow", "https://buildworkflow.ca/"):
+        assert marker in homepage
+    for marker in ("portfolio-machines", "portfolio-buildworkflow", "MACHINES Open Core", "BuildWorkflow"):
+        assert marker in applications
+    assert homepage.count('class="nf-product-directory-grid"') == 1
+    assert homepage.count('class="nf-directory-name"') == 6
+    for rel in ("llms.txt", "llms-full.txt"):
+        content = read(ROOT / rel)
+        assert "https://mos.noetfield.com/" in content
+        assert "https://buildworkflow.ca/" in content

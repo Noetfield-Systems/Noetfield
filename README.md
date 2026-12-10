@@ -1,7 +1,12 @@
 # Noetfield Systems
-Infrastructure for AI trust and stewardship
+Technology, engineering and intelligent infrastructure for AI agents and real-world business workflows.
 
 **This repository and Cursor chat are Noetfield only.** TrustField Technologies and VIRLUX are separate — see [PROJECT_BOUNDARIES_LOCKED.md](PROJECT_BOUNDARIES_LOCKED.md).
+
+## Public products and engineering brands
+
+- [MACHINES by Noetfield Systems](https://mos.noetfield.com/) — free, open-core evidence and economic instruments for AI agents. [Source repository](https://github.com/Noetfield-Systems/OPEN_CORE).
+- [BuildWorkflow](https://buildworkflow.ca/) — workflow engineering, automation and integration brand operated by Noetfield Systems Inc., including a specialist construction change-order and field-to-billing product. [Studio](https://buildworkflow.ca/workflow-studio/) · [Pricing](https://buildworkflow.ca/pricing/).
 
 ## Current law stack (read first)
 

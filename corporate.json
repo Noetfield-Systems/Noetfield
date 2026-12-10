@@ -100,12 +100,42 @@
       "url": "https://www.noetfield.com/motors/",
       "status": "public_technical_overview",
       "claim_scope": "Public technical overview of execution services and workflow control; not a claim that every runtime component is customer-deployed."
+    },
+    {
+      "id": "machines-open-core",
+      "name": "MACHINES Open Core",
+      "url": "https://mos.noetfield.com/",
+      "status": "public_alpha",
+      "claim_scope": "Six read-only local-first instruments exposed through SDK/CLI, MCP and a bounded public HTTP alpha. Not independent semantic verification or source authenticity."
+    },
+    {
+      "id": "buildworkflow",
+      "name": "BuildWorkflow",
+      "url": "https://buildworkflow.ca/",
+      "status": "public_product_and_services",
+      "claim_scope": "Noetfield Systems Inc.-operated workflow engineering brand, including local Workflow Studio, fixed fictional read-only API samples, paid diagnostics and scoped customer-owned delivery. Integration target logos are not proof of live connected accounts."
     }
   ],
   "relationships": [
     {
       "name": "Noetfield Systems Inc.",
       "relationship": "operating_corporation"
+    },
+    {
+      "id": "MACHINES",
+      "name": "MACHINES Open Core",
+      "relationship": "noetfield_systems_published_open_core_product",
+      "operator": "Noetfield Systems Inc.",
+      "product_url": "https://mos.noetfield.com/",
+      "source_url": "https://github.com/Noetfield-Systems/OPEN_CORE"
+    },
+    {
+      "id": "BuildWorkflow",
+      "name": "BuildWorkflow",
+      "relationship": "noetfield_systems_operated_brand",
+      "operator": "Noetfield Systems Inc.",
+      "product_url": "https://buildworkflow.ca/",
+      "ownership_note": "Public BuildWorkflow privacy page identifies Noetfield Systems Inc. as operator."
     },
     {
       "name": "TrustField",
@@ -371,6 +401,64 @@
           {
             "label": "Solutions",
             "url": "https://mcp.noetfield.com/solutions"
+          }
+        ]
+      },
+      {
+        "id": "machines-open-core",
+        "name": "MACHINES Open Core",
+        "job": "Give AI agents bounded, inspectable instruments for evidence and economic work.",
+        "url": "https://mos.noetfield.com/",
+        "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-machines",
+        "status": "public_alpha",
+        "scope": "Noetfield Systems’ free, local-first open-core layer with six read-only evidence, retrieval, commercial-signal and opportunity-cost instruments, available through local SDK/CLI, MCP and a bounded public HTTP alpha.",
+        "claims_boundary": "Local quote containment is not semantic truth or source-authenticity verification. Commercial signals are caller-labelled and economic outputs are assumption-based. No independent semantic verification, named-client production acceptance or hosted SLA is implied.",
+        "relationship": "noetfield_systems_published_open_core_product",
+        "kind": "company_open_source_product",
+        "category": "ai-software-and-developer-platforms",
+        "related_links": [
+          {
+            "label": "Open-source repository",
+            "url": "https://github.com/Noetfield-Systems/OPEN_CORE"
+          },
+          {
+            "label": "MCP connection guide",
+            "url": "https://mos.noetfield.com/connect"
+          },
+          {
+            "label": "Official MCP Registry",
+            "url": "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Noetfield-Systems%2Fmachines-open-core"
+          }
+        ]
+      },
+      {
+        "id": "buildworkflow",
+        "name": "BuildWorkflow",
+        "job": "Design, test and deliver business workflows.",
+        "url": "https://buildworkflow.ca/",
+        "corporate_profile_url": "https://www.noetfield.com/applications/#portfolio-buildworkflow",
+        "status": "public_product_and_services",
+        "scope": "Noetfield Systems Inc.-operated workflow engineering brand for cross-industry business process design, tested automation, systems integration and customer-owned source delivery, with a specialist construction change-order and field-to-billing workspace.",
+        "claims_boundary": "The public privacy page identifies Noetfield Systems Inc. as operator. Studio and public API examples use local or fixed fictional data; API sample routes are read-only. Integration entries are targets, not proof of active connections or partnerships. No customer case studies or quantified savings claims are published.",
+        "relationship": "noetfield_systems_operated_brand",
+        "kind": "company_operated_product_brand",
+        "category": "workflow-engineering-and-automation",
+        "related_links": [
+          {
+            "label": "Workflow Studio",
+            "url": "https://buildworkflow.ca/workflow-studio/"
+          },
+          {
+            "label": "Product tour",
+            "url": "https://buildworkflow.ca/product/"
+          },
+          {
+            "label": "Pricing and diagnostic",
+            "url": "https://buildworkflow.ca/pricing/"
+          },
+          {
+            "label": "Developer access",
+            "url": "https://buildworkflow.ca/developers/"
           }
         ]
       },

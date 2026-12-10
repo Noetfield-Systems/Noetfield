@@ -66,6 +66,10 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 - Docs / signup: https://www.noetfield.com/deterministic-api/
 - Workspace (authenticated, not for indexing): https://www.noetfield.com/deterministic-api/workspace/
 
+## Noetfield-operated public product brands
+- [MACHINES Open Core](https://mos.noetfield.com/): Free, local-first evidence and instrument layer for AI agents; six read-only operations through SDK/CLI, MCP and a bounded public HTTP alpha. [Connect](https://mos.noetfield.com/connect) · [Open-source repository](https://github.com/Noetfield-Systems/OPEN_CORE) · [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Noetfield-Systems%2Fmachines-open-core). Exact quotation containment is not semantic truth verification.
+- [BuildWorkflow](https://buildworkflow.ca/): Workflow engineering brand operated by Noetfield Systems Inc.; cross-industry workflow diagnostics, automation, systems integration and customer-owned source delivery. Specialist construction product: [Change Desk and product tour](https://buildworkflow.ca/product/). [Workflow Studio](https://buildworkflow.ca/workflow-studio/) · [Published pricing](https://buildworkflow.ca/pricing/) · [Developer access](https://buildworkflow.ca/developers/). Public Studio uses local/sample workflows; the public sample API is read-only and uses fixed fictional data. Integration listings are targets, not verified live connections.
+
 ## Optional
 - [About](https://www.noetfield.com/about/)
 - [Assurance](https://www.noetfield.com/assurance/)
