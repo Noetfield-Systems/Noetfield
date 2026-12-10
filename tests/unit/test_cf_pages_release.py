@@ -347,3 +347,15 @@ assert_clean_release_source "after build"
     assert blocked.returncode != 0
     assert "tracked worktree changes detected after build" in blocked.stdout
     assert source_path in blocked.stderr
+
+
+def test_main_release_verifies_immutable_origin_then_canonical_proxy_not_pages_alias() -> None:
+    deploy = (ROOT / "scripts" / "deploy-www-cloudflare.sh").read_text(encoding="utf-8")
+    assert 'wait_for_service_health "$IMMUTABLE_URL" "$EXPECTED_SHA"' in deploy
+    assert 'CF_WWW_ORIGIN="$IMMUTABLE_URL"' in deploy
+    assert 'confirm_proxy_pin "$EXPECTED_SHA"' in deploy
+    assert 'compare_release_content "$IMMUTABLE_URL" "$CANONICAL" "$EXPECTED_SHA"' in deploy
+    assert 'verify_release_surface "$CANONICAL" --expected-sha "$EXPECTED_SHA"' in deploy
+    assert 'wait_for_service_health "$PAGES_ALIAS"' not in deploy
+    assert 'compare_release_content "$IMMUTABLE_URL" "$PAGES_ALIAS"' not in deploy
+    assert 'verify_release_surface "$PAGES_ALIAS"' not in deploy
