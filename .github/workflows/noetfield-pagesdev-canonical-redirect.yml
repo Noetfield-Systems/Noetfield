@@ -2,6 +2,11 @@ name: Noetfield Pages alias canonical redirect
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/noetfield-pagesdev-canonical-redirect.yml"
+      - "scripts/ensure-pagesdev-alias-redirect.py"
   push:
     branches: [main]
     paths:
@@ -16,15 +21,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  canonicalize-pages-alias:
+  validate:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
     steps:
-      - name: Checkout exact main revision
+      - name: Checkout pull request candidate
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Validate redirect automation syntax
+        run: python3 -m py_compile scripts/ensure-pagesdev-alias-redirect.py
 
+  canonicalize-pages-alias:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout canonical main revision
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate redirect automation syntax
+        run: python3 -m py_compile scripts/ensure-pagesdev-alias-redirect.py
       - name: Apply and verify exact-host Pages alias redirect
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
