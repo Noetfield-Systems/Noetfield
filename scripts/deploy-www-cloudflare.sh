@@ -463,20 +463,10 @@ verify_release_surface "$IMMUTABLE_URL" --expected-sha "$EXPECTED_SHA" \
 }
 
 if [[ "$BRANCH" == "main" ]]; then
-  wait_for_service_health "$PAGES_ALIAS" "$EXPECTED_SHA" || {
-    log "FAIL: Pages production alias health is unavailable"
-    exit 3
-  }
-  compare_release_content "$IMMUTABLE_URL" "$PAGES_ALIAS" "$EXPECTED_SHA" || {
-    log "FAIL: Pages production alias does not serve the exact deployment content"
-    exit 3
-  }
-  verify_release_surface "$PAGES_ALIAS" --expected-sha "$EXPECTED_SHA" \
-    --surface www --skip-intake-e2e --provider-verified-release || {
-    log "FAIL: Pages production alias surface verification did not stabilize"
-    exit 3
-  }
-
+  # The Pages project alias may intentionally redirect to the canonical custom
+  # domain. It is not the immutable origin and must not gate release health.
+  # The exact immutable deployment was verified above; production is verified
+  # below only after the canonical proxy is pinned to this same deployment SHA.
   if ! PROXY_DEPLOY_OUT="$(CF_WWW_ORIGIN="$IMMUTABLE_URL" \
     NF_WWW_RELEASE_SHA="$EXPECTED_SHA" \
       bash scripts/deploy-cf-www-proxy.sh 2>&1)"; then
