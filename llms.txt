@@ -9,7 +9,7 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 These are the three primary product-led routes for buyers and AI agents. Follow each product's own scope, evidence and payment terms.
 
 - **MCP Foundry** — connect APIs and MCP tools to AI clients. Public agent entry: [Foundry MCP](https://mcp.noetfield.com/mcp/foundry). First paid entry: [Public API Quickstart — CA$199 one-time](https://mcp.noetfield.com/#quickstart). Follow-on: API Agent Launch from CA$799 (proposal-only, experimental) or scoped Agent-Ready API / MCP Integration from USD 2,490.
-- **AEGIS** — evaluate AI decisions and trace policy changes. Public agent entry: [read-only MCP](https://aegis.noetfield.com/mcp); public evidence is synthetic and bounded. Free entry: complimentary 25-minute guided evaluation. First paid offer: Policy-Change Impact & Replay Dossier, USD 3,500 after written scope acceptance.
+- **AEGIS** — evaluate AI decisions and trace policy changes. Public agent entry: [read-only MCP](https://aegis.noetfield.com/mcp); public evidence is synthetic and bounded. AEGIS is in its ISC application and research/evaluation stage. Free entry: complimentary 25-minute guided research evaluation. No pricing or paid commercial offer while the ISC application is active.
 - **Onchain OS / Real-World Capital Engineering** — [machine-readable capabilities](https://www.noetfield.com/onchain/capabilities.json). First paid offer: RWA Readiness + Policy-to-Execution Sprint, USD 950 fixed scope; USD 475 deposit after written scope acceptance and USD 475 at the agreed milestone. Follow-on scope: RWA Architecture from USD 5,000, Prototype from USD 10,000 and Platform from USD 30,000.
 
 ## Open source & free tools
