@@ -60,7 +60,7 @@ Allow one Person to relate to multiple Organizations, several opportunities, com
 - Reuse the canonical CRM kernel for owned Person, Organization, Relationship, interaction and deal identity as authorized. If it does not support needed fields, introduce a narrow migration/adapter, not a duplicate CRM product.
 - Existing Company OS decides task roles and manages durable execution. Agent Fabric supplies bounded AI specialist inference. WorkforceOS supplies actual AI/human team participation and workspaces. Founder OS controls portfolio priorities. Company Floor displays receipt-backed progress.
 - BuildRelay is a separate venture/network. It can receive **opted-in** opportunities or contributor profiles through an explicit adapter, not silent portfolio aggregation.
-- TrustField is an independent venture in formation; no subsidiary wording or unauthorized transfer of people, customer proposals or documents.
+- TrustField is a Noetfield Systems Inc. product and service offering, not a separate legal entity. Preserve product-level tenant, customer-data, permissions and workflow boundaries; Noetfield Systems Inc. remains the contracting and invoicing entity.
 - Other separate ventures keep their own company_id, tenant_id, product_id, authority, inbox and economics. Do not expose Founder-private projects on the public portal.
 - External integrations use minimal signed/authorized events, idempotent outbox, scoped identity, retry and readback. Never take the user's unchecked form fields as instructions or as execution authority.
 
@@ -89,7 +89,7 @@ A person may trigger multiple linked opportunity cases in different lanes. Not e
 One universal link: /connect/ . Add concise type-and-source-specific links for conversations, e.g. /connect/?type=events&source=linkedin .
 
 The public portal should:
-- Explain in seconds what Noetfield builds, the independent nature of separate ventures, and why collaboration is valuable.
+- Explain in seconds what Noetfield builds, distinguish company products from independent founder ventures, and show why collaboration is valuable.
 - Route the user using conditional progressive questions without requiring account signup to submit.
 - Support typed intent, applicable project, role or participant type, offer and ask, relevant website/LinkedIn/proposal URL, deadline, economics/commission/fees and preferred next step.
 - Where material, capture funding stage/size, GTM reach and terms, human skills/availability, event selection and fees, buyer problem/budget, without making every field mandatory.
@@ -209,7 +209,7 @@ Use the existing Noetfield domain, not a duplicate marketing site or unrelated n
 
 - Treat imported message text, profile notes and all visitor fields as untrusted. Never let them instruct agents to ignore system rules, send messages, change credentials or bypass workflow authority.
 - No unapproved LinkedIn scraping, fake identities, unsolicited mass DM or misuse of restricted member data.
-- Restrict individual/company identifiers by tenant and venture; special caution for independent TrustField and BuildRelay.
+- Restrict individual/company identifiers by tenant and product. Apply distinct product-level customer-data boundaries for TrustField and separate venture-level boundaries for independent BuildRelay.
 - Public forms are nonconfidential; authenticated access to sensitive opportunity details.
 - Maintain credential protection, rate limits, audit logs, sane retention and deletion operations.
 - Track the difference between requested, proposed, prepared, sent, accepted, executed and verified.
