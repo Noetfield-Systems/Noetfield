@@ -193,11 +193,11 @@ def trustfield_app_page() -> str:
   </section>
   <section class="nf-corp-section nf-corp-prose nf-corp-wrap">
    <h2>What it is</h2>
-   <p>As an independently formed venture, TrustField demonstrates synthetic regulated-workflow demonstrations for case intake, analyst review, human decision gates, and evidence closure within TrustField&apos;s own scope.</p>
+   <p>TrustField demonstrates its Phase A product workflows for program intake, checklists, analyst review, human decision gates, evidence records and payload-free partner handoffs using synthetic data.</p>
    <h2>What it demonstrates</h2>
-   <p>Human decision preservation, evidence completeness, and exception routing under TrustField&apos;s stated boundary, not as a Noetfield-owned or operated product.</p>
+   <p>Human decision preservation, evidence completeness and exception routing within a Noetfield Systems Inc. product. The public demonstration is synthetic and does not establish external customer adoption or regulatory certification.</p>
    <h2>What it does not demonstrate</h2>
-   <p>Noetfield adoption, MSB licensing, external customer scale, parent-company certification, custody, settlement, or auto-filing.</p>
+   <p>External customer scale, MSB licensing, regulatory certification, custody, settlement, money transmission or automatic regulatory filing.</p>
    <p><a href="{TRUSTFIELD_URL}" rel="noopener noreferrer">Open TrustField interactive workflow ↗</a></p>
   </section>
 """
