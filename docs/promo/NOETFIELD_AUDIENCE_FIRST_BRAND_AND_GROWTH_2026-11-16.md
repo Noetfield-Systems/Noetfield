@@ -19,7 +19,7 @@
 
 **Shared foundation:** Noetfield App, Noetfield Runtime/Runway, AgentOS, independent verification and Fieldwork support delivery. Describe internals only when useful to a buyer's or technical partner's decision.
 
-**Venture boundaries:** TrustField, BuildRelay, ARQANT and other independent ventures have their own identities, ownership and commercial boundaries. Noetfield infrastructure or collaboration does not establish ownership of their communities, tokens, finances or adoption. Community Economies is a separate venture opportunity, not automatically a Noetfield security, token or corporate loyalty program.
+**Product and venture boundaries:** TrustField is a Noetfield Systems Inc. product and service offering; BuildWorkflow is a Noetfield-operated brand. MCP Foundry, Noetfield App, PAYABLE and other company products retain distinct product identities and data boundaries. BuildRelay, ARQANT and other independent founder ventures retain their own ownership, community, token, treasury, customer-data and commercial boundaries. Noetfield technical integration or collaboration does not establish ownership of independent venture assets or adoption. Community Economies is not automatically a Noetfield security, token or corporate loyalty program.
 
 ## 2. Audience and next-action matrix
 
