@@ -142,7 +142,7 @@ def test_trustfield_is_a_noetfield_systems_product() -> None:
 
     about = read(ROOT / "about" / "index.html")
     assert "TrustField" in about
-    assert "Noetfield Systems Inc. product" in about
+    assert "product and service offering of Noetfield Systems Inc." in about
     assert "contracting and invoicing entity" in about.lower()
 
     investors = read(ROOT / "investors" / "index.html")
