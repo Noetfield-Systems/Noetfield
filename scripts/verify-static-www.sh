@@ -53,7 +53,7 @@ check_file "protected corporate homepage" index.html \
   'SAMPLE ARTIFACT · SHAPE ONLY' 'NO INVENTED SHAS OR PASS CLAIMS' \
   'a receipt is not certification' \
   'Governed replacement' 'Claims-boundary correction' \
-  'TrustField' 'href="https://trustfield.ca/"' 'independent venture in formation' \
+  'TrustField' 'href="https://trustfield.ca/"' 'NOETFIELD PRODUCT · PHASE A' \
   'human decision authority' \
   'href="/contact/"' 'Open Noetfield App' \
   'TRY THE CURRENT APP' 'REQUEST A SOFTWARE BUILD' 'EXAMINE A VERIFIED RUN' \
@@ -130,7 +130,7 @@ check_file "protected ecosystem and investor surface" investors/index.html \
   '<link rel="canonical" href="https://www.noetfield.com/investors/" />' \
   'Investment thesis and strategic partnerships' \
   'opportunities for partners across software' \
-  'TrustField' 'independent venture in formation' 'technical evidence' \
+  'TrustField' 'Noetfield Systems Inc. product' 'technical evidence' \
   'href="/contact/?topic=program-funding"' 'href="/proof/"' \
   'href="/proof/claims-boundary-correction/"'
 check_absent "protected investors hub has no embedded intake" investors/index.html \
@@ -246,16 +246,16 @@ check_absent "recovered frontier page has no workspace conversion" frontier-syst
 check_file "about corporate positioning and TrustField boundary" about/index.html \
   'Noetfield Systems Inc.' 'Sina Kazemnezhad' 'Corporate boundaries' \
   'advanced technology, engineering and intelligent infrastructure company' 'Eight connected specialist practices.' \
-  'TrustField' 'independent venture supported' 'href="https://trustfield.ca/"' \
+  'TrustField' 'Noetfield Systems Inc. product' 'href="https://trustfield.ca/"' \
   'Explore our work'
 check_absent "about has no SourceB catalogue" about/index.html 'SourceB'
 check_absent "about has no stale product TrustField copy" about/index.html \
   'validation vertical developed and operated' 'LIVE PRODUCT' 'separate venture'
 
-# TrustField is an independent venture; retain accurate public product boundaries.
+# TrustField is a Noetfield Systems Inc. product; enforce the current corporate boundary.
 check_file "homepage TrustField boundary" index.html \
   'TrustField' 'href="https://trustfield.ca/"' \
-  'independent venture in formation'
+  'NOETFIELD PRODUCT · PHASE A'
 check_absent "homepage has no stale TrustField boundary copy" index.html \
   'validation vertical developed and operated' 'LIVE PRODUCT' 'separate venture'
 
@@ -333,7 +333,7 @@ check_file "header corporate three-world nav" assets/partials/header.html \
 
 check_file "footer three-world nav" assets/partials/footer.html \
   '/investors/' '/corporate.json' 'Build a Business' 'Transform Operations' \
-  'Bring Value Onchain' 'TrustField · independent venture'
+  'Bring Value Onchain' 'TrustField · by Noetfield'
 
 check_file "templates catalog page" templates/index.html \
   'copilot-governance-v1' 'bank-pilot-v1' 'Trust Brief' \
