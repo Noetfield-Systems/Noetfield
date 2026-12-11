@@ -9,7 +9,7 @@ Turn credible LinkedIn, email, partner, founder, investor, customer, distributio
 - Public Connect at /connect/ owns the easy guided visitor experience. Site /api/intake persists the raw source, not the browser itself.
 - Existing CRM kernel owns Noetfield person / organization / relationship / opportunity records once connected; no parallel CRM.
 - Company OS owns scoped internal tasks. Agent Fabric owns real model inference. WorkforceOS provides customer-facing AI and human teams. Sina Founder OS remains Founder-private.
-- BuildRelay is an independent network; cross-project handoff requires explicit purpose. TrustField is an independent venture in formation, not a Noetfield subsidiary.
+- TrustField is a Noetfield Systems Inc. product and service offering; Noetfield is the contracting and invoicing entity. BuildRelay is an independent network; cross-project handoff requires explicit purpose. Do not merge BuildRelay's relationships, community data or economics into Noetfield.
 - Do not treat a form submission as a booked call, an accepted partnership, a qualified customer, a confirmed award, or revenue.
 
 ## First release (implemented in branch)
