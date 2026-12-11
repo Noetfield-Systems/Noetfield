@@ -60,7 +60,7 @@ def homepage() -> str:
     <div class="nf-principle-grid">
      <article><span class="nf-status nf-status--live">LIVE</span><h3>Noetfield runtime</h3><p>First-party execution application with bounded worker and project flow, build checks, revisioned artifacts, and authority modes.</p><p><a href="{CLIENT_ZERO_URL}" rel="noopener noreferrer">Open the live alpha ↗</a></p></article>
      <article><span class="nf-status nf-status--demonstrated">DEMONSTRATED</span><h3>SourceA / Runway</h3><p>Professional internal execution and evidence paths for governed software change and workflow commissioning.</p><p><a href="/applications/#sourcea">Applications overview</a></p></article>
-     <article><span class="nf-status nf-status--demonstrated">INDEPENDENT VENTURE</span><h3>TrustField</h3><p>an independent venture in formation, supported by Noetfield Systems Inc. on technical setup. Public demonstrations use synthetic data.</p><p><a href="/applications/trustfield/">Boundary page</a> · <a href="{TRUSTFIELD_URL}" rel="noopener noreferrer">trustfield.ca ↗</a></p></article>
+     <article><span class="nf-status nf-status--demonstrated">NOETFIELD PRODUCT · PHASE A</span><h3>TrustField</h3><p>Financial operations, compliance and accounting-controls software developed and operated by Noetfield Systems Inc. Public demonstrations use synthetic data.</p><p><a href="/applications/trustfield/">Product overview</a> · <a href="{TRUSTFIELD_URL}" rel="noopener noreferrer">trustfield.ca ↗</a></p></article>
     </div>
    </div>
   </section>
@@ -170,14 +170,14 @@ def applications_page() -> str:
    <div class="nf-corp-wrap nf-principle-grid">
     <article id="client-zero"><span class="nf-status nf-status--live">LIVE ALPHA</span><h3>Noetfield application</h3><p>Bounded worker and project flow, build/integrity checks, revisioned artifacts, authority modes.</p><p><a href="{CLIENT_ZERO_URL}" rel="noopener noreferrer">Open the live alpha ↗</a></p></article>
     <article id="sourcea"><span class="nf-status nf-status--demonstrated">DEMONSTRATED</span><h3>SourceA / Runway execution surface</h3><p>Professional internal execution and evidence paths for governed software change.</p><p><a href="/runways/">Runways</a></p></article>
-    <article><span class="nf-status nf-status--demonstrated">INDEPENDENT VENTURE</span><h3>TrustField boundary</h3><p>an independent venture in formation, supported by Noetfield Systems Inc. on technical setup. Public demonstrations use synthetic data.</p><p><a href="/applications/trustfield/">Boundary page →</a></p></article>
+    <article><span class="nf-status nf-status--demonstrated">NOETFIELD PRODUCT · PHASE A</span><h3>TrustField</h3><p>Financial operations, compliance and accounting-controls software developed and operated by Noetfield Systems Inc. Public demonstrations use synthetic data.</p><p><a href="/applications/trustfield/">Product overview →</a></p></article>
     <article><span class="nf-status nf-status--commissioning">COMMISSIONING</span><h3>Developer API</h3><p>Developer preview / commissioning lane — not a production corporate product surface.</p><p><a href="/deterministic-api/">Developer preview</a></p></article>
    </div>
   </section>
 """
     return corp_page_open(
         "Applications — Noetfield Systems",
-        "The live alpha application, SourceA execution, TrustField boundary, and developer preview lanes.",
+        "Noetfield products, shared platform components, and related independent founder ventures with explicit status and ownership boundaries.",
         "https://www.noetfield.com/applications/",
         "applications",
     ) + body + corp_page_close()
@@ -187,7 +187,7 @@ def trustfield_app_page() -> str:
     body = f"""
   <section class="nf-inner-hero" aria-labelledby="tf-title">
    <div class="nf-corp-wrap nf-inner-hero__grid">
-    <div><p class="nf-corp-kicker">Independent venture</p><h1 id="tf-title">TrustField boundary</h1></div>
+    <div><p class="nf-corp-kicker">Noetfield Systems Inc. product</p><h1 id="tf-title">Financial operations and compliance software.</h1></div>
     <div><p class="nf-corp-lead">{TRUSTFIELD_BOUNDARY_LINE}</p></div>
    </div>
   </section>
@@ -202,7 +202,7 @@ def trustfield_app_page() -> str:
   </section>
 """
     return corp_page_open(
-        "TrustField boundary — Noetfield Systems",
+        "TrustField — Financial Operations & Compliance",
         TRUSTFIELD_BOUNDARY_LINE,
         "https://www.noetfield.com/applications/trustfield/",
         "applications",
@@ -226,7 +226,7 @@ def public_interest_page() -> str:
    <ul>
     <li>Complete provider-attempt ledger (commissioning)</li>
     <li>Acceptance safety and semantic acceptance improvements</li>
-    <li>Evaluate authority and evidence patterns against synthetic workflows from TrustField, an independent venture in formation supported by Noetfield, within the product&apos;s stated boundary</li>
+    <li>Evaluate authority and evidence patterns against synthetic workflows from TrustField, a Noetfield Systems Inc. financial-operations and compliance product, within its stated Phase A boundary</li>
     <li>Independent review and selected public goods outputs</li>
    </ul>
    <h2>Evidence boundaries</h2>
