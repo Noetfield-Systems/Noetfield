@@ -4,7 +4,7 @@
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
  <title>Trust &amp; Security — Noetfield Systems</title>
- <meta name="description" content="Trust begins with explicit boundaries — security scope, data handling, authority, execution containment, and evidence." />
+ <meta name="description" content="Noetfield trust and security: explicit data, authority and execution boundaries, evidence, and a clear view of cryptographic resilience and post-quantum readiness." />
  <meta name="robots" content="index,follow" />
  <meta name="theme-color" content="#f3f0e9" />
  <link rel="canonical" href="https://www.noetfield.com/trust/" />
@@ -110,9 +110,25 @@
    </div>
   </section>
 
+  <section class="nf-corp-section nf-inner-band" aria-labelledby="pqc-title">
+   <div class="nf-corp-wrap nf-corp-split">
+    <div>
+     <p class="nf-corp-eyebrow">07 / LONG-HORIZON CRYPTOGRAPHIC READINESS</p>
+     <h2 id="pqc-title">Protect the data for as long as it needs to stay confidential.</h2>
+    </div>
+    <div class="nf-corp-prose">
+     <p>Quantum readiness is not a marketing badge or a single algorithm switch. The practical concern is whether sensitive information captured today must remain confidential for many years — a risk often described as <strong>“harvest now, decrypt later.”</strong></p>
+     <p><strong>What our public web infrastructure supports:</strong> Noetfield’s institutional website is delivered through Cloudflare Pages. Cloudflare documents TLS 1.3 hybrid post-quantum key agreement using <code>X25519MLKEM768</code> for visitor-to-edge connections on covered services, including Pages, when compatible clients negotiate the hybrid group. This is a Cloudflare-managed transport capability.</p>
+     <p><strong>Scope matters:</strong> This is not a claim that every Noetfield product, backend, vendor connection, stored dataset, application signature, smart contract or blockchain wallet is post-quantum protected. It does not claim that Noetfield has deployed ML-DSA application signatures. Coverage depends on the specific service, connection and peer.</p>
+     <p>For organizations responsible for long-retention data, the useful first questions are where cryptographic dependencies live, which records need confidentiality over time, which providers are preparing for migration, and how changes can be phased without disrupting operations. We welcome scoped conversations around these questions.</p>
+     <p class="nf-corp-small">Technical context: <a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/" target="_blank" rel="noopener noreferrer">Cloudflare PQC coverage</a> · <a href="https://www.nist.gov/news-events/news/2026/10/nist-report-provides-guidelines-transition-post-quantum-cryptography-standards" target="_blank" rel="noopener noreferrer">NIST migration guidance (2026)</a> · <a href="https://www.osfi-bsif.gc.ca/en/risks/technology-cyber-risk-management/technology-risk-bulletin/quantum-readiness-phases-timelines" target="_blank" rel="noopener noreferrer">OSFI quantum-readiness phases and timelines (March 2026)</a>.</p>
+    </div>
+   </div>
+  </section>
+
   <section class="nf-corp-section" aria-labelledby="certs-title">
    <div class="nf-corp-wrap">
-    <div class="nf-section-head"><div><p class="nf-corp-eyebrow">07</p><h2 id="certs-title">Certifications and non-certifications</h2></div></div>
+    <div class="nf-section-head"><div><p class="nf-corp-eyebrow">08</p><h2 id="certs-title">Certifications and non-certifications</h2></div></div>
     <table class="nf-corp-table">
      <thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Evidence</th></tr></thead>
      <tbody>
@@ -129,7 +145,7 @@
 
   <section class="nf-corp-section nf-contact" aria-labelledby="sec-contact-title">
    <div class="nf-corp-wrap nf-corp-prose">
-    <p class="nf-corp-eyebrow">08</p>
+    <p class="nf-corp-eyebrow">09</p>
     <h2 id="sec-contact-title">Security contact</h2>
     <p>Security or privacy questions: <a href="/contact/?topic=privacy#contact-form">Contact operations</a> · operations@noetfield.com · include your Request ID when available.</p>
    </div>
