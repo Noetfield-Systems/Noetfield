@@ -102,10 +102,11 @@
       "dist_path": "about/index.html",
       "route": "/about/",
       "required_text": [
-        "independent venture supported",
         "Sina Kazemnezhad",
         "Noetfield Systems Inc.",
-        "software engineering, AI execution"
+        "software engineering, AI execution",
+        "a financial operations, compliance and accounting-controls product and service offering of Noetfield Systems Inc.",
+        "independent founder ventures retain their own legal and economic boundaries"
       ],
       "required_links": [
         "/proof/",
