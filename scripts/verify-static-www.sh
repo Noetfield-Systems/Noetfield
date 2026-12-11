@@ -246,7 +246,7 @@ check_absent "recovered frontier page has no workspace conversion" frontier-syst
 check_file "about corporate positioning and TrustField boundary" about/index.html \
   'Noetfield Systems Inc.' 'Sina Kazemnezhad' 'Corporate boundaries' \
   'advanced technology, engineering and intelligent infrastructure company' 'Eight connected specialist practices.' \
-  'TrustField' 'Noetfield Systems Inc. product' 'href="https://trustfield.ca/"' \
+  'TrustField' 'product and service offering of Noetfield Systems Inc.' 'href="https://trustfield.ca/"' \
   'Explore our work'
 check_absent "about has no SourceB catalogue" about/index.html 'SourceB'
 check_absent "about has no stale product TrustField copy" about/index.html \
