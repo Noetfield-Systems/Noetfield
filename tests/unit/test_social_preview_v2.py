@@ -70,3 +70,16 @@ def test_key_route_sources_have_complete_current_metadata() -> None:
         assert parsed.meta_names["twitter:image"] == image
         for forbidden in MODULE.FORBIDDEN_STALE_STRINGS:
             assert forbidden.casefold() not in text.casefold()
+
+
+
+def test_investor_route_metadata_matches_current_company_thesis() -> None:
+    config = MODULE.load_config()
+    relative_path = MODULE.path_for_route("/investors/")
+    rows = MODULE.resolve_route_metadata(ROOT, [relative_path], config)
+    row = next(item for item in rows if item.route == "/investors/")
+    assert row.description == (
+        "Noetfield Systems Inc. is a Canadian technology and engineering company "
+        "building shared AI execution infrastructure and focused software products "
+        "for US-first, global commercialization."
+    )
