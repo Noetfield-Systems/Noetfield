@@ -585,7 +585,7 @@ def test_machines_and_buildworkflow_are_first_party_public_product_entries() -> 
     for marker in ("portfolio-machines", "portfolio-buildworkflow", "MACHINES Open Core", "BuildWorkflow"):
         assert marker in applications
     assert homepage.count('class="nf-product-directory-grid"') == 1
-    assert homepage.count('class="nf-directory-name"') == 6
+    assert homepage.count('class="nf-directory-name"') == 7  # MCP Foundry is now listed as a Noetfield product.
     for rel in ("llms.txt", "llms-full.txt"):
         content = read(ROOT / rel)
         assert "https://mos.noetfield.com/" in content
