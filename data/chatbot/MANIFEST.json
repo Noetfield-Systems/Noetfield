@@ -116,9 +116,9 @@
       "visibility": "public",
       "source_label": "Public offerings context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-11T00:00:00Z",
       "valid_until": "2026-12-29T00:00:00Z",
-      "content_hash": "3e153b7d7cb420584b1200b95701b3612256c61ca04d3c1e9043470f505c6ec6",
+      "content_hash": "ce94bd9759754acdce0e6f0a0ce9beed1d6ed9fd2e9b4d586692e6d131f378ee",
       "superseded": false
     },
     {
@@ -136,9 +136,9 @@
       "visibility": "public",
       "source_label": "Public positioning context",
       "source_url": "/faq/",
-      "updated_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-11T00:00:00Z",
       "valid_until": "2026-12-29T00:00:00Z",
-      "content_hash": "04fe1857d2df865548f85b975980fc884c8d188cadda7ecfb5332de6e60219df",
+      "content_hash": "4565af738dba228279643a5e09a3648c7342b2859ae25dc3c0d087cac9d7f509",
       "superseded": false
     },
     {
@@ -176,9 +176,9 @@
       "visibility": "public",
       "source_label": "Public product brief",
       "source_url": "/",
-      "updated_at": "2026-11-29T00:00:00Z",
+      "updated_at": "2026-12-11T00:00:00Z",
       "valid_until": "2026-12-29T00:00:00Z",
-      "content_hash": "cc194801ac6de3382f319b5626383fcba6ee312e9a9d8ce2e4516a552c78b581",
+      "content_hash": "a4f5c7bf4812a6a92703c04980cbd85dc37327b5108d151ec0db7f14727518c3",
       "superseded": false
     },
     {
@@ -192,5 +192,5 @@
       "superseded": false
     }
   ],
-  "reviewed_at": "2026-12-06T00:00:00Z"
+  "reviewed_at": "2026-12-11T00:00:00Z"
 }
