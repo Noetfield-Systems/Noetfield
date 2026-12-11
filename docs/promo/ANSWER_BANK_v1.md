@@ -28,7 +28,7 @@ Investor diligence and direct factual questions must still be answered accuratel
   businesses and economic workflows with a repeatable technology foundation.
 - **Regulated buyer**: Noetfield offers scoped technology and workflow engineering
   for business and digital-asset operations, with explicit authority and recorded
-  acceptance. TrustField is an independent venture, not a Noetfield product.
+  acceptance. TrustField is a Noetfield Systems Inc. product and service offering for financial operations, compliance and accounting controls.
 - **Technology or commercial partner**: Co-build integrations, originate qualified
   projects, deliver AI business workflows, or connect real-world asset needs to
   engineering. Start with one concrete opportunity and a defined division of work.
@@ -63,9 +63,7 @@ completions under the same controls. AI Motors are the execution runtimes
 underneath: explicit authority before action, policy and budget fencing, separate
 verification, bounded repair, and a documented safe stop instead of a silent pass.
 
-TrustField is an independent venture supported by Noetfield on technical setup.
-Its regulated-operations workflows preserve human decision authority; its
-public demonstrations are based on synthetic scenarios rather than live filings.
+TrustField is a product and service offering developed and operated by Noetfield Systems Inc. Noetfield Systems Inc. is the contracting and invoicing entity. Its financial-operations and compliance workflows preserve human decision authority; public demonstrations use synthetic scenarios rather than live filings.
 
 For buyers, lead with the recognizable problem and commercially relevant next step:
 Build Software with AI, Automate Your Business, or Real-World Assets & Digital
@@ -130,8 +128,7 @@ never infer commercial performance from an engineering demonstration.
 Unverified customer counts or logos; unsupported revenue figures; "trusted by"; "production-ready";
 "certified"; "proven at scale"; "industry-leading"; guaranteed outcomes; uptime
 promises; endorsement or partnership implications with IBM, NVIDIA, Microsoft,
-Palantir, RBC, TD, or any named company; "client-zero" in any outbound; separate
-parent-company or subsidiary framing for TrustField. Do not add unrequested
+Palantir, RBC, TD, or any named company; "client-zero" in any outbound; separate-entity or independent-venture framing for TrustField. Do not state that it is a subsidiary or a different company; use the canonical Noetfield product language. Do not add unrequested
 negative customer/revenue or internal-operations disclosures to public marketing.
 
 ## Standard links
