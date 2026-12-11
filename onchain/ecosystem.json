@@ -114,8 +114,7 @@
   },
   "independence": {
     "BuildRelay": "Independent venture with separate tokenomics and brand. No identity, wallet or reward sharing implied.",
-    "Cairn": "Independent venture. No relation implied to Noetfield token or finances.",
-    "TrustField": "Independent venture in formation, not a Noetfield subsidiary."
+    "Cairn": "Independent venture. No relation implied to Noetfield token or finances."
   },
   "contact": {
     "project": "https://www.noetfield.com/onchain/#project",
@@ -170,5 +169,14 @@
       "status": "scoped",
       "entry": "https://www.noetfield.com/onchain/?solution=agents#project"
     }
-  ]
+  ],
+  "company_products": [
+    {
+      "name": "TrustField",
+      "relationship": "Noetfield Systems Inc. product and service offering",
+      "url": "https://trustfield.ca/",
+      "scope": "Financial operations, compliance and accounting-controls workflows; Phase A; public demonstrations use synthetic data."
+    }
+  ],
+  "independence_note": "Only BuildRelay and Cairn are listed here as independent venture projects. TrustField is a Noetfield Systems Inc. product and service offering, not a separate legal entity."
 }
