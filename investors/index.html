@@ -213,10 +213,48 @@
    </div>
   </section>
 
+  <section class="nx-invest-section" aria-labelledby="cryptographic-resilience-title">
+   <div class="nf-corp-wrap">
+    <div class="nx-section-head">
+     <p class="nx-section-kicker">05 / ENTERPRISE TRUST &amp; CRYPTOGRAPHIC RESILIENCE</p>
+     <h2 id="cryptographic-resilience-title">The next infrastructure transition is already a procurement and supply-chain issue.</h2>
+     <p>Post-quantum cryptography is not a near-term product feature for every buyer. It is a long-horizon modernization challenge for organizations whose information, software trust and digital infrastructure must remain dependable across changing cryptographic standards. The commercial issue is the cost and complexity of discovering dependencies, assessing supplier readiness and migrating without interrupting critical operations.</p>
+    </div>
+
+    <div class="nx-market-grid">
+     <article><span>01 / DATA CONFIDENTIALITY</span><h3>Data life determines urgency.</h3><p>“Harvest now, decrypt later” applies to encrypted information that remains sensitive for years. The earliest migration priorities are therefore driven by data sensitivity, confidentiality lifetime, exposure and the time required to change systems and suppliers — not by speculative countdowns to a future quantum machine.</p></article>
+     <article><span>02 / TRUSTED SYSTEMS</span><h3>Authentication is a separate migration.</h3><p>Public-key signatures protect identity, software and firmware authenticity, certificate chains and signed records. Their quantum risk differs from the immediate confidentiality concern of harvested ciphertext. Hardware roots of trust and embedded devices can be costly to replace, so procurement and product lifecycle decisions matter.</p></article>
+     <article><span>03 / SUPPLY CHAIN</span><h3>Vendor readiness becomes customer risk.</h3><p>Cloud platforms, SaaS providers, identity vendors, network equipment, cryptographic libraries and managed services control key parts of a customer's cryptographic posture. The November 2026 joint NSA / ASD ACSC / CISA guidance specifically frames vendor questions for procurement, contract renewal and ongoing third-party assurance.</p></article>
+     <article><span>04 / OPERATIONAL CHANGE</span><h3>Crypto-agility reduces migration friction.</h3><p>Inventory, upgrade paths, algorithm negotiation, key and certificate lifecycle, compatibility testing, compute and network overhead, and rollback controls all affect total cost and disruption. A migration is an enterprise change program, not a package upgrade.</p></article>
+    </div>
+
+    <div class="nx-section-head" style="margin-top:42px">
+     <p class="nx-section-kicker">REGULATORY AND STANDARDS SIGNALS · AS OF DECEMBER 2026</p>
+     <h3>Timelines are real — and jurisdiction-specific.</h3>
+     <p>The dates below are important market signals, but they are not one universal legal deadline for all companies.</p>
+    </div>
+    <div class="nx-market-grid">
+     <article><span>27 OCT 2026 / NIST</span><h3>NIST IR 8547</h3><p>NIST's finalized transition report describes the move from quantum-vulnerable public-key algorithms to post-quantum key-establishment and signature standards. Under the NIST standards transition, quantum-vulnerable public-key algorithms are scheduled to be deprecated after 2030 and disallowed after 2035. Separate earlier dates apply to specified U.S. federal high-value / high-impact systems.</p><a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener noreferrer">Read NIST IR 8547 <span>↗</span></a></article>
+     <article><span>MAR 2026 / CANADA FINANCIAL SECTOR</span><h3>OSFI quantum readiness</h3><p>OSFI sets out five planning areas for federally regulated financial institutions: competency and awareness; cryptographic inventory; risk assessment and migration plan; transition execution; and test, validate and anticipate. Its bulletin says cross-jurisdictional guidance generally points to 2035 for sector-wide readiness.</p><a href="https://www.osfi-bsif.gc.ca/en/risks/technology-cyber-risk-management/technology-risk-bulletin/quantum-readiness-phases-timelines" target="_blank" rel="noopener noreferrer">Read OSFI guidance <span>↗</span></a></article>
+     <article><span>23 JUN 2025 / GOVERNMENT OF CANADA</span><h3>Federal migration roadmap</h3><p>The Cyber Centre's ITSM.40.001 roadmap applies to Government of Canada non-classified IT systems: initial departmental migration plans in 2026, high-priority system migration by the end of 2031, and remaining systems by the end of 2035. These are federal-government milestones, not blanket private-sector deadlines.</p><a href="https://www.cyber.gc.ca/en/guidance/roadmap-migration-post-quantum-cryptography-government-canada-itsm40001" target="_blank" rel="noopener noreferrer">Read the Canadian roadmap <span>↗</span></a></article>
+     <article><span>02 DEC 2026 / UNITED STATES</span><h3>NSA immediate-action advisory</h3><p>For National Security Systems and their vendors, NSA has called for accelerated transition, cryptographic dependency inventories, attention to firmware signatures and hardware roots of trust, vendor readiness and acquisition requirements. These NSS requirements should not be represented as a blanket mandate for all private enterprises.</p><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/" target="_blank" rel="noopener noreferrer">Read NSA statement <span>↗</span></a></article>
+    </div>
+
+    <div class="nx-section-head" style="margin-top:42px">
+     <p class="nx-section-kicker">NOETFELD'S CURRENT, EVIDENCE-BOUNDED POSITION</p>
+     <h3>Infrastructure awareness today. Migration claims only when proven.</h3>
+     <p>Noetfield's institutional website is delivered through Cloudflare Pages. Cloudflare's product matrix lists Pages among covered services for visitor-to-edge TLS 1.3 hybrid key agreement using <code>X25519MLKEM768</code>, when the visitor client supports and negotiates it. Cloudflare provides a Logpush / Log Explorer field for measuring actual negotiated use. This is a Cloudflare-managed transport capability, not a proprietary Noetfield cryptographic implementation.</p>
+     <p>We do not represent the Noetfield portfolio as fully post-quantum protected. We do not claim application-level ML-DSA or SLH-DSA signatures, a portfolio-wide cryptographic inventory, post-quantum protection for all Cloudflare internal or origin paths, data-at-rest rekeying, blockchain-wallet migration, certification or a PQC revenue line.</p>
+    </div>
+    <p class="nx-engine-note">The commercially relevant opportunity is to help buyers make the transition understandable and actionable: identify critical data and crypto dependencies, ask better questions of suppliers, understand upgrade constraints, prioritize the systems that matter and plan a phased path that respects interoperability and business continuity. A customer-facing engagement must be scoped to evidence access, tool coverage, supplier participation and qualified delivery capacity. See <a href="/trust/">Trust &amp; Security</a> and <a href="/clinic/cybersecurity/">Cybersecurity &amp; Risk</a>.</p>
+    <p class="nx-engine-note">Technical references: <a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener noreferrer">FIPS 203 / ML-KEM</a> · <a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener noreferrer">FIPS 204 / ML-DSA</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener noreferrer">FIPS 205 / SLH-DSA</a> · <a href="https://www.rfc-editor.org/rfc/rfc10024.html" target="_blank" rel="noopener noreferrer">IETF RFC 10024</a> · <a href="https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/" target="_blank" rel="noopener noreferrer">Cloudflare coverage</a> · <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/article/4641375/nsa-joins-asds-acsc-and-cisa-to-provide-practical-questions-to-evaluate-third-p/" target="_blank" rel="noopener noreferrer">NSA / ASD ACSC / CISA vendor-readiness questions</a>.</p>
+   </div>
+  </section>
+
   <section class="nx-invest-section" aria-labelledby="market-title">
    <div class="nf-corp-wrap">
     <div class="nx-section-head">
-     <p class="nx-section-kicker">05 / COMMERCIAL MARKETS</p>
+     <p class="nx-section-kicker">06 / COMMERCIAL MARKETS</p>
      <h2 id="market-title">Start with a buyer problem.<br /><em>Expand through connected capabilities.</em></h2>
      <p>Noetfield's opportunities for partners across software, business operations and real-world economic systems are organized around identifiable buyers, specific deliverables and documented commercial rights.</p>
     </div>
@@ -232,7 +270,7 @@
   <section class="nx-invest-proof" aria-labelledby="proof-title">
    <div class="nf-corp-wrap nx-proof-grid">
     <div>
-     <p class="nx-section-kicker">06 / DILIGENCE &amp; EVIDENCE</p>
+     <p class="nx-section-kicker">07 / DILIGENCE &amp; EVIDENCE</p>
      <h2 id="proof-title">Evidence before claims.</h2>
      <p>Public materials distinguish live alpha, public platforms, product and service offerings, research demonstrations, evolving pilots and scoped engineering. Each record proves only the capability and time period it documents.</p>
      <a class="nx-invest-button nx-invest-button--light" href="/proof/">Open the evidence register <span>↗</span></a>
@@ -253,7 +291,7 @@
 
   <section class="nx-invest-boundary" aria-labelledby="boundary-title">
    <div class="nf-corp-wrap nx-boundary-grid">
-    <div><p class="nx-section-kicker">07 / CORPORATE SCOPE</p><h2 id="boundary-title">A clear company perimeter.</h2></div>
+    <div><p class="nx-section-kicker">08 / CORPORATE SCOPE</p><h2 id="boundary-title">A clear company perimeter.</h2></div>
     <div>
      <p><strong>Noetfield Systems Inc.</strong> is a Canadian operating company. It operates its corporate products and commercial engagements. TrustField is a Noetfield Systems Inc. product and service offering, not a separate legal entity; BuildWorkflow is a brand operated by Noetfield Systems Inc.</p>
      <p>Independent founder projects — including VeridCode, BuildRelay and Cairn — are not included in Noetfield's owned assets, intellectual property, revenue, traction or financing claims unless supported by documented assignment, licence or other enforceable rights. Shared founder ecosystem participation does not, by itself, establish corporate ownership.</p>
