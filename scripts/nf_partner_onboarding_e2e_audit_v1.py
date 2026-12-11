@@ -86,7 +86,7 @@ INVESTOR_EVIDENCE_LINKS = ("/proof/", "/proof/claims-boundary-correction/")
 INVESTOR_CONTACT_TOPICS = ("program-funding", "technical-collaboration")
 INVESTOR_DISCLOSURES = (
     "opportunities for partners across software",
-    "independent venture in formation",
+    "trustfield is a noetfield systems inc. product and service offering",
     "technical evidence",
 )
 
