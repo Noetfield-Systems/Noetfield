@@ -26,7 +26,7 @@ The App has existing alpha UI and historical website-delivery workflow evidence,
 
 ## Identity and commercial boundaries
 
-The corporate governance product SKUs are separate from future builder subscriptions. One does not grant access to the other unless actual billing entitlements explicitly say so. TrustField is an **independent venture in formation, not a subsidiary** of Noetfield; other separate founder ventures are likewise independent.
+The corporate governance product SKUs are separate from future builder subscriptions. One does not grant access to the other unless actual billing entitlements explicitly say so. TrustField is a **Noetfield Systems Inc. product and service offering**, not a separate legal entity. Its specialized product identity and customer-data boundaries remain distinct; Noetfield Systems Inc. is the contracting and invoicing entity. Other separate founder ventures remain independent.
 
 ## Launch sequence
 
