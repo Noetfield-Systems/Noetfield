@@ -160,8 +160,9 @@ CANONICAL FACTS TO VERIFY BEFORE RELYING ON THEM
 
 1. Noetfield Systems Inc. (Vancouver, Canada) is the operating company;
    founder-operated by Sina Kazemnezhad (LLB).
-2. TrustField is an independent venture supported by Noetfield on technical
-   setup; it has separate product, ownership and commercial boundaries.
+2. TrustField is a product and service offering of Noetfield Systems Inc.; it is
+   not a separate legal entity. It retains a distinct product identity and
+   customer-workflow boundary; Noetfield is the contracting and invoicing entity.
 3. Buyer-facing public language should focus on customer problems, available
    capabilities, scoped deliverables, and next steps. Clearly identify technical
    alpha/preview or first-party evidence when material; keep internal business-stage
@@ -170,7 +171,7 @@ CANONICAL FACTS TO VERIFY BEFORE RELYING ON THEM
    sanctioned public use is one evidence page (/proof/customer-zero/) that
    uses the term in the IBM/Microsoft sense with explicit limits.
 5. The public site now runs product-first navigation
-   (Product / App / Workflows / API / AI Motors / TrustField / Proof /
+   (Products / App / Workflows / API / AI Motors / TrustField / Proof /
    Company) with a real app screenshot above the fold.
 6. Public engineering evidence must retain first-party provenance. Do not imply
    customer outcomes, revenue, endorsements or certifications without current records;
