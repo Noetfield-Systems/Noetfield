@@ -461,6 +461,9 @@ The complete categorized registry is maintained at https://www.noetfield.com/tec
 - **VeridCode** — https://veridcode.vercel.app/ — early-access independent founder venture; not a Noetfield Systems Inc. owned product or corporate asset.
 - **MCP Foundry** — https://mcp.noetfield.com/ — public platform for API, MCP and agent integration; developer documentation at https://mcp.noetfield.com/developers.
 
+### Shared execution infrastructure
+- **SourceA** — separately branded governed-agentic-execution engine and commercial product system in the Founder technology ecosystem. Noetfield uses or integrates with relevant capabilities where supported by technical and contractual records; directory inclusion or technical use does not establish Noetfield ownership of SourceA or its IP.
+
 ### Agentic operations, runtime and assurance
 - **Company OS** — https://www.noetfield.com/company-os/ — evolving pilot and scoped AI business operations workflows; not a claim of universal autonomous enterprise operation.
 - **AI Motors** — https://www.noetfield.com/motors/ — public technical overview of execution services, authority and workflow control; a platform component, not a standalone product claim.
@@ -469,6 +472,8 @@ The complete categorized registry is maintained at https://www.noetfield.com/tec
 - **Global Agent Atlas** — https://atlas.noetfield.com/ — public source-backed agent technology reference.
 
 ### Market and financial intelligence
+- **TrustField** — https://trustfield.ca/ — Noetfield Systems Inc. financial operations, compliance and accounting-controls product. Noetfield Systems Inc. is the contracting and invoicing entity; Phase A public demonstrations use synthetic data.
+- **Motive** — https://github.com/Noetfield-Systems/Motive — Noetfield Systems Inc. AI Sales & Revenue OS under development. CRM and tenant foundation exists; provider integrations, external engagement execution, billing and full autonomy are not claimed as live.
 - **SignalForge** — https://signalforge-web-production.up.railway.app/ — separate Noetfield-owned crypto market-intelligence product. Its documented production scope is source-linked, research-oriented and read-only; it is not a broker or trade-execution service. Proposed token and future agent/trade modules are not represented as shipped.
 - **PAYABLE** — https://payable.win/ — public financial-workflow prototype for invoice and authority review; no live settlement is implied.
 - **Lead Agent** — https://lead-agent.sina-kazemnezhad-ca.workers.dev/ — research preview for source-backed company and opportunity research; findings are not verified buyer intent.
