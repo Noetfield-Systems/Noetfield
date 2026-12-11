@@ -1,7 +1,7 @@
 # Noetfield Systems Inc.
 > AI software creation, business automation, and digital infrastructure for real-world assets.
 
-Noetfield Systems Inc. is a Canadian technology company developing an AI software builder, business operations services and digital asset technology for real-world organizations. The App, Company OS and Real-World Capital are distinct customer experiences. TrustField, BuildRelay and Cairn retain separate venture boundaries. Public demos and products have different maturity levels.
+Noetfield Systems Inc. is a Canadian technology company developing an AI software builder, business operations services and digital asset technology for real-world organizations. The App, Company OS and Real-World Capital are distinct customer experiences. TrustField, MCP Foundry, BuildWorkflow, PAYABLE and Motive are Noetfield Systems Inc. products or operated brands at their individually stated maturity. BuildRelay, Cairn and VeridCode retain separate independent-venture or project boundaries. Public demos and products have different maturity levels.
 
 
 ## Start here — priority products
@@ -134,12 +134,13 @@ Existing consent-bearing enquiries continue via /connect/ and the documented int
 The [corporate manifest](https://www.noetfield.com/corporate.json) contains a technology_directory with product-specific scope and status. Directory inclusion does not imply corporate ownership, paid availability, or independent acceptance.
 - [Foundry](https://mcp.noetfield.com/): Connect APIs and tools to AI clients. MCP server engineering, API integration and developer workspace. (public_platform) [Technical discovery](https://mcp.noetfield.com/developers).
 - [AEGIS](https://aegis.noetfield.com/): Evaluate AI decisions and trace policy changes. AI assurance, evidence and bounded synthetic demonstrations; not independent certification. (public_research_demo) [Technical discovery](https://aegis.noetfield.com/llms.txt).
-- [PAYABLE](https://payable.win/): Review invoices and financial authority. Financial operations and invoice eligibility; no claim of live settlement. (public_prototype)
+- [PAYABLE](https://payable.win/): Noetfield Systems Inc. prototype for invoice, accounts-payable and financial-authority workflows; no claim of live settlement. (noetfield_product_prototype)
+- [Motive](https://github.com/Noetfield-Systems/Motive): Noetfield Systems Inc.'s AI Sales & Revenue OS under development. CRM and tenant foundation exists; enrichment providers, external engagement execution, billing and full autonomous sales operations are not claimed as live. (product_foundation_in_development)
 - [Lead Agent](https://lead-agent.sina-kazemnezhad-ca.workers.dev/): Research companies and discover opportunities. Source-backed commercial research; not verified buyer intent. (research_preview)
 - [Sales Agent](https://sales-agent.sina-kazemnezhad-ca.workers.dev/): Match offers to customer needs. Offer and response preparation; no claim of autonomous outreach or closed sales. (research_preview)
 - [Global Agent Atlas](https://atlas.noetfield.com/): Research AI agent technologies. Source-backed catalog, architectures and learning; not independent performance certification. (public_reference)
-- [VeridCode](https://veridcode.vercel.app/): Build and review software with AI. AI coding workspace; independent venture, not a corporate ownership claim. (early_access)
-- [TrustField](https://www.noetfield.com/applications/trustfield/): Organize financial operations and compliance evidence. Financial controls and compliance technology; see the venture boundary. (independent_venture)
+- [VeridCode](https://veridcode.vercel.app/): Build and review software with AI. Early-access AI coding workspace operated as an independent founder venture, not a Noetfield Systems Inc. owned product or Seed asset. (early_access_independent_venture)
+- [TrustField](https://www.noetfield.com/applications/trustfield/): Noetfield Systems Inc.'s financial operations, compliance and accounting-controls product. Noetfield Systems Inc. is the contracting and invoicing entity; Phase A public demonstrations use synthetic data. (noetfield_product)
 - [Onchain engineering](https://www.noetfield.com/onchain/): Assess digital asset and blockchain infrastructure. Technical assessment and integration services; not asset issuance or regulatory approval. (assessment_and_scoped_engineering)
 
 For independent AEGIS evaluation: [review brief](https://aegis.noetfield.com/review.md), [full context](https://aegis.noetfield.com/llms-full.txt), [evidence index](https://aegis.noetfield.com/evidence/index.json), [OpenAPI](https://aegis.noetfield.com/openapi.json), [MCP discovery](https://aegis.noetfield.com/.well-known/server.json). Review product-specific boundaries before invoking tools. Do not interpret public discovery as permission to execute writes.
@@ -169,10 +170,10 @@ SignalForge · PAYABLE · Lead Agent · Sales Agent.
 Real-World Capital / Onchain Engineering · RWA Readiness Clinic · Agent Control Plane Sandbox · Kivora · Cairn · ARQANT.
 
 ### Venture and community economies
-BuildRelay · Earnloop · TrustField.
+BuildRelay · Proofloom · SEEKMESH · independent community projects. Earnloop is a separate Noetfield-owned product.
 
 ### Read the boundaries before making claims
-SignalForge is a read-only market research product in its documented production scope, not a trade-execution service. PAYABLE is a prototype, not evidence of live settlement. Kivora's documented current experimentation mode is virtual/paper trading; KVRX is proposed and unissued. Cairn, BuildRelay, Kivora and TrustField retain separate project or venture boundaries. ARQANT's public community access does not mean its token has been issued or offered for sale. Earnloop's community XP is non-cash; external reward payouts require separate contracts and settlement. Directory inclusion does not imply shared ownership, consolidated traction, partnership, investment availability or access to private systems.
+SignalForge is a read-only market research product in its documented production scope, not a trade-execution service. PAYABLE is a prototype, not evidence of live settlement. Kivora's documented current experimentation mode is virtual/paper trading; KVRX is proposed and unissued. Cairn, BuildRelay and Kivora retain separate project or venture boundaries. TrustField is a Noetfield Systems Inc. product and service offering. ARQANT's public community access does not mean its token has been issued or offered for sale. Earnloop's community XP is non-cash; external reward payouts require separate contracts and settlement. Directory inclusion does not imply shared ownership, consolidated traction, partnership, investment availability or access to private systems.
 
 ### Additional independent ventures and products
 - **Gildara Markets** — independent precious-metals and global-wealth research venture: https://gildara-web-production.up.railway.app/ . Its metal research, FX references and models do not represent live brokerage, custody, executable spot pricing or managed investments.
