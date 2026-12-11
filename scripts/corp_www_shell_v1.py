@@ -29,13 +29,13 @@ CLIENT_ZERO_LABEL = "Open the live alpha"
 GITHUB_URL = "https://github.com/Noetfield-Systems/Noetfield"
 TRUSTFIELD_URL = "https://trustfield.ca/"
 TRUSTFIELD_BOUNDARY_LINE = (
-    "TrustField is an independent venture in formation, supported by "
-    "Noetfield Systems Inc. on technical setup; it is not a Noetfield "
-    "subsidiary or internal product. Its demonstration uses synthetic "
-    "regulated-workflow data and does not establish custody, settlement, "
-    "licensing or regulatory filings in this technical demo."
+    "TrustField is a financial operations, compliance and accounting-controls "
+    "product and service offering developed and operated by Noetfield Systems Inc. "
+    "Noetfield Systems Inc. is the contracting and invoicing entity. Public "
+    "demonstrations use synthetic data and do not establish custody, settlement, "
+    "money transmission, regulatory certification or automatic filing."
 )
-TRUSTFIELD_SHORT = "Independent venture"
+TRUSTFIELD_SHORT = "Noetfield product · Phase A"
 
 
 def corp_head(
@@ -109,7 +109,7 @@ def corp_footer() -> str:
     <p>Building the next generation of intelligent businesses.<br />Vancouver, British Columbia, Canada.</p>
    </div>
    <nav aria-label="Footer"><strong>Company</strong><a href="/work-with-us/">Build a Business / Collaborate</a><a href="/company-os/">Transform Operations</a><a href="/onchain/">Bring Value Onchain</a><a href="/investors/">Investors / Ecosystem</a><a href="/trust/">Trust &amp; Security</a><a href="/privacy/">Privacy</a><a href="/contact/">Contact</a><a href="{GITHUB_URL}" rel="noopener noreferrer">GitHub ↗</a></nav>
-   <nav aria-label="Independent ventures"><strong>Independent ventures</strong><a href="/applications/trustfield/">TrustField · independent</a><a href="{TRUSTFIELD_URL}" rel="noopener noreferrer">trustfield.ca ↗</a></nav>
+   <nav aria-label="Noetfield products"><strong>Noetfield products</strong><a href="/applications/trustfield/">TrustField · by Noetfield</a><a href="{TRUSTFIELD_URL}" rel="noopener noreferrer">trustfield.ca ↗</a></nav>
   </div>
   <div class="nf-corp-wrap nf-corp-footer__base"><span>© 2026 Noetfield Systems Inc.</span><span>Evidence before claims.</span></div>
  </footer>
