@@ -164,7 +164,7 @@ Noetfield App · VeridCode (independent venture) · MCP Foundry.
 Company OS · AI Motors · WorkforceOS · AEGIS · Global Agent Atlas.
 
 ### Market and financial intelligence
-SignalForge · PAYABLE · Lead Agent · Sales Agent.
+TrustField · Motive · SignalForge · PAYABLE · Lead Agent · Sales Agent.
 
 ### Real-world capital, RWA and onchain infrastructure
 Real-World Capital / Onchain Engineering · RWA Readiness Clinic · Agent Control Plane Sandbox · Kivora · Cairn · ARQANT.
@@ -173,7 +173,7 @@ Real-World Capital / Onchain Engineering · RWA Readiness Clinic · Agent Contro
 BuildRelay · Proofloom · SEEKMESH · independent community projects. Earnloop is a separate Noetfield-owned product.
 
 ### Read the boundaries before making claims
-SignalForge is a read-only market research product in its documented production scope, not a trade-execution service. PAYABLE is a prototype, not evidence of live settlement. Kivora's documented current experimentation mode is virtual/paper trading; KVRX is proposed and unissued. Cairn, BuildRelay and Kivora retain separate project or venture boundaries. TrustField is a Noetfield Systems Inc. product and service offering. ARQANT's public community access does not mean its token has been issued or offered for sale. Earnloop's community XP is non-cash; external reward payouts require separate contracts and settlement. Directory inclusion does not imply shared ownership, consolidated traction, partnership, investment availability or access to private systems.
+TrustField is a Noetfield Systems Inc. product and service offering, not an independent venture. VeridCode is an independent founder venture and is not a Noetfield-owned asset. SourceA is separately branded shared ecosystem infrastructure; technical use does not by itself establish Noetfield ownership of its IP. SignalForge is a read-only market research product in its documented production scope, not a trade-execution service. PAYABLE is a prototype, not evidence of live settlement. Kivora's documented current experimentation mode is virtual/paper trading; KVRX is proposed and unissued. Cairn, BuildRelay and Kivora retain separate project or venture boundaries. TrustField is a Noetfield Systems Inc. product and service offering. ARQANT's public community access does not mean its token has been issued or offered for sale. Earnloop's community XP is non-cash; external reward payouts require separate contracts and settlement. Directory inclusion does not imply shared ownership, consolidated traction, partnership, investment availability or access to private systems.
 
 ### Additional independent ventures and products
 - **Gildara Markets** — independent precious-metals and global-wealth research venture: https://gildara-web-production.up.railway.app/ . Its metal research, FX references and models do not represent live brokerage, custody, executable spot pricing or managed investments.
