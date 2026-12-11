@@ -32,4 +32,4 @@ Noetfield also develops explicit authority, independent checks and execution evi
 
 ## Boundaries
 
-TrustField and other ventures are independent; Noetfield technical collaboration does not make their tokens, community, finances or traction corporate assets. Do not fabricate clients, transactions, regulatory rights or delivered project outcomes. Disclose specific product maturity where material and answer diligence questions accurately; do not lead general marketing with internal revenue or status reports.
+TrustField is a Noetfield Systems Inc. product and service offering. BuildRelay, Cairn, VeridCode and other independent ventures retain separate ownership and economic boundaries; Noetfield technical collaboration does not make their tokens, communities, finances or traction corporate assets. Do not fabricate clients, transactions, regulatory rights or delivered project outcomes. Disclose specific product maturity where material and answer diligence questions accurately; do not lead general marketing with internal revenue or status reports.
