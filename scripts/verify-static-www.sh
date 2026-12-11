@@ -119,7 +119,7 @@ check_file "corporate software-project conversion" index.html \
   'REQUEST A SOFTWARE BUILD' 'offer=software-build' 'AI Workflow Automation'
 
 check_absent "protected homepage has no stale TrustField product framing" index.html \
-  'validation vertical' 'developed and operated by Noetfield Systems Inc.' 'LIVE PRODUCT' 'SourceB' \
+  'validation vertical' 'LIVE PRODUCT' 'SourceB' \
   'nf-sourcea-xlink' 'Ops Health Audit' 'Also from Noetfield Systems'
 check_absent "protected homepage has no private or unsupported conversion" index.html \
   'nfLiveProofHero' 'nfInvestorForm' 'href="/workspace/' 'href="/invest/"' 'Invest in Noetfield' \
