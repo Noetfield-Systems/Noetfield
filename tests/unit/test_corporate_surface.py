@@ -106,6 +106,9 @@ def test_about_states_founder_company_and_trustfield_boundary() -> None:
     assert "Noetfield Systems Inc. product" in text
     assert "contracting and invoicing entity" in text.lower()
     assert "TrustField is an independent venture" not in text
+    assert "TrustField is independent" not in text
+    assert "product and service offering of Noetfield Systems Inc." in text
+    assert "independent founder ventures retain their own legal and economic boundaries" in text
     assert "SourceB" not in text
 
 
