@@ -48,7 +48,7 @@ CLAIMS_HTML = """<!DOCTYPE html>
     <h2>What changed</h2>
     <ul>
      <li>Retired stale three-product-line and /enterprise-as-current narratives from the public index.</li>
-     <li>Historical TrustField product-boundary language has been superseded; TrustField is an independent venture with separate commercial boundaries.</li>
+     <li>Historical copy incorrectly described TrustField as independent. The current canonical record identifies TrustField as a Noetfield Systems Inc. product and service offering, with Noetfield Systems Inc. as the contracting and invoicing entity.</li>
      <li>SourceB removed from canonical corporate pages; portfolio references narrowed to stated scopes.</li>
      <li>Prior <code>/proof/noetfield/</code> self-audit marked SUPERSEDED + NOINDEX.</li>
     </ul>
