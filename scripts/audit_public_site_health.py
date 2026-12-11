@@ -46,7 +46,7 @@ CORPORATE_HOME_REQUIRED = (
     "TRY THE CURRENT APP",
     "EXAMINE A VERIFIED RUN",
     "TrustField",
-    "independent venture in formation",
+    "NOETFIELD PRODUCT · PHASE A",
     "human decision authority",
     "Open Noetfield App",
 )
