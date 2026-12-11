@@ -599,4 +599,9 @@ def test_corporate_product_and_independent_venture_classification() -> None:
     assert "NOETFIELD PRODUCT · FOUNDATION IN DEVELOPMENT" in applications
     assert "VeridCode" in applications
     assert "INDEPENDENT VENTURE" in applications
-    assert "not represented as a Noetfield subsidiary" in applications
+    assert "not a Noetfield Systems Inc. owned product or Seed-round asset" in applications
+    corporate = json.loads((ROOT / "corporate.json").read_text())
+    workforce = next(x for x in corporate["technology_directory"]["items"] if x["id"] == "workforceos")
+    assert workforce["relationship"] == "standalone_product"
+    assert "does not itself assert legal/IP ownership" in workforce["claims_boundary"]
+
