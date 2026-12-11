@@ -57,4 +57,4 @@ These are specialized offer references. Their deliverables can include a board P
 
 ## Commercial boundary
 
-Noetfield sells its own software and professional services. It does not hold customer assets, execute payments for clients, broker securities, operate an exchange or promise financing approvals. TrustField and portfolio ventures remain independent.
+Noetfield sells its own software and professional services. It does not hold customer assets, execute payments for clients, broker securities, operate an exchange or promise financing approvals. TrustField is a Noetfield Systems Inc. product and service offering; BuildRelay, Cairn, VeridCode and other identified independent founder ventures retain their separate legal, IP, customer and economic boundaries.
