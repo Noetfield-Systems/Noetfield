@@ -21,7 +21,8 @@ Noetfield Systems Inc. is a technology company that builds and operates intellig
 - **Agent Fabric / human workforce / Paperclip:** existing labor/model/tool coordination. The number of registry entries is not a count of active workers.
 - **PLLM/harness, Governor, Verification Layer:** technology stack differentiators; public claims require runnable demonstrations, independent checks and source-backed evidence.
 - **Noetfield Onchain / RWA:** a strategic customer and engineering lane. RWA is a core real-economy use case. Onchain does not replace conventional company formation, staffing, invoicing, sales, delivery or legal contracts.
-- **Independent ventures:** TrustField is an independent venture in formation; BuildRelay and Cairn retain their own venture, asset, economy, user-data and operational boundaries. Do not present them as owned subsidiaries or consolidate their tokenomics. Refer to other ventures only with verified ownership/status and consent.
+- **Noetfield products:** TrustField is a Noetfield Systems Inc. product and service offering; BuildWorkflow is an operated Noetfield brand. MCP Foundry, Noetfield App, PAYABLE, Motive and the other listed company products retain their own product identities and stated maturity levels.
+- **Independent ventures/projects:** BuildRelay and Cairn retain their own asset, economy, user-data and operational boundaries. VeridCode is an independent founder venture, not a Noetfield-owned product. Do not consolidate their tokens, finances, IP or traction into Noetfield. Refer to other ventures only with verified ownership/status and consent.
 
 ## 3. Market lanes and business model
 | Lane | Buyer / participant | Real deliverable | First commercial action | Evidence |
