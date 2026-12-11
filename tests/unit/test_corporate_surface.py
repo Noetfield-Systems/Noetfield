@@ -63,7 +63,7 @@ def test_homepage_explains_company_narrative_proof_and_asks() -> None:
         "Governed replacement",
         "Claims-boundary correction",
         "TrustField",
-        "independent venture in formation",
+        "NOETFIELD PRODUCT · PHASE A",
         "human decision authority",
         "nf-status nf-status--live",
         "nf-corp-section",
@@ -85,8 +85,9 @@ def test_homepage_statuses_preserve_claim_boundaries() -> None:
     text = read(ROOT / "index.html")
     assert "No external customers or revenue yet" not in text
     assert "FIRST-PARTY DEMONSTRATION" in text
-    assert "independent venture in formation" in text.lower()
-    assert "independent venture" in text.lower()
+    assert "NOETFIELD PRODUCT · PHASE A" in text
+    assert "Noetfield Systems Inc. product" in text
+    assert "TrustField is an independent venture" not in text
     assert not re.search(r"trusted by", text, re.I)
     assert not re.search(r"\d+[+]? (?:clients|customers|enterprises)", text, re.I)
 
@@ -102,8 +103,9 @@ def test_about_states_founder_company_and_trustfield_boundary() -> None:
     assert "leads its product strategy" in text
     assert "Vancouver" in text
     assert "TrustField" in text
-    assert "independent venture supported" in text
-    assert "independent venture" in text.lower()
+    assert "Noetfield Systems Inc. product" in text
+    assert "contracting and invoicing entity" in text.lower()
+    assert "TrustField is an independent venture" not in text
     assert "SourceB" not in text
 
 
@@ -130,21 +132,23 @@ def test_sourcea_and_sourceb_statuses_are_truthfully_scoped() -> None:
     assert "SourceB" not in about
 
 
-def test_trustfield_is_scoped_as_independent_venture() -> None:
+def test_trustfield_is_a_noetfield_systems_product() -> None:
     home = read(ROOT / "index.html")
     assert "TrustField" in home
     assert 'href="https://trustfield.ca/"' in home
-    assert "independent venture in formation" in home.lower()
-    assert "independent venture" in home.lower()
+    assert "NOETFIELD PRODUCT · PHASE A" in home
+    assert "TrustField is an independent venture" not in home
     assert "validation vertical developed and operated" not in home.lower()
 
     about = read(ROOT / "about" / "index.html")
     assert "TrustField" in about
-    assert "independent venture supported" in about.lower()
+    assert "Noetfield Systems Inc. product" in about
+    assert "contracting and invoicing entity" in about.lower()
 
     investors = read(ROOT / "investors" / "index.html")
     assert "TrustField" in investors
-    assert "independent venture in formation" in investors.lower()
+    assert "Noetfield Systems Inc. product and service offering" in investors
+    assert "TrustField is an independent venture" not in investors
 
 
 def test_public_html_has_at_most_one_corp_header() -> None:
@@ -586,3 +590,13 @@ def test_machines_and_buildworkflow_are_first_party_public_product_entries() -> 
         content = read(ROOT / rel)
         assert "https://mos.noetfield.com/" in content
         assert "https://buildworkflow.ca/" in content
+
+def test_corporate_product_and_independent_venture_classification() -> None:
+    applications = read(ROOT / "applications" / "index.html")
+    assert "MCP Foundry" in applications
+    assert "NOETFIELD PRODUCT · PUBLIC PLATFORM" in applications
+    assert "Motive" in applications
+    assert "NOETFIELD PRODUCT · FOUNDATION IN DEVELOPMENT" in applications
+    assert "VeridCode" in applications
+    assert "INDEPENDENT VENTURE" in applications
+    assert "not represented as a Noetfield subsidiary" in applications
