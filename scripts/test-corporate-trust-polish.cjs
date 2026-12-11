@@ -21,7 +21,7 @@ const capital=read("real-world-capital/index.html");
 for(const [name,html] of [["terms",terms],["privacy",privacy],["contact",contact],["trust",trust],["home",home]]){
  assert.match(html,/<html lang="en">/,'English corporate page: '+name);
  assert.match(html,/href="\/connect\/(?:\?[^"]*)?"/,'Connect reachable: '+name);
- assert.doesNotMatch(html,/<nav aria-label="Products">\s*<strong>Products<\/strong>\s*<a href="\/applications\/trustfield\/">/,'TrustField cannot appear as corporate product: '+name);
+ assert.doesNotMatch(html,/TrustField · independent|aria-label="TrustField — independent venture"/,'stale TrustField independent-venture label: '+name);
 }
 assert.match(terms,/Terms of use/);
 assert.match(terms,/Updated:<\/strong> 13 November 2026/);
@@ -42,7 +42,7 @@ assert.match(work,/id="nfCorporateCollaborationForm"/);
 assert.match(work,/existing Noetfield collaboration intake/);
 assert.match(js,/if\(!consent\|\|!consent.checked\)return/);
 assert.match(home,/Software, business automation and digital capital./);
-assert.match(home,/TrustField is an <strong>independent venture<\/strong>/);
+assert.match(home,/TrustField is a <strong>Noetfield Systems Inc\. product<\/strong>/);
 assert.doesNotMatch(home,/Four product surfaces/);
 assert.match(home,/Reliability Case 001/);
 assert.match(home,/claims-boundary-correction/);

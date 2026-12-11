@@ -24,14 +24,15 @@ for (const category of ['partnership','growth','capital','people','events','busi
 for (const initiative of ['noetfield','other']) {
   assert.ok(page.includes('value="'+initiative+'"'), 'missing company initiative '+initiative);
 }
-// Corporate public intake must never solicit unrelated founder ventures into Noetfield's CRM.
-for(const independent of ['portfolio','buildrelay','signalforge','earnloop','trustfield','misenorth','interiormatch','outboundos','localgift']){
-  assert.doesNotMatch(page,new RegExp('<option value="'+independent+'">'),'cross-venture initiative leaked into corporate intake: '+independent);
+// Corporate intake does not merge product-specific or independent-project CRM scopes.
+// This is a relationship/data boundary, not a statement that every listed product is an independent legal venture.
+for(const separatelyScoped of ['portfolio','buildrelay','signalforge','earnloop','trustfield','misenorth','interiormatch','outboundos','localgift']){
+  assert.doesNotMatch(page,new RegExp('<option value="'+separatelyScoped+'">'),'separately scoped initiative leaked into corporate intake: '+separatelyScoped);
 }
 const contribute=fs.readFileSync(path.join(root,'work-with-us','contribute','index.html'),'utf8');
 assert.match(contribute,/Noetfield · Corporate collaboration/);
-for(const independent of ['buildrelay','signalforge','earnloop','misenorth','localgift']){
-  assert.doesNotMatch(contribute,new RegExp('<option value="'+independent+'">'),'cross-venture contributor intake leaked: '+independent);
+for(const separatelyScoped of ['buildrelay','signalforge','earnloop','misenorth','localgift']){
+  assert.doesNotMatch(contribute,new RegExp('<option value="'+separatelyScoped+'">'),'separately scoped contributor intake leaked: '+separatelyScoped);
 }
 assert.doesNotMatch(page,/translateFa|hreflang="fa"|lang="fa"/);
 assert.match(page,/var guidance=/);
