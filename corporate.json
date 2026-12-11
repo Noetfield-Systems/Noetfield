@@ -241,12 +241,6 @@
       "ownership_note": "Public BuildWorkflow privacy page identifies Noetfield Systems Inc. as operator."
     },
     {
-      "name": "TrustField",
-      "relationship": "independent_venture_in_formation_technically_supported",
-      "url": "https://trustfield.ca/",
-      "owned_by_noetfield": false
-    },
-    {
       "name": "BuildRelay",
       "relationship": "independent_project",
       "owned_by_noetfield": false
@@ -331,6 +325,83 @@
       "owned_by_noetfield": false,
       "product_url": "https://seekmesh-web-production.up.railway.app/",
       "ownership_note": "Directory inclusion and GitHub organization hosting do not establish Noetfield legal ownership or shared venture assets."
+    },
+    {
+      "id": "TrustField",
+      "name": "TrustField",
+      "relationship": "noetfield_systems_product_and_service",
+      "legal_entity": "Noetfield Systems Inc.",
+      "separate_legal_entity": false,
+      "operator": "Noetfield Systems Inc.",
+      "contracting_entity": "Noetfield Systems Inc.",
+      "invoicing_entity": "Noetfield Systems Inc.",
+      "product_url": "https://trustfield.ca/",
+      "source_url": "https://github.com/Noetfield-Systems/TrustField-Technologies/blob/main/docs/TRUSTFIELD_SOURCE_OF_TRUTH.md"
+    },
+    {
+      "id": "MCP-Foundry",
+      "name": "MCP Foundry",
+      "relationship": "noetfield_systems_product",
+      "operator": "Noetfield Systems Inc.",
+      "product_url": "https://mcp.noetfield.com/"
+    },
+    {
+      "id": "Motive",
+      "name": "Motive",
+      "relationship": "noetfield_systems_product_under_development",
+      "operator": "Noetfield Systems Inc.",
+      "source_url": "https://github.com/Noetfield-Systems/Motive"
+    },
+    {
+      "id": "PAYABLE",
+      "name": "PAYABLE",
+      "relationship": "noetfield_systems_product_prototype",
+      "operator": "Noetfield Systems Inc.",
+      "product_url": "https://payable.win/"
+    },
+    {
+      "id": "Noetfield-App",
+      "name": "Noetfield App",
+      "relationship": "noetfield_systems_product",
+      "operator": "Noetfield Systems Inc.",
+      "product_url": "https://app.noetfield.com/"
+    },
+    {
+      "id": "Company-OS",
+      "name": "Company OS",
+      "relationship": "noetfield_systems_platform_capability",
+      "operator": "Noetfield Systems Inc.",
+      "product_url": "https://www.noetfield.com/company-os/"
+    },
+    {
+      "id": "Lead-Agent",
+      "name": "Lead Agent",
+      "relationship": "noetfield_systems_research_preview",
+      "operator": "Noetfield Systems Inc.",
+      "product_url": "https://lead-agent.sina-kazemnezhad-ca.workers.dev/"
+    },
+    {
+      "id": "Sales-Agent",
+      "name": "Sales Agent",
+      "relationship": "noetfield_systems_research_preview",
+      "operator": "Noetfield Systems Inc.",
+      "product_url": "https://sales-agent.sina-kazemnezhad-ca.workers.dev/"
+    },
+    {
+      "id": "VeridCode",
+      "name": "VeridCode",
+      "relationship": "independent_founder_venture",
+      "owned_by_noetfield": false,
+      "product_url": "https://veridcode.vercel.app/",
+      "ownership_note": "Not a Noetfield Systems Inc. subsidiary or owned product; excluded from Noetfield corporate assets, revenue, IP, traction and Seed-round asset claims unless changed by a documented transaction."
+    },
+    {
+      "id": "SourceA",
+      "name": "SourceA",
+      "relationship": "shared_founder_ecosystem_execution_infrastructure",
+      "ownership_claim": "not_asserted_by_noetfield_corporate_registry",
+      "source_url": "https://github.com/Noetfield-Systems/SourceA",
+      "ownership_note": "SourceA is a separately branded governed-agentic-execution engine and commercial product system referenced as shared infrastructure in the Founder technology ecosystem. This registry does not assert that SourceA is a Noetfield subsidiary or that its IP is owned by Noetfield Systems Inc.; any assignment, licence or service rights require their own records."
     }
   ],
   "agent_discovery": {
@@ -670,8 +741,8 @@
         "url": "https://payable.win/",
         "status": "public_prototype",
         "scope": "Agent-native accounts-payable and financial operations prototype.",
-        "claims_boundary": "Prototype for financial workflow and eligibility review. No live payment settlement, custody or payment-transmission capability is implied.",
-        "relationship": "published_portfolio_prototype",
+        "claims_boundary": "Noetfield Systems Inc. product prototype for invoice, accounts-payable and financial-authority workflows. No live payment settlement, custody or money-transmission capability is implied.",
+        "relationship": "noetfield_systems_product",
         "kind": "financial_workflow_prototype",
         "category": "market-and-financial-intelligence"
       },
@@ -683,7 +754,7 @@
         "status": "research_preview",
         "scope": "Source-backed company research and opportunity discovery preview.",
         "claims_boundary": "Research findings are not verified buyer intent, customer consent or proof of a commercial opportunity.",
-        "relationship": "independent_noetfield_product",
+        "relationship": "noetfield_systems_product",
         "kind": "research_preview",
         "category": "market-and-financial-intelligence"
       },
@@ -695,7 +766,7 @@
         "status": "research_preview",
         "scope": "Offer matching and response preparation preview.",
         "claims_boundary": "No claim of autonomous external outreach, booked meetings, closed sales or collected revenue.",
-        "relationship": "independent_noetfield_product",
+        "relationship": "noetfield_systems_product",
         "kind": "research_preview",
         "category": "market-and-financial-intelligence"
       },
@@ -859,16 +930,20 @@
         "name": "TrustField",
         "job": "Organize financial operations and compliance evidence.",
         "url": "https://trustfield.ca/",
-        "status": "independent_venture_in_formation",
-        "scope": "Independent venture in formation for financial controls and compliance workflow technology.",
-        "claims_boundary": "Independent venture, not a Noetfield subsidiary or a claim of Noetfield ownership. Public demonstrations use synthetic data; product-specific terms belong to the venture.",
-        "relationship": "independent_venture_in_formation_technically_supported",
-        "kind": "independent_venture",
-        "category": "venture-and-community-economies",
+        "status": "public_product",
+        "scope": "TrustField is a product and service offering developed and operated by Noetfield Systems Inc. Noetfield Systems Inc. is the contracting, invoicing, support and applicable data-processing entity. TrustField is not a separate legal entity. Phase A covers operational evidence workflows and software; public demonstrations use synthetic data. No custody, settlement, money transmission or licensed financial activity is claimed.",
+        "claims_boundary": "A Noetfield Systems Inc. product and service offering, not a separate legal entity. Noetfield Systems Inc. is the contracting and invoicing entity. Phase A public demonstrations use synthetic data; no custody, settlement, money transmission, banking, legal, accounting or regulatory-certification service is implied.",
+        "relationship": "noetfield_systems_product",
+        "kind": "company_product",
+        "category": "market-and-financial-intelligence",
         "related_links": [
           {
-            "label": "Noetfield relationship boundary",
-            "url": "https://www.noetfield.com/applications/trustfield/"
+            "label": "TrustField product",
+            "url": "https://trustfield.ca/"
+          },
+          {
+            "label": "Canonical product and legal boundary",
+            "url": "https://github.com/Noetfield-Systems/TrustField-Technologies/blob/main/docs/TRUSTFIELD_SOURCE_OF_TRUTH.md"
           }
         ]
       },
@@ -1011,6 +1086,17 @@
             "url": "https://seekmesh-web-production.up.railway.app/whitepaper"
           }
         ]
+      },
+      {
+        "id": "motive",
+        "name": "Motive",
+        "category": "market-and-financial-intelligence",
+        "kind": "company_product",
+        "job": "Discover accounts, understand buying context and operate B2B revenue workflows.",
+        "summary": "Noetfield Systems Inc.'s AI Sales & Revenue OS, combining native CRM, B2B discovery and enrichment, source-backed research, sales engagement, agentic revenue workflows and revenue analytics.",
+        "status": "product_foundation_in_development",
+        "relationship": "noetfield_systems_product",
+        "claims_boundary": "Noetfield Systems Inc. product under development. CRM and tenant-isolation foundations are implemented in the repository; provider enrichment, external message execution, provider-confirmed receipts, billing and a complete autonomous sales product are not claimed as live. No customer outcomes or revenue are implied."
       }
     ],
     "solution_finder": "https://www.noetfield.com/#solution-finder",
@@ -1544,7 +1630,9 @@
           "lead-agent",
           "sales-agent",
           "gildara",
-          "outboundos"
+          "outboundos",
+          "trustfield",
+          "motive"
         ]
       },
       {
@@ -1569,7 +1657,6 @@
         "items": [
           "buildrelay",
           "earnloop",
-          "trustfield",
           "proofloom",
           "seekmesh"
         ]
