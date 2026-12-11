@@ -673,7 +673,7 @@
         "url": "https://workforce-web-production-2d15bf32.up.railway.app/",
         "status": "published_product",
         "scope": "Standalone product surface for workforce workflows and operational coordination.",
-        "claims_boundary": "Published product surface. Individual integrations, billing, customer deployment and outcomes require separate evidence.",
+        "claims_boundary": "Published product surface. Individual integrations, billing, customer deployment and outcomes require separate evidence. The current `standalone_product` relationship does not itself assert legal/IP ownership or independent-venture status; do not include it in Noetfield-owned asset or Seed claims until its ownership record is explicit.",
         "relationship": "standalone_product",
         "kind": "standalone_product",
         "category": "agentic-operations-runtime-and-assurance"
