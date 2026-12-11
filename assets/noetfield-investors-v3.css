@@ -1,0 +1,190 @@
+/* Noetfield investor page — institutional editorial system. Scoped to /investors/. */
+body.nf-corp.nf-e-investors{--nxi-paper:#f6f5f2;--nxi-white:#fff;--nxi-ink:#0c1425;--nxi-muted:#536174;--nxi-blue:#173ce9;--nxi-blue-dark:#112cbb;--nxi-line:#d9dce3;--nxi-navy:#101d35;background:var(--nxi-paper)!important;color:var(--nxi-ink)}
+body.nf-corp.nf-e-investors .nf-corp-wrap{width:min(calc(100% - 2*clamp(22px,5vw,76px)),1360px);max-width:1360px;margin-inline:auto}
+body.nf-corp.nf-e-investors .nf-corp-header{position:relative;z-index:20}
+body.nf-corp.nf-e-investors .nf-inner-hero.nx-invest-hero{padding:clamp(54px,7vw,104px) 0 56px!important;background:var(--nxi-paper)!important;border-bottom:1px solid var(--nxi-line)}
+body.nf-corp.nf-e-investors .nx-invest-hero__grid{display:grid!important;grid-template-columns:minmax(0,1.04fr) minmax(410px,.96fr)!important;gap:clamp(34px,5vw,76px)!important;align-items:center!important}
+body.nf-corp.nf-e-investors .nx-invest-hero__copy{max-width:720px}
+body.nf-corp.nf-e-investors .nx-invest-hero .nf-corp-kicker{margin:0 0 24px;color:var(--nxi-blue)!important;font:600 11px/1.4 "DM Mono",monospace!important;letter-spacing:.12em!important;text-transform:uppercase}
+body.nf-corp.nf-e-investors .nx-invest-eyebrow,body.nf-corp.nf-e-investors .nx-section-kicker{font:600 10px/1.5 "DM Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--nxi-blue);margin:0 0 15px}
+body.nf-corp.nf-e-investors .nx-invest-eyebrow span{color:#9aa4b4;padding:0 5px}
+body.nf-corp.nf-e-investors .nx-invest-hero h1{font:650 clamp(43px,5.2vw,78px)/1.02 Inter,Arial,sans-serif!important;letter-spacing:-.067em!important;color:var(--nxi-ink)!important;max-width:13ch;margin:0 0 25px}
+body.nf-corp.nf-e-investors .nx-invest-hero h1 em{font-style:normal;color:var(--nxi-blue)!important}
+body.nf-corp.nf-e-investors .nx-invest-hero .nf-corp-lead{max-width:61ch;color:#46536a!important;font-size:clamp(16px,1.25vw,18px)!important;line-height:1.7!important;margin:0}
+body.nf-corp.nf-e-investors .nx-invest-hero__sub{font:500 11px/1.7 "DM Mono",monospace;color:#68758a;margin:22px 0 0;letter-spacing:.015em}
+body.nf-corp.nf-e-investors .nx-invest-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:27px}
+body.nf-corp.nf-e-investors .nx-invest-button{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:49px;padding:13px 19px;border:1px solid var(--nxi-blue);border-radius:5px;text-decoration:none;font-size:13px;font-weight:650;line-height:1.3;transition:background .2s,color .2s,border-color .2s,transform .2s}
+body.nf-corp.nf-e-investors .nx-invest-button span{font-size:16px;line-height:1}
+body.nf-corp.nf-e-investors .nx-invest-button--primary{background:var(--nxi-blue);color:#fff!important}
+body.nf-corp.nf-e-investors .nx-invest-button--primary:hover{background:var(--nxi-blue-dark);border-color:var(--nxi-blue-dark);transform:translateY(-1px)}
+body.nf-corp.nf-e-investors .nx-invest-button--light{background:#fff;color:var(--nxi-ink)!important;border-color:#cbd1dc}
+body.nf-corp.nf-e-investors .nx-invest-button--light:hover{border-color:var(--nxi-blue);color:var(--nxi-blue)!important}
+body.nf-corp.nf-e-investors .nx-invest-textlink,body.nf-corp.nf-e-investors .nx-inline-link{font-size:13px;font-weight:650;color:var(--nxi-blue-dark)!important;text-decoration:underline;text-underline-offset:5px}
+body.nf-corp.nf-e-investors .nx-invest-textlink span,body.nf-corp.nf-e-investors .nx-inline-link span{margin-left:5px}
+body.nf-corp.nf-e-investors .nx-architecture{position:relative;padding:25px 25px 20px;background:linear-gradient(145deg,#fff 0%,#f1f4fc 100%);border:1px solid #d7dce7;border-radius:8px;box-shadow:0 20px 52px rgba(15,28,55,.08);overflow:hidden}
+body.nf-corp.nf-e-investors .nx-architecture:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(23,60,233,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(23,60,233,.035) 1px,transparent 1px);background-size:32px 32px;mask-image:linear-gradient(140deg,black,transparent 80%)}
+body.nf-corp.nf-e-investors .nx-architecture>*{position:relative}
+body.nf-corp.nf-e-investors .nx-architecture__top{display:flex;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--nxi-line);font:600 9px/1.4 "DM Mono",monospace;letter-spacing:.12em;color:#748095}
+body.nf-corp.nf-e-investors .nx-architecture__hub{display:flex;align-items:center;gap:16px;margin:24px 0 0;padding:21px;background:var(--nxi-navy);border:1px solid #253a5b;border-radius:6px;color:#fff}
+body.nf-corp.nf-e-investors .nx-architecture__mark{display:grid;place-items:center;flex:0 0 50px;width:50px;height:50px;border:1px solid rgba(255,255,255,.3);border-radius:5px;color:#fff;font-size:30px;font-weight:800;letter-spacing:-.1em}
+body.nf-corp.nf-e-investors .nx-architecture__hub div{display:grid;gap:5px;min-width:0}
+body.nf-corp.nf-e-investors .nx-architecture__label{font:600 9px/1.4 "DM Mono",monospace;letter-spacing:.14em;color:#b8c7ff}
+body.nf-corp.nf-e-investors .nx-architecture__hub strong{font-size:17px;line-height:1.25;letter-spacing:-.03em}
+body.nf-corp.nf-e-investors .nx-architecture__hub small{font-size:11px;line-height:1.5;color:#c2cada}
+body.nf-corp.nf-e-investors .nx-architecture__branch{height:36px;display:grid;grid-template-columns:repeat(3,1fr);justify-items:center}
+body.nf-corp.nf-e-investors .nx-architecture__branch span{display:block;width:1px;height:36px;background:#8b9ce3;position:relative}
+body.nf-corp.nf-e-investors .nx-architecture__branch span:after{content:"";position:absolute;bottom:0;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--nxi-blue)}
+body.nf-corp.nf-e-investors .nx-architecture__spokes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.nf-corp.nf-e-investors .nx-architecture__spokes article{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:116px;padding:13px 12px;background:#fff;border:1px solid var(--nxi-line);border-radius:5px}
+body.nf-corp.nf-e-investors .nx-architecture__spokes article span{font:600 8px/1.4 "DM Mono",monospace;letter-spacing:.08em;color:var(--nxi-blue)}
+body.nf-corp.nf-e-investors .nx-architecture__spokes article strong{font-size:13px;line-height:1.2;letter-spacing:-.025em}
+body.nf-corp.nf-e-investors .nx-architecture__spokes article small{font-size:10px;line-height:1.45;color:var(--nxi-muted)}
+body.nf-corp.nf-e-investors .nx-architecture__foot{margin:17px 0 0;padding-top:14px;border-top:1px solid var(--nxi-line);font-size:10px;line-height:1.55;color:#6d788a}
+body.nf-corp.nf-e-investors .nx-invest-facts{background:#fff;border-bottom:1px solid var(--nxi-line)}
+body.nf-corp.nf-e-investors .nx-invest-facts__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+body.nf-corp.nf-e-investors .nx-invest-facts__grid>div{padding:22px 24px 23px;border-right:1px solid var(--nxi-line);display:grid;gap:5px}
+body.nf-corp.nf-e-investors .nx-invest-facts__grid>div:first-child{padding-left:0}
+body.nf-corp.nf-e-investors .nx-invest-facts__grid>div:last-child{border-right:0}
+body.nf-corp.nf-e-investors .nx-invest-facts__grid span{font:600 9px/1.4 "DM Mono",monospace;letter-spacing:.14em;color:#778398}
+body.nf-corp.nf-e-investors .nx-invest-facts__grid strong{font-size:17px;font-weight:650;letter-spacing:-.03em;color:var(--nxi-ink)}
+body.nf-corp.nf-e-investors .nx-invest-facts__grid small{font-size:11px;color:var(--nxi-muted)}
+body.nf-corp.nf-e-investors .nx-invest-section{padding:clamp(62px,7.2vw,102px) 0;border-bottom:1px solid var(--nxi-line);background:var(--nxi-paper)}
+body.nf-corp.nf-e-investors .nx-section-head{max-width:850px;margin:0 0 42px}
+body.nf-corp.nf-e-investors .nx-section-head--wide{max-width:960px}
+body.nf-corp.nf-e-investors .nx-section-head h2,body.nf-corp.nf-e-investors .nx-engine-intro h2,body.nf-corp.nf-e-investors .nx-capital-grid h2,body.nf-corp.nf-e-investors .nx-proof-grid h2,body.nf-corp.nf-e-investors .nx-boundary-grid h2,body.nf-corp.nf-e-investors .nx-close-inner h2{font:650 clamp(32px,4.2vw,57px)/1.07 Inter,Arial,sans-serif;letter-spacing:-.057em;color:var(--nxi-ink);margin:0 0 18px}
+body.nf-corp.nf-e-investors .nx-section-head h2 em{font-style:normal;color:var(--nxi-blue)}
+body.nf-corp.nf-e-investors .nx-section-head>p:last-child,body.nf-corp.nf-e-investors .nx-engine-intro>p:last-child,body.nf-corp.nf-e-investors .nx-capital-grid>div:first-child>p:last-child,body.nf-corp.nf-e-investors .nx-proof-grid>div:first-child>p:not(.nx-section-kicker){font-size:16px;line-height:1.7;color:var(--nxi-muted);max-width:72ch;margin:0}
+body.nf-corp.nf-e-investors .nx-thesis-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nxi-line);border-bottom:1px solid var(--nxi-line)}
+body.nf-corp.nf-e-investors .nx-thesis-grid article{padding:25px 25px 28px 0;border-right:1px solid var(--nxi-line);margin-right:25px}
+body.nf-corp.nf-e-investors .nx-thesis-grid article:last-child{border-right:0;margin-right:0}
+body.nf-corp.nf-e-investors .nx-card-index{font:500 30px/1 "DM Mono",monospace;color:#a4adbb}
+body.nf-corp.nf-e-investors .nx-card-tag{font:600 9px/1.5 "DM Mono",monospace;letter-spacing:.12em;color:var(--nxi-blue);margin:18px 0 10px}
+body.nf-corp.nf-e-investors .nx-thesis-grid h3{font-size:22px;line-height:1.2;letter-spacing:-.04em;color:var(--nxi-ink);margin:0 0 12px}
+body.nf-corp.nf-e-investors .nx-thesis-grid article>p:not(.nx-card-tag){font-size:13px;line-height:1.7;color:var(--nxi-muted);margin:0 0 18px}
+body.nf-corp.nf-e-investors .nx-thesis-grid a,body.nf-corp.nf-e-investors .nx-product a,body.nf-corp.nf-e-investors .nx-inline-link{font-size:12px;line-height:1.5;font-weight:650;color:var(--nxi-blue-dark)!important;text-decoration:underline;text-underline-offset:4px}
+body.nf-corp.nf-e-investors .nx-thesis-grid a span,body.nf-corp.nf-e-investors .nx-product a span,body.nf-corp.nf-e-investors .nx-inline-link span{margin-left:5px}
+body.nf-corp.nf-e-investors .nx-invest-engine{padding:clamp(58px,7vw,92px) 0;background:var(--nxi-navy);color:#fff}
+body.nf-corp.nf-e-investors .nx-engine-intro{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px 70px;align-items:end;margin-bottom:38px}
+body.nf-corp.nf-e-investors .nx-engine-intro .nx-section-kicker{grid-column:1/-1;margin:0}
+body.nf-corp.nf-e-investors .nx-engine-intro h2{color:#fff;margin:0;max-width:14ch}
+body.nf-corp.nf-e-investors .nx-engine-intro>p:last-child{color:#bdc8d8}
+body.nf-corp.nf-e-investors .nx-engine-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.22);border-bottom:1px solid rgba(255,255,255,.22)}
+body.nf-corp.nf-e-investors .nx-engine-steps article{padding:22px 20px 24px;border-right:1px solid rgba(255,255,255,.17)}
+body.nf-corp.nf-e-investors .nx-engine-steps article:first-child{padding-left:0}
+body.nf-corp.nf-e-investors .nx-engine-steps article:last-child{border-right:0}
+body.nf-corp.nf-e-investors .nx-engine-steps article>span{font:500 27px/1 "DM Mono",monospace;color:#9fb1ff}
+body.nf-corp.nf-e-investors .nx-engine-steps h3{font-size:17px;line-height:1.25;color:#fff;letter-spacing:-.025em;margin:15px 0 9px}
+body.nf-corp.nf-e-investors .nx-engine-steps p{font-size:12px;line-height:1.65;color:#c1cad8;margin:0}
+body.nf-corp.nf-e-investors .nx-engine-note{font-size:10px;line-height:1.6;color:#9daec3;margin:17px 0 0}
+body.nf-corp.nf-e-investors .nx-invest-portfolio{background:#fff}
+body.nf-corp.nf-e-investors .nx-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--nxi-line);border-left:1px solid var(--nxi-line)}
+body.nf-corp.nf-e-investors .nx-product{padding:24px 23px 25px;border-right:1px solid var(--nxi-line);border-bottom:1px solid var(--nxi-line);min-width:0;display:flex;flex-direction:column;min-height:240px;background:#fff}
+body.nf-corp.nf-e-investors .nx-product--featured{background:#f2f5ff}
+body.nf-corp.nf-e-investors .nx-product__top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:0 0 22px}
+body.nf-corp.nf-e-investors .nx-product__top>span:first-child{font:600 9px/1.5 "DM Mono",monospace;letter-spacing:.11em;color:#778398}
+body.nf-corp.nf-e-investors .nx-status{font:600 8px/1.4 "DM Mono",monospace;letter-spacing:.055em;text-align:right;color:var(--nxi-blue-dark)}
+body.nf-corp.nf-e-investors .nx-product h3{font-size:21px;line-height:1.2;letter-spacing:-.04em;color:var(--nxi-ink);margin:0 0 10px}
+body.nf-corp.nf-e-investors .nx-product>p{font-size:12px;line-height:1.65;color:var(--nxi-muted);margin:0 0 22px}
+body.nf-corp.nf-e-investors .nx-product a{margin-top:auto;align-self:flex-start}
+body.nf-corp.nf-e-investors .nx-portfolio-note{font-size:12px;line-height:1.65;color:var(--nxi-muted);margin:21px 0 10px;max-width:80ch}
+body.nf-corp.nf-e-investors .nx-capital-grid{display:grid;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(35px,7vw,100px);align-items:start}
+body.nf-corp.nf-e-investors .nx-invest-capital{background:#eef1f8;padding:clamp(62px,7vw,94px) 0;border-block:1px solid var(--nxi-line)}
+body.nf-corp.nf-e-investors .nx-capital-grid h2{max-width:14ch}
+body.nf-corp.nf-e-investors .nx-capital-list{border-top:1px solid #cbd2df}
+body.nf-corp.nf-e-investors .nx-capital-list article{display:grid;grid-template-columns:44px 1fr;gap:15px;padding:18px 0;border-bottom:1px solid #cbd2df}
+body.nf-corp.nf-e-investors .nx-capital-list article>span{font:500 17px/1.4 "DM Mono",monospace;color:var(--nxi-blue)}
+body.nf-corp.nf-e-investors .nx-capital-list h3{font-size:16px;line-height:1.25;margin:0 0 5px;color:var(--nxi-ink);letter-spacing:-.025em}
+body.nf-corp.nf-e-investors .nx-capital-list p{font-size:12px;line-height:1.6;margin:0;color:var(--nxi-muted)}
+body.nf-corp.nf-e-investors .nx-market-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--nxi-line);border-bottom:1px solid var(--nxi-line)}
+body.nf-corp.nf-e-investors .nx-market-grid article{padding:23px 20px 25px;border-right:1px solid var(--nxi-line)}
+body.nf-corp.nf-e-investors .nx-market-grid article:first-child{padding-left:0}
+body.nf-corp.nf-e-investors .nx-market-grid article:last-child{border:0}
+body.nf-corp.nf-e-investors .nx-market-grid article>span{font:500 24px/1 "DM Mono",monospace;color:#a4adbb}
+body.nf-corp.nf-e-investors .nx-market-grid h3{font-size:16px;line-height:1.3;letter-spacing:-.025em;margin:15px 0 8px;color:var(--nxi-ink)}
+body.nf-corp.nf-e-investors .nx-market-grid p{font-size:12px;line-height:1.65;color:var(--nxi-muted);margin:0}
+body.nf-corp.nf-e-investors .nx-invest-proof{padding:clamp(58px,7vw,92px) 0;background:var(--nxi-navy);color:#fff}
+body.nf-corp.nf-e-investors .nx-proof-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(34px,7vw,95px);align-items:start}
+body.nf-corp.nf-e-investors .nx-proof-grid h2{color:#fff;max-width:10ch}
+body.nf-corp.nf-e-investors .nx-proof-grid>div:first-child>p:not(.nx-section-kicker){color:#c0cad9;margin-bottom:25px}
+body.nf-corp.nf-e-investors .nx-proof-links{border-top:1px solid rgba(255,255,255,.22)}
+body.nf-corp.nf-e-investors .nx-proof-links>a{display:grid;grid-template-columns:32px 1fr 18px;gap:13px;align-items:center;padding:16px 0;border-bottom:1px solid rgba(255,255,255,.18);text-decoration:none;color:#fff}
+body.nf-corp.nf-e-investors .nx-proof-links>a>span{font:500 12px/1.4 "DM Mono",monospace;color:#a7b8ff}
+body.nf-corp.nf-e-investors .nx-proof-links strong{display:block;font-size:13px;line-height:1.35;font-weight:650}
+body.nf-corp.nf-e-investors .nx-proof-links small{display:block;font-size:10px;line-height:1.5;color:#b4c0cf;margin-top:4px}
+body.nf-corp.nf-e-investors .nx-proof-links>a:hover strong{color:#cbd4ff}
+body.nf-corp.nf-e-investors .nx-proof-standard{margin-top:36px;padding:19px 22px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.045)}
+body.nf-corp.nf-e-investors .nx-proof-standard strong{font:600 9px/1.5 "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#d2dcff}
+body.nf-corp.nf-e-investors .nx-proof-standard p{font-size:11px;line-height:1.65;color:#c0cad9;margin:8px 0 0}
+body.nf-corp.nf-e-investors .nx-invest-boundary{padding:clamp(54px,6vw,80px) 0;background:#fff;border-bottom:1px solid var(--nxi-line)}
+body.nf-corp.nf-e-investors .nx-boundary-grid{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(28px,6vw,88px)}
+body.nf-corp.nf-e-investors .nx-boundary-grid h2{font-size:clamp(31px,3.5vw,45px);max-width:9ch}
+body.nf-corp.nf-e-investors .nx-boundary-grid>div:last-child>p{font-size:13px;line-height:1.75;color:var(--nxi-muted);margin:0 0 13px}
+body.nf-corp.nf-e-investors .nx-boundary-grid strong{color:var(--nxi-ink)}
+body.nf-corp.nf-e-investors .nx-boundary-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px!important}
+body.nf-corp.nf-e-investors .nx-boundary-links a{font-size:11px;font-weight:650;color:var(--nxi-blue-dark)!important;text-decoration:underline;text-underline-offset:4px}
+body.nf-corp.nf-e-investors .nx-invest-close{background:#e8edf9;padding:clamp(58px,7vw,90px) 0}
+body.nf-corp.nf-e-investors .nx-close-inner{max-width:950px!important;text-align:center}
+body.nf-corp.nf-e-investors .nx-close-inner .nx-section-kicker{margin-bottom:20px}
+body.nf-corp.nf-e-investors .nx-close-inner h2{font-size:clamp(35px,4.8vw,62px);max-width:17ch;margin:0 auto 18px}
+body.nf-corp.nf-e-investors .nx-close-inner>p:not(.nx-section-kicker):not(.nx-close-note){max-width:70ch;font-size:15px;line-height:1.7;color:var(--nxi-muted);margin:0 auto}
+body.nf-corp.nf-e-investors .nx-close-inner .nx-invest-actions{justify-content:center}
+body.nf-corp.nf-e-investors .nx-close-note{max-width:78ch;margin:26px auto 0;font-size:10px;line-height:1.6;color:#6b778a}
+body.nf-corp.nf-e-investors .nf-corp-footer{background:#fff;border-top:1px solid var(--nxi-line)}
+@media(max-width:1050px){
+ body.nf-corp.nf-e-investors .nx-invest-hero__grid{grid-template-columns:1fr!important}
+ body.nf-corp.nf-e-investors .nx-invest-hero__copy{max-width:850px}
+ body.nf-corp.nf-e-investors .nx-architecture{max-width:780px}
+ body.nf-corp.nf-e-investors .nx-market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.nf-corp.nf-e-investors .nx-market-grid article:nth-child(2){border-right:0}
+ body.nf-corp.nf-e-investors .nx-market-grid article:nth-child(-n+2){border-bottom:1px solid var(--nxi-line)}
+}
+@media(max-width:850px){
+ body.nf-corp.nf-e-investors .nx-thesis-grid{grid-template-columns:1fr}
+ body.nf-corp.nf-e-investors .nx-thesis-grid article,body.nf-corp.nf-e-investors .nx-thesis-grid article:last-child{padding:22px 0;border-right:0;border-bottom:1px solid var(--nxi-line);margin:0}
+ body.nf-corp.nf-e-investors .nx-thesis-grid article:last-child{border-bottom:0}
+ body.nf-corp.nf-e-investors .nx-engine-intro{grid-template-columns:1fr;gap:14px}
+ body.nf-corp.nf-e-investors .nx-engine-intro .nx-section-kicker{grid-column:auto}
+ body.nf-corp.nf-e-investors .nx-engine-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.nf-corp.nf-e-investors .nx-engine-steps article:nth-child(2){border-right:0}
+ body.nf-corp.nf-e-investors .nx-engine-steps article:nth-child(3){border-top:1px solid rgba(255,255,255,.17);padding-left:0}
+ body.nf-corp.nf-e-investors .nx-engine-steps article:nth-child(4){border-top:1px solid rgba(255,255,255,.17)}
+ body.nf-corp.nf-e-investors .nx-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.nf-corp.nf-e-investors .nx-capital-grid,body.nf-corp.nf-e-investors .nx-proof-grid{grid-template-columns:1fr}
+ body.nf-corp.nf-e-investors .nx-boundary-grid{grid-template-columns:1fr;gap:18px}
+ body.nf-corp.nf-e-investors .nx-boundary-grid h2{max-width:20ch}
+}
+@media(max-width:560px){
+ body.nf-corp.nf-e-investors .nf-corp-wrap{width:min(calc(100% - 40px),1360px)}
+ body.nf-corp.nf-e-investors .nx-invest-hero .nf-corp-kicker{margin-bottom:18px}
+ body.nf-corp.nf-e-investors .nx-invest-hero h1{font-size:clamp(40px,11vw,58px)!important}
+ body.nf-corp.nf-e-investors .nx-invest-actions{gap:15px}
+ body.nf-corp.nf-e-investors .nx-invest-button{width:100%}
+ body.nf-corp.nf-e-investors .nx-invest-textlink{margin:0 auto}
+ body.nf-corp.nf-e-investors .nx-architecture{padding:17px 15px}
+ body.nf-corp.nf-e-investors .nx-architecture__hub{padding:15px 13px;gap:11px}
+ body.nf-corp.nf-e-investors .nx-architecture__hub strong{font-size:14px}
+ body.nf-corp.nf-e-investors .nx-architecture__hub small{font-size:9px}
+ body.nf-corp.nf-e-investors .nx-architecture__spokes{grid-template-columns:1fr;gap:7px}
+ body.nf-corp.nf-e-investors .nx-architecture__spokes article{min-height:0;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;padding:10px 11px;gap:4px 8px}
+ body.nf-corp.nf-e-investors .nx-architecture__spokes article span{grid-column:1/-1}
+ body.nf-corp.nf-e-investors .nx-architecture__spokes article small{text-align:right}
+ body.nf-corp.nf-e-investors .nx-architecture__branch{height:22px}
+ body.nf-corp.nf-e-investors .nx-architecture__branch span{height:22px}
+ body.nf-corp.nf-e-investors .nx-invest-facts__grid{grid-template-columns:1fr}
+ body.nf-corp.nf-e-investors .nx-invest-facts__grid>div,body.nf-corp.nf-e-investors .nx-invest-facts__grid>div:first-child{padding:15px 0;border-right:0;border-bottom:1px solid var(--nxi-line)}
+ body.nf-corp.nf-e-investors .nx-invest-facts__grid>div:last-child{border-bottom:0}
+ body.nf-corp.nf-e-investors .nx-invest-facts__grid strong{font-size:16px}
+ body.nf-corp.nf-e-investors .nx-engine-steps{grid-template-columns:1fr}
+ body.nf-corp.nf-e-investors .nx-engine-steps article,body.nf-corp.nf-e-investors .nx-engine-steps article:first-child,body.nf-corp.nf-e-investors .nx-engine-steps article:nth-child(3){padding:17px 0;border-right:0;border-bottom:1px solid rgba(255,255,255,.17);border-top:0}
+ body.nf-corp.nf-e-investors .nx-engine-steps article:last-child{border-bottom:0}
+ body.nf-corp.nf-e-investors .nx-product-grid{grid-template-columns:1fr}
+ body.nf-corp.nf-e-investors .nx-product{min-height:0;padding:22px 18px}
+ body.nf-corp.nf-e-investors .nx-market-grid{grid-template-columns:1fr}
+ body.nf-corp.nf-e-investors .nx-market-grid article,body.nf-corp.nf-e-investors .nx-market-grid article:first-child{padding:18px 0;border-right:0;border-bottom:1px solid var(--nxi-line)}
+ body.nf-corp.nf-e-investors .nx-market-grid article:last-child{border-bottom:0}
+ body.nf-corp.nf-e-investors .nx-proof-links>a{grid-template-columns:25px 1fr 16px;gap:9px}
+ body.nf-corp.nf-e-investors .nx-invest-close .nx-invest-actions{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.nf-corp.nf-e-investors *,body.nf-corp.nf-e-investors *:before,body.nf-corp.nf-e-investors *:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
