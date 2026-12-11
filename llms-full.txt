@@ -193,7 +193,15 @@ Commission product delivery or explore a technology partnership.
 ### Sales Agent
 - Status: research_preview
 - Scope: Offer and response preparation; no claim of autonomous outreach or closed sales.
+- Relationship: noetfield_systems_product
 - url: https://sales-agent.sina-kazemnezhad-ca.workers.dev/
+
+### Motive
+- Status: product_foundation_in_development
+- Scope: Noetfield Systems Inc. AI Sales & Revenue OS with native CRM, B2B discovery/enrichment, source-backed research, sales engagement, agentic workflows and revenue analytics.
+- Relationship: noetfield_systems_product; distinct deployable application and tenant boundaries.
+- Current boundary: CRM and tenant-isolation foundations exist; provider enrichment, external communications execution, provider-confirmed receipts, billing and full autonomous sales are not claimed as live.
+- Source: https://github.com/Noetfield-Systems/Motive
 
 ### Global Agent Atlas
 - Status: public_reference
@@ -202,14 +210,18 @@ Commission product delivery or explore a technology partnership.
 
 ### VeridCode
 - Status: early_access
-- Scope: AI coding workspace; independent venture, not a corporate ownership claim.
-- Relationship: independent_founder_venture
+- Scope: AI coding workspace and separate agentic-engine development track.
+- Relationship: independent_founder_venture; not owned by Noetfield Systems Inc.
+- Ownership boundary: exclude its IP, customer data, revenue, traction and assets from Noetfield corporate or Seed claims unless a documented transaction changes the relationship.
 - url: https://veridcode.vercel.app/
 
 ### TrustField
-- Status: independent_venture
-- Scope: Financial controls and compliance technology; see the venture boundary.
-- Relationship: independent_venture_in_formation_technically_supported
+- Status: noetfield_product_phase_a
+- Scope: Financial operations, compliance and accounting-controls software for regulated market programs. Phase A public demonstrations use synthetic data.
+- Relationship: noetfield_systems_product_and_service
+- Legal entity: Noetfield Systems Inc.
+- Contracting and invoicing entity: Noetfield Systems Inc.
+- Boundary: no custody, settlement, money transmission, automatic regulatory filing or regulatory certification.
 - url: https://www.noetfield.com/applications/trustfield/
 
 ### Onchain engineering
@@ -446,7 +458,7 @@ The complete categorized registry is maintained at https://www.noetfield.com/tec
 
 ### AI software and developer platforms
 - **Noetfield App** — https://app.noetfield.com/ — live alpha; Noetfield Systems application for bounded AI-assisted software creation.
-- **VeridCode** — https://veridcode.vercel.app/ — early-access AI coding venture; independent founder venture, not represented as a Noetfield subsidiary.
+- **VeridCode** — https://veridcode.vercel.app/ — early-access independent founder venture; not a Noetfield Systems Inc. owned product or corporate asset.
 - **MCP Foundry** — https://mcp.noetfield.com/ — public platform for API, MCP and agent integration; developer documentation at https://mcp.noetfield.com/developers.
 
 ### Agentic operations, runtime and assurance
@@ -473,7 +485,7 @@ The complete categorized registry is maintained at https://www.noetfield.com/tec
 ### Venture and community economies
 - **BuildRelay** — independent Web3 startup-network project focused on founder/builder discovery, contribution evidence and community intelligence. No standalone public product endpoint is published in this directory.
 - **Earnloop** — https://earnloop-web-production.up.railway.app/ — separate Noetfield-owned community-rewards product. Current XP is non-cash; advertiser-funded rewards and payouts depend on approved contracts, verified callbacks and settlement.
-- **TrustField** — https://trustfield.ca/ — independent venture in formation, technically supported by Noetfield on setup. It is not a Noetfield subsidiary; public demonstrations use synthetic data.
+
 
 ### Ownership, status and diligence rules
 - This portfolio directory is not a consolidated-group ownership statement.
