@@ -5,4 +5,7 @@ workers_dev = true
 account_id = "0d0b967b77e2e5535455d39ff3dae72c"
 
 [vars]
-ORIGIN = "https://9e1kt78m.up.railway.app"
+# Temporary canary origin while platform.noetfield.com still routes directly to Railway.
+# Before the canonical route is moved to Cloudflare, replace this with a distinct
+# Railway-only origin hostname so the Worker cannot proxy to itself.
+ORIGIN = "https://platform.noetfield.com"
