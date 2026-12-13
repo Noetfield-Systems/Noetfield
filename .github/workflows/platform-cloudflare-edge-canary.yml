@@ -35,9 +35,30 @@ jobs:
         working-directory: cloudflare/platform-api-edge
         run: npx --yes wrangler@4.103.0 deploy --dry-run --config wrangler.toml
 
+  origin-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify the existing Railway origin directly
+        shell: bash
+        run: |
+          set -euo pipefail
+          code="$(curl --silent --show-error --max-time 15 --output /tmp/origin-health.json --write-out '%{http_code}' https://9e1kt78m.up.railway.app/health || true)"
+          echo "Railway origin HTTP status: ${code:-000}"
+          cat /tmp/origin-health.json 2>/dev/null || true
+          test "$code" = "200"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/origin-health.json").read_text())
+          assert data.get("status") == "ok", data
+          assert data.get("service") == "noetfield-platform", data
+          print("RAILWAY_ORIGIN_HEALTH_PASS")
+          PY
+
   deploy-canary:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: verify
+    needs: [verify, origin-smoke]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -71,8 +92,10 @@ jobs:
           set -euo pipefail
           test -n "$WORKER_URL"
           for attempt in $(seq 1 12); do
-            if curl --fail --silent --show-error "$WORKER_URL/__edge/health" -o /tmp/edge-health.json; then
-              if python3 - <<'PY'
+            code="$(curl --silent --show-error --max-time 15 --output /tmp/edge-health.json --write-out '%{http_code}' "$WORKER_URL/__edge/health" || true)"
+            echo "Canary probe attempt $attempt returned HTTP ${code:-000}"
+            cat /tmp/edge-health.json 2>/dev/null || true
+            if [[ "$code" == "200" ]] && python3 - <<'PY'
           import json
           from pathlib import Path
           data = json.loads(Path("/tmp/edge-health.json").read_text())
@@ -81,15 +104,13 @@ jobs:
           assert data.get("origin_health") == "PASS", data
           print("PLATFORM_API_EDGE_ORIGIN_HEALTH_PASS")
           PY
-              then
-                printf '%s\n' "## Platform API edge canary" >> "$GITHUB_STEP_SUMMARY"
-                printf '%s\n' "- Worker: $WORKER_URL" >> "$GITHUB_STEP_SUMMARY"
-                printf '%s\n' "- Origin health: PASS" >> "$GITHUB_STEP_SUMMARY"
-                exit 0
-              fi
+            then
+              printf '%s\n' "## Platform API edge canary" >> "$GITHUB_STEP_SUMMARY"
+              printf '%s\n' "- Worker: $WORKER_URL" >> "$GITHUB_STEP_SUMMARY"
+              printf '%s\n' "- Origin health: PASS" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
             fi
             sleep 5
           done
           echo "FAIL: Cloudflare Worker did not pass the origin health contract" >&2
-          cat /tmp/edge-health.json || true
           exit 1
