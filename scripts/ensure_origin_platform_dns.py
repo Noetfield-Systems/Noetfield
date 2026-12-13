@@ -15,7 +15,7 @@ import urllib.request
 
 ZONE_ID = "456aeba6b1a37d1fadbf6443cb929468"
 BASE = f"https://api.cloudflare.com/client/v4/zones/{ZONE_ID}/dns_records"
-TOKEN = (os.environ.get("CF_NOETFIELD_API_TOKEN", "").strip()\n         or os.environ.get("CF_API_TOKEN", "").strip()\n         or os.environ.get("CLOUDFLARE_API_TOKEN", "").strip())
+TOKEN = (\n    os.environ.get("CF_NOETFIELD_API_TOKEN", "").strip()\n    or os.environ.get("CF_API_TOKEN", "").strip()\n    or os.environ.get("CLOUDFLARE_API_TOKEN", "").strip()\n)
 
 RECORDS = (
     {
