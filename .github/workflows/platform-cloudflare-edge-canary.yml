@@ -43,7 +43,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          code="$(curl --silent --show-error --max-time 15 --output /tmp/origin-health.json --write-out '%{http_code}' https://9e1kt78m.up.railway.app/health || true)"
+          code="$(curl --silent --show-error --max-time 15 --output /tmp/origin-health.json --write-out '%{http_code}' https://platform.noetfield.com/health || true)"
           echo "Railway origin HTTP status: ${code:-000}"
           cat /tmp/origin-health.json 2>/dev/null || true
           test "$code" = "200"
