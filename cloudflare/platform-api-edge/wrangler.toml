@@ -1,0 +1,8 @@
+name = "noetfield-platform-api-edge-canary"
+main = "src/index.js"
+compatibility_date = "2026-12-13"
+workers_dev = true
+account_id = "0d0b967b77e2e5535455d39ff3dae72c"
+
+[vars]
+ORIGIN = "https://9e1kt78m.up.railway.app"
