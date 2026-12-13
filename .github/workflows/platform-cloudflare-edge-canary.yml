@@ -1,0 +1,95 @@
+name: Platform API Cloudflare edge canary
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/platform-api-edge/**"
+      - ".github/workflows/platform-cloudflare-edge-canary.yml"
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/platform-api-edge/**"
+      - ".github/workflows/platform-cloudflare-edge-canary.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: platform-api-edge-canary
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Unit tests
+        working-directory: cloudflare/platform-api-edge
+        run: node --test test/*.test.mjs
+      - name: Wrangler dry-run
+        working-directory: cloudflare/platform-api-edge
+        run: npx --yes wrangler@4.103.0 deploy --dry-run --config wrangler.toml
+
+  deploy-canary:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Deploy worker.dev canary
+        id: deploy
+        working-directory: cloudflare/platform-api-edge
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN:-}"
+          log="$(mktemp)"
+          npx --yes wrangler@4.103.0 deploy --config wrangler.toml 2>&1 | tee "$log"
+          url="$(grep -Eo 'https://[A-Za-z0-9._-]+\.workers\.dev' "$log" | tail -1 || true)"
+          if [[ -z "$url" ]]; then
+            echo "FAIL: Wrangler did not report the deployed workers.dev URL" >&2
+            exit 1
+          fi
+          echo "worker_url=$url" >> "$GITHUB_OUTPUT"
+          echo "Canary URL: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify origin health through Cloudflare
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$WORKER_URL"
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error "$WORKER_URL/__edge/health" -o /tmp/edge-health.json; then
+              if python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("/tmp/edge-health.json").read_text())
+          assert data.get("ok") is True, data
+          assert data.get("service") == "noetfield-platform", data
+          assert data.get("origin_health") == "PASS", data
+          print("PLATFORM_API_EDGE_ORIGIN_HEALTH_PASS")
+          PY
+              then
+                printf '%s\n' "## Platform API edge canary" >> "$GITHUB_STEP_SUMMARY"
+                printf '%s\n' "- Worker: $WORKER_URL" >> "$GITHUB_STEP_SUMMARY"
+                printf '%s\n' "- Origin health: PASS" >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo "FAIL: Cloudflare Worker did not pass the origin health contract" >&2
+          cat /tmp/edge-health.json || true
+          exit 1
