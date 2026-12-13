@@ -84,6 +84,33 @@ jobs:
           fi
           echo "worker_url=$url" >> "$GITHUB_OUTPUT"
           echo "Canary URL: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify real Platform API read routes through Cloudflare
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$WORKER_URL"
+          curl --fail --silent --show-error --max-time 20 "$WORKER_URL/health" -o /tmp/edge-platform-health.json
+          curl --fail --silent --show-error --max-time 20 "$WORKER_URL/api/public/chat/health" -o /tmp/edge-public-chat-health.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          health = json.loads(Path("/tmp/edge-platform-health.json").read_text())
+          chat = json.loads(Path("/tmp/edge-public-chat-health.json").read_text())
+          assert health.get("status") == "ok", health
+          assert health.get("service") == "noetfield-platform", health
+          assert chat.get("git_sha") == health.get("git_sha"), {
+              "health_sha": health.get("git_sha"),
+              "chat_sha": chat.get("git_sha"),
+          }
+          print("PLATFORM_API_LIVE_READ_ROUTE_PARITY_PASS")
+          print("PLATFORM_API_GIT_SHA", health.get("git_sha"))
+          PY
+          printf '%s\n' "- /health response and source identity: PASS" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- /api/public/chat/health source SHA parity: PASS" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Verify origin health through Cloudflare
         env:
           WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
