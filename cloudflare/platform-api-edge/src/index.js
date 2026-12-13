@@ -1,5 +1,4 @@
 const EDGE_NAME = "noetfield-platform-api-edge-canary";
-const DEFAULT_ORIGIN = "https://9e1kt78m.up.railway.app";
 
 function json(payload, status = 200) {
   return new Response(JSON.stringify(payload), {
@@ -67,8 +66,12 @@ async function health(origin) {
 
 export default {
   async fetch(request, env) {
-    const configuredOrigin = env.ORIGIN || DEFAULT_ORIGIN;
+    const configuredOrigin = env.ORIGIN;
     const incoming = new URL(request.url);
+
+    if (!configuredOrigin) {
+      return json({ ok: false, edge: EDGE_NAME, code: "ORIGIN_NOT_CONFIGURED" }, 500);
+    }
 
     if (incoming.pathname === "/__edge/health") {
       if (request.method !== "GET" && request.method !== "HEAD") {
