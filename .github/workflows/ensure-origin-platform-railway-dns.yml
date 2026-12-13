@@ -1,0 +1,48 @@
+name: Ensure isolated Platform API Railway origin DNS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/ensure_origin_platform_dns.py"
+      - ".github/workflows/ensure-origin-platform-railway-dns.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ensure-origin-platform-railway-dns
+  cancel-in-progress: false
+
+jobs:
+  ensure-origin-dns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Create only the Railway-issued origin records
+        run: python scripts/ensure_origin_platform_dns.py
+      - name: Resolve the DNS-only Railway origin
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 18); do
+            cname="$(dig +short CNAME origin-platform.noetfield.com | tr -d '\r' | tail -1)"
+            txt="$(dig +short TXT _railway-verify.origin-platform.noetfield.com | tr -d '"' | tr -d '\r' | tail -1)"
+            if [[ "$cname" == "wpglfvam.up.railway.app." || "$cname" == "wpglfvam.up.railway.app" ]] &&                [[ "$txt" == "railway-verify=62249aaa2e53c96e0a401973d5d72af82c7aa809545b39328f2ce39f1891b9f9" ]]; then
+              echo "ORIGIN_PLATFORM_DNS_PROPAGATED"
+              echo "CNAME origin-platform.noetfield.com -> $cname"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "FAIL: Railway ownership or traffic record has not propagated" >&2
+          echo "CNAME observed: ${cname:-missing}"
+          echo "TXT observed: ${txt:-missing}"
+          exit 1
