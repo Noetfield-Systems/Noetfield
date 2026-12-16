@@ -148,6 +148,20 @@ The investment case must explain how the capital changes the company's capabilit
 
 Do not invent allocation percentages, hiring numbers, runway, valuation, instrument, customer pipeline, revenue targets or dated milestones. Where inputs are missing, create a clearly labelled model with explicit assumptions and show the variables the Founder must set. Do not use placeholders as a reason to stop building the rest of the proposal.
 
+## 5A. Partner ecosystem and go-to-market network
+
+Noetfield will build a high-signal external ecosystem of GTM partners, market researchers, product-discovery contributors, referral sources, channel partners, domain experts and implementation partners. The ecosystem is a commercial and product capability, not a contact list.
+
+Use existing CRM / Connect and Company OS systems to track partner qualification, roles, engagements, opportunity attribution, accepted milestones, collected revenue and partner outcomes. Do not create a duplicate CRM, scheduler, registry or ledger.
+
+The value exchange must be reciprocal: partners help Noetfield discover real buyer pain, validate demand, improve products, reach decision-makers, distribute offers and deliver customer outcomes. Noetfield provides access to real product-building opportunities, clear scopes, fair performance-based economics and opportunities to participate in the value they help create.
+
+Prefer no-retainer and no-upfront-cost GTM pilots. Customer-revenue commissions are paid only on attributable cleared customer cash or agreed realized gross profit, with attribution, exclusions, term and payout rules documented in advance. Research and product-discovery work should use accepted milestone deliverables, with outcome bonuses where appropriate.
+
+Investor introductions and securities-related compensation remain a separate channel from ordinary customer GTM. Do not promise or pay a transaction-based fee for securities financing until the arrangement has been reviewed under applicable securities laws.
+
+Every partner must be qualified by demonstrated capability, access, evidence, relevance, execution ability, integrity, conflicts and economics. Job titles, employer brands, school names and follower counts are not proof of results.
+
 ## 6. Public versus private information
 
 ### Public website
