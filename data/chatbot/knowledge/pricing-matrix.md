@@ -1,39 +1,55 @@
 ---
 lane: buyer
 public: true
-source_path: real-world-capital/index.html
-source_url: https://www.noetfield.com/real-world-capital/
-updated: 2026-11-16T00:00:00Z
+source_path: real-world-capital/index.html;company-os/index.html;copilot/pilot/index.html;trust-brief/index.html;trust-brief/intake/index.html;partners/index.html;solutions/index.html
+updated: 2026-12-16T00:00:00Z
 ---
 
-# Noetfield public pricing and checkout matrix
+# Noetfield public offer and price-reference matrix
 
-## Current specific commercial entry points
+Reviewed 16 December 2026 against the live public pages linked in the source list. These are public references for named scopes, not a promise that every offer is always available. Confirm current scope, currency, taxes, capacity and written terms before quoting.
 
-| Offer | Published reference | Engagement route |
-|---|---|---|
-| Company OS — AI Sales OS pilot | CAD $750 setup for one scoped lead-to-follow-up workflow after written scope | /company-os/ |
-| Real-World Capital — RWA technical sprint | US$950 pilot scope, US$475 deposit after accepted written scope | /real-world-capital/ |
-| AI Software Builder | Current app access; no universal subscription price confirmed here | app.noetfield.com |
-| Custom automation or asset engineering | Scope-based proposal | /connect/ |
+## Directly published scoped entry offers
 
-The RWA Stripe deposit link is only for a written, approved project scope. Do not imply a direct subscription or automatic order from a simple inquiry.
+| Offer | Public price reference | Scope / payment condition | Primary route |
+|---|---|---|---|
+| Company OS — AI Sales OS Pilot | CAD $750 | One bounded lead-to-follow-up workflow; written scope must be accepted before payment. Seven-business-day implementation target after access is ready; not a business-results guarantee. | https://www.noetfield.com/company-os/ |
+| Real-World Capital — RWA Technical Sprint | US$950 | US$475 deposit only after accepted written scope; balance on the agreed milestone. Not an investment or asset-financing promise. | https://www.noetfield.com/real-world-capital/ |
+| Copilot Governance Pack — self-serve Starter | US$2,000 | One-time Starter checkout. Do not confuse with the larger SOW pilot. | https://www.noetfield.com/copilot/pilot/ |
+| Copilot Governance Pack — Readiness Pilot | CAD $2,000–$10,000 | 90-day scoped pilot, with one approved TLE and board PDF used in a real governance meeting as the stated success signal. Final scope and band in SOW. | https://www.noetfield.com/copilot/pilot/ and https://www.noetfield.com/trust-brief/intake/ |
+| Trust Brief | $10,000 listed; currency conflict requires confirmation | Six-week governance diagnostic. Self-serve catalogue shows US$10,000 while intake list-price copy labels $10,000 CAD. Do not state the currency until operations reconciles the current checkout/SOW. | https://www.noetfield.com/trust-brief/ and https://www.noetfield.com/trust-brief/intake/ |
+| Bank Pilot | Custom | Read-only shadow governance, custom written scope; no universal checkout price. | https://www.noetfield.com/bank-pilot/ |
 
-## Specialized governance price references
+## Corporate engineering and partnership starting quotes
 
-| Offer | Published specialized reference | Route |
-|---|---|---|
-| Copilot Governance Pack Starter | US$2,000 one-time reference | /gate/sales/ |
-| Copilot Governance Pack Readiness Pilot | CAD $2,000–$10,000 scope band by SOW | /copilot/pilot/ |
-| Trust Brief | US$10,000 one-time reference | /gate/sales/ |
-| Bank Pilot | Custom | /bank-pilot/ |
+| Offer | Public starting reference | Scope |
+|---|---:|---|
+| Global AI Pilot | from US$3,500 | One text assistant/search workflow, one data source and two locales. |
+| Agent Workflow Pilot | from US$2,750 | One workflow with up to two authorized tool integrations. |
+| Applied AI Build | from US$3,100 | One bounded AI use case, one model provider and one data source. |
+| RWA Feasibility & Architecture | from US$5,000 | One asset class/project; technical feasibility, lifecycle and provider-dependency map. |
+| Tokenization Prototype | from US$10,000 | One asset model/test environment; testnet contract and lifecycle demonstration. |
+| White-label implementation | from US$4,900 | Scoped partner-branded implementation and handover. |
+| North American Market Fit Sprint | from US$2,500 | 10 business days, one product/buyer segment, 15 source-linked target accounts and recommendation. |
+| Market Access Launch | from US$7,500 | Four weeks, one segment, approved outreach and meeting coordination; meetings/sales are not guaranteed. |
+| Fractional Commercial Representation | from US$4,500/month | Written territory, product, pipeline and reporting scope. |
 
-These are specialized service references; verify the active checkout, final taxes and agreed scope before quoting. Do not present their pricing as a universal software subscription.
+For all starting-price service entries, the accepted written proposal/SOW defines availability, inclusions, currency, payment milestones and acceptance. They are not self-serve subscriptions.
 
-## Other historical planning prices (not current checkout guarantees)
+## No current published price
 
-Past SME planning examples include Diagnostic Sprint CAD $2,500–$5,000, Automation Build from CAD $8,000, AI Ops Partner CAD $3,000/month, and hypothetical future vertical SaaS CAD $99–$499/month. These are estimates, not contracted service commitments.
+- Noetfield App / AI Software Builder: no universal subscription price is confirmed in this matrix.
+- Custom software, integrations, modernization, managed engineering, financial infrastructure engineering and custom RWA platform work: scoped proposal.
+- Custom Enterprise AI System and dedicated engineering capacity: scope-based quote.
 
-## Rules
+## Removed from current quote guidance
 
-No invented discounts, pricing, currency conversion, subscription entitlements, deposits, customer revenue or project completion. Corporate and community entry are wallet-free; individual product access and paid offers retain their own terms.
+Old planning examples such as Diagnostic Sprint CAD $2,500–$5,000, Automation Build from CAD $8,000, AI Ops Partner CAD $3,000/month and hypothetical vertical SaaS CAD $99–$499/month are historical estimates, not current published offers. Do not quote them as active prices.
+
+## Integrity rules
+
+- Do not invent discounts, conversions between CAD and USD, taxes, payment entitlements or current capacity.
+- A published landing-page price is not proof of a purchase, customer revenue or delivered work.
+- A deposit link is only used after a written scope is accepted.
+- No custody, money transmission, fund routing, securities brokerage, lending approval or guaranteed asset financing is offered.
+- A customer payment receipt is not a partner commission payout receipt.
