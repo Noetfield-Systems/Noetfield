@@ -11,6 +11,8 @@ owner: Founder, Noetfield Systems Inc.
 
 # NOETFIELD — Founder Mission & Growth Transformation
 
+**Mission ID:** NF-GROWTH-TRANSFORM-2026-12
+
 ## 1. The mission
 
 Build Noetfield into an AI-native engineering, revenue and execution company that turns advanced AI into commercial capability for the real economy.
