@@ -362,9 +362,9 @@ def test_public_chat_sme_pricing_ladder_uses_model_path(tmp_path) -> None:
             with patch(
                 "noetfield_governance.api.answer_public_question",
                 return_value=(
-                    "For a Toronto mortgage broker, start with Diagnostic Sprint from $2,500. If the work moves into Copilot governance, compare Copilot Governance Pack ($2k-$10k) and Trust Brief ($10,000). See /pricing/.",
+                    "For a service business, the current Company OS AI Sales OS pilot is CAD $750 for one bounded lead-to-follow-up workflow after written scope acceptance. For an RWA project, the technical sprint is US$950 after a written scope. For governance, Copilot Governance Pack has a CAD $2,000-$10,000 SOW band and a separate US$2,000 Starter checkout; Trust Brief is listed at $10,000, with currency confirmation required. See /company-os/, /real-world-capital/, /copilot/pilot/ and /trust-brief/.",
                     "openrouter",
-                    ["knowledge/intelligence-lane.md", "knowledge/pricing-matrix.md", "/pricing/"],
+                    ["knowledge/faq-live.md", "knowledge/pricing-matrix.md", "/company-os/", "/real-world-capital/"],
                 ),
             ) as llm:
                 transport = ASGITransport(app=app)
@@ -379,8 +379,9 @@ def test_public_chat_sme_pricing_ladder_uses_model_path(tmp_path) -> None:
             assert response.status_code == 200
             body = response.json()
             assert body["provider"] == "openrouter"
-            assert "Diagnostic Sprint" in body["reply"]
-            assert "$2,500" in body["reply"]
+            assert "Company OS" in body["reply"]
+            assert "CAD $750" in body["reply"]
+            assert "US$950" in body["reply"]
             assert "Copilot Governance Pack" in body["reply"]
             assert "Trust Brief" in body["reply"]
             llm.assert_called_once()
@@ -417,7 +418,7 @@ def test_public_chat_greeting_ssot() -> None:
     text = public_chat_greeting_text()
     lower = text.lower()
     assert "what are you working on" in lower
-    assert "diagnostic sprint" in lower
+    assert "company os" in lower
     assert "ask naturally" not in lower
     assert "gel" not in lower.split()
 
@@ -431,8 +432,8 @@ def test_public_chat_greeting_endpoint() -> None:
             response = await client.get("/api/public/chat/greeting")
         assert response.status_code == 200
         body = response.json()
-        assert "Diagnostic Sprint" in body["greeting"]
-        assert "/intelligence/intake/" in body["citations"]
+        assert "Company OS" in body["greeting"]
+        assert "/company-os/" in body["citations"]
         assert body["content_hash"] == public_chat_greeting_payload()["content_hash"]
 
     asyncio.run(run())
