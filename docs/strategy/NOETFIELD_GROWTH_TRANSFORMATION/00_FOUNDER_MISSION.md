@@ -40,6 +40,17 @@ The public website is the public-facing expression of the company. The private i
 
 Do not make the investor proposal a copy of the website. Do not make the website a smaller or weaker version of the investor story. Both must express one coherent company thesis at different levels of depth.
 
+### Additive strategic continuity — no silent deletion
+
+Every new Founder direction expands, refines or reprioritizes the existing company opportunity; it does not automatically erase earlier valid strategy, products, architecture, evidence, commercial pathways or investor narrative. The latest message is an input to reconcile, not a replacement source that overrides all prior context by default.
+
+Before producing a successor artifact, inspect and reconcile the relevant prior documents, investor decks, PDFs, editable presentations, financial models, diagrams, product playbooks, architecture records and approved Founder decisions. Preserve useful material and its provenance. For every substantive element, record whether it is retained, updated, integrated elsewhere, moved to an appendix, or excluded with a specific evidence-based reason. No silent omissions.
+
+A short investor teaser is a derivative communication asset only. It must never replace, overwrite or narrow the full confidential investment proposal or the source materials from which it was derived. Maintain the full investor narrative and a shorter forwardable version as separate, consistent deliverables when both are useful.
+
+When a new direction conflicts with an older one, make the conflict explicit and resolve it through a successor record. Do not equate recency with authority where the newer instruction merely adds scope. Preserve all still-valid legal, ownership, IP, privacy, payment, security and technical boundaries.
+
+
 Be ambitious about the future and exact about the present. A roadmap can be compelling without pretending that it has already shipped. A product in development can be a serious investment opportunity when its purpose, market, monetization and path to launch are clear.
 
 ## 3. Commercial architecture
