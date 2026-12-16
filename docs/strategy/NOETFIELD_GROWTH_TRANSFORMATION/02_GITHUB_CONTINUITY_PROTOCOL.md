@@ -201,3 +201,26 @@ The orchestrator maintains a single progress table:
 |---|---|---|---|---|---|
 
 The orchestrator never reports a workstream as deployed until the release owner has supplied production evidence. The Founder should not need to manually transfer context between Claude, ChatGPT or a coding agent.
+
+## 10. Cross-repository continuity for Investor and GTM work
+
+When a task touches investor strategy, financing, capital connectors, the investor deck, commercial ecosystem, partner candidates or their communications, the successor agent must read the private `Noetfield-Systems/Investor` repository in addition to this company strategy repository.
+
+Minimum source set:
+- Investor `AGENTS.md`;
+- `governance/FOUNDER_INTENT.md`;
+- `governance/FOUNDER_INTENT_SUPPLEMENT_2026-12-16.md`;
+- `fundraising/2026-12/INVESTOR_NARRATIVE_CONTINUITY_BRIEF.md`;
+- `fundraising/2026-12/INVESTOR_SOURCE_RECONCILIATION_LEDGER_2026-12-16.md`;
+- `fundraising/2026-12/INVESTOR_SOURCE_TO_REPO_MAP_2026-12-16.md`;
+- `fundraising/2026-12/FOUNDER_SESSION_HANDOFF_2026-12-16.md);
+- the relevant Investor OS issue and relationship record only where authorized.
+
+If the internal repository is inaccessible to the agent, report the exact access boundary and ask the authorized orchestrator to provide access or an approved handoff. Do not substitute chat fragments, guess the missing context or continue by building from the last prompt alone.
+
+Keep public and private records separated:
+- Public Noetfield issues contain workstream instructions, product/technical progress and non-sensitive handoffs.
+- Private Investor OS records contain investor identities, negotiation details, personal candidate notes, direct contact information and draft communications.
+- Cross-link the private source by repository/path; do not paste personal dossiers into the public repository.
+
+A written read rule is not proof of runtime ingestion. A system-wide continuity claim requires a real agent read receipt and, where applicable, a database sync receipt tied to exact Git commit provenance.
