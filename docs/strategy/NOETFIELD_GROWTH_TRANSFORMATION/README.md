@@ -30,12 +30,15 @@
 | WS-07 Investor experience | Public investor journey and confidential capital narrative | docs-policy / website, one lane per pass |
 | WS-08 Proof and boundaries | Claims register, product maturity, IP and evidence truth | docs-policy |
 | WS-09 Integration and release | Cross-page QA, deployment verification and final receipts | website / generated-output, one lane per pass |
+| WS-10 Partner ecosystem & GTM OS | Partner qualification, attribution, performance terms and CRM/OS integration | cross-repo-contract / docs-policy |
 
 ## Dependency order
 
 **Parallel discovery and definition:** WS-01, WS-02, WS-03, WS-04, WS-05 and WS-08.
 
 **Build from agreed contracts:** WS-06 and WS-07 consume the strategy, offers, product definitions and truth register. They may prepare non-overlapping drafts in parallel, but must not compete for the same source files.
+
+**Ecosystem layer:** WS-10 runs alongside the commercial workstreams and connects qualified external contributors to buyer discovery, distribution, product feedback and attributable revenue. It uses existing CRM / Company OS systems.
 
 **Final integration:** WS-00 coordinates; WS-09 owns the final website integration and production verification. A workstream is not complete because its prose or mock-up exists.
 
