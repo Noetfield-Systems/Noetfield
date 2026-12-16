@@ -1,73 +1,70 @@
 # Noetfield — public commercial offerings
 
-Noetfield has multiple commercial service categories. This source is an index of public offers, not a claim that every quote-only service has an active checkout. Confirm current scope, currency, capacity and written terms before quoting.
+Noetfield has multiple specialist commercial paths. This is an index of public offers, not a claim that every offer has a self-serve checkout or guaranteed immediate capacity. The current offer page and accepted written scope govern.
 
-## Corporate V2 — quote-only services
+## SME Intelligence
 
-The /solutions/ catalog lists bounded starting quotes for defined engineering tasks. These are indicative USD starting quotes, not self-serve checkout. A written proposal/SOW confirms availability, scope, acceptance and payment terms:
-- LocaleReady Audit: from US$750; one web app/repository, representative screens and two target locales.
-- LanguageBench: from US$1,200; one text AI workflow and two target languages.
-- LocOps Connect: from US$2,750; one repository and supported TMS/translation API plus CI workflow.
-- Global AI Pilot: from US$3,500; one text assistant/search workflow, one data source and two locales.
-- Applied AI Build: from US$3,100; one bounded AI use case, one model provider and one data source.
-- Agent Workflow Pilot: from US$2,750; one workflow with up to two authorized tool integrations.
-- InferenceTune: from US$1,400; one model workload and agreed hosting target.
-- AI Model Evaluation Sprint: from US$1,500; one AI workflow and test set.
-- AI Governance Assessment: from US$2,000; one bounded AI workflow and policy set.
-- Custom Investor Intelligence Pilot: from US$5,000; one investor research/reporting workflow.
-- RWA Feasibility & Architecture: from US$5,000; one asset class/project.
-- Tokenization Prototype: from US$10,000; one asset model and test environment.
-- Custom Enterprise AI System: from US$15,000; one scoped enterprise use case.
-- Agentic OS Implementation: from US$20,000; one bounded company workflow or operating domain.
-- Financial Infrastructure Engineering: from US$25,000; one defined financial software integration.
-- RWA Platform Development: from US$30,000; one scoped platform release.
-- Dedicated Engineering Capacity and Marketplace Development: custom quote.
+The public Intelligence lane serves Canadian SMEs, including immigration firms, diaspora businesses, mortgage brokers and trades:
+- **Diagnostic Sprint:** one week, operations audit, top three automation opportunities, roadmap PDF, no code; CAD $2,500 first-client case-study rate and standard CAD $2,500–$5,000 depending on scope; paid upfront.
+- **Automation Build:** $8,000+ as displayed, two to three production workflows following diagnostic; confirm currency in SOW.
+- **AI Ops Partner:** $3,000/month as displayed, ongoing monitor/tune/extend; confirm currency in agreement.
+- Public paths: /intelligence/ and /intelligence/intake/.
 
 ## Company OS — AI Business Operations
 
-A scoped business automation service for sales, support and everyday operations using the customer's existing systems. Human authorization remains in control of external sends and commitments.
+A scoped business automation service for sales, support and everyday workflows using the customer's existing tools. Human approval remains in control before external actions.
 - Published AI Sales OS pilot: CAD $750 for one bounded lead-to-follow-up workflow, after written scope acceptance.
-- Other integrations and managed service are scoped separately.
-- Entry: https://www.noetfield.com/company-os/ and /connect/.
+- Further integrations and managed services are scoped separately.
+- Entry: /company-os/ and /connect/.
 
-## Real-World Capital — RWA and financial-technology services
+## Corporate engineering and API/MCP services
 
-Technology and engineering for asset readiness, rights and workflow mapping, private credit, acquisitions and approved provider integrations.
-- Published RWA technical sprint: US$950; US$475 deposit only after accepted written scope, with balance at the agreed milestone.
-- Entry: https://www.noetfield.com/real-world-capital/.
-- No direct lending, custody, securities brokerage, fund handling or guarantee of financing/issuance.
+The current /solutions/ and /engineering/ catalog includes AI/ML, custom software, localization, secure integrations, API/MCP work, modernization, white-label delivery, managed engineering and agent reliability.
+Selected starting references:
+- Agent-Ready API / MCP Integration: from US$2,490; 10 business days; bounded read-only tools, supported auth and agreed MCP client.
+- White-label AI Engineering Sprint: from US$4,900; two weeks, up to 40 engineering hours.
+- Managed engineering: from US$7,500/month for up to 60 hours, subject to availability.
+- Agent Reliability Audit: from US$3,500; 10 business days.
+- Other defined service references include LocaleReady Audit US$750, LanguageBench US$1,200, LocOps Connect US$2,750, Global AI Pilot US$3,500, Applied AI Build US$3,100 and Agent Workflow Pilot US$2,750.
+- These are scope-specific starting prices, not blanket production guarantees or instant checkout.
 
-## AI Software Builder and software engineering
+## Real-World Capital — RWA and financial technology
 
-- Noetfield App is available at https://app.noetfield.com/.
-- The public site does not confirm a universal SaaS subscription price for the App.
-- Custom software builds and integrations are commissioned through /connect/.
+Technical services for asset/rights readiness, private-credit and acquisition workflows, tokenization readiness and approved provider integrations.
+- Published RWA / Policy-to-Execution Technical Sprint: US$950; US$475 deposit only after accepted written scope, with remaining US$475 at the agreed milestone.
+- Entry: /real-world-capital/.
+- No direct lending, custody, securities brokerage, fund handling, payment execution for clients or guaranteed financing/issuance.
 
-## Specialized governance offerings
+## Specialized governance
 
-1. **Copilot Governance Pack:** 90-day governed-readiness pilot. The public SOW band is CAD $2,000–$10,000. A separate self-serve Starter checkout is listed at US$2,000.
-2. **Trust Brief:** six-week governance diagnostic. Public catalogue lists US$10,000; intake page labels the list price as CAD $10,000. Confirm currency with operations before quoting.
-3. **Bank Pilot:** custom read-only shadow governance; written scope required; no universal direct checkout.
-
-These governance offers remain a specialist product family, not the sole identity of Noetfield. Their scope can include signed Trust Ledger Entries, metadata-only M365 evidence, board PDF and procurement ZIP as specified by the accepted SOW.
+- **Copilot Governance Pack:** 90-day fixed-fee pilot; public intake lists CAD $2,000–$10,000; final scope and fee band in SOW.
+- **Trust Brief:** six-week governance diagnostic; current public intake lists CAD $10,000.
+- **Bank Pilot:** custom read-only shadow governance; written scope required.
+- These remain specialist enterprise offers, not the sole definition of Noetfield.
 
 ## North American partner and market-access offers
 
-- White-label scoped implementation: from US$4,900.
+- White-label partnership: from US$4,900.
 - North American Market Fit Sprint: 10 business days, from US$2,500.
 - Market Access Launch: four weeks, from US$7,500.
-- Fractional Commercial Representation: from US$4,500/month under written scope.
-- Partner programs include white-label, co-delivery and market access; territory, customer ownership and success compensation must be agreed in writing.
+- Fractional Commercial Representation: from US$4,500/month.
+- Terms cover territory, customer ownership, deliverables, permitted outreach and separately agreed compensation.
 
-## TrustField and independent venture boundary
+## AI Software Builder
 
-The current public Noetfield site presents TrustField as an independent venture in formation. Do not describe it as a Noetfield Systems Inc. subsidiary or owned product based only on shared branding or association. Confirm the contracting entity and documentary rights for the specific engagement.
+- Noetfield App is available at https://app.noetfield.com/.
+- The public site does not establish a universal subscription price in this source. Do not invent one.
+- Custom builds and engineering are commissioned through /connect/.
+
+## TrustField and separate venture boundary
+
+Current public materials include a TrustField destination and describe an independent venture in formation. Do not infer that TrustField is a Noetfield Systems Inc. subsidiary or issuer-owned product merely from shared branding or linkage. Confirm the contracting entity and IP rights through current executed documents.
 
 ## Community and collaboration
 
-- Commercial or technical partnerships: /work-with-us/ and /partners/.
-- Free, consent-based early product/community interest: /community/. This is not a customer contract, user account, token, ownership right or guaranteed project match.
+- Technical/commercial partnerships: /partners/ and /work-with-us/.
+- Community interest is not itself a customer contract, revenue, token, ownership right or guaranteed project match.
 
 ## Commercial boundary
 
-Noetfield sells its own software and professional services. It does not provide asset custody, money transmission, payment execution for clients, securities brokerage, investment advice or guaranteed business/financing outcomes. Independent founder ventures retain their own legal, IP, customer-data and economic boundaries unless executed documents establish otherwise.
+Noetfield sells software and professional services. It does not provide custody, securities brokerage, investment advice, client payment execution or guaranteed business/financing outcomes. Regulated activities require appropriately authorized counterparties.
