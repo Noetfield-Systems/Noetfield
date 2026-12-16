@@ -1,55 +1,69 @@
 ---
 lane: buyer
 public: true
-source_path: real-world-capital/index.html;company-os/index.html;copilot/pilot/index.html;trust-brief/index.html;trust-brief/intake/index.html;partners/index.html;solutions/index.html
+source_path: intelligence/index.html;intelligence/intake/index.html;company-os/index.html;engineering/index.html;solutions/index.html;real-world-capital/index.html;copilot/pilot/index.html;trust-brief/index.html;trust-brief/intake/index.html;partners/index.html
 updated: 2026-12-16T00:00:00Z
 ---
 
 # Noetfield public offer and price-reference matrix
 
-Reviewed 16 December 2026 against the live public pages linked in the source list. These are public references for named scopes, not a promise that every offer is always available. Confirm current scope, currency, taxes, capacity and written terms before quoting.
+Reviewed 16 December 2026 against current public offer pages. These references are scope-specific, not a promise that every offer is always available. Confirm capacity, scope, currency, taxes and SOW terms before quoting.
 
-## Directly published scoped entry offers
+## SME Intelligence and Company OS
 
-| Offer | Public price reference | Scope / payment condition | Primary route |
-|---|---|---|---|
-| Company OS — AI Sales OS Pilot | CAD $750 | One bounded lead-to-follow-up workflow; written scope must be accepted before payment. Seven-business-day implementation target after access is ready; not a business-results guarantee. | https://www.noetfield.com/company-os/ |
-| Real-World Capital — RWA Technical Sprint | US$950 | US$475 deposit only after accepted written scope; balance on the agreed milestone. Not an investment or asset-financing promise. | https://www.noetfield.com/real-world-capital/ |
-| Copilot Governance Pack — self-serve Starter | US$2,000 | One-time Starter checkout. Do not confuse with the larger SOW pilot. | https://www.noetfield.com/copilot/pilot/ |
-| Copilot Governance Pack — Readiness Pilot | CAD $2,000–$10,000 | 90-day scoped pilot, with one approved TLE and board PDF used in a real governance meeting as the stated success signal. Final scope and band in SOW. | https://www.noetfield.com/copilot/pilot/ and https://www.noetfield.com/trust-brief/intake/ |
-| Trust Brief | $10,000 listed; currency conflict requires confirmation | Six-week governance diagnostic. Self-serve catalogue shows US$10,000 while intake list-price copy labels $10,000 CAD. Do not state the currency until operations reconciles the current checkout/SOW. | https://www.noetfield.com/trust-brief/ and https://www.noetfield.com/trust-brief/intake/ |
-| Bank Pilot | Custom | Read-only shadow governance, custom written scope; no universal checkout price. | https://www.noetfield.com/bank-pilot/ |
-
-## Corporate engineering and partnership starting quotes
-
-| Offer | Public starting reference | Scope |
+| Offer | Public price | Current scope |
 |---|---:|---|
-| Global AI Pilot | from US$3,500 | One text assistant/search workflow, one data source and two locales. |
-| Agent Workflow Pilot | from US$2,750 | One workflow with up to two authorized tool integrations. |
-| Applied AI Build | from US$3,100 | One bounded AI use case, one model provider and one data source. |
-| RWA Feasibility & Architecture | from US$5,000 | One asset class/project; technical feasibility, lifecycle and provider-dependency map. |
-| Tokenization Prototype | from US$10,000 | One asset model/test environment; testnet contract and lifecycle demonstration. |
-| White-label implementation | from US$4,900 | Scoped partner-branded implementation and handover. |
-| North American Market Fit Sprint | from US$2,500 | 10 business days, one product/buyer segment, 15 source-linked target accounts and recommendation. |
-| Market Access Launch | from US$7,500 | Four weeks, one segment, approved outreach and meeting coordination; meetings/sales are not guaranteed. |
-| Fractional Commercial Representation | from US$4,500/month | Written territory, product, pipeline and reporting scope. |
+| AI Diagnostic Sprint | CAD $2,500 first-client case-study rate; standard CAD $2,500–$5,000 | One week, paid upfront; ops audit, top three automation opportunities and roadmap PDF; no code in sprint |
+| Automation Build | $8,000+ displayed; currency not stated | Two to three production workflows following diagnostic; final currency/scope in SOW |
+| AI Ops Partner | $3,000/month displayed; currency not stated | Monitor, tune and extend monthly; confirm currency and scope in agreement |
+| AI Sales OS / Company OS Pilot | CAD $750 | One bounded lead-to-follow-up workflow after written scope acceptance; seven-business-day implementation target after access is ready |
 
-For all starting-price service entries, the accepted written proposal/SOW defines availability, inclusions, currency, payment milestones and acceptance. They are not self-serve subscriptions.
+## Engineering and API/MCP delivery
 
-## No current published price
+| Offer | Public starting price | Scope |
+|---|---:|---|
+| Agent-Ready API / MCP Integration | US$2,490 | 10 business days; one REST API, up to five read-only tools, one supported auth scheme, one MCP client and sandbox; production-oriented expansion from US$4,500 |
+| White-label AI Engineering Sprint | US$4,900 | Two weeks; one repository work package, up to 40 engineering hours, tests and handoff |
+| Managed Engineering | US$7,500/month | Up to 60 hours of agreed capacity, subject to availability |
+| Agent Reliability Audit | US$3,500 | 10 business days; one agent workflow, up to 50 agreed cases, two authorized integrations |
+| LocaleReady Audit | US$750 | Five business days |
+| LanguageBench | US$1,200 | Seven business days |
+| LocOps Connect | US$2,750 | Two to three weeks |
+| Global AI Pilot | US$3,500 | Three weeks |
+| Applied AI Build | US$3,100 | Two to three weeks |
+| Agent Workflow Pilot | US$2,750 | Two to three weeks |
 
-- Noetfield App / AI Software Builder: no universal subscription price is confirmed in this matrix.
-- Custom software, integrations, modernization, managed engineering, financial infrastructure engineering and custom RWA platform work: scoped proposal.
-- Custom Enterprise AI System and dedicated engineering capacity: scope-based quote.
+## RWA and governance
 
-## Removed from current quote guidance
+| Offer | Public price | Scope |
+|---|---:|---|
+| RWA / Policy-to-Execution Technical Sprint | US$950 | US$475 deposit only after written scope acceptance; remaining US$475 at agreed milestone |
+| Copilot Governance Pack | CAD $2,000–$10,000 | 90-day fixed-fee pilot; final band in SOW |
+| Trust Brief | CAD $10,000 | Six-week fixed-scope governance diagnostic, per current intake page |
+| Bank Pilot | Custom | Read-only shadow-governance engagement; written scope |
 
-Old planning examples such as Diagnostic Sprint CAD $2,500–$5,000, Automation Build from CAD $8,000, AI Ops Partner CAD $3,000/month and hypothetical vertical SaaS CAD $99–$499/month are historical estimates, not current published offers. Do not quote them as active prices.
+## Partner and North American market-access offers
+
+| Offer | Public starting price | Scope |
+|---|---:|---|
+| White-label partnership | US$4,900 | Scoped implementation and partner-branded handover |
+| North American Market Fit Sprint | US$2,500 | 10 business days; one product/segment, competitor and channel mapping, 15 source-linked target accounts and recommendation |
+| Market Access Launch | US$7,500 | Four weeks; one segment, account research, approved outreach and meeting coordination; meetings and sales are not guaranteed |
+| Fractional Commercial Representation | US$4,500/month | Defined territory, product, buyer segment, pipeline ownership and monthly review |
+
+## Other scoped services
+
+The Solutions catalogue also lists indicative starting USD fees for additional defined engineering offers, including InferenceTune, AI Model Evaluation Sprint, AI Governance Assessment, Custom Investor Intelligence Pilot, RWA Feasibility & Architecture, Tokenization Prototype, Custom Enterprise AI System, Agentic OS Implementation, Financial Infrastructure Engineering and RWA Platform Development. The catalogue and accepted SOW define current inclusions and terms; this matrix does not turn them into instant checkout items.
+
+## No current universal subscription price
+
+No universal public subscription price is confirmed here for Noetfield App / AI Software Builder. Custom software, integration, modernization, enterprise, RWA platform and managed engineering scopes require written proposals.
 
 ## Integrity rules
 
-- Do not invent discounts, conversions between CAD and USD, taxes, payment entitlements or current capacity.
-- A published landing-page price is not proof of a purchase, customer revenue or delivered work.
-- A deposit link is only used after a written scope is accepted.
-- No custody, money transmission, fund routing, securities brokerage, lending approval or guaranteed asset financing is offered.
-- A customer payment receipt is not a partner commission payout receipt.
+- Do not use historical price estimates as substitutes for current offer pages.
+- Do not infer currency when the public page does not show one (Automation Build and AI Ops Partner).
+- Do not convert CAD to USD or infer taxes/discounts.
+- A public price or payment link does not prove a purchase, paid customer, booked revenue or delivery.
+- A deposit link is used only after written scope acceptance.
+- No custody, lending, securities brokerage, payment execution for clients or guaranteed financing is offered.
