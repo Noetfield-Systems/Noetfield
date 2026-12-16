@@ -559,7 +559,7 @@ The objective is not to collect contacts. It is to attract capable people and or
 10. Define customer-revenue commission accounting: calculate on cleared cash actually received, excluding applicable taxes, refunds, credits, chargebacks and pass-through costs. For product subscriptions use a defined commission window. For low-margin engineering or co-delivery, prefer realized gross profit as the basis. State refund/clawback, attribution window, duplicate-source rule, payment timing, cap and termination terms in writing.
 11. Keep capital-raising / securities introductions in a separate process. Do not promise or pay a transaction-based success fee unless the arrangement is structured and reviewed under applicable securities laws and any registration or exemption requirements. Investor referrals are not interchangeable with ordinary customer referrals.
 12. Respect partners' employment duties, employer policies, confidentiality, IP assignments, non-solicitation obligations and conflicts. Never request or use an employer's proprietary data, systems, customer lists, confidential pricing or trade secrets.
-13. Connect the partner model to the existing Corporate CRM using the [WS-10 Partner-to-Corporate-CRM Integration Contract](04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md) and machine-readable [mapping schema](../../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json). The current CRM already has a Partners view, referral/delivery/capital partner account kinds, referrer-linked deals and evidence-backed referral activity. Map into those existing endpoints/tables; do not create another partner database. The Investor OS remains the separate source for Seed investors and securities conversations.
+13. Connect the partner model to the existing Corporate CRM using the [WS-10 Partner-to-Corporate-CRM Integration Contract](04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md) and machine-readable [mapping schema](../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json). The current CRM already has a Partners view, referral/delivery/capital partner account kinds, referrer-linked deals and evidence-backed referral activity. Map into those existing endpoints/tables; do not create another partner database. The Investor OS remains the separate source for Seed investors and securities conversations.
 14. Design useful operating views: partner capability map, active relationships, opportunities sourced, product insights delivered, pipeline contribution, verified collected revenue, partner economics, next actions and stale/no-response detection. Each view must be backed by actual records.
 15. Create pilot playbooks tailored to partner archetypes, including GTM pipeline, customer discovery, channel distribution, specialist delivery and investor ecosystem.
 16. Produce an internal partner operating manual, contract term-sheet checklist, attribution model, data schema/API contract and integration plan.
@@ -583,7 +583,7 @@ Noetfield can attract and manage a high-quality ecosystem based on evidence and 
 
 Before adding tables, APIs, UI or schemas for partners, read:
 - `04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md`
-- `../../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json`
+- `../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json`
 - `docs/ops/NOETFIELD_CORPORATE_CRM_V1.md`
 - `services/governance/noetfield_governance/corporate_crm.py`
 - `services/governance/noetfield_governance/private_corporate_crm.html`
