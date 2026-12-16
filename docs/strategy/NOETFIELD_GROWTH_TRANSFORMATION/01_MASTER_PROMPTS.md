@@ -331,6 +331,50 @@ A new visitor understands what Noetfield does, who it serves and why the company
 
 Create an investor experience that reveals a larger, proprietary opportunity than the public website. It must make the US$2.5M Seed raise understandable and compelling to the right lead investor, anchor and strategic co-investors.
 
+
+### Mandatory source reconciliation and additive integration
+
+The latest Founder message is not the only source. Build the investor experience by combining the complete relevant source history, preserving valid earlier work and extending it with the new Founder direction. Do not silently replace prior decks, product narratives, commercial models, diagrams or evidence with a summary of the latest prompt.
+
+Before drafting, inventory and reconcile:
+- The existing 17-page `Noetfield_PreSeed_Investor_Deck_FIXED_2026.pdf` and its underlying visual narrative, charts, layout, financial logic, product proof, GTM story and disclosures.
+- All other prior Noetfield investor proposals, CARTA review documents, investor briefs, editable slide sources and financial workbooks that are relevant to this raise.
+- The separate `MCP-Foundry-API-to-Agent-Playbook` and the MCP Foundry commercial/product story: API-to-agent enablement, workflow selection, tool contracts, transport, authorization, security, validation, economics, discoverability and distribution. MCP Foundry must not disappear from the investor story. Explain its strategic and commercial relevance in investor language, and label the actual product maturity and evidence accurately.
+- The earlier Lead Agent / Sales Agent and GTM architecture, including the market-intelligence and discovery layers, Apollo/Clay-style enrichment ecosystem, HubSpot/Attio CRM ecosystem, outreach and sales execution, orchestration, evidence and payment/receipt flows. HubSpot is an external CRM/integration ecosystem or benchmark where relevant, not a Noetfield-owned product. Do not imply an integration is live unless verified.
+- The wider connected capability narrative where source-backed and permitted: Beacon, Discovery OS, Company OS / Workforce OS, MCP Foundry, Bridge, Execution Engine, Lead Agent, Sales Agent, CRM and PAYABLE. Preserve entity, repository, IP and operating boundaries; distinguish Noetfield-owned/operated capabilities from independent, integrated, licensed or strategic ecosystem components.
+- The current Founder Mission's four commercial engines: Noetfield Engineering; Motive (Lead Agent, Sales Agent and AI Revenue OS); Noetfield App / AI Software Creation; and Financial Infrastructure / Private Credit / RWA, plus the shared execution foundation.
+
+Create a source-reconciliation ledger with one row per substantive prior element and one disposition: **retain**, **update**, **integrate**, **appendix**, or **exclude with reason**. Any omission must be visible and justified. Reconcile conflicting names, currencies, raise amounts, dates, product status and assumptions explicitly rather than silently dropping the older source.
+
+### Required investor narrative
+
+Build the investment case as a coherent economic story, not an inventory of internal tools:
+1. Company-scale thesis and the economic shift Noetfield is positioned to capture.
+2. Customer and market problems, urgency, buyer groups and market-entry opportunities.
+3. The full commercial portfolio and the role of each engine; retain important product and ecosystem opportunities rather than narrowing the company to one wedge.
+4. How the four engines and specialist capabilities reinforce one another through the shared execution foundation.
+5. The commercial role of MCP Foundry, the agent/integration ecosystem and distribution opportunity.
+6. Lead Agent + Sales Agent / Motive, including intelligence, discovery, qualification, conversion, CRM ecosystem integration and outcome feedback.
+7. Revenue architecture: engineering and implementation, recurring AI products, software creation, integration/distribution and financial workflow opportunities.
+8. Competitive context and differentiation, with named benchmarks/integrations used accurately and not represented as owned assets.
+9. Go-to-market and ecosystem strategy: direct sales, partner/channel distribution, market discovery, strategic relationships and investor access.
+10. Capital requirement, use-of-funds logic, operating scenarios, milestone framework, lead/anchor investor role and smart-money value.
+11. Team/founder, ownership and entity boundaries, product maturity, sources, assumptions and disclosures.
+
+### Financial model continuity
+
+The November 2026 CA$250K pre-seed model is a historical source, not the current raise. Preserve it as a prior assumption set for auditability, then explicitly rebuild and reconcile the new **US$2.5M Seed** model. Do not simply carry old currency, raise size, allocations, runway, forecasts or dates into the new round. Do not discard the prior model's useful unit-economics structure, sensitivity analysis, cash-flow logic or milestone thinking. Show actuals, proposed assumptions and scenarios separately; identify missing inputs without blocking the rest of the work.
+
+### Visual and editorial quality — required
+
+Do not deliver a text-heavy report or a four-page wall of paragraphs. Restore the premium visual standard of the prior investor deck: strong cover, editorial hierarchy, deliberate typography, restrained navy/blue/white palette, authentic product/industry imagery, clear diagrams, visual product architecture, market/portfolio maps, economic flywheels, GTM flow, financial charts, capital-allocation visualization and a visual milestone roadmap. Use concise investor language supported by meaningful visual storytelling. Every page must have a job; avoid generic cards, repetitive boxes, filler and internal jargon without a commercial explanation.
+
+Deliver two separate assets when appropriate:
+- **Full confidential investor deck/proposal:** the complete integrated, diligence-ready narrative; choose page count based on the story, not an artificial four-page limit.
+- **Short investor teaser:** a concise forwardable derivative for first contact. It must link back to and remain consistent with the full proposal; it is never a replacement for it.
+
+The existing investor deck is a design and content source to evolve, not something to flatten or discard. A polished PDF must be visually reviewed page by page before it is called final.
+
 ### Execute
 
 1. Read the Founder Mission, successor strategy, revenue architecture and product roadmaps.
