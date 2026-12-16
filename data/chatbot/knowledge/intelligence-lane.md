@@ -1,35 +1,34 @@
-# Noetfield Intelligence — current SME and services lane
+# Noetfield Intelligence — current SME commercial lane
 
-## Current public entry points
+## Current offer pathway
 
-The current general commercial routes are:
-- AI Business Operations / Company OS: https://www.noetfield.com/company-os/
-- Corporate services and engineering: https://www.noetfield.com/solutions/ and https://www.noetfield.com/connect/
-- Real-World Capital / RWA engineering: https://www.noetfield.com/real-world-capital/
-- Specialist governance offers: /copilot/pilot/, /trust-brief/ and /bank-pilot/
-- North American market entry and commercial representation: /partners/
+The Intelligence lane remains a live public commercial entry for Canadian SMEs, including immigration firms, diaspora businesses, mortgage brokers and trades. Its current public pathway is:
 
-The specialized Intelligence pages may still provide useful context, but historical Diagnostic Sprint and Automation Build examples are not current public price quotes unless republished and reconfirmed. Do not direct customers to an outdated generic /pricing/ route as the source of truth.
+1. **Diagnostic Sprint:** one week; operations audit, top three automation opportunities and roadmap PDF; no code is built in the sprint.
+2. **Automation Build:** two to three production workflows after the diagnostic.
+3. **AI Ops Partner:** ongoing monitoring, tuning and extension.
 
-## Current public offer references
+Current page: https://www.noetfield.com/intelligence/  
+Intake and price details: https://www.noetfield.com/intelligence/intake/
 
-- Company OS AI Sales OS pilot: CAD $750 for one lead-to-follow-up workflow after written scope acceptance.
-- RWA technical sprint: US$950; US$475 deposit only after written scope acceptance.
-- Copilot Governance Pack: CAD $2,000–$10,000 scoped 90-day pilot; separate US$2,000 Starter checkout.
-- Trust Brief: $10,000 six-week diagnostic; public sources differ on currency label, so ask operations to confirm the exact currency before quote.
-- North American Market Fit Sprint: from US$2,500, 10 business days.
-- Market Access Launch: from US$7,500, four weeks.
-- Fractional Commercial Representation: from US$4,500/month under written scope.
+## Current published price guidance
 
-For exact scope and payment conditions, use the current offer page and accepted written scope. Do not infer that an enquiry or checkout visit is a customer contract.
+- Diagnostic Sprint: CAD $2,500 for first clients (case-study rate); standard CAD $2,500–$5,000 depending on scope. One week and paid upfront. No free pilots; a 30-minute scoping call is available.
+- Automation Build: $8,000+ as displayed; currency not stated on the public page. Confirm currency and full scope in the written proposal.
+- AI Ops Partner: $3,000/month as displayed; currency not stated on the public page. Confirm currency and scope in the written agreement.
 
-## Route by audience
+The above are current live offers, not retired historical examples. Re-check the public page before future price changes.
 
-- Service business needing sales workflow automation: /company-os/.
-- General AI/software engineering or integration: /solutions/ or /connect/.
-- Asset owner, issuer, servicer or private-credit workflow: /real-world-capital/.
-- Regulated institution rolling out Copilot: /copilot/pilot/ or /trust-brief/intake/.
-- North American technology market entry: /partners/.
-- Contributor, founder or commercial partner: /work-with-us/.
+## Other current Noetfield entry paths
 
-Noetfield does not provide custody, payment routing, securities brokerage, investment advice, lending decisions or guaranteed financing.
+- Company OS AI Sales OS pilot: CAD $750 for one bounded lead-to-follow-up workflow after written scope acceptance.
+- Engineering: /engineering/ and /solutions/ for specialist AI, software, API/MCP, localization, security and integration scopes.
+- RWA: /real-world-capital/ for asset/rights workflow and technical assessment.
+- Governance: /copilot/pilot/, /trust-brief/ and /bank-pilot/ for specialized institutional offers.
+- North American market access: /partners/ for white-label, market-fit sprint, market-access launch and fractional representation.
+
+Do not route every buyer to one generic pricing page. Match the entry point to the buyer's actual problem.
+
+## Truth and conversion rules
+
+A public enquiry is not a contract or customer. Scope and acceptance criteria are written before work. Use current page prices, avoid assumed currencies, and do not promise outcomes or regulated financial activity.
