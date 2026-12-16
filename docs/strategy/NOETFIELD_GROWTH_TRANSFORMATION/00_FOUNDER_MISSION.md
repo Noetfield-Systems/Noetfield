@@ -253,3 +253,30 @@ This mission succeeds when:
 - Public and private materials are ambitious without factual overclaim.
 - The website is implemented, tested and verified live.
 - Every specialist agent can stop and a different agent can resume from GitHub with no dependency on the original chat.
+
+## 12. Cross-repository source continuity and portfolio boundaries
+
+The private Investor OS repository is the canonical home for investor/capital records and the durable Founder discussion handoff for the investor process. It is a required source for WS-07 and for WS-10 when work touches investor connectors, GTM partner candidates, their qualification records or their draft communications.
+
+Mandatory internal Investor OS reads for WS-07 / WS-10:
+- `Noetfield-Systems/Investor/AGENTS.md`
+- `governance/FOUNDER_INTENT.md`
+- `governance/FOUNDER_INTENT_SUPPLEMENT_2026-12-16.md`
+- `fundraising/2026-12/INVESTOR_NARRATIVE_CONTINUITY_BRIEF.md`
+- `fundraising/2026-12/INVESTOR_SOURCE_RECONCILIATION_LEDGER_2026-12-16.md`
+- `fundraising/2026-12/INVESTOR_SOURCE_TO_REPO_MAP_2026-12-16.md`
+- `fundraising/2026-12/FOUNDER_SESSION_HANDOFF_2026-12-16.md`
+- `relationships/COMMERCIAL_ECOSYSTEM/README.md` and the relevant private contact record only when the agent is authorized and the task requires it.
+
+**HubSpot is not hub-and-spoke.** HubSpot is an external CRM company and potential integration surface. Hub-and-spoke / portfolio architecture is a separate structural pattern. Preserve the historical visual “Noetfield Portfolio Architecture — One ecosystem. Distinct front doors. Clear buyer paths.” as a source to reconcile: separate buyer-facing front doors coordinated through a unified delivery spine. It is not proof of legal ownership or a reason to merge products/entities.
+
+The SourceB master architecture dated 2026-07-05 records Noetfield, SourceA, SourceB and TrustField as distinct entities and stories: Noetfield governs; SourceA executes; SourceB packages; TrustField handles regulated operations. SourceB uses selected SourceA primitives but has a separate commercial runtime. Treat this as a historical locked boundary source and reconcile against current executed corporate/IP records before making issuer-ownership claims.
+
+Current product owner sources must supersede old PDF maturity statements for present-tense claims:
+- MCP Foundry: `Noetfield-Systems/MCP` — public MCP/Registry and authenticated Builder surfaces are documented; the integration engineer is guided rather than generally fully autonomous; external MCP imports are read-only; roadmap and revenue claims must remain evidence-labelled.
+- AEGIS: `Noetfield-Systems/AEGIS` — current README documents deployed Readiness Studio, experimental Native Evaluation Lab, partial Company OS and private/experimental Workbench; do not describe it as validated commercial multi-tenant or TRL-certified without newer proof.
+- SourceA and SourceB remain separate repositories and product/entity narratives. TrustField remains a separate venture per the SourceB boundary record unless newer executed documents supersede it.
+
+The Investor repo contains internal contact notes for GTM candidates. Do not copy personal candidate dossiers, LinkedIn notes, private contact data or negotiated terms into this public Noetfield repository or public GitHub issues. Link to the internal handoff by repository/path only where access permits; keep personal details inside the internal Investor repo.
+
+A repository file's existence does not prove that runtime agents have ingested it. Automatic continuity is verified only by an actual agent read receipt and, where applicable, a database sync receipt tied to a commit.
