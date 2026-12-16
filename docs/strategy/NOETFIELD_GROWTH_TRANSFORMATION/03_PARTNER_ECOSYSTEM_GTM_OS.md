@@ -387,3 +387,21 @@ Noetfield has a working partner ecosystem when it can consistently:
 - hand relationships and work to another authorized agent without losing context.
 
 **North star:** A network of aligned contributors that makes Noetfield more intelligent, more connected, faster at product discovery and more effective at creating collected revenue.
+
+## 15. Cross-repository relationship records and source of truth
+
+This public design contract defines the Partner Ecosystem model. The confidential named-person relationship records are kept in the internal repository `Noetfield-Systems/Investor`, under:
+
+- `relationships/COMMERCIAL_ECOSYSTEM/README.md`
+- `relationships/COMMERCIAL_ECOSYSTEM/MADHU_NATARAJAN.md`
+- `relationships/COMMERCIAL_ECOSYSTEM/KEEFER_ELLIOTT.md`
+
+These records preserve the 2026-12-16 incoming messages, candidate role hypotheses, verification gaps, draft replies, next actions and the explicit status that the replies are drafts, not sent communications.
+
+The public Noetfield repo and issues must not duplicate private profiles, direct contact information, detailed LinkedIn notes or negotiated individual terms. The internal Investor repo is the source for those person-specific records. Read them only when authorized and when the task requires them.
+
+The two first candidates are exploratory only:
+- a sales-development/GTM pipeline candidate must prove independent buyer access and measurable pipeline contribution;
+- a product-discovery/analytics candidate must demonstrate the tools, individual contribution, user validation, rights and ability to deliver.
+
+Do not classify either person as an investor without evidence. Do not pay for raw lists or unqualified meetings. Do not use any employer-confidential data. Do not copy previously AI-suggested commission percentages into an agreement; no universal rate is Founder-approved. Securities-related capital introduction economics are a separate process from customer GTM economics.
