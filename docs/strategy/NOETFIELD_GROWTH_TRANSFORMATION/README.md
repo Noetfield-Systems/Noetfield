@@ -73,6 +73,6 @@ Private candidate profiles and communications remain exclusively in the internal
 ## WS-10 — Existing CRM integration contract
 
 - [Partner-to-Corporate-CRM contract](04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md)
-- [Machine-readable mapping schema](../../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json)
+- [Machine-readable mapping schema](../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json)
 
 The existing Noetfield Corporate CRM already supports Partners, typed account roles, referral attribution and evidence-backed activities. WS-10 must use it rather than build another CRM. Partner commission payout automation and live runtime read/write remain separate acceptance items.
