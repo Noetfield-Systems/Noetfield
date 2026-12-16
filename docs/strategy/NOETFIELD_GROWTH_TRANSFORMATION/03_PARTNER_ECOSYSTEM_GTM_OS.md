@@ -405,3 +405,24 @@ The two first candidates are exploratory only:
 - a product-discovery/analytics candidate must demonstrate the tools, individual contribution, user validation, rights and ability to deliver.
 
 Do not classify either person as an investor without evidence. Do not pay for raw lists or unqualified meetings. Do not use any employer-confidential data. Do not copy previously AI-suggested commission percentages into an agreement; no universal rate is Founder-approved. Securities-related capital introduction economics are a separate process from customer GTM economics.
+
+
+## 16. Existing Corporate CRM implementation mapping — do not duplicate
+
+The company already has a private Corporate CRM with a Partners view and partner data primitives. WS-10 must integrate there rather than build a new registry/database.
+
+Authoritative contract:
+- [04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md](04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md)
+- [Machine-readable partner mapping schema](../../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json)
+- [Corporate CRM operational specification](../../../ops/NOETFIELD_CORPORATE_CRM_V1.md)
+
+Verified in current Noetfield main at commit `4d0fde694ee9a2c9b9d94dc5c1cfa55a5ee49d72`:
+- Accounts have `referral_partner`, `delivery_partner`, `capital_partner` and `advisor` kinds.
+- Deals have `referrer_account_id` for attribution.
+- CRM activity events include `REFERRAL_PROPOSED` and `REFERRAL_ACCEPTED`; externally reported events require evidence URLs.
+- Private CRM UI has a Partners view, and the API has protected account/person/deal/activity routes.
+- Customer-side payment evidence is tied to the existing signed Stripe ledger.
+
+No partner payout/commission ledger is present in this current CRM contract. Do not claim a partner commission is paid because the customer deal is paid. Do not mix investor/Securities referrals with Corporate CRM customer referrals. Seed investor relationships remain in internal Investor OS. Personal candidate dossiers remain in that private repository and are not bulk copied into this CRM.
+
+Implementation acceptance: a controlled read/write round trip in the existing authenticated CRM, one customer deal with a verified referrer-account link, evidence-backed activities, and Company OS handoff receipt. Existing credentials/DB entitlement are required for the live round trip; no new DB or duplicate CRM is allowed.
