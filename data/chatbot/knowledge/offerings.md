@@ -1,6 +1,6 @@
 # Noetfield — public commercial offerings
 
-Noetfield has multiple specialist commercial paths. This is an index of public offers, not a claim that every offer has a self-serve checkout or guaranteed immediate capacity. The current offer page and accepted written scope govern.
+Noetfield builds **intelligent infrastructure for real businesses** across specialist engineering, SME intelligence, AI business operations, software creation, financial intelligence and real-world-asset technology. It has multiple specialist commercial paths. This is an index of public offers, not a claim that every offer has a self-serve checkout or guaranteed immediate capacity. The current offer page and accepted written scope govern.
 
 ## SME Intelligence
 
