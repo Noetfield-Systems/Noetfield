@@ -55,3 +55,16 @@
 ## Status
 
 This prompt pack is committed on a dedicated branch for review. It does not itself mean the website has been modified or deployed. The task issues and implementation receipts are the execution record.
+
+## Investor & GTM continuity — mandatory cross-repository read
+
+For WS-07 Investor Experience and WS-10 Partner Ecosystem work, read the private [Noetfield-Systems/Investor](https://github.com/Noetfield-Systems/Investor) repository before acting. Its canonical handoff includes:
+- `governance/FOUNDER_INTENT_SUPPLEMENT_2026-12-16.md`
+- `fundraising/2026-12/INVESTOR_NARRATIVE_CONTINUITY_BRIEF.md`
+- `fundraising/2026-12/INVESTOR_SOURCE_RECONCILIATION_LEDGER_2026-12-16.md`
+- `fundraising/2026-12/INVESTOR_SOURCE_TO_REPO_MAP_2026-12-16.md`
+- `fundraising/2026-12/FOUNDER_SESSION_HANDOFF_2026-12-16.md`
+
+Relevant workstreams: [Parent #595](https://github.com/Noetfield-Systems/Noetfield/issues/595) · [WS-07 #602](https://github.com/Noetfield-Systems/Noetfield/issues/602) · [WS-10 #605](https://github.com/Noetfield-Systems/Noetfield/issues/605) · [Prompt-pack PR #594](https://github.com/Noetfield-Systems/Noetfield/pull/594).
+
+Private candidate profiles and communications remain exclusively in the internal Investor repository; do not copy them into this public repository.
