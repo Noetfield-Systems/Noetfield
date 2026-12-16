@@ -1,65 +1,62 @@
 # Noetfield — public FAQ and buyer context
 
-Reviewed against live public pages on 16 December 2026. For final availability, currency, taxes and project terms, use the current offer page and an accepted written scope.
+Reviewed against current public Noetfield pages on 16 December 2026. Confirm exact availability, currency and scope from the relevant offer page and accepted written proposal/SOW.
 
 ## What is Noetfield Systems?
 
-Noetfield Systems Inc. is a Canadian technology and engineering company working across specialist AI/software engineering, AI-enabled business operations, software creation and financial-technology workflows. Its work is organized around concrete buyer problems, scoped deliverables and verifiable outcomes.
+Noetfield Systems Inc. is a Canadian advanced technology and engineering company working across AI/software engineering, agentic workflows, software creation, business automation, financial intelligence and real-world-asset technology. It turns business requirements into scoped software, services and infrastructure.
 
-Noetfield is not exclusively a Copilot governance vendor, a CRM-first platform or a tokenization company. Specialized products and practices have different maturity and ownership boundaries; do not assume every founder-associated venture or repository is owned by the Seed issuer.
+Noetfield is not exclusively a governance vendor, a CRM-first product or a tokenization company. It has multiple specialist commercial practices and product directions. Distinguish scoped services, alpha, active development, bounded demonstrations and roadmap.
 
-## What can I buy or discuss?
+## What is the Diagnostic Sprint?
 
-- **AI Business Operations / Company OS:** a scoped automation service for sales, support and everyday operations. Agents prepare bounded work; the customer's team retains approval and control of external actions. See https://www.noetfield.com/company-os/.
-- **AI Software Builder:** an AI software workspace at https://app.noetfield.com/. Custom builds and engineering are scoped via https://www.noetfield.com/connect/.
-- **Real-World Capital / RWA:** technology and engineering for asset readiness, rights and workflow mapping, private-credit and acquisition workflows, and approved integrations. See https://www.noetfield.com/real-world-capital/.
-- **Engineering:** custom software/AI systems, integrations, modernization, localization and agent workflows. See https://www.noetfield.com/engineering/ and /connect/.
-- **Specialized governance:** Copilot Governance Pack, Trust Brief and Bank Pilot have separate scope and buyer paths. See /copilot/pilot/, /trust-brief/ and /bank-pilot/.
-- **Partnerships:** white-label delivery, co-delivery, market access and commercial representation. See https://www.noetfield.com/partners/.
-- **Contributors and founders:** scoped specialist, founder, operator and partner collaboration. See https://www.noetfield.com/work-with-us/.
+The AI Diagnostic Sprint is a one-week fixed-scope SME engagement. It maps the top three automation opportunities, audits operational workflows and produces a roadmap PDF; no code is built during the sprint. The public intake lists CAD $2,500 for first clients (case-study rate), with a standard range of CAD $2,500–$5,000 depending on scope. It is paid upfront; there are no free pilots, though a 30-minute scoping call is available. Intake must contain non-confidential information only.
 
-## What does Company OS do?
+## What happens after the Diagnostic Sprint?
 
-Company OS coordinates bounded AI workflows across sales, support and operations using a customer's existing tools. It can prepare research, qualify opportunities, draft follow-ups and organize next actions. External communication and publishing remain subject to the appropriate authorization. It is a commissioned, workflow-specific service; do not describe it as a fully self-running enterprise product.
+- **Automation Build:** $8,000+ as publicly displayed; typically two to three production workflows after diagnostic. The page does not state currency; confirm currency and scope in the written SOW.
+- **AI Ops Partner:** $3,000/month as publicly displayed for ongoing monitoring, tuning and extension. The page does not state currency; confirm currency and service scope in the written agreement.
 
-The published AI Sales OS pilot is CAD $750 for one lead-to-follow-up workflow after written scope acceptance. A bounded seven-business-day implementation target applies after required access is ready; it is not a guarantee of business results.
+## What does Company OS cost?
+
+The public AI Sales OS pilot is CAD $750 for one bounded lead-to-follow-up workflow after written scope acceptance. The page gives a seven-business-day implementation target once required access is ready. It is not a guarantee of revenue or sales results. Company OS uses the customer's existing systems; it does not assume replacing their CRM or inbox. Human approval is required before external sends.
+
+## What engineering services are available?
+
+Noetfield offers AI/ML engineering, custom software, localization, secure integrations, API/MCP work, modernization, white-label delivery, managed engineering and agent reliability. Current starting references include Agent-Ready API/MCP Integration from US$2,490, White-label AI Engineering Sprint from US$4,900, Managed Engineering from US$7,500/month (up to 60 agreed hours, subject to availability) and Agent Reliability Audit from US$3,500. Other scoped offers include LocaleReady Audit, LanguageBench, LocOps Connect, Global AI Pilot, Applied AI Build and Agent Workflow Pilot. The /solutions/ and /engineering/ pages define detailed inclusions, acceptance and exclusions.
 
 ## What does the RWA technical sprint cost?
 
-The published pilot scope is US$950. A US$475 deposit is payable only after the written scope is accepted; the remaining amount follows the agreed milestone. This is a scoped technical service, not an investment product or a promise to issue or finance an asset.
+The RWA / Policy-to-Execution Technical Sprint is US$950. A US$475 deposit is payable only after written scope acceptance; the remaining US$475 follows the agreed milestone. It maps asset/rights evidence, workflows and integration dependencies. It is a technical service, not an investment product, legal opinion or promise to issue or finance an asset.
 
 ## What are the Copilot Governance Pack and Trust Brief?
 
-The **Copilot Governance Pack** is a 90-day readiness pilot for Microsoft 365 Copilot rollouts. It focuses on operational intent, metadata-only M365 evidence, Trust Ledger Entries and board/procurement exports. The published SOW band is CAD $2,000–$10,000. A separate self-serve Starter checkout is listed at US$2,000. Confirm which engagement the buyer needs before quoting.
+The **Copilot Governance Pack** is a 90-day fixed-fee pilot for Microsoft 365 Copilot rollouts. The current public intake lists CAD $2,000–$10,000. It focuses on operational intent, metadata-only M365 evidence, Trust Ledger Entries and a board-ready export; final scope and fee band are in the SOW.
 
-The **Trust Brief** is a six-week governance diagnostic covering policy mapping, risk exposure and a board-ready summary. Public references show $10,000; current intake and self-serve materials differ on the currency label. Ask operations to confirm the currency and exact accepted scope before quoting or sending a payment link.
+The **Trust Brief** is a six-week governance diagnostic. The current public intake page explicitly lists CAD $10,000. It covers governance audit, AI policy mapping, risk exposure and a board/procurement executive summary.
 
-The **Bank Pilot** is a custom, read-only shadow-governance engagement for regulated financial institutions. It requires a written scope; there is no universal self-serve price.
+The **Bank Pilot** is a custom, read-only shadow-governance engagement; written scope is required and there is no universal checkout price.
 
-These governance services are specialized offerings, not the full definition of Noetfield.
+These specialist governance offerings are one practice within Noetfield, not the entire company identity.
 
-## What do partnership programmes cost?
+## What do partner and market-access programmes cost?
 
-Current public partner references include:
-- White-label implementation starting at US$4,900.
+The current public page lists:
+- White-label scoped implementation: starting at US$4,900.
 - North American Market Fit Sprint: 10 business days, from US$2,500.
 - Market Access Launch: four weeks, from US$7,500.
-- Fractional Commercial Representation: monthly, from US$4,500.
+- Fractional Commercial Representation: from US$4,500/month.
 
-These are starting references for the described scope. Territory, account ownership, deliverables, exclusivity, success compensation and payment terms must be agreed in writing. Meetings and sales are not guaranteed.
+Agreements define territory, account ownership, deliverables, customer responsibility and any success compensation. Meetings and sales are not guaranteed.
 
-## Is TrustField a Noetfield product?
+## Is TrustField a Noetfield-owned product?
 
-The current public site describes TrustField as an independent venture in formation. Do not describe it as a Noetfield Systems Inc. subsidiary or owned product without current executed corporate and IP documents. Confirm the contracting party on the specific engagement.
+Current public materials describe TrustField as an independent venture in formation. Do not infer ownership from a shared website link or founder association. Confirm the contracting entity and IP rights through current executed documents for any specific engagement.
 
 ## Does Noetfield hold assets, issue securities or provide investment advice?
 
-No. Noetfield provides technology and professional services. It is not a bank, custodian, securities broker, exchange, money transmitter or investment adviser. Any regulated activity must be performed by an appropriately authorized entity. Do not promise financing, investment returns, custody, settlement or legal certification.
+No. Noetfield provides technology and professional services. It does not provide asset custody, securities brokerage, investment advice, lending decisions, payment execution for clients or guaranteed financing. Regulated activities must be handled by appropriately authorized counterparties.
 
 ## How do I start?
 
-Use /connect/ for a scoped project, /company-os/ for the AI Sales OS pilot, /real-world-capital/ for an RWA workflow, /copilot/pilot/ or /trust-brief/ for governance services, /partners/ for a commercial partnership, or /work-with-us/ to contribute expertise. Initial enquiries should contain non-confidential, high-level context only. Contact operations@noetfield.com.
-
-## What about GEL and developer tooling?
-
-GEL means Governance Execution Layer. Technical runtime, API and developer claims should be answered from the current /gel/ and developer-tool sources, with live status separated from historical demonstration evidence. A technical package or registry listing does not prove enterprise deployment, paid customer adoption or production usage.
+Use /intelligence/intake/ for an SME Diagnostic Sprint, /company-os/ for a business-operations workflow, /engineering/ or /connect/ for an engineering project, /real-world-capital/ for an RWA workflow, /copilot/pilot/ or /trust-brief/ for governance, /partners/ for a commercial partnership, or /work-with-us/ to contribute expertise. Submit non-confidential, high-level context only. Contact operations@noetfield.com.
