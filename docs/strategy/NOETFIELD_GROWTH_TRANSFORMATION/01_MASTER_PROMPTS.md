@@ -332,6 +332,32 @@ A new visitor understands what Noetfield does, who it serves and why the company
 Create an investor experience that reveals a larger, proprietary opportunity than the public website. It must make the US$2.5M Seed raise understandable and compelling to the right lead investor, anchor and strategic co-investors.
 
 
+### Mandatory Investor OS source reads and cross-repository continuity
+
+Before preparing investor materials, read the current internal Investor OS source set. The full Founder discussion and investor handoff are not contained solely in this public Noetfield repository.
+
+Required sources in `Noetfield-Systems/Investor`:
+- `AGENTS.md`
+- `governance/FOUNDER_INTENT.md`
+- `governance/FOUNDER_INTENT_SUPPLEMENT_2026-12-16.md`
+- `fundraising/2026-12/INVESTOR_NARRATIVE_CONTINUITY_BRIEF.md`
+- `fundraising/2026-12/INVESTOR_SOURCE_RECONCILIATION_LEDGER_2026-12-16.md`
+- `fundraising/2026-12/INVESTOR_SOURCE_TO_REPO_MAP_2026-12-16.md`
+- `fundraising/2026-12/FOUNDER_SESSION_HANDOFF_2026-12-16.md`
+
+For private investor records, use only the access-authorized records and keep them inside Investor OS. Do not reproduce Investor A's private negotiation record or the personal details of commercial candidates in public Noetfield issues or investor-facing attachments.
+
+**Terminology:** HubSpot is an external CRM vendor/integration ecosystem. Hub-and-spoke / portfolio architecture is a distinct structural pattern for multiple buyer front doors coordinated through shared delivery capabilities. Do not conflate them.
+
+Before making present-tense product claims, check current owner repositories, not only historic PDFs:
+- MCP Foundry: `Noetfield-Systems/MCP`;
+- AEGIS: `Noetfield-Systems/AEGIS`;
+- SourceA / SourceB and their documented boundary records;
+- Lead Agent and Sales Agent repositories;
+- relevant ownership/evidence register.
+
+Preserve the historical 17-page Pre-Seed deck, the product-specific AEGIS brief, MCP Foundry field guide, the portfolio architecture visual, prior investor briefs, financial model structure, charts and GTM sources. Reconcile each item; never silently remove a valid element. The full proposal is primary and any short teaser is derivative only.
+
 ### Mandatory source reconciliation and additive integration
 
 The latest Founder message is not the only source. Build the investor experience by combining the complete relevant source history, preserving valid earlier work and extending it with the new Founder direction. Do not silently replace prior decks, product narratives, commercial models, diagrams or evidence with a summary of the latest prompt.
