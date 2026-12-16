@@ -1,19 +1,35 @@
-# Noetfield Intelligence - SME and services lane
+# Noetfield Intelligence — current SME and services lane
 
-## Public SME entry
+## Current public entry points
 
-The current commercial entry points are Company OS (/company-os/), the corporate solutions catalog (/solutions/), and scoped project intake (/connect/). The specialized Intelligence lane remains available at /intelligence/ and /intelligence/intake/.
+The current general commercial routes are:
+- AI Business Operations / Company OS: https://www.noetfield.com/company-os/
+- Corporate services and engineering: https://www.noetfield.com/solutions/ and https://www.noetfield.com/connect/
+- Real-World Capital / RWA engineering: https://www.noetfield.com/real-world-capital/
+- Specialist governance offers: /copilot/pilot/, /trust-brief/ and /bank-pilot/
+- North American market entry and commercial representation: /partners/
 
-Historical SME planning references include Diagnostic Sprint CAD $2,500-$5,000, Automation Build from CAD $8,000, AI Ops Partner CAD $3,000/month, and possible future vertical SaaS CAD $99-$499/month. These are historical estimates, not current checkout guarantees. Verify the published offer and agreed written scope before quoting. Do not direct customers to /pricing/ as a current price catalog.
+The specialized Intelligence pages may still provide useful context, but historical Diagnostic Sprint and Automation Build examples are not current public price quotes unless republished and reconfirmed. Do not direct customers to an outdated generic /pricing/ route as the source of truth.
 
-## Specialized institutional offers
+## Current public offer references
 
-The Copilot Governance Pack, Trust Brief and Bank Pilot remain distinct scoped offers. Refer to the current public offerings and pricing-matrix knowledge entries, and confirm the live engagement path before quoting or promising checkout terms.
+- Company OS AI Sales OS pilot: CAD $750 for one lead-to-follow-up workflow after written scope acceptance.
+- RWA technical sprint: US$950; US$475 deposit only after written scope acceptance.
+- Copilot Governance Pack: CAD $2,000–$10,000 scoped 90-day pilot; separate US$2,000 Starter checkout.
+- Trust Brief: $10,000 six-week diagnostic; public sources differ on currency label, so ask operations to confirm the exact currency before quote.
+- North American Market Fit Sprint: from US$2,500, 10 business days.
+- Market Access Launch: from US$7,500, four weeks.
+- Fractional Commercial Representation: from US$4,500/month under written scope.
+
+For exact scope and payment conditions, use the current offer page and accepted written scope. Do not infer that an enquiry or checkout visit is a customer contract.
 
 ## Route by audience
 
-- SME or professional services: /company-os/, /intelligence/intake/, or /connect/.
-- Enterprise governance: /copilot/pilot/ or /trust-brief/intake/.
-- Developer governance tooling: /gel/ and /start/.
+- Service business needing sales workflow automation: /company-os/.
+- General AI/software engineering or integration: /solutions/ or /connect/.
+- Asset owner, issuer, servicer or private-credit workflow: /real-world-capital/.
+- Regulated institution rolling out Copilot: /copilot/pilot/ or /trust-brief/intake/.
+- North American technology market entry: /partners/.
+- Contributor, founder or commercial partner: /work-with-us/.
 
-The commercial engagement depends on agreed scope. No customer payment or project completion may be inferred from an inquiry.
+Noetfield does not provide custody, payment routing, securities brokerage, investment advice, lending decisions or guaranteed financing.
