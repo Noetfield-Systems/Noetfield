@@ -449,3 +449,51 @@ Before marking an issue complete, provide:
 - next action for a successor agent.
 
 Do not close an issue while its work is only a plan, mock-up, unverified draft or unmerged branch unless the issue explicitly defines that as its accepted deliverable.
+
+---
+
+## WS-10 — Partner Ecosystem, GTM Channels and Performance-Based Collaboration OS
+
+**Primary lane:** cross-repo-contract for system integration; docs-policy for partner model and operating contract.  
+**Owns:** Partner ecosystem architecture, partner role taxonomy, qualification, contribution evidence, opportunity attribution, commercial collaboration patterns and integration requirements for existing CRM / Company OS systems.  
+**Does not own:** a new CRM, a duplicate partner database, a new scheduler, capital-raise brokerage or another company's private relationship data.
+
+### Mission
+
+Build a high-quality external ecosystem around Noetfield that brings market intelligence, customer problems, product opportunities, qualified buyers, distribution and delivery capability into the company.
+
+The objective is not to collect contacts. It is to attract capable people and organizations that can produce measurable commercial or product outcomes, create two-way trust, and participate economically when their contributions create realized value.
+
+### Execute
+
+1. Define separate partner roles: GTM pipeline partner, referral partner, channel/distribution partner, domain expert, product-discovery researcher, solution architect, implementation partner and investor/capital ecosystem connector.
+2. Keep customer-revenue introductions distinct from introductions to investors or securities purchasers. They require different contracts, attribution rules and legal review.
+3. Define the partner value exchange: access to a serious product-building company, direct market feedback loops, product co-development opportunities, paid delivery scopes, attributable commercial commissions, strategic visibility and reciprocal introductions where appropriate.
+4. Define a partner qualification process based on verifiable skills, previous work, market access, buyer relationships, domain knowledge, integrity, conflicts of interest, availability and ability to deliver. Do not treat title, employer brand, follower count or enthusiasm as proof.
+5. Define one partner record with multiple scoped roles and separate evidence for each capability. Keep sensitive profile data, personal contact details, private notes and agreement terms inside the existing authorized private CRM / Company OS surface, never in public repo issues.
+6. Define a partner engagement packet: target buyer/problem, ICP, offer, expected contribution, deliverable, success metric, owner, time window, attribution rule, approved claims, tools/data permissions and commercial terms.
+7. Define a customer-revenue attribution chain: partner source → accepted account/contact → qualified opportunity → discovery → proposal/SOW → signed contract → collected cash → verified contribution → commission eligibility → payout receipt.
+8. Define quality gates for a qualified lead: correct ICP, relevant decision-maker or credible path, identified problem, evidence of need, permission/consent for the introduction and an agreed next step. A raw contact list or unqualified meeting is not revenue.
+9. Define commercial models that avoid unnecessary fixed costs: no-retainer pilot, commission on attributable collected revenue or realized gross profit, milestone payments for accepted product research/delivery outputs, channel revenue share and scoped co-delivery. Use no universal rate; the basis and percentage depend on contribution, margin, delivery responsibility and contract.
+10. Define customer-revenue commission accounting: calculate on cleared cash actually received, excluding applicable taxes, refunds, credits, chargebacks and pass-through costs. For product subscriptions use a defined commission window. For low-margin engineering or co-delivery, prefer realized gross profit as the basis. State refund/clawback, attribution window, duplicate-source rule, payment timing, cap and termination terms in writing.
+11. Keep capital-raising / securities introductions in a separate process. Do not promise or pay a transaction-based success fee unless the arrangement is structured and reviewed under applicable securities laws and any registration or exemption requirements. Investor referrals are not interchangeable with ordinary customer referrals.
+12. Respect partners' employment duties, employer policies, confidentiality, IP assignments, non-solicitation obligations and conflicts. Never request or use an employer's proprietary data, systems, customer lists, confidential pricing or trade secrets.
+13. Connect the partner model to existing relationship and opportunity systems through current APIs, contracts, exports and receipts. The repository's existing CRM / Connect / Company OS ownership remains authoritative. Do not create a parallel CRM, scheduler, registry or partner database.
+14. Design useful operating views: partner capability map, active relationships, opportunities sourced, product insights delivered, pipeline contribution, verified collected revenue, partner economics, next actions and stale/no-response detection. Each view must be backed by actual records.
+15. Create pilot playbooks tailored to partner archetypes, including GTM pipeline, customer discovery, channel distribution, specialist delivery and investor ecosystem.
+16. Produce an internal partner operating manual, contract term-sheet checklist, attribution model, data schema/API contract and integration plan.
+
+### Deliverables
+
+- Partner ecosystem strategy and role taxonomy.
+- Qualification and onboarding rubric.
+- Standard partner engagement packet.
+- Customer-revenue attribution and commission policy.
+- Separate capital-introduction boundary and legal-review checklist.
+- Partner data model and integration contract for existing Company OS / CRM.
+- Partner pipeline and performance dashboard specification.
+- Tailored playbooks for GTM and product-discovery partners.
+
+### Acceptance
+
+Noetfield can attract and manage a high-quality ecosystem based on evidence and contribution, not contact volume. Partners see a fair path to value. The company pays only for agreed, attributable, verified outcomes or accepted milestones. Investor introductions are separated from customer revenue commissions. All records and workflows use existing authorized systems without creating duplicate infrastructure.
