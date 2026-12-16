@@ -528,6 +528,17 @@ Do not close an issue while its work is only a plan, mock-up, unverified draft o
 **Owns:** Partner ecosystem architecture, partner role taxonomy, qualification, contribution evidence, opportunity attribution, commercial collaboration patterns and integration requirements for existing CRM / Company OS systems.  
 **Does not own:** a new CRM, a duplicate partner database, a new scheduler, capital-raise brokerage or another company's private relationship data.
 
+
+### Mandatory private Investor OS context
+
+Before working on named partner candidates, investor connectors, GTM contributor recruitment or relationship handoffs, read the authorized internal `Noetfield-Systems/Investor` source records:
+- `AGENTS.md` and `governance/FOUNDER_INTENT_SUPPLEMENT_2026-12-16.md`;
+- `fundraising/2026-12/INVESTOR_SOURCE_TO_REPO_MAP_2026-12-16.md`;
+- `fundraising/2026-12/FOUNDER_SESSION_HANDOFF_2026-12-16.md`;
+- `relationships/COMMERCIAL_ECOSYSTEM/README.md` and only the relevant named record(s).
+
+The private records preserve the Founder-supplied incoming messages, candidate hypotheses, verification gaps, draft replies and next actions. Do not copy names, profile details, contact information or negotiated terms into the public Noetfield issue/repository. A draft is not a sent communication. Keep investor/capital introductions separate from customer GTM partnerships, and do not classify a commercial contributor as an investor without evidence.
+
 ### Mission
 
 Build a high-quality external ecosystem around Noetfield that brings market intelligence, customer problems, product opportunities, qualified buyers, distribution and delivery capability into the company.
