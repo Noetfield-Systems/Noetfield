@@ -1,6 +1,11 @@
 {
   "schema": "noetfield-public-chat-greeting-v1",
-  "greeting": "Hi — what are you working on? I can help you scope an AI business workflow, software project, engineering engagement or real-world-asset workflow.",
-  "citations": ["/company-os/", "/connect/", "/real-world-capital/"],
-  "llm_greeting_guidance": "The user sent a brief greeting only. Reply in one or two short sentences, direct and helpful. End with a question about their situation or goal. You may mention Company OS, the AI Software Builder, engineering or Real-World Capital when relevant. Do not promote retired Diagnostic Sprint pricing. No acronyms the user did not use first. No instructions on how to ask. No bot self-description. Do not mention unrelated compliance topics unless asked."
+  "greeting": "Hi — I can help you scope an AI Diagnostic Sprint, a Company OS workflow, an engineering project or a real-world-asset initiative. What are you working on?",
+  "citations": [
+    "/intelligence/intake/",
+    "/company-os/",
+    "/engineering/",
+    "/real-world-capital/"
+  ],
+  "llm_greeting_guidance": "The user sent a brief greeting only. Reply in one or two short sentences, direct and helpful. End with a question about their situation or goal. Offer the current AI Diagnostic Sprint, Company OS, engineering or Real-World Capital path where relevant. No acronyms the user did not use first. No instructions on how to ask. No bot self-description. Do not mention unrelated compliance topics unless asked."
 }
