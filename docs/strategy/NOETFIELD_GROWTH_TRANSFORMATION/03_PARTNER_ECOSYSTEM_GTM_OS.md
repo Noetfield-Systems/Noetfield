@@ -414,7 +414,7 @@ The company already has a private Corporate CRM with a Partners view and partner
 Authoritative contract:
 - [04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md](04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md)
 - [Machine-readable partner mapping schema](../../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json)
-- [Corporate CRM operational specification](../../../ops/NOETFIELD_CORPORATE_CRM_V1.md)
+- [Corporate CRM operational specification](../../../docs/ops/NOETFIELD_CORPORATE_CRM_V1.md)
 
 Verified in current Noetfield main at commit `4d0fde694ee9a2c9b9d94dc5c1cfa55a5ee49d72`:
 - Accounts have `referral_partner`, `delivery_partner`, `capital_partner` and `advisor` kinds.
