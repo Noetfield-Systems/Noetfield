@@ -92,7 +92,7 @@ def test_public_chat_returns_reply_when_configured() -> None:
     async def run() -> None:
         with patch(
             "noetfield_governance.api.answer_public_question",
-            return_value=("Trust Brief is $10,000 for six weeks.", "openrouter", ["OFFERINGS_LOCKED.md"]),
+            return_value=("Trust Brief is CAD $10,000 for six weeks.", "openrouter", ["OFFERINGS_LOCKED.md"]),
         ):
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -117,7 +117,7 @@ def test_public_chat_writes_telemetry(tmp_path) -> None:
         try:
             with patch(
                 "noetfield_governance.api.answer_public_question",
-                return_value=("Trust Brief is $10,000 for six weeks.", "openrouter", ["OFFERINGS_LOCKED.md"]),
+                return_value=("Trust Brief is CAD $10,000 for six weeks.", "openrouter", ["OFFERINGS_LOCKED.md"]),
             ):
                 transport = ASGITransport(app=app)
                 async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -190,7 +190,7 @@ def test_public_chat_tracks_conversation_state_across_turns(tmp_path) -> None:
         try:
             with patch(
                 "noetfield_governance.api.answer_public_question",
-                return_value=("Trust Brief is $10,000 for six weeks.", "openrouter", ["OFFERINGS_LOCKED.md"]),
+                return_value=("Trust Brief is CAD $10,000 for six weeks.", "openrouter", ["OFFERINGS_LOCKED.md"]),
             ):
                 transport = ASGITransport(app=app)
                 async with AsyncClient(transport=transport, base_url="http://test") as client:
@@ -362,9 +362,9 @@ def test_public_chat_sme_pricing_ladder_uses_model_path(tmp_path) -> None:
             with patch(
                 "noetfield_governance.api.answer_public_question",
                 return_value=(
-                    "For a service business, the current Company OS AI Sales OS pilot is CAD $750 for one bounded lead-to-follow-up workflow after written scope acceptance. For an RWA project, the technical sprint is US$950 after a written scope. For governance, Copilot Governance Pack has a CAD $2,000-$10,000 SOW band and a separate US$2,000 Starter checkout; Trust Brief is listed at $10,000, with currency confirmation required. See /company-os/, /real-world-capital/, /copilot/pilot/ and /trust-brief/.",
+                    "For a Toronto mortgage broker, the current one-week AI Diagnostic Sprint is CAD $2,500 for first clients (standard CAD $2,500–$5,000), paid upfront, with an ops audit and roadmap PDF. The follow-on Automation Build is $8,000+ and AI Ops Partner is $3,000/month as displayed; confirm those currencies in writing. Company OS AI Sales OS pilot is CAD $750. RWA technical sprint is US$950. Copilot Governance Pack is CAD $2,000–$10,000 and Trust Brief is CAD $10,000. See /intelligence/intake/, /company-os/, /real-world-capital/, /copilot/pilot/ and /trust-brief/.",
                     "openrouter",
-                    ["knowledge/faq-live.md", "knowledge/pricing-matrix.md", "/company-os/", "/real-world-capital/"],
+                    ["knowledge/faq-live.md", "knowledge/pricing-matrix.md", "/intelligence/intake/", "/company-os/", "/real-world-capital/"],
                 ),
             ) as llm:
                 transport = ASGITransport(app=app)
@@ -379,8 +379,11 @@ def test_public_chat_sme_pricing_ladder_uses_model_path(tmp_path) -> None:
             assert response.status_code == 200
             body = response.json()
             assert body["provider"] == "openrouter"
+            assert "Diagnostic Sprint" in body["reply"]
+            assert "CAD $2,500" in body["reply"]
+            assert "Automation Build" in body["reply"]
+            assert "AI Ops Partner" in body["reply"]
             assert "Company OS" in body["reply"]
-            assert "CAD $750" in body["reply"]
             assert "US$950" in body["reply"]
             assert "Copilot Governance Pack" in body["reply"]
             assert "Trust Brief" in body["reply"]
@@ -418,7 +421,7 @@ def test_public_chat_greeting_ssot() -> None:
     text = public_chat_greeting_text()
     lower = text.lower()
     assert "what are you working on" in lower
-    assert "company os" in lower
+    assert "diagnostic sprint" in lower
     assert "ask naturally" not in lower
     assert "gel" not in lower.split()
 
@@ -432,8 +435,8 @@ def test_public_chat_greeting_endpoint() -> None:
             response = await client.get("/api/public/chat/greeting")
         assert response.status_code == 200
         body = response.json()
-        assert "Company OS" in body["greeting"]
-        assert "/company-os/" in body["citations"]
+        assert "Diagnostic Sprint" in body["greeting"]
+        assert "/intelligence/intake/" in body["citations"]
         assert body["content_hash"] == public_chat_greeting_payload()["content_hash"]
 
     asyncio.run(run())
