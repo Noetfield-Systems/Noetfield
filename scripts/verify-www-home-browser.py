@@ -87,7 +87,10 @@ try:
             product.scroll_into_view_if_needed()
             page.wait_for_function("document.querySelector('#path-build img').complete && document.querySelector('#path-build img').naturalWidth > 250", timeout=12000)
             assert page.locator("#path-build").get_attribute("href") == "https://veridcode.vercel.app/"
-            assert page.locator(".nf-product-directory-grid>a").count() == 6
+            directory_items = page.locator(".nf-product-directory-grid>a")
+            assert directory_items.count() == 7
+            assert "Independent founder venture" in directory_items.nth(2).inner_text()
+            assert "not owned by Noetfield" in directory_items.nth(2).inner_text()
             assert "photo-1758762641372-e3b52bf061d4" in img.get_attribute("src")
             stock = page.locator("img[src*='images.unsplash.com']").evaluate_all("els=>els.map(el=>el.getAttribute('src').split('?')[0])")
             assert len(stock) == len(set(stock)), stock
