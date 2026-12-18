@@ -18,7 +18,7 @@ SCENARIOS = (
         "id": "sme_mortgage_broker",
         "question": "We are a mortgage broker in Toronto — what do you offer and what does it cost?",
         "lanes": ["sme"],
-        "must_include": ("Diagnostic Sprint", "$2,500", "Copilot Governance Pack", "Trust Brief"),
+        "must_include": ("Diagnostic Sprint", "CAD $2,500", "Automation Build", "AI Ops Partner", "Copilot Governance Pack", "Trust Brief"),
     },
     {
         "id": "gel_vs_homepage",

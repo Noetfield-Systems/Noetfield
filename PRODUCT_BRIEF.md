@@ -1,52 +1,45 @@
 # Product brief — Noetfield Systems Inc.
 
-**Current corporate direction:** [Corporate thesis and execution strategy (2026-11-13)](docs/strategy/NOETFIELD_CORPORATE_THESIS_EXECUTION_2026-11-13.md)  
-**App product SSOT:** `Noetfield-Systems/NOETFIELD-RUNWAY/docs/NOETFIELD_FOUNDER_PRODUCT_SSOT_V4_2026-11-13.md`  
-**Status rule:** Strategic intent and source code do not prove production, real users or collected revenue.
+**Current corporate scope:** Noetfield is an advanced technology, engineering and intelligent-infrastructure company. Public customer paths cover specialist engineering, SME intelligence, AI business operations, software creation, financial intelligence and real-world-asset technology.
 
-**Updated corporate scope:** [Corporate Blueprint V2](docs/strategy/NOETFIELD_CORPORATE_BLUEPRINT_V2.md). Eight specialist practices supplement, not replace, the existing App V4 product SSOT and governance family.
+**Truth rule:** A strategic direction, repository, diagram or public offer does not alone prove a production-ready product, customer, collected revenue or IP assignment. Distinguish live service, public alpha, controlled demonstration, active development and strategic roadmap.
 
 ## Corporate definition
-Noetfield Systems Inc. is an advanced technology, engineering and intelligent infrastructure company developing AI software, proprietary runtimes, agentic operating systems, governance and verification, financial and investor systems, real-world asset technology and global digital platforms. It brings together real software engineering, human talent, agentic execution, independent verification and practical pathways between conventional business operations, RWA and onchain systems. The corporation is **not exclusively Web3, solely governance/audit, a CRM-first platform, or a collection of unrelated SaaS landing pages**. Its public site must explain concrete outcomes and route customers, developers, investors, collaborators and asset operators into working pathways.
 
-## Main company products and capabilities
-- **Noetfield App** at `https://app.noetfield.com/`: universal AI software builder in active development. Intended flow: describe -> editable source -> isolated run/test -> preview -> revise -> publish -> operate. The latest App V4 SSOT and manifest define completion tests, NOT proof of parity with competing platforms.
-- **Noetfield Runtime:** current customer-facing name for the code/tool/workflow execution engine. `Runway` remains the compatible legacy code/service namespace until verified migration.
-- **Company OS / NOOS:** reusable AI and human team coordination per company/project, with Noetfield's internal NOOS separate from each customer scope. **Sina Founder OS is private and never public site navigation.**
-- **Verification Layer / PLLM / harness / Governor:** model/tool orchestration, bounded authority, independently tested execution and evidence receipts. Verification is a distinct potential developer/enterprise commercial line; any product claim requires a run-backed proof.
-- **Noetfield Onchain & RWA:** connect real-business needs and real-world assets to compliant chosen provider/onchain workflows as appropriate. This is a focused growth and engineering lane, not the whole parent company.
-- **Connect / WorkforceOS:** structured commercial, partner, developer and human contributor intake, qualification, real assignment and evidence-based outcomes; one canonical relationship/opportunity identity.
+Noetfield Systems Inc. is a Canadian technology and engineering company developing AI software, agentic operating workflows, specialist engineering, integration and verification infrastructure, financial and investor systems, real-world asset technology and digital platforms. It turns business requirements into scoped projects, software and infrastructure. Noetfield is not solely a Copilot governance vendor, generic AI agency, CRM-first software company or tokenization issuer.
 
-## Company products and distinct venture identities
-TrustField is a **Noetfield Systems Inc. product and service offering**, not a separate legal entity. Noetfield Systems Inc. is its contracting, invoicing, support and applicable data-processing entity. BuildWorkflow is an operated Noetfield brand; MCP Foundry, Noetfield App, PAYABLE, Motive, Company OS, Lead Agent and Sales Agent are Noetfield products or capabilities at their individually stated maturity levels. BuildRelay and Cairn remain independent projects with their own user-data, token/economic and ownership boundaries. VeridCode remains an independent founder venture and is not a Noetfield-owned asset. Technical integration or GitHub organization hosting does not transfer ownership or IP.
+## Public commercial entry paths
 
-## Revenue-first execution priority
-Parallel P0: (1) complete a verifiable NOOS coding continuation, (2) recover existing App V4 matched release and ship a first working full-stack builder path, (3) qualify and sell scoped RWA, verification or custom software build/repair work through existing checkout/contracts, and (4) acquire real users and evidence via Connect. Service revenue may begin before self-serve builder parity; it cannot replace the builder's authorized long-term scope. Evidence of payment must come from provider settlement, not a marketing CTA.
+- **Noetfield Intelligence:** the current public SME lane offers Diagnostic Sprint, Automation Build and AI Ops Partner for Canadian SMEs. The current page describes the Diagnostic Sprint as a one-week, paid-upfront engagement; CAD $2,500 for first clients and standard CAD $2,500–$5,000 depending on scope. Automation Build is $8,000+ and AI Ops Partner is $3,000/month as displayed; currencies for these two are not stated and must be confirmed in their SOW/agreement.
+- **Company OS:** scoped business automation for sales, support and operations using customers' existing tools. The public AI Sales OS pilot is CAD $750 for one bounded lead-to-follow-up workflow after written scope acceptance. External actions require appropriate approval.
+- **Noetfield Engineering:** specialist AI/ML, API/MCP, software, localization, security and integration work with scoped delivery and acceptance terms.
+- **Noetfield App:** AI software-builder workspace at https://app.noetfield.com/. The Solutions page marks this practice active development; do not imply general availability or competitor parity without evidence.
+- **Financial Intelligence and Investor Systems:** scoped investor research, deal-flow, data-room, portfolio reporting, diligence and financial workflow software.
+- **Real-World Capital / RWA:** technology and engineering for asset/rights readiness, private credit, acquisitions and authorized integrations. The public RWA technical sprint is US$950 with a US$475 deposit only after accepted written scope.
+- **MCP Foundry:** named API-to-Agent product and integration opportunity. Current owner repository is Noetfield-Systems/MCP; verify current runtime and commercial status there.
+- **Specialized governance:** Copilot Governance Pack, Trust Brief and Bank Pilot are separate enterprise scopes; current public intake lists CAD $2,000–$10,000 for Copilot Governance Pack, CAD $10,000 for Trust Brief, and custom terms for Bank Pilot.
 
-## Existing corporate governed-execution offers (retain as separate product family)
-- Copilot Governance Pack: existing self-serve Starter checkout US$2,000; larger scopes by SOW.
-- Trust Brief: six-week engagement; existing published checkout US$10,000.
-- Bank Pilot: read-only shadow-governance scope; custom intake.
-- Developer sandbox: limited product evaluation, not a generic contract SKU.
-Amounts are **historical/published offer descriptions**, not claims of purchase or present contractual availability. Verify the live product and quote before agreeing to delivery. Do not mislabel them as universal software-builder subscriptions.
+## Independent venture and legal perimeter
 
-## Truth and delivery rule
-Past release evidence includes a successful Pages deploy with failed matched Runtime staging migration (Supabase project/pooler binding). Online Railway services are **not** proof of completed general-purpose sandbox, end-to-end customer builder, generated revenue, customer adoption or bank approvals. Require exact SHA, external URL behavior, signed or independent verification, and actual cash reconciliation before stronger claims.
+Current public materials identify TrustField as a linked venture destination and describe it elsewhere as an independent venture in formation. Historic company and portfolio records may differ. Do not state that TrustField is a Noetfield Systems Inc. subsidiary, product or issuer-owned asset based only on website association or older briefs. Use current executed corporate records, IP assignments/licences and contracting documents to determine the actual party and rights.
 
-## Useful public destinations
+BuildRelay, SourceA, SourceB and other founder-associated ventures preserve their own legal, IP, customer-data, token and economic boundaries unless enforceable assignment, license or subsidiary documents prove otherwise. Technical integration, GitHub hosting or founder association does not transfer ownership.
+
+## Revenue and evidence rules
+
+A landing page or payment link does not prove collected revenue. Customer stages remain distinct: enquiry, qualified opportunity, proposal, accepted written scope, signed agreement, invoice, processor/bank receipt, cleared cash, accepted delivery and customer reference. Never convert a price reference or roadmap into a revenue claim.
+
+## Public destinations
+
 - Corporate: https://www.noetfield.com/
-- Specialized RWA/onchain: https://www.noetfield.com/onchain/
+- SME Intelligence: https://www.noetfield.com/intelligence/
+- Company OS: https://www.noetfield.com/company-os/
+- Engineering: https://www.noetfield.com/engineering/
+- Solutions: https://www.noetfield.com/solutions/
+- Real-World Capital: https://www.noetfield.com/real-world-capital/
+- Copilot Governance Pack: https://www.noetfield.com/copilot/pilot/
+- Trust Brief: https://www.noetfield.com/trust-brief/
+- Partnerships: https://www.noetfield.com/partners/
 - App: https://app.noetfield.com/
-- Proof: https://proof.noetfield.com/
-- Corporate relationships: https://www.noetfield.com/connect/
+- Collaborate: https://www.noetfield.com/work-with-us/
 - Contact: operations@noetfield.com
-
-## Eight specialist practices
-- **Advanced Software & AI Engineering:** AI/ML, internationalization, multilingual AI, cloud integration, modernization and outsourced engineering.
-- **AI Products & Software Development Platforms:** AI-native software creation, coding, isolated execution, testing, preview, publishing and lifecycle tools.
-- **Agentic Operating Systems & Intelligent Operations:** Company OS, agent and workforce coordination, workflow execution, commercial, financial and onchain operations.
-- **Proprietary AI Runtime & Agent Infrastructure:** Model-independent execution, inference optimization, orchestration, sandboxes, MCP/A2A, tools, memory and workflow APIs.
-- **AI Governance, Assurance & Verification:** Policy enforcement, AI evaluation, model and agent verification, decision traces, execution assurance and policy-to-code.
-- **RWA, Tokenization & Onchain Infrastructure:** Real-to-onchain engineering bridge: feasibility, asset modeling, issuance technology, investor and issuer portals, lifecycle, marketplaces and authorized provider integrations.
-- **Financial Intelligence & Investor Systems:** Custom investor OS, opportunity research, deal flow, data rooms, portfolio reporting, due diligence and financial workflow software.
-- **Digital Platforms, Marketplaces & Venture Engineering:** Digital platforms, multi-sided marketplaces, Web3 products, white-label systems and commercial applications.

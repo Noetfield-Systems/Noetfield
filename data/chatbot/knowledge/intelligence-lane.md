@@ -1,19 +1,34 @@
-# Noetfield Intelligence - SME and services lane
+# Noetfield Intelligence — current SME commercial lane
 
-## Public SME entry
+## Current offer pathway
 
-The current commercial entry points are Company OS (/company-os/), the corporate solutions catalog (/solutions/), and scoped project intake (/connect/). The specialized Intelligence lane remains available at /intelligence/ and /intelligence/intake/.
+The Intelligence lane remains a live public commercial entry for Canadian SMEs, including immigration firms, diaspora businesses, mortgage brokers and trades. Its current public pathway is:
 
-Historical SME planning references include Diagnostic Sprint CAD $2,500-$5,000, Automation Build from CAD $8,000, AI Ops Partner CAD $3,000/month, and possible future vertical SaaS CAD $99-$499/month. These are historical estimates, not current checkout guarantees. Verify the published offer and agreed written scope before quoting. Do not direct customers to /pricing/ as a current price catalog.
+1. **Diagnostic Sprint:** one week; operations audit, top three automation opportunities and roadmap PDF; no code is built in the sprint.
+2. **Automation Build:** two to three production workflows after the diagnostic.
+3. **AI Ops Partner:** ongoing monitoring, tuning and extension.
 
-## Specialized institutional offers
+Current page: https://www.noetfield.com/intelligence/  
+Intake and price details: https://www.noetfield.com/intelligence/intake/
 
-The Copilot Governance Pack, Trust Brief and Bank Pilot remain distinct scoped offers. Refer to the current public offerings and pricing-matrix knowledge entries, and confirm the live engagement path before quoting or promising checkout terms.
+## Current published price guidance
 
-## Route by audience
+- Diagnostic Sprint: CAD $2,500 for first clients (case-study rate); standard CAD $2,500–$5,000 depending on scope. One week and paid upfront. No free pilots; a 30-minute scoping call is available.
+- Automation Build: $8,000+ as displayed; currency not stated on the public page. Confirm currency and full scope in the written proposal.
+- AI Ops Partner: $3,000/month as displayed; currency not stated on the public page. Confirm currency and scope in the written agreement.
 
-- SME or professional services: /company-os/, /intelligence/intake/, or /connect/.
-- Enterprise governance: /copilot/pilot/ or /trust-brief/intake/.
-- Developer governance tooling: /gel/ and /start/.
+The above are current live offers, not retired historical examples. Re-check the public page before future price changes.
 
-The commercial engagement depends on agreed scope. No customer payment or project completion may be inferred from an inquiry.
+## Other current Noetfield entry paths
+
+- Company OS AI Sales OS pilot: CAD $750 for one bounded lead-to-follow-up workflow after written scope acceptance.
+- Engineering: /engineering/ and /solutions/ for specialist AI, software, API/MCP, localization, security and integration scopes.
+- RWA: /real-world-capital/ for asset/rights workflow and technical assessment.
+- Governance: /copilot/pilot/, /trust-brief/ and /bank-pilot/ for specialized institutional offers.
+- North American market access: /partners/ for white-label, market-fit sprint, market-access launch and fractional representation.
+
+Do not route every buyer to one generic pricing page. Match the entry point to the buyer's actual problem.
+
+## Truth and conversion rules
+
+A public enquiry is not a contract or customer. Scope and acceptance criteria are written before work. Use current page prices, avoid assumed currencies, and do not promise outcomes or regulated financial activity.
