@@ -429,3 +429,11 @@ def test_release_deploy_verifies_canonical_content_after_proxy_promotion() -> No
     assert 'wait_for_service_health "$PAGES_ALIAS"' not in script
     assert 'compare_release_content "$IMMUTABLE_URL" "$PAGES_ALIAS"' not in script
     assert 'compare_release_content "$IMMUTABLE_URL" "$CANONICAL" "$EXPECTED_SHA"' in script
+
+
+def test_pages_health_pin_has_an_explicit_worker_route() -> None:
+    wrangler = (ROOT / "infra" / "cf-www-proxy" / "wrangler.toml").read_text(
+        encoding="utf-8"
+    )
+    assert 'pattern = "www.noetfield.com/api/health*"' in wrangler
+    assert 'pattern = "www.noetfield.com/*"' in wrangler
