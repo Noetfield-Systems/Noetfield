@@ -23,11 +23,11 @@ LinkedIn: https://ca.linkedin.com/in/sina-kazemnezhad-llb
 Sina Kazemnezhad is Founder & CEO of Noetfield Systems Inc., a technology entrepreneur, AI systems engineer, software architect and interdisciplinary researcher. His integrated work connects the engineering of intelligent systems with independent inquiry into intelligence, information, cognition, consciousness and complex systems. Engineering and foundational research are complementary modes of work: one builds and evaluates systems; the other develops concepts, models and questions about how intelligent and complex behaviour emerges.
 
 Engineering focus:
-- AI systems engineering, LLM applications, agentic workflows and multi-agent architectures.
-- Autonomous infrastructure, AgentOS concepts, runtime integration, tool interoperability and human authority boundaries.
-- Software architecture, distributed systems, cloud infrastructure, APIs, integration and software delivery.
-- Web3, blockchain, smart contracts, decentralized applications, wallet infrastructure and onchain agent economies.
-- FinTech, financial workflows, cybersecurity, digital identity, access control, AI assurance and digital trust.
+- AI systems engineering, LLM applications, agentic workflows, multi-agent architectures, RAG, context and prompt engineering, MCP interoperability and AI coding agents.
+- Autonomous infrastructure, AgentOS concepts, runtime integration, tool interoperability, observability, decision traceability and human authority boundaries.
+- Software architecture, distributed systems, cloud infrastructure, API engineering, OAuth, secure integration and software delivery.
+- Web3, blockchain, smart contracts, decentralized applications, DeFi, tokenomics, digital assets, wallet infrastructure and onchain agent economies.
+- FinTech, financial workflows, cybersecurity, digital identity, access control, RegTech, AI assurance and digital trust.
 
 Independent research interests:
 - Quantum foundations and quantum information.
@@ -51,7 +51,7 @@ Selected Noetfield Systems products and programmes include MCP Foundry (public p
 
 Separate initiatives include VeridCode (independent founder venture), ARQANT (separate early-access venture initiative; no token issuance implied) and BuildRelay (independent project in development). Their inclusion in the Founder profile does not establish common corporate ownership, shared IP, treasury, revenue, customer traction or token issuance.
 
-His background in law, contracts, governance and business operations informs a systems approach to authority, accountability, rights, consent, risk, access control, financial controls and evidence. Technical evidence and public engineering resources: https://www.noetfield.com/proof/ and https://www.noetfield.com/developers/.
+His background in law, contracts, governance and business operations informs a systems approach to authority, accountability, rights, consent, risk, access control, financial controls and evidence. He is open to international B2B engineering engagements, forward-deployed engineering, technical consulting, enterprise integrations, product development, technology licensing, strategic partnerships and independent research. Technical evidence and public engineering resources: https://www.noetfield.com/proof/ and https://www.noetfield.com/developers/.
 
 
 ## Customer outcomes
