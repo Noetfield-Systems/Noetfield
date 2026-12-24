@@ -1665,16 +1665,45 @@
   },
   "founder_profile": {
     "name": "Sina Kazemnezhad",
-    "role": "Founder & CEO, Noetfield Systems Inc.",
+    "role": "Founder & CEO, Noetfield Systems Inc.; Technology Entrepreneur; AI Systems Engineer; Software Architect; Interdisciplinary Researcher",
     "profile": "https://www.noetfield.com/founder/",
     "linkedin": "https://ca.linkedin.com/in/sina-kazemnezhad-llb",
+    "overview": "An integrated professional and research profile connecting the engineering of intelligent systems with independent inquiry into intelligence, information, consciousness, cognition and complex systems.",
     "focus": [
-      "AI systems engineering",
-      "Agentic and autonomous systems",
-      "Web3 and blockchain infrastructure",
-      "FinTech and cybersecurity",
-      "Quantum foundations",
-      "Consciousness and complex systems research"
-    ]
+      "AI systems engineering and LLM applications",
+      "Agentic and multi-agent systems",
+      "Autonomous infrastructure and governed execution",
+      "Software architecture, distributed systems and cloud infrastructure",
+      "Web3, blockchain and decentralized applications",
+      "FinTech, cybersecurity and digital trust",
+      "AI assurance, verification and governance",
+      "Technology entrepreneurship, contracts and business operations"
+    ],
+    "research_interests": [
+      "Quantum foundations and quantum information",
+      "Consciousness studies and phenomenology",
+      "Cognitive neuroscience and active inference",
+      "Complex systems, emergence and nonlinear dynamics",
+      "Discrete mathematics and information theory",
+      "Systemic resonance, recurrence and pattern analysis"
+    ],
+    "research_positions": [
+      "Intelligence as an organized interaction of information, memory, feedback, prediction and adaptive action",
+      "Information structures as a possible bridge across physical, biological and computational explanatory levels",
+      "Possible theoretical relationships between quantum foundations and conscious experience"
+    ],
+    "research_programmes": [
+      {
+        "name": "LOGOS / INQUIRY",
+        "scope": "Independent interdisciplinary research into intelligence, consciousness, cognition, information and complex systems."
+      },
+      {
+        "name": "SYNCHRONICITY-OBSERVATORY",
+        "scope": "Structured, provenance-aware observation and statistical examination of recurrence and systemic patterns."
+      }
+    ],
+    "initiative_boundaries": "Selected initiatives include Noetfield Systems products and programmes, independent founder ventures, separate venture initiatives and independent research programmes. Inclusion does not imply common legal ownership, shared intellectual property, revenue, customer traction, token issuance or investment status.",
+    "collaboration": "AI engineering, software architecture, agentic infrastructure, Web3, financial technology, digital trust, enterprise integrations and independent research.",
+    "location": "Vancouver, British Columbia, Canada"
   }
 }
