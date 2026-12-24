@@ -1,7 +1,7 @@
 {
   "schema": "https://www.noetfield.com/corporate.json",
   "schema_version": "2.0.0",
-  "published": "2026-12-10",
+  "published": "2026-12-24",
   "operator": {
     "legal_name": "Noetfield Systems Inc.",
     "jurisdiction": "Canada",
@@ -1662,5 +1662,50 @@
         ]
       }
     ]
+  },
+  "founder_profile": {
+    "name": "Sina Kazemnezhad",
+    "role": "Founder & CEO, Noetfield Systems Inc.; Technology Entrepreneur; AI Systems Engineer; Software Architect; Interdisciplinary Researcher",
+    "profile": "https://www.noetfield.com/founder/",
+    "linkedin": "https://ca.linkedin.com/in/sina-kazemnezhad-llb",
+    "overview": "An integrated professional and research profile connecting the engineering of intelligent systems with independent inquiry into intelligence, information, consciousness, cognition and complex systems.",
+    "focus": [
+      "AI systems engineering, LLM applications and agentic workflows",
+      "Multi-agent architectures, AgentOS concepts and autonomous infrastructure",
+      "RAG, context engineering, prompt engineering and MCP interoperability",
+      "API engineering, OAuth, AI coding agents, observability and decision traceability",
+      "Software architecture, distributed systems, cloud infrastructure and enterprise integration",
+      "Web3, blockchain, smart contracts, DeFi, tokenomics, digital assets and decentralized applications",
+      "FinTech, cybersecurity, RegTech, digital identity and digital trust",
+      "AI assurance, verification, governance and technology entrepreneurship",
+      "Contracts, business operations and institutional design"
+    ],
+    "research_interests": [
+      "Quantum foundations and quantum information",
+      "Consciousness studies and phenomenology",
+      "Cognitive neuroscience and active inference",
+      "Complex systems, emergence and nonlinear dynamics",
+      "Discrete mathematics and information theory",
+      "Systemic resonance, recurrence and pattern analysis"
+    ],
+    "research_positions": [
+      "I advance the thesis that intelligence is an emergent organization of information and adaptive processes, coordinated through memory, feedback, prediction and action.",
+      "I pursue the hypothesis that information is a structural principle linking physical, biological and computational organization, with models specific to each domain.",
+      "I treat the relationship between quantum foundations, physical information and conscious experience as a substantive foundational problem for deeper theoretical development."
+    ],
+    "research_programmes": [
+      {
+        "name": "LOGOS / INQUIRY",
+        "scope": "Independent interdisciplinary research into intelligence, consciousness, cognition, information and complex systems."
+      },
+      {
+        "name": "SYNCHRONICITY-OBSERVATORY",
+        "scope": "Structured, provenance-aware observation and statistical examination of recurrence and systemic patterns."
+      }
+    ],
+    "initiative_boundaries": "Selected initiatives include Noetfield Systems products and programmes, independent founder ventures, separate venture initiatives and independent research programmes. Inclusion does not imply common legal ownership, shared intellectual property, revenue, customer traction, token issuance or investment status.",
+    "collaboration": "International B2B engagements, AI and Web3 engineering, forward-deployed engineering, technical consulting, enterprise integrations, product development, technology licensing, strategic partnerships and independent research.",
+    "location": "Vancouver, British Columbia, Canada",
+    "research_note": "These are confidently stated working hypotheses and independent theoretical positions, not claims of established scientific consensus."
   }
 }

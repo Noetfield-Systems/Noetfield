@@ -76,6 +76,7 @@ PRIORITY = {
     "/contact/": 0.85,
     "/investors/": 0.85,
     "/about/": 0.8,
+    "/founder/": 0.8,
     "/trust/": 0.8,
     "/trust-brief/": 0.85,
     "/public-interest/": 0.8,

@@ -610,6 +610,7 @@ check_absent "public artifact allowlist excludes repository internals" governanc
 [[ ! -f .vercelignore ]] && ok ".vercelignore removed" || bad ".vercelignore must be removed"
 python3 scripts/verify-public-output-allowlist.py || fail=1
 bash scripts/verify-public-chat-truth.sh || fail=1
+python3 scripts/verify-founder-profile.py || fail=1
 
 # Truth mockups — ban invented product copy on public www
 check_file "customer zero evidence page (single sanctioned context)" proof/customer-zero/index.html \

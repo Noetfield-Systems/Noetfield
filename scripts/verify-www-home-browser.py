@@ -87,7 +87,10 @@ try:
             product.scroll_into_view_if_needed()
             page.wait_for_function("document.querySelector('#path-build img').complete && document.querySelector('#path-build img').naturalWidth > 250", timeout=12000)
             assert page.locator("#path-build").get_attribute("href") == "https://veridcode.vercel.app/"
-            assert page.locator(".nf-product-directory-grid>a").count() == 6
+            product_directory = page.locator(".nf-product-directory-grid>a")
+            assert product_directory.count() == 7, product_directory.count()
+            product_names = product_directory.locator(".nf-directory-name").all_inner_texts()
+            assert product_names == ["Noetfield App", "MCP Foundry", "VeridCode", "Company OS", "Developer access", "MACHINES by Noetfield Systems", "BuildWorkflow"], product_names
             assert "photo-1758762641372-e3b52bf061d4" in img.get_attribute("src")
             stock = page.locator("img[src*='images.unsplash.com']").evaluate_all("els=>els.map(el=>el.getAttribute('src').split('?')[0])")
             assert len(stock) == len(set(stock)), stock

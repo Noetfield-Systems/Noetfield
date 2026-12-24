@@ -65,6 +65,7 @@ on:
       - "scripts/test-invest-access-control.mjs"
       - "scripts/verify_chat_greeting_coupling.py"
       - "scripts/verify-public-output-allowlist.py"
+      - "scripts/verify-founder-profile.py"
       - "scripts/verify-www-**"
       - "sitemap.xml"
       - "tests/unit/test_corporate_surface.py"

@@ -1,5 +1,7 @@
 # Noetfield — public commercial offerings
 
+**Intelligent infrastructure for real businesses.** Noetfield connects software creation, AI business operations and real-world asset technology to practical business outcomes.
+
 Noetfield has multiple commercial service categories. Do not describe specialized historic governance packages as the only three contract offerings of the parent company. Verify the live offer and written scope before quoting or presenting checkout terms.
 
 ## Corporate V2 — quote-only services

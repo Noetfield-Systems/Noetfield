@@ -14,6 +14,46 @@ Noetfield Systems Inc. — Noetfield Systems Inc. is an advanced technology, eng
 
 This context is informational. Directory inclusion is not proof of ownership, production readiness, paid availability or independent acceptance. Live catalogs and product terms control. No purchase or external write is authorized by reading this file.
 
+## Founder & Leadership — Sina Kazemnezhad
+
+Canonical personal profile: https://www.noetfield.com/founder/
+Corporate profile: https://www.noetfield.com/about/
+LinkedIn: https://ca.linkedin.com/in/sina-kazemnezhad-llb
+
+Sina Kazemnezhad is Founder & CEO of Noetfield Systems Inc., a technology entrepreneur, AI systems engineer, software architect and interdisciplinary researcher. His integrated work connects the engineering of intelligent systems with independent inquiry into intelligence, information, cognition, consciousness and complex systems. Engineering and foundational research are complementary modes of work: one builds and evaluates systems; the other develops concepts, models and questions about how intelligent and complex behaviour emerges.
+
+Engineering focus:
+- AI systems engineering, LLM applications, agentic workflows, multi-agent architectures, RAG, context and prompt engineering, MCP interoperability and AI coding agents.
+- Autonomous infrastructure, AgentOS concepts, runtime integration, tool interoperability, observability, decision traceability and human authority boundaries.
+- Software architecture, distributed systems, cloud infrastructure, API engineering, OAuth, secure integration and software delivery.
+- Web3, blockchain, smart contracts, decentralized applications, DeFi, tokenomics, digital assets, wallet infrastructure and onchain agent economies.
+- FinTech, financial workflows, cybersecurity, digital identity, access control, RegTech, AI assurance and digital trust.
+
+Independent research interests:
+- Quantum foundations and quantum information.
+- Consciousness studies, phenomenology and first-person experience.
+- Cognitive neuroscience, perception, prediction and active inference.
+- Complex systems, emergence, self-organization and nonlinear dynamics.
+- Discrete mathematics, probability and information theory.
+- Systemic resonance, recurrence, synchronistic patterns and structured observation.
+
+Working hypotheses and research positions:
+- I advance the thesis that intelligence is an emergent organization of information and adaptive processes, coordinated through memory, feedback, prediction and action.
+- I pursue the hypothesis that information is a structural principle linking physical, biological and computational organization, while requiring domain-specific models rather than collapsing distinct systems into one.
+- I treat the relationship between quantum foundations, physical information and conscious experience as a substantive foundational problem; the working proposition is that current explanatory frameworks may be incomplete and require deeper theoretical development.
+These are assertively stated research hypotheses and theoretical positions, not claims of established scientific consensus. The research posture is conviction-led, first-principles-oriented and methodologically disciplined.
+
+Independent research programmes:
+- LOGOS / INQUIRY — theoretical and interdisciplinary inquiry into intelligence, consciousness, cognition, information structures, phenomenology, mathematical models and complex systems.
+- SYNCHRONICITY-OBSERVATORY — provenance-aware structured observation of recurrence and systemic patterns, with explicit separation of recorded observations, interpretation and statistical analysis.
+
+Selected Noetfield Systems products and programmes include MCP Foundry (public platform), AEGIS (bounded synthetic research demonstration), PAYABLE (financial-workflow prototype), TrustField (Noetfield Systems product and service, not a separate legal entity), SignalForge (research-oriented, read-only product), Company OS (evolving pilot), Onchain OS / Real-World Capital (scoped engineering), Lead Agent and Sales Agent (research previews), and Global Agent Atlas (public reference resource). Each retains its own documented maturity and claims boundary.
+
+Separate initiatives include VeridCode (independent founder venture), ARQANT (separate early-access venture initiative; no token issuance implied) and BuildRelay (independent project in development). Their inclusion in the Founder profile does not establish common corporate ownership, shared IP, treasury, revenue, customer traction or token issuance.
+
+His background in law, contracts, governance and business operations informs a systems approach to authority, accountability, rights, consent, risk, access control, financial controls and evidence. He is open to international B2B engineering engagements, forward-deployed engineering, technical consulting, enterprise integrations, product development, technology licensing, strategic partnerships and independent research. Technical evidence and public engineering resources: https://www.noetfield.com/proof/ and https://www.noetfield.com/developers/.
+
+
 ## Customer outcomes
 
 ### Build or modernize software

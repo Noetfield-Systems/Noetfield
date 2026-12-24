@@ -108,7 +108,10 @@ try:
                 assert page.locator(".nf-corp-nav").get_attribute("data-open")=="false"
             links=paths.evaluate_all("els=>els.map(a=>a.getAttribute('href'))")
             assert links==["https://veridcode.vercel.app/","/company-os/","/real-world-capital/"],links
-            assert page.locator(".nf-product-directory-grid>a").count()==6
+            product_directory = page.locator(".nf-product-directory-grid>a")
+            assert product_directory.count()==7, product_directory.count()
+            product_names = product_directory.locator(".nf-directory-name").all_inner_texts()
+            assert product_names == ["Noetfield App", "MCP Foundry", "VeridCode", "Company OS", "Developer access", "MACHINES by Noetfield Systems", "BuildWorkflow"], product_names
             assert page.locator("#top .nf-group-actions a").first.get_attribute("href")=="#solution-finder"
             assert page.locator("#solution-finder .nf-gateway-row").count()==11
             assert page.locator("#nf-gateway-query").is_visible()
@@ -169,7 +172,7 @@ try:
             page.close()
         # New corporate inner pages must work as pages, not decorative screenshots:
         # mobile menu can open/close without stealing the App CTA or breaking navigation.
-        for route,slug in [("/about/","about"),("/investors/","investors")]:
+        for route,slug in [("/about/","about"),("/investors/","investors"),("/founder/","founder")]:
             page=browser.new_page(viewport={"width":390,"height":844},device_scale_factor=1)
             response=page.goto("http://127.0.0.1:8979"+route,wait_until="networkidle",timeout=35000)
             assert response.status==200,(route,response.status)
@@ -185,6 +188,13 @@ try:
             page.keyboard.press("Escape")
             assert toggle.get_attribute("aria-expanded")=="false",route
             assert page.evaluate("document.documentElement.scrollWidth<=window.innerWidth+2"),route
+            if route=="/founder/":
+                assert page.locator("h1").inner_text().strip()=="Sina Kazemnezhad"
+                for section_id in ["direction","engineering","research","research-thesis","research-programmes","initiatives","governance","leadership","evidence","collaboration"]:
+                    assert page.locator("#"+section_id).count()==1,section_id
+                assert page.locator('a[href="/about/"]').count()>=1
+                assert page.locator('a[href="/proof/"]').count()>=1
+                assert page.locator('a[href="mailto:operations@noetfield.com"]').count()>=1
             page.close()
         # The flagship commercial path reuses the already approved public intake
         # and its live link, without generating any real Stripe charge in CI.
