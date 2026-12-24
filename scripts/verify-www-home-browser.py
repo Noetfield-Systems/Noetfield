@@ -73,6 +73,13 @@ try:
             assert not csp_errors, ("CSP rejected a homepage resource", csp_errors)
             assert not errors, ("homepage JavaScript failed before interactions", errors)
 
+            # The walkthrough is intentionally inside a collapsed details panel.
+            # Open it as a user would before exercising its tabs.
+            technical_panel = page.locator("#technical-overview")
+            assert technical_panel.count() == 1
+            technical_panel.locator("summary").click()
+            assert technical_panel.evaluate("(el) => el.open"), "technical overview disclosure did not open"
+
             # The product walkthrough and receipt tabs must work with script-src 'self'.
             assert page.locator(".chain__step").count() == 5
             second_chain_tab = page.locator(".chain__step").nth(1)
