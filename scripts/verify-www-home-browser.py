@@ -70,20 +70,24 @@ try:
                 ).map(el => ({type:el.type,text:el.textContent.slice(0,100)}))"""
             )
             assert not inline_scripts, ("production CSP blocks executable inline script", inline_scripts)
+            assert not csp_errors, ("CSP rejected a homepage resource", csp_errors)
+            assert not errors, ("homepage JavaScript failed before interactions", errors)
 
             # The product walkthrough and receipt tabs must work with script-src 'self'.
             assert page.locator(".chain__step").count() == 5
-            # Static HTML already contains the first title, so prove the external
-            # CSP-allowed script actually wired the tab by changing the selected step.
             page.locator(".chain__step").nth(1).click()
-            assert page.locator("#chain-title").inner_text().strip() == "Plan · roles · budget"
+            selected = page.locator(".chain__step").nth(1).get_attribute("aria-selected")
+            actual_title = page.locator("#chain-title").inner_text().strip()
+            assert selected == "true" and actual_title == "Plan · roles · budget", (
+                "CSP-allowed walkthrough script did not activate the selected tab",
+                selected, actual_title, errors, csp_errors,
+            )
             page.locator("#chain-next").click()
-            assert page.locator("#chain-title").inner_text() == "The team runs"
+            assert page.locator("#chain-title").inner_text().strip() == "The team runs"
             page.locator("#chain-prev").click()
-            assert page.locator("#chain-title").inner_text() == "Plan · roles · budget"
+            assert page.locator("#chain-title").inner_text().strip() == "Plan · roles · budget"
             page.locator(".receipt__head .tab[data-view='json']").click()
             assert '"receipt_id"' in page.locator("#receipt-body").inner_text()
-            assert not csp_errors, ("CSP rejected a homepage resource", csp_errors)
             try:
                 page.evaluate("Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,3500))])")
                 page.wait_for_function("document.querySelector('.nf-group-hero-image img').complete", timeout=12000)
