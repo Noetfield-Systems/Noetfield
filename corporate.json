@@ -1670,14 +1670,15 @@
     "linkedin": "https://ca.linkedin.com/in/sina-kazemnezhad-llb",
     "overview": "An integrated professional and research profile connecting the engineering of intelligent systems with independent inquiry into intelligence, information, consciousness, cognition and complex systems.",
     "focus": [
-      "AI systems engineering and LLM applications",
-      "Agentic and multi-agent systems",
-      "Autonomous infrastructure and governed execution",
-      "Software architecture, distributed systems and cloud infrastructure",
-      "Web3, blockchain and decentralized applications",
-      "FinTech, cybersecurity and digital trust",
-      "AI assurance, verification and governance",
-      "Technology entrepreneurship, contracts and business operations"
+      "AI systems engineering, LLM applications and agentic workflows",
+      "Multi-agent architectures, AgentOS concepts and autonomous infrastructure",
+      "RAG, context engineering, prompt engineering and MCP interoperability",
+      "API engineering, OAuth, AI coding agents, observability and decision traceability",
+      "Software architecture, distributed systems, cloud infrastructure and enterprise integration",
+      "Web3, blockchain, smart contracts, DeFi, tokenomics, digital assets and decentralized applications",
+      "FinTech, cybersecurity, RegTech, digital identity and digital trust",
+      "AI assurance, verification, governance and technology entrepreneurship",
+      "Contracts, business operations and institutional design"
     ],
     "research_interests": [
       "Quantum foundations and quantum information",
@@ -1703,7 +1704,7 @@
       }
     ],
     "initiative_boundaries": "Selected initiatives include Noetfield Systems products and programmes, independent founder ventures, separate venture initiatives and independent research programmes. Inclusion does not imply common legal ownership, shared intellectual property, revenue, customer traction, token issuance or investment status.",
-    "collaboration": "AI engineering, software architecture, agentic infrastructure, Web3, financial technology, digital trust, enterprise integrations and independent research.",
+    "collaboration": "International B2B engagements, AI and Web3 engineering, forward-deployed engineering, technical consulting, enterprise integrations, product development, technology licensing, strategic partnerships and independent research.",
     "location": "Vancouver, British Columbia, Canada",
     "research_note": "These are confidently stated working hypotheses and independent theoretical positions, not claims of established scientific consensus."
   }
