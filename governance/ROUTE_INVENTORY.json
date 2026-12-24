@@ -1,6 +1,6 @@
 {
   "schema": "noetfield-route-inventory-v1",
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-24",
   "owner": "website-platform",
   "purpose": "Single source for public www routes that must remain live. Production E2E reads this file instead of owning route truth in code.",
   "routes": [
@@ -178,6 +178,13 @@
       "owner": "website-platform",
       "purpose": "Company and entity proof",
       "source": "about/index.html"
+    },
+    {
+      "path": "/founder/",
+      "expected_status": 200,
+      "owner": "website-platform",
+      "purpose": "Founder professional profile and interdisciplinary research identity",
+      "source": "founder/index.html"
     },
     {
       "path": "/tools/",
