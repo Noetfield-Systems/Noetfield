@@ -197,6 +197,9 @@ console.log("test-cf-www-proxy: PASS");
 
 // Explicit corporate namespace prevents delivery by the separate app route.
 if (!wrangler.includes('pattern = "www.noetfield.com/solutions/offers/*"')) throw new Error("missing commercial offer route");
+if (!wrangler.includes('pattern = "www.noetfield.com/api/health*"')) throw new Error("missing explicit canonical health route");
+if (!wrangler.includes('pattern = "www.noetfield.com/solutions/*"')) throw new Error("missing explicit query-safe solutions route");
+if (!wrangler.includes('pattern = "www.noetfield.com/onchain/*"')) throw new Error("missing explicit query-safe onchain route");
 globalThis.fetch = async (target) => { fetchedUrl=String(target); return new Response('<title>Agent-Ready API / MCP Integration</title>',{status:200,headers:{"Content-Type":"text/html"}}); };
 try {
  const path="/solutions/offers/agent-ready-api/";
