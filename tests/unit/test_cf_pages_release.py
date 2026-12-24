@@ -437,3 +437,5 @@ def test_pages_health_pin_has_an_explicit_worker_route() -> None:
     )
     assert 'pattern = "www.noetfield.com/api/health*"' in wrangler
     assert 'pattern = "www.noetfield.com/*"' in wrangler
+    assert 'pattern = "www.noetfield.com/solutions/*"' in wrangler
+    assert 'pattern = "www.noetfield.com/onchain/*"' in wrangler
