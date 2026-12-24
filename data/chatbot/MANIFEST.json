@@ -186,11 +186,11 @@
       "visibility": "public",
       "source_label": "Public offerings",
       "source_url": "/",
-      "updated_at": "2026-11-29T00:00:00Z",
-      "valid_until": "2026-12-29T00:00:00Z",
-      "content_hash": "5bab8fd3c7960253fc590a7778c4e5e6b3ef0174d4f55dae850becf6a90366b4",
+      "updated_at": "2026-12-24T00:00:00Z",
+      "valid_until": "2027-01-23T00:00:00Z",
+      "content_hash": "6c451f12ac670f8ce4228d801b686e0933d0f4808bab4e7a61c4196bc421d24a",
       "superseded": false
     }
   ],
-  "reviewed_at": "2026-12-11T00:00:00Z"
+  "reviewed_at": "2026-12-24T00:00:00Z"
 }
