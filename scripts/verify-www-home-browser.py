@@ -73,9 +73,10 @@ try:
 
             # The product walkthrough and receipt tabs must work with script-src 'self'.
             assert page.locator(".chain__step").count() == 5
-            assert page.locator("#chain-title").inner_text() == "State a goal"
+            # Static HTML already contains the first title, so prove the external
+            # CSP-allowed script actually wired the tab by changing the selected step.
             page.locator(".chain__step").nth(1).click()
-            assert page.locator("#chain-title").inner_text() == "Plan · roles · budget"
+            assert page.locator("#chain-title").inner_text().strip() == "Plan · roles · budget"
             page.locator("#chain-next").click()
             assert page.locator("#chain-title").inner_text() == "The team runs"
             page.locator("#chain-prev").click()
