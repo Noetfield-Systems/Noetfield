@@ -346,6 +346,10 @@ body.nf-editorial.nf-e-clinic .cv-hero-art .cv-art-note{position:static;margin:1
    Below 1071px use one scrollable disclosure menu; do not show duplicate
    desktop links beside the menu button. Keep this after legacy theme rules. */
 @media (max-width: 1070px) {
+  body.nf-corp.nf-home.nf-editorial .nf-ins-header {
+    position: relative !important;
+  }
+
   body.nf-corp.nf-home.nf-editorial .nf-ins-header .nf-ins-top-links {
     display: none !important;
   }
