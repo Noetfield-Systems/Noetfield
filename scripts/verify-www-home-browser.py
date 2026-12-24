@@ -19,7 +19,7 @@ receipt["public_artifact_audit"] = audit_artifact(DIST, OUT / "public-artifact-a
 try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        for width, height in [(1920,1080),(1440,900),(768,1024),(390,844),(320,800)]:
+        for width, height in [(1920,1080),(1440,900),(1280,800),(1070,900),(1024,900),(1000,900),(980,900),(768,1024),(390,844),(320,800)]:
             ctx = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
             ctx.route("**/*", lambda route: route.continue_() if route.request.method == "GET" and route.request.url.startswith((base+"/","https://images.unsplash.com/","https://fonts.googleapis.com/","https://fonts.gstatic.com/")) else route.abort())
             page = ctx.new_page()
@@ -69,6 +69,96 @@ try:
             assert page.locator("h1").inner_text() == "Agent-Ready API / MCP Integration"
             assert page.locator("a.v2cta[href*='offer=agent-ready-api']").first.is_visible()
             page.goto(base+"/",wait_until="domcontentloaded")
+            page.evaluate("window.scrollTo(0,0)")
+
+            # Exercise the actual homepage disclosure menu at every compact breakpoint.
+            menu_button = page.locator(".nf-q-menu")
+            menu = page.locator("#nf-primary-nav")
+            if width <= 1070:
+                assert menu_button.is_visible(), ("mobile menu button missing", width)
+                assert menu_button.get_attribute("aria-expanded") == "false", width
+                assert menu_button.get_attribute("aria-label") == "Open main navigation", width
+                assert not menu.is_visible(), ("mobile menu should start closed", width)
+                assert not page.locator(".nf-ins-top-links").is_visible(), (
+                    "duplicate desktop navigation visible beside the mobile menu", width
+                )
+
+                expected_menu = [
+                    "/solutions/", "/engineering/", "/clinic/cybersecurity/",
+                    "/applications/", "/company-os/", "/real-world-capital/",
+                    "/developers/", "/about/", "/investors/",
+                    "/engineering/#project-enquiry", "/partners/", "/work-with-us/",
+                    "/#product", "/workflows/", "/assurance/", "/tools/",
+                    "/applications/trustfield/", "/clinic/", "/proof/",
+                    "https://app.noetfield.com/",
+                ]
+                actual_menu = menu.locator("a").evaluate_all(
+                    "els => els.map(el => el.getAttribute('href'))"
+                )
+                assert actual_menu == expected_menu, (width, actual_menu)
+                assert menu.evaluate("(el) => el.inert"), ("closed menu is still focusable", width)
+
+                menu_button.click()
+                assert menu_button.get_attribute("aria-expanded") == "true", width
+                assert menu_button.get_attribute("aria-label") == "Close main navigation", width
+                assert menu.is_visible(), ("menu did not open", width)
+                assert menu.get_attribute("aria-hidden") == "false", width
+                assert not menu.evaluate("(el) => el.inert"), ("opened menu is inert", width)
+
+                panel_box = menu.bounding_box()
+                assert panel_box and panel_box["x"] >= -1 and panel_box["x"] + panel_box["width"] <= width + 1, (
+                    "menu panel escapes viewport", width, panel_box
+                )
+                assert menu.evaluate("(el) => ['auto','scroll'].includes(getComputedStyle(el).overflowY)"), (
+                    "open menu is not vertically scrollable", width
+                )
+                tap_heights = menu.locator("a").evaluate_all(
+                    "els => els.map(el => ({href:el.getAttribute('href'),height:el.getBoundingClientRect().height}))"
+                )
+                assert all(item["height"] >= 44 for item in tap_heights), (
+                    "menu contains a touch target below 44px", width, tap_heights
+                )
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"), (
+                    "opening menu caused horizontal overflow", width
+                )
+
+                # Verify that the final link can be reached inside the menu's own scroll area.
+                menu.evaluate("(el) => { el.scrollTop = el.scrollHeight; }")
+                final_link_box = menu.locator("a").last.bounding_box()
+                panel_box = menu.bounding_box()
+                assert final_link_box and panel_box and (
+                    final_link_box["y"] >= panel_box["y"] - 1 and
+                    final_link_box["y"] + final_link_box["height"] <= panel_box["y"] + panel_box["height"] + 1
+                ), ("last menu destination is not reachable by scrolling", width, final_link_box, panel_box)
+
+                # An outside pointer closes the menu; Escape closes it and restores focus.
+                page.locator("body").click(position={"x": width - 4, "y": height - 4})
+                assert menu_button.get_attribute("aria-expanded") == "false", (
+                    "outside tap did not close menu", width
+                )
+                assert not menu.is_visible(), ("outside tap left menu visible", width)
+                menu_button.click()
+                page.keyboard.press("Escape")
+                assert menu_button.get_attribute("aria-expanded") == "false", (
+                    "Escape did not close menu", width
+                )
+                assert page.evaluate("document.activeElement === document.querySelector('.nf-q-menu')"), (
+                    "Escape did not restore focus to menu button", width
+                )
+
+                # Run one real same-site navigation through the opened homepage menu.
+                if width == 390:
+                    menu_button.click()
+                    with page.expect_navigation():
+                        menu.locator("a[href='/solutions/']").first.click()
+                    assert page.url.endswith("/solutions/"), page.url
+                    page.goto(base+"/", wait_until="domcontentloaded")
+            else:
+                assert not menu_button.is_visible(), ("desktop should not show compact menu", width)
+                assert page.locator(".nf-ins-top-links").is_visible(), (
+                    "desktop navigation links missing", width
+                )
+
             page.evaluate("window.scrollTo(0,0)")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+2"), f"homepage overflow at {width}"
             page.screenshot(path=str(OUT/f"candidate-{width}-viewport.png"), animations="disabled")
