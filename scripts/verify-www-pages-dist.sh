@@ -68,10 +68,11 @@ for needle in _redirects "Open workspace" "nf26-demoStepper"; do
   case "$needle" in
     _redirects)
       if grep -q 'pattern = "noetfield.com/\*"' infra/cf-www-proxy/wrangler.toml && \
-         grep -q 'pattern = "www.noetfield.com/\*"' infra/cf-www-proxy/wrangler.toml; then
-        echo "OK   apex and www share the canonical proxy topology"
+         grep -q 'pattern = "www.noetfield.com/\*"' infra/cf-www-proxy/wrangler.toml && \
+         grep -q 'pattern = "www.noetfield.com/api/health\\*"' infra/cf-www-proxy/wrangler.toml; then
+        echo "OK   apex, www and exact health pin share the canonical proxy topology"
       else
-        echo "FAIL canonical proxy topology missing apex or www route" >&2
+        echo "FAIL canonical proxy topology missing apex, www, or health pin route" >&2
         fail=1
       fi
       ;;
