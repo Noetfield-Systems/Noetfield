@@ -75,8 +75,11 @@ try:
 
             # The product walkthrough and receipt tabs must work with script-src 'self'.
             assert page.locator(".chain__step").count() == 5
-            page.locator(".chain__step").nth(1).click()
-            selected = page.locator(".chain__step").nth(1).get_attribute("aria-selected")
+            first_chain_tab = page.locator(".chain__step").first
+            first_chain_tab.scroll_into_view_if_needed()
+            second_chain_tab = page.locator(".chain__step").nth(1)
+            second_chain_tab.click()
+            selected = second_chain_tab.get_attribute("aria-selected")
             actual_title = page.locator("#chain-title").inner_text().strip()
             assert selected == "true" and actual_title == "Plan · roles · budget", (
                 "CSP-allowed walkthrough script did not activate the selected tab",
@@ -86,7 +89,9 @@ try:
             assert page.locator("#chain-title").inner_text().strip() == "The team runs"
             page.locator("#chain-prev").click()
             assert page.locator("#chain-title").inner_text().strip() == "Plan · roles · budget"
-            page.locator(".receipt__head .tab[data-view='json']").click()
+            receipt_json_tab = page.locator(".receipt__head .tab[data-view='json']")
+            receipt_json_tab.scroll_into_view_if_needed()
+            receipt_json_tab.click()
             assert '"receipt_id"' in page.locator("#receipt-body").inner_text()
             try:
                 page.evaluate("Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,3500))])")
