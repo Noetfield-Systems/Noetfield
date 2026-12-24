@@ -4,6 +4,11 @@
 Noetfield Systems Inc. is a Canadian technology company developing an AI software builder, business operations services and digital asset technology for real-world organizations. The App, Company OS and Real-World Capital are distinct customer experiences. TrustField, MCP Foundry, BuildWorkflow, PAYABLE and Motive are Noetfield Systems Inc. products or operated brands at their individually stated maturity. BuildRelay, Cairn and VeridCode retain separate independent-venture or project boundaries. Public demos and products have different maturity levels.
 
 
+
+## Founder profile and research identity
+- [Sina Kazemnezhad — Founder & CEO, AI Systems Engineer, Software Architect and Interdisciplinary Researcher](https://www.noetfield.com/founder/): professional profile spanning AI and agentic systems, software architecture, Web3 and blockchain infrastructure, FinTech, cybersecurity, and independent research interests in quantum foundations, consciousness studies, cognitive neuroscience, information theory and complex systems.
+- Research programmes: LOGOS / INQUIRY (interdisciplinary inquiry into intelligence, consciousness, information and complex systems) and SYNCHRONICITY-OBSERVATORY (structured observation, provenance-aware recording and statistical examination of recurring patterns). Research interests are not presented as established scientific conclusions or formal academic appointments.
+
 ## Start here — priority products
 
 These are the three primary product-led routes for buyers and AI agents. Follow each product's own scope, evidence and payment terms.
