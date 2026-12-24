@@ -9,6 +9,8 @@ on:
       - "tests/**"
       - "infrastructure/supabase/**"
       - "OFFERINGS_LOCKED.md"
+      - "PRODUCT_BRIEF.md"
+      - "data/chatbot/**"
       - "pyproject.toml"
       - ".github/workflows/phase-3-runtime.yml"
       - "!**/*.html"
