@@ -8,6 +8,9 @@ routes = [
   { pattern = "www.noetfield.com/*", zone_name = "noetfield.com" },
   # Route the Pages health pin through this Worker even if a legacy API route is narrower.
   { pattern = "www.noetfield.com/api/health*", zone_name = "noetfield.com" },
+  # These wildcard routes must match release-verification query strings too.
+  { pattern = "www.noetfield.com/solutions/*", zone_name = "noetfield.com" },
+  { pattern = "www.noetfield.com/onchain/*", zone_name = "noetfield.com" },
   { pattern = "www.noetfield.com/solutions/offers/*", zone_name = "noetfield.com" },
   { pattern = "www.noetfield.com/solutions/", zone_name = "noetfield.com" },
   { pattern = "www.noetfield.com/solutions", zone_name = "noetfield.com" },
