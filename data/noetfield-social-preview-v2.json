@@ -139,7 +139,7 @@
     },
     "/about/": {
       "title": "About — Noetfield Systems Inc.",
-      "description": "Noetfield Systems Inc. is a Canadian technology, engineering and intelligent-infrastructure company building software products and shared agentic execution capabilities. TrustField is a Noetfield Systems Inc. financial-operations and compliance product."
+      "description": "Noetfield Systems Inc. is a Vancouver-based technology engineering company building AI and agentic systems, software platforms, Web3 and blockchain infrastructure, financial technology, cybersecurity and digital trust solutions."
     },
     "/enterprise/": {
       "title": "Legacy commercial lane — Enterprise — Noetfield",
@@ -469,6 +469,19 @@
       "title": "Noetfield Agent Atlas",
       "description": "Explore the canonical public Agent Atlas, free Academy and source-backed product reference.",
       "canonical_url": "https://atlas.noetfield.com/",
+      "skip_webpage_json_ld": true
+    },
+    "/founder/": {
+      "title": "Sina Kazemnezhad — Founder, AI Systems Engineer & Interdisciplinary Researcher",
+      "preserve_title": true,
+      "description": "Sina Kazemnezhad is a Vancouver-based technology entrepreneur, AI systems engineer, software architect and interdisciplinary researcher working across agentic AI, Web3, financial technology, quantum foundations, consciousness and complex systems.",
+      "image_filename": "noetfield-corporate-v2.png",
+      "image_alt": "Sina Kazemnezhad — Founder of Noetfield Systems Inc. and interdisciplinary technology researcher",
+      "image_width": 1200,
+      "image_height": 630,
+      "author_name": "Sina Kazemnezhad",
+      "author_url": "https://www.noetfield.com/founder/",
+      "modified_time": "2026-12-24T00:00:00-08:00",
       "skip_webpage_json_ld": true
     }
   },
