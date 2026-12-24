@@ -139,6 +139,9 @@ export default {
       method: request.method,
       headers,
       redirect: "manual",
+      // This proxy promotes immutable release origins. Never let an older
+      // cached Pages response leak through a newly pinned release.
+      cache: "no-store",
     };
     if (request.method !== "GET" && request.method !== "HEAD") {
       init.body = request.body;
