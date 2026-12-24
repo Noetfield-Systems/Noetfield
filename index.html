@@ -364,7 +364,7 @@ body.nf-corp.nf-home.nf-editorial #technical-overview>summary:focus-visible{outl
  <header class="nf-corp-header nf-ins-header">
  <div class="nf-corp-wrap nf-corp-navrow">
   <a class="nf-corp-brand" href="/" aria-label="Noetfield Systems homepage"><span class="nf-corp-brand__mark" aria-hidden="true">N</span><span>Noetfield<small>SYSTEMS</small></span></a>
-  <button class="nf-q-menu" type="button" aria-expanded="false" aria-controls="nf-primary-nav">Menu ☰</button>
+  <button class="nf-q-menu" type="button" aria-expanded="false" aria-controls="nf-primary-nav" aria-label="Open main navigation">Menu ☰</button>
   <nav id="nf-primary-nav" class="nf-corp-nav" aria-label="Primary navigation"><a href="/solutions/">Solutions</a><a href="/engineering/">Engineering</a><a href="/clinic/cybersecurity/">Cybersecurity</a><a href="/applications/">Products</a><a href="/company-os/">AI Operations</a><a href="/real-world-capital/">Financial Technology</a><a href="/developers/">Developers</a><a href="/about/">Company</a><a href="/investors/">For Investors</a><a href="/engineering/#project-enquiry">Discuss a Project</a><a href="/partners/">Technology partners</a><a href="/work-with-us/">Work with us</a>
     <a href="/#product">Build Software</a><a href="/workflows/">AI Workflows</a><a href="/assurance/">Results &amp; Verification</a><a href="/tools/">Free Business Tools</a><a href="/applications/trustfield/" aria-label="TrustField — a Noetfield Systems Inc. product">TrustField</a><a href="/clinic/">Technology Clinic</a><a href="/proof/">Evidence</a>
     <a class="nf-corp-nav__cta nf-corp-nav__alpha" href="https://app.noetfield.com/" rel="noopener noreferrer">Open Noetfield App</a>
@@ -1009,7 +1009,60 @@ BOUNDARY      a receipt is not certification</pre>
    selectChain(0, false);
  })();
  </script>
-<script>(function(){var b=document.querySelector(".nf-q-menu"),n=document.querySelector(".nf-corp-header .nf-corp-nav");if(!b||!n)return;n.id="nf-primary-nav";b.addEventListener("click",function(){var x=b.getAttribute("aria-expanded")==="true";b.setAttribute("aria-expanded",String(!x));n.dataset.open=String(!x)});n.addEventListener("click",function(e){if(e.target.closest("a")){b.setAttribute("aria-expanded","false");n.dataset.open="false"}});document.addEventListener("keydown",function(e){if(e.key==="Escape"){b.setAttribute("aria-expanded","false");n.dataset.open="false"}})})();</script>
+<script>
+(function () {
+  var button = document.querySelector(".nf-q-menu");
+  var nav = document.querySelector("#nf-primary-nav");
+  var header = document.querySelector(".nf-ins-header");
+  if (!button || !nav || !header) return;
+
+  // The compact menu is the canonical navigation at 1070px and below.
+  var desktop = window.matchMedia("(min-width: 1071px)");
+
+  function setOpen(open, restoreFocus) {
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute(
+      "aria-label",
+      open ? "Close main navigation" : "Open main navigation"
+    );
+    button.textContent = open ? "Close ×" : "Menu ☰";
+    nav.dataset.open = String(open);
+    nav.setAttribute("aria-hidden", String(!open));
+    nav.inert = !open;
+
+    if (restoreFocus) button.focus();
+  }
+
+  setOpen(false, false);
+
+  button.addEventListener("click", function () {
+    setOpen(button.getAttribute("aria-expanded") !== "true", false);
+  });
+
+  nav.addEventListener("click", function (event) {
+    if (event.target.closest("a")) setOpen(false, false);
+  });
+
+  document.addEventListener("pointerdown", function (event) {
+    if (
+      button.getAttribute("aria-expanded") === "true" &&
+      !header.contains(event.target)
+    ) {
+      setOpen(false, false);
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && button.getAttribute("aria-expanded") === "true") {
+      setOpen(false, true);
+    }
+  });
+
+  desktop.addEventListener("change", function (event) {
+    if (event.matches) setOpen(false, false);
+  });
+})();
+</script>
 <script>(function(){var panel=document.getElementById("technical-overview");function reveal(){var id=location.hash.slice(1);if(!id)return;var target=document.getElementById(id);if(panel&&target&&panel.contains(target)){panel.open=true;target.scrollIntoView();}}window.addEventListener("hashchange",reveal);reveal();})();</script>
 </body>
 </html>
