@@ -6,6 +6,7 @@ on:
     paths:
       - "**/*.html"
       - "corporate.json"
+      - "OFFERINGS_LOCKED.md"
       - "technology-directory.json"
       - "technology-directory.schema.json"
       - "llms.txt"
@@ -75,6 +76,7 @@ on:
     paths:
       - "**/*.html"
       - "corporate.json"
+      - "OFFERINGS_LOCKED.md"
       - "technology-directory.json"
       - "technology-directory.schema.json"
       - "llms.txt"
