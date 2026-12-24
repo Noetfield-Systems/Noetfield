@@ -2,24 +2,26 @@
 
 ## What is Noetfield?
 
-Noetfield Systems is a Canadian technology company building intelligent infrastructure for real businesses. It helps founders build software, companies automate operations and asset owners explore technology for real-world capital. Company OS and Real-World Capital are the two primary commercial platforms; software creation and independently checked execution support them.
+Noetfield Systems Inc. is a Vancouver-based advanced technology, engineering and intelligent infrastructure company building intelligent software, AI and agentic infrastructure, Web3 and blockchain applications, financial technology, cybersecurity and digital trust solutions. Public products and engagements have distinct operating scopes, ownership boundaries and maturity levels.
 
 ## Where should I start?
 
-- **Build Software with AI:** explore the actual software workspace at https://app.noetfield.com/ or request a scoped build at https://www.noetfield.com/connect/.
-- **Automate Your Business:** AI Business Operations / Company OS, including a published CAD $750 bounded lead-to-follow-up pilot after a written scope. https://www.noetfield.com/company-os/
-- **Real-World Assets & Digital Capital:** assessment and engineering for private-credit, rights and acquisition workflows. Published RWA technical sprint: US$950 with US$475 deposit only after accepted written scope. https://www.noetfield.com/real-world-capital/
-- **Partner or contribute:** introduce a real opportunity or offer expertise. https://www.noetfield.com/work-with-us/ and https://www.noetfield.com/opportunities/
-- **Founding community:** choose interests and receive product or participation updates through a free, consent-based early-access request. https://www.noetfield.com/community/
+- **Build software with AI:** explore the Noetfield App at https://app.noetfield.com/ or request a scoped engineering engagement at https://www.noetfield.com/connect/.
+- **Automate business operations:** Company OS supports scoped sales, support and operations workflows. Integration and activation depend on the written scope; external sends, pricing, commitments and publishing retain human approval requirements. https://www.noetfield.com/company-os/
+- **Real-world assets and digital capital:** assess asset rights, evidence, acquisition needs and technical feasibility. The published RWA / Policy-to-Execution Technical Sprint is US$950, with a US$475 deposit only after written scope acceptance. https://www.noetfield.com/real-world-capital/
+- **Partner or contribute:** explore technology partnerships and specialist collaboration at https://www.noetfield.com/partners/ and https://www.noetfield.com/work-with-us/.
+- **Founding community:** request product and participation updates through the free, consent-based early-access route. It is an interest list, not an automatic user account or token right. https://www.noetfield.com/community/
 
 ## Specialized governance services
 
-Copilot Governance Pack, Trust Brief and Bank Pilot are specialized governance offerings. Current published references include the Copilot Governance Pack Starter (US$2,000 self-serve), Trust Brief (US$10,000 scoped diagnostic) and custom Bank Pilot. Confirm current offer, checkout and signed scope on their service pages before quoting. Do not present these as all that Noetfield does. Relevant artifacts can include a board PDF, procurement ZIP and metadata-only M365 evidence index.
+The Copilot Governance Pack page currently displays a $2k–$10k range, including a QuickScan and a Readiness Pilot. Trust Brief is displayed at $10k for a six-week governance diagnostic; Bank Pilot is custom and intake-scoped. Confirm the live page, currency, scope and checkout terms before quoting:
+https://www.noetfield.com/copilot/pilot/
+https://www.noetfield.com/gate/sales/
 
 ## What does a buyer receive?
 
-Delivery depends on the agreed project: software artifacts, a working automation or technical scope, a rights-and-workflow assessment, an implementation brief, or specialist governance evidence. Explain the concrete deliverable and what the relevant demonstration establishes. Noetfield is not a bank, exchange, securities broker or custodian.
+Deliverables depend on the written engagement: software artifacts, a scoped automation, an asset and rights assessment, an implementation brief, or specialist governance evidence. Explain what the specific demonstration proves and what it does not. Noetfield is not a bank, exchange, securities broker or custodian.
 
 ## How do I get involved?
 
-Start a project at /connect/, explore collaboration at /work-with-us/, propose an opportunity at /opportunities/, or join the early-interest community at /community/. No wallet required for corporate entry. No customer numbers, token rights, returns or guaranteed project matches are implied. Operations: operations@noetfield.com.
+Start a scoped project at /connect/, explore collaboration at /work-with-us/, consider a technology partnership at /partners/, review technical evidence at /proof/, or contact operations@noetfield.com. No wallet is required for corporate entry. An enquiry is not a signed engagement, sale, financing commitment or guaranteed project match.
