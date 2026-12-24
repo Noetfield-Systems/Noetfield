@@ -75,9 +75,10 @@ try:
 
             # The product walkthrough and receipt tabs must work with script-src 'self'.
             assert page.locator(".chain__step").count() == 5
-            first_chain_tab = page.locator(".chain__step").first
-            first_chain_tab.scroll_into_view_if_needed()
             second_chain_tab = page.locator(".chain__step").nth(1)
+            # At phone widths the five tabs stack vertically; scroll the
+            # actual second target into view rather than only the first row.
+            second_chain_tab.scroll_into_view_if_needed()
             second_chain_tab.click()
             selected = second_chain_tab.get_attribute("aria-selected")
             actual_title = page.locator("#chain-title").inner_text().strip()
