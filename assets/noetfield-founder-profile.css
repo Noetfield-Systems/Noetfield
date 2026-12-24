@@ -1,0 +1,65 @@
+/* Noetfield founder profile — restrained editorial identity, responsive and text-led. */
+body.nf-founder-profile{background:#f6f5f2!important;color:#0c1425}
+.nfp-hero{position:relative;overflow:hidden;padding:clamp(4.5rem,8vw,7.8rem) 0 4.5rem;background:linear-gradient(120deg,#f8f8f5 0%,#f1f3f8 72%,#e9edf5 100%);border-bottom:1px solid #d9dce3}
+.nfp-hero:after{content:"";position:absolute;right:-8rem;top:-12rem;width:42rem;height:42rem;border:1px solid rgba(23,60,233,.13);border-radius:50%;box-shadow:0 0 0 3.5rem rgba(23,60,233,.025),0 0 0 7rem rgba(23,60,233,.02);pointer-events:none}
+.nfp-hero__grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);align-items:center;gap:clamp(2.5rem,6vw,6rem)}
+.nfp-hero__copy{max-width:780px}
+.nfp-kicker,.nfp-label,.nfp-identity__index,.nfp-identity small,.nfp-location,.nfp-programme-tag{font:600 .68rem/1.5 "DM Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#536174}
+.nfp-kicker{margin:0 0 1.7rem;color:#173ce9}
+.nfp-hero h1{max-width:850px;margin:0 0 1.6rem;font:500 clamp(3.2rem,6.4vw,6.1rem)/.98 Newsreader,Georgia,serif;letter-spacing:-.055em;color:#0c1425}
+.nfp-hero h1 em{font-style:normal;color:#173ce9}
+.nfp-intro{max-width:700px;color:#445166;font-size:clamp(1.08rem,1.55vw,1.28rem);line-height:1.75}
+.nfp-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+.nfp-button{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;min-height:48px;padding:.78rem 1.05rem;border:1px solid #0c1425;border-radius:3px;font-size:.78rem;font-weight:650;text-decoration:none;transition:transform .18s ease,background .18s ease}
+.nfp-button:hover{transform:translateY(-2px)}
+.nfp-button--primary{background:#0c1425;color:#fff!important}
+.nfp-button--primary:hover{background:#173ce9;border-color:#173ce9}
+.nfp-button--secondary{background:transparent;color:#0c1425}
+.nfp-button--secondary:hover{background:#e9edf5}
+.nfp-location{margin:2rem 0 0;color:#718096;font-size:.6rem;letter-spacing:.16em}
+.nfp-identity{position:relative;background:#fff;border:1px solid #d9dce3;padding:1.5rem 1.55rem;box-shadow:0 24px 60px rgba(16,29,53,.07)}
+.nfp-identity__index{display:block;padding-bottom:1.1rem;border-bottom:1px solid #e2e5eb;color:#8791a0;font-size:.58rem}
+.nfp-identity>div{padding:1.25rem 0;border-bottom:1px solid #e2e5eb}
+.nfp-identity>div:last-child{border:0;padding-bottom:.3rem}
+.nfp-identity small{display:block;margin-bottom:.55rem;color:#6e7a8d;font-size:.58rem}
+.nfp-identity strong{display:block;font-size:1.03rem;line-height:1.55;letter-spacing:-.025em}
+.nfp-identity__thesis{margin:0 -1.55rem -1.5rem;padding:1.35rem 1.55rem!important;background:#101d35;color:#fff}
+.nfp-identity__thesis small{color:#aebbd3}
+.nfp-identity__thesis strong{font:500 1.7rem/1.2 Newsreader,Georgia,serif;letter-spacing:-.035em}
+.nfp-identity__thesis p{margin:.65rem 0 0;color:#c7d0df;font-size:.76rem;line-height:1.65}
+.nfp-section{padding:clamp(4.5rem,8vw,7.2rem) 0;border-bottom:1px solid #d9dce3}
+.nfp-section--paper{background:#eeeff0}
+.nfp-split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.nfp-label{margin:0 0 1.25rem;color:#173ce9}
+.nfp-section h2{max-width:760px;margin:0;font:500 clamp(2.4rem,4.3vw,4.3rem)/1.04 Newsreader,Georgia,serif;letter-spacing:-.045em}
+.nfp-prose{max-width:760px;color:#4c596d;font-size:1rem;line-height:1.85}
+.nfp-prose p:last-child{margin-bottom:0}
+.nfp-section-head{max-width:850px;margin-bottom:2.5rem}
+.nfp-section-head>p:last-child{max-width:740px;margin:1.2rem 0 0;color:#5b687b;font-size:1.03rem;line-height:1.8}
+.nfp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #cdd2dc;border-left:1px solid #cdd2dc}
+.nfp-grid article{min-height:225px;padding:1.5rem;border-right:1px solid #cdd2dc;border-bottom:1px solid #cdd2dc;background:rgba(255,255,255,.55)}
+.nfp-grid article>span{font:600 .63rem "DM Mono",monospace;color:#173ce9}
+.nfp-grid h3,.nfp-research-list h3,.nfp-programmes h3{margin:1.2rem 0 .7rem;font-size:1.04rem;line-height:1.35;letter-spacing:-.025em}
+.nfp-grid p,.nfp-research-list p,.nfp-programmes p{margin:0;color:#5b687b;font-size:.87rem;line-height:1.75}
+.nfp-research-list{border-top:1px solid #d9dce3}
+.nfp-research-list article{display:grid;grid-template-columns:minmax(240px,.7fr) minmax(0,1fr);gap:2rem;padding:1.3rem 0;border-bottom:1px solid #d9dce3}
+.nfp-research-list h3{margin:0;font-size:1rem}
+.nfp-research-note{display:grid;grid-template-columns:220px minmax(0,1fr);gap:2rem;margin-top:2rem;padding:1.4rem 1.5rem;background:#e9edf5;border-left:3px solid #173ce9}
+.nfp-research-note strong{font-size:.88rem}
+.nfp-research-note p{margin:0;color:#536174;font-size:.86rem;line-height:1.75}
+.nfp-programmes{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.nfp-programmes article{padding:1.7rem;background:#fff;border:1px solid #d9dce3}
+.nfp-programme-tag{font-size:.58rem;color:#173ce9}
+.nfp-programmes h3{margin:1.1rem 0 .7rem;font:500 1.7rem/1.15 Newsreader,Georgia,serif}
+.nfp-section--dark{background:#101d35;color:#fff;border:0}
+.nfp-section--dark .nfp-label{color:#aabaff}
+.nfp-close{max-width:900px}
+.nfp-close h2{max-width:800px}
+.nfp-close>p:not(.nfp-label):not(.nfp-close__company){max-width:720px;margin:1.35rem 0 0;color:#c5cedd;font-size:1.05rem;line-height:1.8}
+.nfp-button--light{background:#fff;color:#101d35!important;border-color:#fff}
+.nfp-button--outline-light{background:transparent;color:#fff!important;border-color:#71809b}
+.nfp-close__company{margin:2.2rem 0 0;color:#aab5c8;font-size:.78rem}
+.nfp-close__company a{color:#fff;text-underline-offset:4px}
+@media(max-width:900px){.nfp-hero__grid,.nfp-split{grid-template-columns:1fr}.nfp-identity{max-width:680px}.nfp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.nfp-hero{padding:4rem 0 3.2rem}.nfp-hero h1{font-size:clamp(2.8rem,12vw,4.4rem)}.nfp-grid{grid-template-columns:1fr}.nfp-grid article{min-height:0;padding:1.25rem}.nfp-research-list article,.nfp-research-note{grid-template-columns:1fr;gap:.65rem}.nfp-programmes{grid-template-columns:1fr}.nfp-section{padding:3.7rem 0}.nfp-actions{align-items:stretch}.nfp-button{width:100%}.nfp-identity{padding:1.2rem}.nfp-identity__thesis{margin:0 -1.2rem -1.2rem;padding:1.25rem 1.2rem!important}}
+@media(prefers-reduced-motion:reduce){.nfp-button{transition:none}.nfp-button:hover{transform:none}}
