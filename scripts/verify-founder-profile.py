@@ -32,7 +32,7 @@ def main():
     source=PAGE.read_text(encoding="utf-8"); p=FounderPage();p.feed(source);p.close()
     text=re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",source)).lower()
     required_ids={"direction","engineering","research","research-thesis","research-programmes","initiatives","governance","leadership","evidence","collaboration"}
-    required_terms=("quantum foundations","consciousness","cognitive neuroscience","active inference","complex systems","information theory","systemic resonance","working hypotheses","hypothesis 03","logos / inquiry","synchronicity-observatory","mcp foundry","aegis","payable","trustfield","signalforge","company os","lead agent","sales agent","global agent atlas","veridcode","arqant","buildrelay","law","contracts","governance","business operations")
+    required_terms=("quantum foundations","consciousness","cognitive neuroscience","active inference","complex systems","information theory","systemic resonance","working hypotheses","hypothesis 03","logos / inquiry","synchronicity-observatory","mcp foundry","aegis","payable","trustfield","signalforge","company os","lead agent","sales agent","global agent atlas","veridcode","arqant","buildrelay","law","contracts","governance","business operations","rag","prompt engineering","mcp interoperability","oauth","ai coding agents","observability","decision traceability","defi","tokenomics","forward-deployed engineering","technical consulting","technology licensing")
     checks=[
       ("English language and viewport",'<html lang="en">' in source and 'name="viewport"' in source),
       ("canonical profile URL",'href="https://www.noetfield.com/founder/"' in source),
