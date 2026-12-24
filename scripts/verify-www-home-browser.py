@@ -10,7 +10,31 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "www-pages-dist"
 OUT = ROOT / "homepage-browser-receipts"
 OUT.mkdir(exist_ok=True)
-server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(SimpleHTTPRequestHandler, directory=str(DIST)))
+WORKER_HOME_CSP = (
+    "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; "
+    "form-action 'self' https:; img-src 'self' data: https:; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com data:; script-src 'self'; "
+    "connect-src 'self' https://www.noetfield.com https://noetfield.com "
+    "https://platform.noetfield.com https://api.noetfield.com https://scan.noetfield.com; "
+    "upgrade-insecure-requests"
+)
+
+
+class ProductionCSPHandler(SimpleHTTPRequestHandler):
+    """Apply the exact production Worker CSP to the homepage under test."""
+
+    def end_headers(self):
+        if self.path.split("?", 1)[0] in ("/", "/index.html"):
+            self.send_header("Content-Security-Policy", WORKER_HOME_CSP)
+            self.send_header("X-Noetfield-Proxy", "cf-www-proxy")
+        super().end_headers()
+
+
+server = ThreadingHTTPServer(
+    ("127.0.0.1", 0),
+    functools.partial(ProductionCSPHandler, directory=str(DIST)),
+)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{server.server_port}"
 receipt = {"candidate": [], "references": [], "visual_parity": "not assessed", "production_write": False}
@@ -24,10 +48,59 @@ try:
             ctx.route("**/*", lambda route: route.continue_() if route.request.method == "GET" and route.request.url.startswith((base+"/","https://images.unsplash.com/","https://fonts.googleapis.com/","https://fonts.gstatic.com/")) else route.abort())
             page = ctx.new_page()
             errors = []
+            csp_errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on(
+                "console",
+                lambda message: csp_errors.append(message.text)
+                if "content security policy" in message.text.lower()
+                else None,
+            )
             response = page.goto(base+"/", wait_until="domcontentloaded")
             assert response and response.status == 200
+            assert response.headers.get("content-security-policy") == WORKER_HOME_CSP, (
+                "homepage test is not exercising the production CSP",
+                response.headers.get("content-security-policy"),
+            )
             page.locator("#top h1").wait_for(state="visible")
+            inline_scripts = page.locator("script:not([src])").evaluate_all(
+                """els => els.filter(el =>
+                    (el.getAttribute('type') || '').toLowerCase() !== 'application/ld+json' &&
+                    (el.textContent || '').trim().length > 0
+                ).map(el => ({type:el.type,text:el.textContent.slice(0,100)}))"""
+            )
+            assert not inline_scripts, ("production CSP blocks executable inline script", inline_scripts)
+            assert not csp_errors, ("CSP rejected a homepage resource", csp_errors)
+            assert not errors, ("homepage JavaScript failed before interactions", errors)
+
+            # The walkthrough is intentionally inside a collapsed details panel.
+            # Open it as a user would before exercising its tabs.
+            technical_panel = page.locator("#technical-overview")
+            assert technical_panel.count() == 1
+            technical_panel.locator("summary").click()
+            assert technical_panel.evaluate("(el) => el.open"), "technical overview disclosure did not open"
+
+            # The product walkthrough and receipt tabs must work with script-src 'self'.
+            assert page.locator(".chain__step").count() == 5
+            second_chain_tab = page.locator(".chain__step").nth(1)
+            # At phone widths the five tabs stack vertically; scroll the
+            # actual second target into view rather than only the first row.
+            second_chain_tab.scroll_into_view_if_needed()
+            second_chain_tab.click()
+            selected = second_chain_tab.get_attribute("aria-selected")
+            actual_title = page.locator("#chain-title").inner_text().strip()
+            assert selected == "true" and actual_title == "Plan · roles · budget", (
+                "CSP-allowed walkthrough script did not activate the selected tab",
+                selected, actual_title, errors, csp_errors,
+            )
+            page.locator("#chain-next").click()
+            assert page.locator("#chain-title").inner_text().strip() == "The team runs"
+            page.locator("#chain-prev").click()
+            assert page.locator("#chain-title").inner_text().strip() == "Plan · roles · budget"
+            receipt_json_tab = page.locator(".receipt__head .tab[data-view='json']")
+            receipt_json_tab.scroll_into_view_if_needed()
+            receipt_json_tab.click()
+            assert '"receipt_id"' in page.locator("#receipt-body").inner_text()
             try:
                 page.evaluate("Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,3500))])")
                 page.wait_for_function("document.querySelector('.nf-group-hero-image img').complete", timeout=12000)
@@ -214,7 +287,8 @@ try:
                     page.locator(selector).screenshot(path=str(OUT/f"lower-{section}-{width}.png"),animations="disabled")
 
             assert not errors, errors
-            receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"clickable_streams":8,"obsolete_product_card_capture":False,"gallery_concept_loaded":True,"product_directory_entries":4,"page_errors":errors})
+            assert not csp_errors, csp_errors
+            receipt["candidate"].append({"viewport":[width,height],"horizontal_overflow":False,"hero_image_loaded":media_loaded,"cta_top":round(box["y"]),"deep_link":True,"clickable_streams":8,"obsolete_product_card_capture":False,"gallery_concept_loaded":True,"product_directory_entries":4,"page_errors":errors,"csp_errors":csp_errors,"inline_executable_scripts":len(inline_scripts),"production_csp":True})
             ctx.close()
         # Verify the public, built navigation rather than merely counting source links.
         from html.parser import HTMLParser
