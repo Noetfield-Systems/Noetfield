@@ -43,8 +43,10 @@ if (status.headers.get("location") !== "https://www.noetfield.com/status/?incide
 
 const originalFetch = globalThis.fetch;
 let fetchedUrl = "";
-globalThis.fetch = async (request) => {
+let fetchedCacheMode = "";
+globalThis.fetch = async (request, init) => {
   fetchedUrl = String(request);
+  fetchedCacheMode = init?.cache || "";
   return new Response("<!doctype html><title>Current release</title>", {
     status: 200,
     headers: {
@@ -63,6 +65,9 @@ try {
   if (response.status !== 200) throw new Error(`proxy status ${response.status}`);
   if (fetchedUrl !== `${immutableOrigin}/proof/?nf_rel_002=1`) {
     throw new Error(`proxy target ${fetchedUrl}`);
+  }
+  if (fetchedCacheMode !== "no-store") {
+    throw new Error(`immutable release origin cache mode ${fetchedCacheMode || "missing"}`);
   }
   if (response.headers.get("x-noetfield-proxy") !== "cf-www-proxy") {
     throw new Error("missing proxy identity header");
