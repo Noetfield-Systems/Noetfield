@@ -1,8 +1,8 @@
 # DEMAND TO DEAL → Native Noetfield Corporate CRM
 
-**Architecture:** Cloudflare Pages + D1 → Cloudflare Worker → Supabase Postgres.  
-**Railway dependency:** none for the DEMAND TO DEAL CRM path.  
-**Code status:** implemented on the Cloudflare/Supabase feature branch; production commissioning is gated by GitHub secrets, Cloudflare Access setup, migration and live acceptance.
+**Status:** The Cloudflare Worker + Supabase CRM path is implemented on a review branch. Production linkage is not considered commissioned until the paired secrets, Cloudflare Access policy, verified notification sender/owner and live end-to-end acceptance test are confirmed.
+
+**Operating procedure:** the DTD repository's `PRODUCTION-COMMISSIONING-PACK.md` is the cross-system source of truth for environment setup, secret pairing, Calendly, test sequencing and launch acceptance. Never store secret values in this document or in Git.
 
 ## 1. System ownership
 
