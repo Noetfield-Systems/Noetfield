@@ -103,3 +103,19 @@ Not in active Noetfield production path (`SUPABASE_URL=missing_or_local` in ops 
 Detailed lane ownership and anti-duplication rules are locked in `docs/ops/NOETFIELD_OWNERSHIP_SYNC_CHARTER_LOCKED_v1.md`.
 
 **Locked by:** noetfeld-os-cursor-chat
+
+
+---
+
+## DEMAND TO DEAL CRM — Cloudflare / Supabase plan (2026-12-25)
+
+| Host / resource | Intended role | State |
+|---|---|---|
+| `crm.noetfield.com` | Private CRM dashboard + admin API, Worker `noetfield-dtd-crm`, Access | Implemented in feature branch; awaiting CI/deploy and Access setup |
+| `crm-ingest.noetfield.com` | HMAC-only DTD webhook ingress, same Worker | Implemented in feature branch; awaiting CI/deploy |
+| Cloudflare Worker `noetfield-dtd-crm` | Application/API edge, static admin console | Implemented in feature branch; not yet claimed live |
+| Supabase project `tkgpapowwplupyekpivy` | Canonical Postgres for DTD's existing native `noetfield.corp_crm_*` tables | Migration 0021 authored; deployment/health check pending |
+| Cloudflare Pages project `demand-to-deal` + D1 | Public DTD website, form intake and local event history | Existing site deployed and verified; CRM HMAC secret update requires next Pages release |
+| GitHub Actions | Apply migrations, deploy Worker, provision paired secrets and verify runtime | Workflow authored; CI/deploy pending |
+
+This is a dedicated DTD CRM path and **does not use Railway**. The pre-existing `platform.noetfield.com` and `api.noetfield.com` entries above remain separate legacy service lanes, not part of this DTD runtime.
