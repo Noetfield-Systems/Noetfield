@@ -5,10 +5,16 @@
 CREATE SCHEMA IF NOT EXISTS noetfield;
 
 -- CRM relations are intentionally not exposed through the Supabase Data API.
-REVOKE ALL ON SCHEMA noetfield FROM PUBLIC, anon, authenticated;
+-- Revoke only this venture's CRM relations; do not alter privileges for the
+-- other Noetfield schemas/tables that share the same Supabase project.
 GRANT USAGE ON SCHEMA noetfield TO service_role;
-REVOKE ALL ON ALL TABLES IN SCHEMA noetfield FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON ALL SEQUENCES IN SCHEMA noetfield FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE
+  noetfield.corp_crm_accounts,
+  noetfield.corp_crm_people,
+  noetfield.corp_crm_deals,
+  noetfield.corp_crm_activities,
+  noetfield.corp_crm_dtd_events
+FROM PUBLIC, anon, authenticated;
 
 
 CREATE TABLE IF NOT EXISTS noetfield.corp_crm_accounts (
