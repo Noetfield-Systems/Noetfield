@@ -16,8 +16,16 @@ SPEC = importlib.util.spec_from_file_location("nf_www_offline_recovery", SCRIPT)
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
-CONTRACT = json.loads((ROOT / "config" / "noetfield-www-protected-surfaces.v2.json").read_text(encoding="utf-8"))
-WRANGLER = tomllib.loads((ROOT / "infra" / "cf-www-proxy" / "wrangler.toml").read_text(encoding="utf-8"))
+CONTRACT = json.loads(
+    (ROOT / "config" / "noetfield-www-protected-surfaces.v2.json").read_text(
+        encoding="utf-8"
+    )
+)
+WRANGLER = tomllib.loads(
+    (ROOT / "infra" / "cf-www-proxy" / "wrangler.toml").read_text(
+        encoding="utf-8"
+    )
+)
 
 
 def _receipt(*, offline: bool) -> dict[str, object]:
@@ -53,7 +61,10 @@ def test_recovery_is_allowed_only_after_all_five_live_surfaces_return_http_500()
     result = _build()
     assert result["ok"] is True
     assert result["verdict"] == "PASS_SCOPED_CHANGE"
-    assert result["recovery"]["mode"] == "candidate-only-after-all-protected-live-surfaces-return-http-500"
+    assert (
+        result["recovery"]["mode"]
+        == "candidate-only-after-all-protected-live-surfaces-return-http-500"
+    )
     assert result["predeploy_live_guard"]["ok"] is False
     assert set(result["predeploy_live_guard"]["surface_errors"]) == set(CONTRACT["surfaces"])
     assert result["recovery"]["post_deploy_live_verification_required"] is True
