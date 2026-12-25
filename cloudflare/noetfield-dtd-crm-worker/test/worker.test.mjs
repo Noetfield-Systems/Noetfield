@@ -162,8 +162,17 @@ test("ingest hostname exposes only the signed inbound webhook", async () => {
 
 test("admin hostname refuses the public HMAC webhook route", async () => {
   const { env } = fakeEnv();
+  const ingestRequest = signedDtdRequest(makeEvent());
+  const adminRequest = new Request(
+    "https://crm.noetfield.com/api/corporate-crm/integrations/demand-to-deal/webhook",
+    {
+      method: "POST",
+      headers: Object.fromEntries(ingestRequest.headers),
+      body: await ingestRequest.text()
+    }
+  );
   const response = await worker.fetch(
-    signedDtdRequest(makeEvent()),
+    adminRequest,
     { ...env, CF_ACCESS_TEAM_DOMAIN: TEAM, CF_ACCESS_AUD_TAG: AUD }
   );
   assert.equal(response.status, 404);
