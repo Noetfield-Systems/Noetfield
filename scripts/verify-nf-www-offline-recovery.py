@@ -47,13 +47,19 @@ def _validate_surfaces(
         if not isinstance(candidate, dict) or candidate.get("ok") is not True:
             raise ValueError(f"{label} candidate contract failed for {surface_id}")
         if surface.get("live_regressions"):
-            raise ValueError(f"live regression detected for {surface_id}; offline recovery is forbidden")
+            raise ValueError(
+                f"live regression detected for {surface_id}; offline recovery is forbidden"
+            )
         if require_live_500:
             if "live" in surface:
-                raise ValueError(f"{surface_id} returned a live document; all protected pages must be unavailable")
+                raise ValueError(
+                    f"{surface_id} returned a live document; all protected pages must be unavailable"
+                )
             error = surface.get("live_error")
             if not isinstance(error, str) or not HTTP_500.match(error):
-                raise ValueError(f"{surface_id} did not fail with the required HTTP 500 outage signature")
+                raise ValueError(
+                    f"{surface_id} did not fail with the required HTTP 500 outage signature"
+                )
         elif "live" in surface or "live_error" in surface:
             raise ValueError("offline candidate receipt unexpectedly contains live-surface data")
 
@@ -81,8 +87,13 @@ def build_recovery_receipt(
         if receipt.get("schema") != "noetfield-www-anti-stale-receipt-v2":
             raise ValueError(f"unexpected {label} anti-stale receipt schema")
         _require_exact_sha(receipt, expected_sha, label)
-    if live.get("ok") is not False or live.get("verdict") != "BLOCKED_PRODUCTION_IDENTITY_UNAVAILABLE":
-        raise ValueError("live guard did not fail exclusively because production identity is unavailable")
+    if (
+        live.get("ok") is not False
+        or live.get("verdict") != "BLOCKED_PRODUCTION_IDENTITY_UNAVAILABLE"
+    ):
+        raise ValueError(
+            "live guard did not fail exclusively because production identity is unavailable"
+        )
     if offline.get("ok") is not True or offline.get("verdict") != "PASS_SCOPED_CHANGE":
         raise ValueError("offline candidate-only anti-stale guard did not pass")
     if live.get("live_is_constraint_not_ssot") is not True:
@@ -104,7 +115,9 @@ def build_recovery_receipt(
         "mode": "candidate-only-after-all-protected-live-surfaces-return-http-500",
         "authorized_sha": expected_sha,
         "candidate_contract": "PASS",
-        "live_failure_signature": "HTTP 500 on every protected surface; no live regressions observed",
+        "live_failure_signature": (
+            "HTTP 500 on every protected surface; no live regressions observed"
+        ),
         "required_worker_compatibility_flag": "cache_option_enabled",
         "post_deploy_live_verification_required": True,
     }
@@ -134,7 +147,10 @@ def main(argv: list[str] | None = None) -> int:
         temporary = output.with_name(f".{output.name}.tmp")
         temporary.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         temporary.replace(output)
-        print(f"nf_www_offline_recovery: PASS sha={args.expected_sha[:12]} surfaces={len(result['surfaces'])}")
+        print(
+            f"nf_www_offline_recovery: PASS sha={args.expected_sha[:12]} "
+            f"surfaces={len(result['surfaces'])}"
+        )
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"nf_www_offline_recovery: BLOCKED: {exc}")
