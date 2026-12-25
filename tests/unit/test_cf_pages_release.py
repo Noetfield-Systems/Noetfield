@@ -450,3 +450,23 @@ def test_worker_no_store_fetch_has_its_compatibility_flag() -> None:
     )
     assert 'cache: "no-store"' in worker
     assert 'compatibility_flags = ["cache_option_enabled"]' in wrangler
+
+
+def test_onchain_mobile_service_navigation_contract_is_browser_verified() -> None:
+    css = (ROOT / "onchain" / "precision-polish.css").read_text(encoding="utf-8")
+    browser = (ROOT / "scripts" / "verify-www-home-browser.py").read_text(encoding="utf-8")
+    for route in (
+        '"/onchain/rwa/"',
+        '"/onchain/policy/"',
+        '"/onchain/stablecoin/"',
+        '"/onchain/agents/"',
+    ):
+        assert route in browser
+    assert "ONCHAIN_SERVICE_ROUTES" in browser
+    assert 'local_header.locator(".nf-menu")' in browser
+    assert 'local_header.locator(".nf-nav")' in browser
+    assert 'page.keyboard.press("Escape")' in browser
+    assert 'service navigation did not complete cross-page navigation' in browser
+    assert "Accessible service navigation on tablet and mobile" in css
+    assert ".nf-menu{display:flex;width:44px;height:44px;min-width:44px;min-height:44px}" in css
+    assert ".nf-nav a{display:flex;align-items:center;min-height:44px;padding-block:0}" in css
