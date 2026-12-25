@@ -9,7 +9,7 @@
     "SUPABASE_URL": "https://tkgpapowwplupyekpivy.supabase.co",
     "DTD_PUBLIC_ORIGIN": "https://demand-to-deal.pages.dev",
     "CRM_OWNER": "Noetfield Revenue",
-    "RESEND_FROM": "Noetfield Intake <notifications@noetfield.com>",
+    "RESEND_FROM": "",
     "RESEND_TO": "operations@noetfield.com"
   },
   "routes": [
