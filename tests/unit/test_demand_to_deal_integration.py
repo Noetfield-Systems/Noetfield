@@ -227,6 +227,8 @@ def test_duplicate_event_returns_existing_native_records_without_creating_a_seco
 
 
 def test_demand_to_deal_summary_is_operator_only_aggregate_and_never_exposes_contact_pii():
+    from httpx import AsyncClient, ASGITransport
+    from noetfield_governance.api import app
     async def run():
         fixture={
             "schema":"noetfield.corporate-crm.demand-to-deal-summary.v1",
@@ -273,6 +275,8 @@ def test_native_crm_dtd_summary_rejects_unsupported_reporting_windows():
 
 
 def test_demand_to_deal_summary_route_requires_the_private_operator_session():
+    from httpx import AsyncClient, ASGITransport
+    from noetfield_governance.api import app
     async def run():
         async with AsyncClient(transport=ASGITransport(app=app),base_url="http://test") as client:
             response=await client.get("/api/corporate-crm/integrations/demand-to-deal/summary?days=90")
