@@ -326,6 +326,9 @@ try:
             ctx.route("**/*",lambda route: route.continue_() if route.request.method=="GET" and route.request.url.startswith((base+"/","https://images.unsplash.com/","https://fonts.googleapis.com/","https://fonts.gstatic.com/")) else route.abort())
             page=ctx.new_page()
             for route in core:
+                route_errors = []
+                if route in ONCHAIN_SERVICE_ROUTES:
+                    page.on("pageerror", lambda error: route_errors.append(str(error)))
                 res=page.goto(base+route,wait_until="domcontentloaded")
                 assert res and res.ok, (route,width)
                 shell=page.locator("[data-nf-global-nav]")
@@ -345,8 +348,6 @@ try:
                 # Keep existing legacy-page layout defects visible in the receipt, not silently hidden.
                 receipt["corporate_chrome"]["browser_checks"].append({"route":route,"width":width,"navigation":True,"horizontal_overflow":metrics["document"]>metrics["viewport"]+2})
                 if route in ONCHAIN_SERVICE_ROUTES:
-                    route_errors = []
-                    page.on("pageerror", lambda error: route_errors.append(str(error)))
                     assert metrics["document"] <= metrics["viewport"] + 2, (
                         "Onchain service page has horizontal overflow", route, width, metrics
                     )
