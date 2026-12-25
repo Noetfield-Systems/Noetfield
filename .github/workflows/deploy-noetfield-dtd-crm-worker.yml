@@ -1,0 +1,292 @@
+name: Noetfield DEMAND TO DEAL CRM — Cloudflare + Supabase
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/noetfield-dtd-crm-worker/**"
+      - "infrastructure/supabase/migrations/**"
+      - "scripts/apply_postgres_migrations.py"
+      - ".github/workflows/deploy-noetfield-dtd-crm-worker.yml"
+  pull_request:
+    paths:
+      - "cloudflare/noetfield-dtd-crm-worker/**"
+      - "infrastructure/supabase/migrations/**"
+      - ".github/workflows/deploy-noetfield-dtd-crm-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noetfield-dtd-crm-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate Worker syntax and tests
+        run: |
+          node --check src/index.js
+          node --check public/app.js
+          npm test
+
+  sql-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: noetfield_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d noetfield_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/noetfield_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Create Supabase-compatible roles
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE authenticated NOLOGIN;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE service_role NOLOGIN;"
+      - name: Apply the DTD CRM schema to clean PostgreSQL
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infrastructure/supabase/migrations/0021_demand_to_deal_cloudflare_runtime.sql
+      - name: Verify RPC grants and CRM table isolation
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $contract$
+          BEGIN
+            IF to_regclass('noetfield.corp_crm_accounts') IS NULL
+               OR to_regclass('noetfield.corp_crm_people') IS NULL
+               OR to_regclass('noetfield.corp_crm_deals') IS NULL
+               OR to_regclass('noetfield.corp_crm_activities') IS NULL
+               OR to_regclass('noetfield.corp_crm_dtd_events') IS NULL THEN
+              RAISE EXCEPTION 'CRM schema tables are missing';
+            END IF;
+            IF has_table_privilege('anon','noetfield.corp_crm_accounts','SELECT')
+               OR has_table_privilege('authenticated','noetfield.corp_crm_people','SELECT')
+               OR has_table_privilege('anon','noetfield.corp_crm_deals','INSERT') THEN
+              RAISE EXCEPTION 'Public Supabase roles can access CRM tables directly';
+            END IF;
+            IF NOT has_function_privilege('service_role','public.demand_to_deal_ingest(jsonb,text,text)','EXECUTE')
+               OR has_function_privilege('anon','public.demand_to_deal_ingest(jsonb,text,text)','EXECUTE')
+               OR has_function_privilege('authenticated','public.demand_to_deal_summary(integer)','EXECUTE') THEN
+              RAISE EXCEPTION 'Supabase RPC grants are not restricted correctly';
+            END IF;
+          END $contract$;
+          SELECT 'DTD CRM SQL contract PASS' AS result;
+          SQL
+      - name: Verify migration is idempotent
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infrastructure/supabase/migrations/0021_demand_to_deal_cloudflare_runtime.sql
+
+  deploy:
+    needs: [validate, sql-contract]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      DATABASE_URL: ${{ secrets.NOETFIELD_SUPABASE_DATABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.NOETFIELD_SUPABASE_SERVICE_ROLE_KEY }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      CF_ACCESS_TEAM_DOMAIN: ${{ vars.CF_ACCESS_TEAM_DOMAIN }}
+      CF_ACCESS_AUD_TAG: ${{ vars.CF_ACCESS_AUD_TAG }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate deployment credentials are available
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is required"; exit 1; }
+          test -n "$DATABASE_URL" || { echo "::error::NOETFIELD_SUPABASE_DATABASE_URL is required"; exit 1; }
+          test -n "$SUPABASE_SERVICE_ROLE_KEY" || { echo "::error::NOETFIELD_SUPABASE_SERVICE_ROLE_KEY is required"; exit 1; }
+
+      - name: Apply canonical PostgreSQL migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check asyncpg
+          python scripts/apply_postgres_migrations.py
+
+      - name: Verify canonical CRM RPCs are present in Supabase
+        shell: bash
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/rpc/demand_to_deal_health"
+          key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+          request = urllib.request.Request(
+              url,
+              data=b"{}",
+              method="POST",
+              headers={
+                  "apikey": key,
+                  "Authorization": "Bearer " + key,
+                  "Content-Type": "application/json",
+                  "Accept": "application/json",
+              },
+          )
+          with urllib.request.urlopen(request, timeout=15) as response:
+              result = json.loads(response.read(4096))
+          if result.get("ok") is not True or result.get("crm_schema") is not True:
+              raise SystemExit("Supabase DEMAND TO DEAL CRM migration did not pass the health RPC.")
+          print("Supabase CRM schema and service-role RPC verified.")
+          PY
+        env:
+          SUPABASE_URL: "https://tkgpapowwplupyekpivy.supabase.co"
+
+      - name: Prepare encrypted Worker secrets file
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          values = {
+              "SUPABASE_SERVICE_ROLE_KEY": os.environ["SUPABASE_SERVICE_ROLE_KEY"],
+          }
+          optional = {
+              "CF_ACCESS_TEAM_DOMAIN": os.environ.get("CF_ACCESS_TEAM_DOMAIN", ""),
+              "CF_ACCESS_AUD_TAG": os.environ.get("CF_ACCESS_AUD_TAG", ""),
+              "RESEND_API_KEY": os.environ.get("RESEND_API_KEY", ""),
+          }
+          values.update({key: value for key, value in optional.items() if value})
+          Path(os.environ["RUNNER_TEMP"], "noetfield-dtd-worker-secrets.json").write_text(
+              json.dumps(values), encoding="utf-8"
+          )
+          PY
+
+      - name: Deploy canonical CRM Worker to Cloudflare
+        shell: bash
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.103.0 deploy \
+            --config wrangler.jsonc \
+            --secrets-file "$RUNNER_TEMP/noetfield-dtd-worker-secrets.json"
+
+      - name: Provision stable HMAC secret pair on both Cloudflare services
+        shell: bash
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.103.0 secret list --name noetfield-dtd-crm --format json > "$RUNNER_TEMP/worker-secret-list.json"
+          npx --yes wrangler@4.103.0 pages secret list --project-name demand-to-deal > "$RUNNER_TEMP/pages-secret-list.json"
+
+          worker_has_ingest=false
+          worker_has_stage=false
+          pages_has_ingest=false
+          pages_has_stage=false
+          grep -q 'DEMAND_TO_DEAL_WEBHOOK_SECRET' "$RUNNER_TEMP/worker-secret-list.json" && worker_has_ingest=true || true
+          grep -q 'DEMAND_TO_DEAL_STAGE_WEBHOOK_SECRET' "$RUNNER_TEMP/worker-secret-list.json" && worker_has_stage=true || true
+          grep -q 'LEADS_WEBHOOK_SECRET' "$RUNNER_TEMP/pages-secret-list.json" && pages_has_ingest=true || true
+          grep -q 'CRM_STAGE_WEBHOOK_SECRET' "$RUNNER_TEMP/pages-secret-list.json" && pages_has_stage=true || true
+
+          if [[ "$worker_has_ingest" == "true" && "$worker_has_stage" == "true" &&
+                "$pages_has_ingest" == "true" && "$pages_has_stage" == "true" ]]; then
+            echo "Shared HMAC key pairs already exist on both Cloudflare services; preserving them."
+          else
+            echo "Provisioning a fresh, matching HMAC pair on Worker and Pages."
+            ingest_secret="$(openssl rand -hex 32)"
+            stage_secret="$(openssl rand -hex 32)"
+            echo "::add-mask::$ingest_secret"
+            echo "::add-mask::$stage_secret"
+
+            python - "$RUNNER_TEMP" "$ingest_secret" "$stage_secret" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          target = Path(sys.argv[1])
+          ingest, stage = sys.argv[2], sys.argv[3]
+          (target / "noetfield-dtd-hmac-worker.json").write_text(json.dumps({
+              "DEMAND_TO_DEAL_WEBHOOK_SECRET": ingest,
+              "DEMAND_TO_DEAL_STAGE_WEBHOOK_SECRET": stage,
+          }), encoding="utf-8")
+          (target / "noetfield-dtd-hmac-pages.json").write_text(json.dumps({
+              "LEADS_WEBHOOK_SECRET": ingest,
+              "CRM_STAGE_WEBHOOK_SECRET": stage,
+          }), encoding="utf-8")
+          PY
+
+            npx --yes wrangler@4.103.0 secret bulk "$RUNNER_TEMP/noetfield-dtd-hmac-worker.json" --name noetfield-dtd-crm
+            npx --yes wrangler@4.103.0 pages secret bulk "$RUNNER_TEMP/noetfield-dtd-hmac-pages.json" --project-name demand-to-deal
+          fi
+
+          printf '%s' "https://crm-ingest.noetfield.com/api/corporate-crm/integrations/demand-to-deal/webhook" |
+            npx --yes wrangler@4.103.0 pages secret put LEADS_WEBHOOK --project-name demand-to-deal
+
+      - name: Verify public CRM health and Pages configuration update
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 18); do
+            if curl -fsS --max-time 8 https://crm-ingest.noetfield.com/health -o "$RUNNER_TEMP/crm-health.json"; then
+              break
+            fi
+            sleep 5
+          done
+          python - "$RUNNER_TEMP/crm-health.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          payload = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if payload.get("ok") is not True or payload.get("database") != "supabase-postgres":
+              raise SystemExit("Cloudflare CRM Worker health did not confirm Supabase connectivity.")
+          print("Cloudflare CRM Worker is reachable and connected to Supabase Postgres.")
+          PY
+          echo "Pages secrets updated. A new DEMAND TO DEAL Pages deployment is required before Functions consume the new variables."
+
+      - name: Publish non-secret deployment receipt
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### DEMAND TO DEAL CRM runtime"
+            echo "- Target: Cloudflare Worker `noetfield-dtd-crm`"
+            echo "- Database: Supabase Postgres project `tkgpapowwplupyekpivy`"
+            echo "- Pages project: `demand-to-deal`"
+            echo "- No Railway dependency."
+            echo "- Pages runtime variables are activated on the next Pages deployment."
+          } >> "$GITHUB_STEP_SUMMARY"
