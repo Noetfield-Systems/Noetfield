@@ -39,8 +39,75 @@ jobs:
           node --check public/app.js
           npm test
 
+  sql-contract:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: noetfield_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d noetfield_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/noetfield_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Create Supabase-compatible roles
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE anon NOLOGIN;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE authenticated NOLOGIN;"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE service_role NOLOGIN;"
+      - name: Apply the DTD CRM schema to clean PostgreSQL
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infrastructure/supabase/migrations/0021_demand_to_deal_cloudflare_runtime.sql
+      - name: Verify RPC grants and CRM table isolation
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $
+          DECLARE fn text;
+          BEGIN
+            IF to_regclass('noetfield.corp_crm_accounts') IS NULL
+               OR to_regclass('noetfield.corp_crm_people') IS NULL
+               OR to_regclass('noetfield.corp_crm_deals') IS NULL
+               OR to_regclass('noetfield.corp_crm_activities') IS NULL
+               OR to_regclass('noetfield.corp_crm_dtd_events') IS NULL THEN
+              RAISE EXCEPTION 'CRM schema tables are missing';
+            END IF;
+            IF has_table_privilege('anon','noetfield.corp_crm_accounts','SELECT')
+               OR has_table_privilege('authenticated','noetfield.corp_crm_people','SELECT')
+               OR has_table_privilege('anon','noetfield.corp_crm_deals','INSERT') THEN
+              RAISE EXCEPTION 'Public Supabase roles can access CRM tables directly';
+            END IF;
+            IF NOT has_function_privilege('service_role','public.demand_to_deal_ingest(jsonb,text,text)','EXECUTE')
+               OR has_function_privilege('anon','public.demand_to_deal_ingest(jsonb,text,text)','EXECUTE')
+               OR has_function_privilege('authenticated','public.demand_to_deal_summary(integer)','EXECUTE') THEN
+              RAISE EXCEPTION 'Supabase RPC grants are not restricted correctly';
+            END IF;
+          END $;
+          SELECT 'DTD CRM SQL contract PASS' AS result;
+          SQL
+      - name: Verify migration is idempotent
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infrastructure/supabase/migrations/0021_demand_to_deal_cloudflare_runtime.sql
+
   deploy:
-    needs: validate
+    needs: validate  deploy:
+    needs: [validate, sql-contract]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 25
