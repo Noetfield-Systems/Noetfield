@@ -467,7 +467,7 @@ async function handleAdminApi(request, env, url, user) {
         p_accepted_scope_url: clean(value.accepted_scope_url || "", 1000)
       });
       const callback = result?.callback;
-      let callbackResult = { status: "not_linked" };
+      let callbackResult = { status: "no_equivalent_stage" };
       if (callback) {
         const sent = await postStageCallback({
           ...callback,
