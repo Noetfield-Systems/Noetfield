@@ -152,6 +152,7 @@ def test_ingest_writes_native_account_person_deal_once_and_notifies_internal_own
     from noetfield_governance import demand_to_deal_integration as adapter
 
     monkeypatch.setenv("DEMAND_TO_DEAL_WEBHOOK_SECRET", SECRET)
+    monkeypatch.setenv("DEMAND_TO_DEAL_CRM_OWNER", "Named DTD Revenue Owner")
     db = FakeDB()
     update_db = FakeDB()
     settings = SimpleNamespace(intake_email_notify_enabled=False)
@@ -178,7 +179,9 @@ def test_ingest_writes_native_account_person_deal_once_and_notifies_internal_own
             assert result["customer_message_sent"] is False
             assert result["payment_created"] is False
             assert create_account.await_args.kwargs["_db"] is db
+            assert create_account.await_args.kwargs["owner"] == "Named DTD Revenue Owner"
             assert create_person.await_args.kwargs["consent_marketing"] is False
+            assert create_deal.await_args.kwargs["owner"] == "Named DTD Revenue Owner"
             assert create_deal.await_args.kwargs["estimated_minor"] == 0
             assert create_deal.await_args.kwargs["source_channel"] == "demand-to-deal"
             assert send_notice.call_count == 1
