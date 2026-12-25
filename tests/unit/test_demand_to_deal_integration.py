@@ -66,6 +66,8 @@ def signed_request(event, timestamp=None, secret=SECRET):
     stamp = str(timestamp if timestamp is not None else int(time.time()))
     signature = hmac.new(secret.encode(), stamp.encode() + b"." + raw, hashlib.sha256).hexdigest()
     headers = {
+        "x-dtd-event": "lead.created",
+        "x-dtd-version": "1.1.0",
         "x-dtd-timestamp": stamp,
         "x-dtd-signature": "sha256=" + signature,
         "x-dtd-event-id": event["event_id"],
@@ -276,3 +278,21 @@ def test_demand_to_deal_summary_route_requires_the_private_operator_session():
             response=await client.get("/api/corporate-crm/integrations/demand-to-deal/summary?days=90")
             assert response.status_code in (401,403,503)
     asyncio.run(run())
+
+
+def test_webhook_requires_expected_signed_event_headers(monkeypatch):
+    import pytest
+    from noetfield_governance.demand_to_deal_integration import verify_envelope, DemandToDealIntegrationError
+    monkeypatch.setenv("DEMAND_TO_DEAL_WEBHOOK_SECRET", SECRET)
+    event=event_payload()
+    raw,headers=signed_request(event)
+    with pytest.raises(DemandToDealIntegrationError,match="UNSUPPORTED_WEBHOOK_HEADERS"):
+        verify_envelope(raw,{**headers,"x-dtd-version":"9.9.9"})
+
+
+def test_unsafe_website_urls_are_not_persisted_on_the_native_account():
+    from noetfield_governance.demand_to_deal_integration import _safe_website
+    assert _safe_website("http://example.org") == ""
+    assert _safe_website("https://user:password@example.org") == ""
+    assert _safe_website("javascript:alert(1)") == ""
+    assert _safe_website("https://example.org/about?utm_source=private#team") == "https://example.org/about"
