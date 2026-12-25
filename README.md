@@ -77,3 +77,11 @@ make verify-local-dev   # smoke checks only
 - [Native Corporate CRM integration contract](docs/ops/DEMAND-TO-DEAL-CRM-INTEGRATION.md) — signed, idempotent website inquiry ingestion; CRM stage callbacks; internal notification boundaries; private PII-free source-to-pipeline summary.
 - The Corporate CRM remains canonical for organizations, contacts and deals. DTD D1 remains the website intake/outbox record.
 - Production is not connected until the exact receiver URL, both shared secret pairs, owner, notification provider and round-trip acceptance test are configured.
+
+
+## DEMAND TO DEAL CRM runtime
+- [Cloudflare + Supabase architecture and commissioning runbook](docs/ops/NOETFIELD_CLOUDFLARE_SUPABASE_RUNTIME.md)
+- Private CRM: `https://crm.noetfield.com` (Cloudflare Access)
+- HMAC-only ingress: `https://crm-ingest.noetfield.com`
+- Canonical records stay in the existing `noetfield.corp_crm_*` Supabase/Postgres model. DTD D1 remains the website intake/outbox ledger.
+- This DTD CRM path uses GitHub Actions, Cloudflare Workers/Pages and Supabase Postgres — not Railway.
