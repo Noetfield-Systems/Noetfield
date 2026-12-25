@@ -1,0 +1,266 @@
+name: Noetfield DEMAND TO DEAL CRM — Cloudflare D1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/noetfield-dtd-crm-worker/**"
+      - ".github/workflows/deploy-noetfield-dtd-crm-worker.yml"
+  pull_request:
+    paths:
+      - "cloudflare/noetfield-dtd-crm-worker/**"
+      - ".github/workflows/deploy-noetfield-dtd-crm-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noetfield-dtd-crm-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Worker and dashboard JavaScript
+        run: |
+          node --check src/index.js
+          node --check public/app.js
+      - name: Run D1 migration and terminal-disposition contract
+        run: python scripts/validate_d1_crm_migration.py
+      - name: Run Worker security and D1 contract tests
+        run: npm test
+
+  deploy:
+    needs: validate
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACCESS_TEAM_DOMAIN: ${{ vars.CF_ACCESS_TEAM_DOMAIN }}
+      CF_ACCESS_AUD_TAG: ${{ vars.CF_ACCESS_AUD_TAG }}
+      CRM_OWNER: ${{ vars.DEMAND_TO_DEAL_CRM_OWNER }}
+      RESEND_FROM: ${{ vars.DEMAND_TO_DEAL_RESEND_FROM }}
+      RESEND_TO: ${{ vars.DEMAND_TO_DEAL_RESEND_TO }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate Cloudflare credential
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::CLOUDFLARE_API_TOKEN is required"; exit 1; }
+
+      - name: Resolve the existing DTD D1 database and prepare Worker config
+        shell: bash
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from pathlib import Path
+
+          account_id = "0d0b967b77e2e5535455d39ff3dae72c"
+          database_name = "demand-to-deal-leads"
+          query = urllib.parse.urlencode({"name": database_name, "per_page": 100})
+          request = urllib.request.Request(
+              f"https://api.cloudflare.com/client/v4/accounts/{account_id}/d1/database?{query}",
+              headers={
+                  "Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"],
+                  "Accept": "application/json",
+              },
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  payload = json.loads(response.read(1_000_000))
+          except (urllib.error.HTTPError, OSError, ValueError):
+              raise SystemExit("Could not query the existing Cloudflare D1 inventory.")
+          if payload.get("success") is not True or not isinstance(payload.get("result"), list):
+              raise SystemExit("Cloudflare did not confirm a valid D1 inventory response.")
+          matches = [row for row in payload["result"] if row.get("name") == database_name]
+          if len(matches) != 1:
+              raise SystemExit("Expected exactly one existing demand-to-deal-leads D1 database; refusing to create a second database.")
+          database_id = matches[0].get("uuid")
+          if not isinstance(database_id, str) or len(database_id) != 36:
+              raise SystemExit("Cloudflare returned an invalid D1 database identifier.")
+
+          config = json.loads(Path("wrangler.jsonc").read_text(encoding="utf-8"))
+          binding = next((item for item in config.get("d1_databases", []) if item.get("binding") == "CRM_DB"), None)
+          if not binding:
+              raise SystemExit("CRM_DB D1 binding is missing from Wrangler configuration.")
+          binding["database_id"] = database_id
+
+          variables = config.setdefault("vars", {})
+          variables["CF_ACCESS_TEAM_DOMAIN"] = os.environ.get("CF_ACCESS_TEAM_DOMAIN", "")
+          variables["CF_ACCESS_AUD_TAG"] = os.environ.get("CF_ACCESS_AUD_TAG", "")
+          variables["CRM_OWNER"] = os.environ.get("CRM_OWNER", "") or variables.get("CRM_OWNER", "Noetfield Revenue")
+          variables["RESEND_FROM"] = os.environ.get("RESEND_FROM", "")
+          variables["RESEND_TO"] = os.environ.get("RESEND_TO", "")
+
+          Path("wrangler.deploy.jsonc").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+          print("Resolved the existing DTD D1 database. Worker config points to the same database; no new database was created.")
+          PY
+
+      - name: Apply the Cloudflare D1 CRM migration
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.103.0 d1 execute demand-to-deal-leads \
+            --remote --file=migrations/0001_corporate_crm.sql --yes \
+            --config wrangler.deploy.jsonc
+
+      - name: Verify the existing DTD D1 database contains the canonical CRM tables
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.103.0 d1 execute demand-to-deal-leads \
+            --remote --command="SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'corp_crm_%' ORDER BY name;" \
+            --json --config wrangler.deploy.jsonc > "$RUNNER_TEMP/d1-crm-readback.json"
+          python - "$RUNNER_TEMP/d1-crm-readback.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          value = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          raw = json.dumps(value)
+          required = {
+              "corp_crm_accounts", "corp_crm_people", "corp_crm_deals",
+              "corp_crm_activities", "corp_crm_dtd_events",
+          }
+          missing = sorted(name for name in required if name not in raw)
+          if missing:
+              raise SystemExit("D1 CRM readback is missing: " + ", ".join(missing))
+          print("All five native CRM tables verified in the existing DTD D1 database.")
+          PY
+
+      - name: Prepare optional non-HMAC Worker secrets
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          umask 077
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          values = {}
+          if os.environ.get("RESEND_API_KEY"):
+              values["RESEND_API_KEY"] = os.environ["RESEND_API_KEY"]
+          Path(os.environ["RUNNER_TEMP"], "noetfield-dtd-worker-secrets.json").write_text(
+              json.dumps(values), encoding="utf-8"
+          )
+          PY
+
+      - name: Deploy the CRM Worker on the existing D1 database
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.103.0 deploy --config wrangler.deploy.jsonc \
+            --secrets-file "$RUNNER_TEMP/noetfield-dtd-worker-secrets.json"
+
+      - name: Provision matching DTD HMAC secrets on Worker and Pages
+        working-directory: cloudflare/noetfield-dtd-crm-worker
+        run: |
+          set -euo pipefail
+          npx --yes wrangler@4.103.0 secret list --name noetfield-dtd-crm --format json > "$RUNNER_TEMP/worker-secret-list.json"
+          npx --yes wrangler@4.103.0 pages secret list --project-name demand-to-deal > "$RUNNER_TEMP/pages-secret-list.json"
+
+          worker_has_ingest=false
+          worker_has_stage=false
+          pages_has_ingest=false
+          pages_has_stage=false
+          grep -q 'DEMAND_TO_DEAL_WEBHOOK_SECRET' "$RUNNER_TEMP/worker-secret-list.json" && worker_has_ingest=true || true
+          grep -q 'DEMAND_TO_DEAL_STAGE_WEBHOOK_SECRET' "$RUNNER_TEMP/worker-secret-list.json" && worker_has_stage=true || true
+          grep -q 'LEADS_WEBHOOK_SECRET' "$RUNNER_TEMP/pages-secret-list.json" && pages_has_ingest=true || true
+          grep -q 'CRM_STAGE_WEBHOOK_SECRET' "$RUNNER_TEMP/pages-secret-list.json" && pages_has_stage=true || true
+
+          if [[ "$worker_has_ingest" == "true" && "$worker_has_stage" == "true" &&
+                "$pages_has_ingest" == "true" && "$pages_has_stage" == "true" ]]; then
+            echo "Matching HMAC secret pairs already exist on Worker and Pages; preserving them."
+          else
+            ingest_secret="$(openssl rand -hex 32)"
+            stage_secret="$(openssl rand -hex 32)"
+            echo "::add-mask::$ingest_secret"
+            echo "::add-mask::$stage_secret"
+            python - "$RUNNER_TEMP" "$ingest_secret" "$stage_secret" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          target = Path(sys.argv[1])
+          ingest, stage = sys.argv[2], sys.argv[3]
+          (target / "noetfield-dtd-hmac-worker.json").write_text(json.dumps({
+              "DEMAND_TO_DEAL_WEBHOOK_SECRET": ingest,
+              "DEMAND_TO_DEAL_STAGE_WEBHOOK_SECRET": stage,
+          }), encoding="utf-8")
+          (target / "noetfield-dtd-hmac-pages.json").write_text(json.dumps({
+              "LEADS_WEBHOOK_SECRET": ingest,
+              "CRM_STAGE_WEBHOOK_SECRET": stage,
+          }), encoding="utf-8")
+          PY
+            npx --yes wrangler@4.103.0 secret bulk "$RUNNER_TEMP/noetfield-dtd-hmac-worker.json" --name noetfield-dtd-crm
+            npx --yes wrangler@4.103.0 pages secret bulk "$RUNNER_TEMP/noetfield-dtd-hmac-pages.json" --project-name demand-to-deal
+          fi
+
+          printf '%s' "https://crm-ingest.noetfield.com/api/corporate-crm/integrations/demand-to-deal/webhook" |
+            npx --yes wrangler@4.103.0 pages secret put LEADS_WEBHOOK --project-name demand-to-deal
+
+      - name: Verify public CRM ingest health
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 18); do
+            if curl -fsS --max-time 8 https://crm-ingest.noetfield.com/health -o "$RUNNER_TEMP/crm-health.json"; then
+              break
+            fi
+            sleep 5
+          done
+          python - "$RUNNER_TEMP/crm-health.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+          payload = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          if payload.get("ok") is not True or payload.get("database") != "cloudflare-d1":
+              raise SystemExit("CRM Worker did not confirm Cloudflare D1 connectivity.")
+          print("CRM Worker is reachable and connected to Cloudflare D1.")
+          PY
+
+      - name: Publish non-secret deployment receipt
+        if: always()
+        run: |
+          {
+            echo "### DEMAND TO DEAL CRM runtime"
+            echo "- Application edge: Cloudflare Worker `noetfield-dtd-crm`"
+            echo "- Database: existing Cloudflare D1 `demand-to-deal-leads`"
+            echo "- Source control and CI/CD: GitHub"
+            echo "- No Railway dependency."
+            echo "- No Supabase dependency."
+            echo "- DTD Pages secret changes take effect on the next Pages release."
+            if [[ -z "$CF_ACCESS_TEAM_DOMAIN" || -z "$CF_ACCESS_AUD_TAG" ]]; then
+              echo "- WARNING: Cloudflare Access issuer/audience are not configured; operator APIs remain fail-closed."
+            fi
+            if [[ -z "$RESEND_FROM" || -z "$RESEND_TO" || -z "$RESEND_API_KEY" ]]; then
+              echo "- Internal email notices remain not_configured until a verified sender, monitored recipient and API key are configured."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
