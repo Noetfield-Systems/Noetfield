@@ -470,3 +470,18 @@ def test_onchain_mobile_service_navigation_contract_is_browser_verified() -> Non
     assert "Accessible service navigation on tablet and mobile" in css
     assert ".nf-menu{display:flex;width:44px;height:44px;min-width:44px;min-height:44px}" in css
     assert ".nf-nav a{display:flex;align-items:center;min-height:44px;padding-block:0}" in css
+
+
+def test_company_os_outcome_navigation_and_mobile_contract() -> None:
+    page = (ROOT / "company-os" / "index.html").read_text(encoding="utf-8")
+    browser = (ROOT / "scripts" / "verify-www-home-browser.py").read_text(encoding="utf-8")
+    for anchor in ("sales-operations", "support-operations", "marketing-operations", "recorded-workflow"):
+        assert f'id="{anchor}"' in page
+    for link in ('href="#roles"', 'href="#method"', 'href="#engage"', 'href="#recorded-workflow"'):
+        assert link in page
+    assert 'class="role-action"' in page
+    assert "CAD $750" in page
+    assert "Company OS navigation has a touch target below 44px" in browser
+    assert "Company OS local header overflows" in browser
+    assert "Company OS support anchor is obscured by sticky navigation" in browser
+    assert "company_os_navigation_checks" in browser
