@@ -13,7 +13,8 @@
     "RESEND_TO": "operations@noetfield.com"
   },
   "routes": [
-    { "pattern": "crm.noetfield.com", "custom_domain": true }
+    { "pattern": "crm.noetfield.com", "custom_domain": true },
+    { "pattern": "crm-ingest.noetfield.com", "custom_domain": true }
   ],
   "assets": {
     "directory": "./public/",
