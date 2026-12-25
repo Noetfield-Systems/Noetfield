@@ -101,12 +101,20 @@ def main() -> int:
                 assert hero["height"] < 490, (width, hero)
                 assert page.locator(".nf-tower-signage").is_visible()
                 assert nav["height"] <= 75, (width, nav)
+            # Capture the exact viewport before visual assertions so failed geometry
+            # still leaves an inspectable screenshot in the CI artifact.
+            page.screenshot(path=str(OUT / f"onchain-v7-{width}-fold.png"), animations="disabled")
+            if width in (360, 390, 768):
+                page.screenshot(path=str(OUT / f"onchain-v7-{width}-full.png"), full_page=True, animations="disabled")
             if width == 1672:
                 platform = page.locator(".v5-platform").bounding_box()
                 outcomes = page.locator(".v5-journeys").bounding_box()
                 assert platform and outcomes
+                platform_h = platform["height"]
+                result["platform_height"] = round(platform_h)
+                assert platform_h <= 222, ("Reference platform expanded beyond its 214px content row and 6px breathing space", platform)
                 assert outcomes["y"] < 870, ("Reference first-fold no longer shows outcomes", outcomes)
-                assert platform["height"] < 320, ("Platform lost compact reference geometry", platform)
+                assert platform_h < 290, ("Platform lost compact reference geometry",platform_h)
                 result["reference_outcomes_top"] = round(outcomes["y"])
                 assert page.locator(".v5-hero-services").is_visible()
                 assert page.locator(".v5-journey-grid > a").first.is_visible()
@@ -119,11 +127,6 @@ def main() -> int:
                 assert ("hero-architecture-hd.webp" in art or "case-rwa-v7.svg" in art), "RWA first-party artwork is missing"
                 assert page.locator(".v5-layer .nf-layer-icon svg").count() == 4, "Platform SVG line icons missing"
                 assert page.locator(".v5-solutions-summary .v5-solution-icon svg").count() == 4, "Core solution SVG icons missing"
-                platform_h = page.locator(".v5-platform").bounding_box()["height"]
-                assert platform_h < 290, ("Platform too tall versus reference",platform_h)
-            page.screenshot(path=str(OUT / f"onchain-v7-{width}-fold.png"), animations="disabled")
-            if width in (360, 390, 768):
-                page.screenshot(path=str(OUT / f"onchain-v7-{width}-full.png"), full_page=True, animations="disabled")
             if os.environ.get("ONCHAIN_EMIT_PREVIEW") == "1" and width in (1440, 390):
                 # Public screenshot thumbnail in QA logs for independent visual evaluation.
                 # Chunks avoid GitHub runner's individual log-line length limits.
