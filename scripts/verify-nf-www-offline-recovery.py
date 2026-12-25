@@ -53,7 +53,8 @@ def _validate_surfaces(
         if require_live_500:
             if "live" in surface:
                 raise ValueError(
-                    f"{surface_id} returned a live document; all protected pages must be unavailable"
+                    f"{surface_id} returned a live document; "
+                    "all protected pages must be unavailable"
                 )
             error = surface.get("live_error")
             if not isinstance(error, str) or not HTTP_500.match(error):
