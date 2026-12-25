@@ -91,18 +91,6 @@ ALTER TABLE noetfield.corp_crm_activities
 CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
   ON noetfield.corp_crm_activities(deal_id,created_at DESC);
 
--- CRM relations are intentionally not exposed through the Supabase Data API.
--- Revoke only this venture's CRM relations; do not alter privileges for the
--- other Noetfield schemas/tables that share the same Supabase project.
-REVOKE ALL ON TABLE
-  noetfield.corp_crm_accounts,
-  noetfield.corp_crm_people,
-  noetfield.corp_crm_deals,
-  noetfield.corp_crm_activities,
-  noetfield.corp_crm_dtd_events
-FROM PUBLIC, anon, authenticated;
-
-
 CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
   event_id text PRIMARY KEY,
   source_system text NOT NULL,
@@ -125,6 +113,17 @@ CREATE INDEX IF NOT EXISTS corp_crm_dtd_deal_idx
   ON noetfield.corp_crm_dtd_events(deal_id);
 CREATE INDEX IF NOT EXISTS corp_crm_dtd_created_idx
   ON noetfield.corp_crm_dtd_events(created_at DESC);
+
+-- CRM relations are intentionally not exposed through the Supabase Data API.
+-- Revoke only this venture's CRM relations; do not alter privileges for the
+-- other Noetfield schemas/tables that share the same Supabase project.
+REVOKE ALL ON TABLE
+  noetfield.corp_crm_accounts,
+  noetfield.corp_crm_people,
+  noetfield.corp_crm_deals,
+  noetfield.corp_crm_activities,
+  noetfield.corp_crm_dtd_events
+FROM PUBLIC, anon, authenticated;
 
 -- Preserve the existing Founder terminal-disposition law for new and existing CRM tables.
 CREATE OR REPLACE FUNCTION noetfield.crm_enforce_terminal_decision()
