@@ -118,6 +118,11 @@ def verify_envelope(raw: bytes, headers: Any) -> tuple[dict[str, Any], str]:
     callback_url = _validate_callback((event.get("callbacks") or {}).get("stage_update_url") if isinstance(event.get("callbacks"), dict) else None)
     if not isinstance(event.get("attribution"), dict):
         raise DemandToDealIntegrationError("MISSING_ATTRIBUTION", 422)
+    pipeline = event.get("pipeline")
+    initial_stage = pipeline.get("initial_stage") if isinstance(pipeline, dict) else None
+    expected_stage = "discovery_requested" if lead.get("lead_type") == "discovery_call" else "diagnostic_requested"
+    if initial_stage != expected_stage:
+        raise DemandToDealIntegrationError("INVALID_INITIAL_PIPELINE_STAGE", 422)
     return event, hashlib.sha256(raw).hexdigest()
 
 
@@ -153,17 +158,6 @@ def _summary(event: dict[str, Any]) -> str:
         "DTD Lead ID: " + _clean(event.get("id"), 80),
     ]
     return "\n".join(bits)[:2100]
-
-
-def _notification_payload(event: dict[str, Any], account: dict[str, Any], deal: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
-    # Internal operations email only. There is deliberately no message to the submitter.
-    from noetfield_governance.intake_notify import _secret
-    from noetfield_config import CANONICAL_INTAKE_EMAIL
-
-    if not bool(getattr(__import__("noetfield_config"), "settings", None)):
-        pass
-    # Existing platform settings are passed in by the caller below.
-    return None, "not_configured"
 
 
 def _send_ops_notification(settings: Any, event: dict[str, Any], account: dict[str, Any], deal: dict[str, Any]) -> tuple[str, str]:
@@ -285,7 +279,7 @@ async def ingest_event(settings: Any, raw: bytes, headers: Any) -> dict[str, Any
                     (event_id,source_system,lead_id,payload_sha256,account_id,person_id,deal_id,callback_url,current_dtd_stage)
                     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)""",
                     lead_id, SOURCE, lead_id, payload_hash, account["id"], person["id"], deal["id"],
-                    callback_url, "new_inquiry")
+                    callback_url, str(event["pipeline"]["initial_stage"]))
     finally:
         await db.close()
 
@@ -344,6 +338,10 @@ def _post_stage_callback(url: str, secret: str, event: dict[str, Any]) -> tuple[
     body = json.dumps(event, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     timestamp = str(int(time.time()))
     signature = hmac.new(secret.encode(), timestamp.encode() + b"." + body, hashlib.sha256).hexdigest()
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args):
+            return None
+    opener = urllib.request.build_opener(NoRedirect())
     request = urllib.request.Request(url, data=body, method="POST", headers={
         "Content-Type": "application/json",
         "Accept": "application/json",
@@ -352,7 +350,7 @@ def _post_stage_callback(url: str, secret: str, event: dict[str, Any]) -> tuple[
         "x-dtd-event-id": event["event_id"],
     })
     try:
-        with urllib.request.urlopen(request, timeout=10) as response:
+        with opener.open(request, timeout=10) as response:
             return ("delivered" if 200 <= response.status < 300 else "failed", response.status)
     except urllib.error.HTTPError as exc:
         return "failed", exc.code
