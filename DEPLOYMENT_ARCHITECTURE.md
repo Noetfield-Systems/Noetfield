@@ -68,3 +68,16 @@ pytest tests
 ```
 
 Report: `docs/PRODUCTION_READINESS_REPORT.md`
+
+
+## DEMAND TO DEAL CRM runtime (separate product lane)
+
+The DEMAND TO DEAL CRM path is deployed independently from the legacy FastAPI Platform/GEL runtime:
+
+- Public GTM site and durable lead intake: Cloudflare Pages + D1.
+- Private CRM console and API: Cloudflare Worker `noetfield-dtd-crm` on `crm.noetfield.com`, protected by Cloudflare Access and Worker-side JWT validation.
+- Machine intake: the same Worker on `crm-ingest.noetfield.com`, exposing one HMAC-signed webhook route only.
+- Canonical corporate accounts, contacts, deals and activities: Supabase Postgres `noetfield.corp_crm_*`.
+- Deployment: GitHub Actions, including ordered Supabase migrations and Cloudflare Worker rollout.
+
+This does not imply the separate legacy `platform.noetfield.com` FastAPI runtime has been migrated. See [the DTD CRM runtime runbook](docs/ops/NOETFIELD_CLOUDFLARE_SUPABASE_RUNTIME.md).
