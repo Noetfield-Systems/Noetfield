@@ -79,7 +79,7 @@ def _safe_website(value: Any) -> str:
     try:
         parsed = urllib.parse.urlsplit(candidate)
         if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
-                or parsed.fragment or any(ch.isspace() for ch in candidate)):
+                or any(ch.isspace() for ch in candidate)):
             return ""
         hostname = parsed.hostname.rstrip(".").lower()
         if hostname in {"localhost", "example.com"} or hostname.endswith((".localhost", ".local", ".internal")):
