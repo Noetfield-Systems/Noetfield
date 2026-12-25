@@ -96,9 +96,25 @@ jobs:
           try:
               with urllib.request.urlopen(request, timeout=30) as response:
                   payload = json.loads(response.read(1_000_000))
-          except (urllib.error.HTTPError, OSError, ValueError):
+          except urllib.error.HTTPError as error:
+              detail = ""
+              try:
+                  failure = json.loads(error.read(65536))
+                  errors = failure.get("errors", []) if isinstance(failure, dict) else []
+                  detail = "; ".join(
+                      str(item.get("message", ""))[:240]
+                      for item in errors if isinstance(item, dict)
+                  )
+              except (ValueError, OSError):
+                  detail = "Cloudflare returned a non-JSON error body."
+              print(f"Cloudflare D1 inventory API returned HTTP {error.code}: {detail}")
+              raise SystemExit("Unable to list the existing DTD D1 database; verify account ID and D1 Read permission.")
+          except (OSError, ValueError) as error:
+              print(f"Cloudflare D1 inventory request failed: {type(error).__name__}")
               raise SystemExit("Could not query the existing Cloudflare D1 inventory.")
           if payload.get("success") is not True or not isinstance(payload.get("result"), list):
+              safe_errors = payload.get("errors", []) if isinstance(payload, dict) else []
+              print("Cloudflare D1 inventory response errors:", json.dumps(safe_errors)[:1200])
               raise SystemExit("Cloudflare did not confirm a valid D1 inventory response.")
           matches = [row for row in payload["result"] if row.get("name") == database_name]
           if len(matches) != 1:
@@ -254,8 +270,8 @@ jobs:
         run: |
           {
             echo "### DEMAND TO DEAL CRM runtime"
-            echo "- Application edge: Cloudflare Worker `noetfield-dtd-crm`"
-            echo "- Database: existing Cloudflare D1 `demand-to-deal-leads`"
+            echo "- Application edge: Cloudflare Worker \`noetfield-dtd-crm\`"
+            echo "- Database: existing Cloudflare D1 \`demand-to-deal-leads\`"
             echo "- Source control and CI/CD: GitHub"
             echo "- No Railway dependency."
             echo "- No Supabase dependency."
