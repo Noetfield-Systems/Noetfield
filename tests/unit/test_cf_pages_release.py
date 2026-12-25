@@ -439,3 +439,14 @@ def test_pages_health_pin_has_an_explicit_worker_route() -> None:
     assert 'pattern = "www.noetfield.com/*"' in wrangler
     assert 'pattern = "www.noetfield.com/solutions/*"' in wrangler
     assert 'pattern = "www.noetfield.com/onchain/*"' in wrangler
+
+
+def test_worker_no_store_fetch_has_its_compatibility_flag() -> None:
+    wrangler = (ROOT / "infra" / "cf-www-proxy" / "wrangler.toml").read_text(
+        encoding="utf-8"
+    )
+    worker = (ROOT / "infra" / "cf-www-proxy" / "src" / "worker.js").read_text(
+        encoding="utf-8"
+    )
+    assert 'cache: "no-store"' in worker
+    assert 'compatibility_flags = ["cache_option_enabled"]' in wrangler
