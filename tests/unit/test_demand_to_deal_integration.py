@@ -221,3 +221,58 @@ def test_duplicate_event_returns_existing_native_records_without_creating_a_seco
             create_deal.assert_not_awaited()
             send_notice.assert_not_called()
     asyncio.run(run())
+
+
+
+def test_demand_to_deal_summary_is_operator_only_aggregate_and_never_exposes_contact_pii():
+    async def run():
+        fixture={
+            "schema":"noetfield.corporate-crm.demand-to-deal-summary.v1",
+            "source_system":"demand-to-deal",
+            "window_days":90,
+            "metrics":{"inquiries":3,"accounts":2,"contacts":3,"deals":3,
+                       "internal_notifications_provider_accepted":2,
+                       "internal_notification_failures":1,
+                       "stage_callbacks_delivered":1,"stage_callback_failures":0},
+            "by_stage":[{"stage":"NEW","deals":3,"estimated_pipeline_minor":0,"currency":"cad"}],
+            "by_offer":[{"offer":"revenue_system_diagnostic","deals":2}],
+            "notification_states":[{"notification_status":"provider_accepted","events":2}],
+            "callback_states":[{"callback_status":"delivered","events":1}],
+            "data_quality":{"revenue_claims":"NOT_INFERRED_FROM_INQUIRY_OR_ESTIMATED_PIPELINE",
+                            "estimated_amounts":"ZERO_UNTIL_A_HUMAN_UPDATES_THE_DEAL",
+                            "customer_pii_included":False,
+                            "source_of_truth":"NOETFIELD_CORPORATE_CRM"},
+        }
+        with patch("noetfield_governance.api._require_connect_desk_operator",return_value=None),patch(
+            "noetfield_governance.corporate_crm.demand_to_deal_summary",
+            new_callable=AsyncMock,return_value=fixture
+        ) as summary_call:
+            async with AsyncClient(transport=ASGITransport(app=app),base_url="http://test") as client:
+                response=await client.get("/api/corporate-crm/integrations/demand-to-deal/summary?days=90")
+            assert response.status_code==200
+            result=response.json()
+            assert result["metrics"]["inquiries"]==3
+            assert result["by_stage"][0]["stage"]=="NEW"
+            assert result["data_quality"]["customer_pii_included"] is False
+            assert "email" not in str(result).lower()
+            summary_call.assert_awaited_once()
+            assert summary_call.await_args.kwargs["days"]==90
+    asyncio.run(run())
+
+
+def test_native_crm_dtd_summary_rejects_unsupported_reporting_windows():
+    import asyncio
+    import pytest
+    from noetfield_governance.corporate_crm import CorporateCRMError, demand_to_deal_summary
+    async def run():
+        with pytest.raises(CorporateCRMError,match="INVALID_REPORTING_WINDOW"):
+            await demand_to_deal_summary(SimpleNamespace(),days=13)
+    asyncio.run(run())
+
+
+def test_demand_to_deal_summary_route_requires_the_private_operator_session():
+    async def run():
+        async with AsyncClient(transport=ASGITransport(app=app),base_url="http://test") as client:
+            response=await client.get("/api/corporate-crm/integrations/demand-to-deal/summary?days=90")
+            assert response.status_code in (401,403,503)
+    asyncio.run(run())
