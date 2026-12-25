@@ -227,6 +227,7 @@ def test_duplicate_event_returns_existing_native_records_without_creating_a_seco
 
 
 def test_demand_to_deal_summary_is_operator_only_aggregate_and_never_exposes_contact_pii():
+    import asyncio
     from httpx import AsyncClient, ASGITransport
     from noetfield_governance.api import app
     async def run():
@@ -275,6 +276,7 @@ def test_native_crm_dtd_summary_rejects_unsupported_reporting_windows():
 
 
 def test_demand_to_deal_summary_route_requires_the_private_operator_session():
+    import asyncio
     from httpx import AsyncClient, ASGITransport
     from noetfield_governance.api import app
     async def run():
