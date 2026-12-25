@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "deploy": "wrangler deploy --config wrangler.jsonc"
+    "deploy": "wrangler deploy --config wrangler.jsonc",
+    "lint": "node --check src/index.js && node --check public/app.js",
+    "dry-run": "wrangler deploy --config wrangler.jsonc --dry-run"
   }
 }
