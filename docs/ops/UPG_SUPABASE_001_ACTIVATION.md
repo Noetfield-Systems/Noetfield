@@ -122,3 +122,24 @@ python3 scripts/check_noetfield_com_e2e.py
 - `DEPLOYMENT_ARCHITECTURE.md` — Postgres as system of record
 - `docs/INTAKE_BACKUP_RETENTION.md` — `public_intakes` table (0005)
 - `UPG-WWW-001` — platform spine (Railway; separate from Supabase ref)
+
+
+---
+
+## 2026-12-25 architecture update — DEMAND TO DEAL CRM path
+
+The previous status table above describes the historic Noetfield Platform spine. It is not the infrastructure plan for the DEMAND TO DEAL CRM integration.
+
+**DEMAND TO DEAL CRM target:** Cloudflare Workers + GitHub Actions + this Supabase Postgres project. No Railway service or Railway database is used in this specific path.
+
+- Cloudflare Worker: `noetfield-dtd-crm`
+- Private hostname: `crm.noetfield.com` (Cloudflare Access + Worker-side JWT verification)
+- HMAC ingestion hostname: `crm-ingest.noetfield.com`
+- Canonical DB project: `tkgpapowwplupyekpivy`
+- Migration: `infrastructure/supabase/migrations/0021_demand_to_deal_cloudflare_runtime.sql`
+- Deployment: `.github/workflows/deploy-noetfield-dtd-crm-worker.yml`
+- Runbook: `docs/ops/NOETFIELD_CLOUDFLARE_SUPABASE_RUNTIME.md`
+
+**Important boundary:** this migrates/hosts the DEMAND TO DEAL CRM edge path only. It does not silently move the separate legacy FastAPI Platform/GEL services off their existing hosts. Those services require a separate infrastructure decision and migration.
+
+Supabase is now the chosen canonical Postgres target for this DTD CRM path. It is not considered active until the GitHub deployment workflow applies migration 0021 and verifies the service-role health RPC.
