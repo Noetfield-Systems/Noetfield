@@ -17,6 +17,8 @@ WRANGLER=(npx --yes "wrangler@${WRANGLER_VERSION}")
 DEPLOY_RECEIPT_PATH="${CF_DEPLOY_RECEIPT_PATH:-/tmp/noetfield-www-deploy-receipt.json}"
 ARTIFACT_MANIFEST="${ROOT}/tmp/noetfield-www/public-artifact-manifest.json"
 ANTI_STALE_RECEIPT="${NF_WWW_ANTI_STALE_RECEIPT:-/tmp/noetfield-www-anti-stale-v2.json}"
+LIVE_ANTI_STALE_RECEIPT="${ANTI_STALE_RECEIPT%.json}-live-check.json"
+OFFLINE_ANTI_STALE_RECEIPT="${ANTI_STALE_RECEIPT%.json}-offline-check.json"
 PURGE_RESPONSE='{"status":"not_requested"}'
 PROXY_DEPLOY_OUT=""
 PROXY_HTTP_STATUS=""
@@ -452,12 +454,39 @@ if [[ -z "$AUTHORIZED_SHA" ]]; then
   log "FAIL: NF_AUTHORIZED_PROMOTE_SHA is required for exact-SHA promotion"
   exit 2
 fi
-python3 scripts/nf_www_deploy_anti_stale_v2.py \
+if python3 scripts/nf_www_deploy_anti_stale_v2.py \
   --dist www-pages-dist \
   --live "$CANONICAL" \
   --expected-sha "$EXPECTED_SHA" \
   --authorized-sha "$AUTHORIZED_SHA" \
-  --receipt "$ANTI_STALE_RECEIPT"
+  --receipt "$LIVE_ANTI_STALE_RECEIPT"; then
+  cp "$LIVE_ANTI_STALE_RECEIPT" "$ANTI_STALE_RECEIPT"
+else
+  if [[ "${NF_WWW_ALLOW_OFFLINE_RECOVERY:-0}" != "1" ]]; then
+    cp "$LIVE_ANTI_STALE_RECEIPT" "$ANTI_STALE_RECEIPT"
+    log "FAIL: live anti-stale guard blocked; offline recovery is not enabled"
+    exit 1
+  fi
+  log "live protected pages unavailable; checking the exact candidate for narrowly scoped HTTP 500 recovery"
+  if ! python3 scripts/nf_www_deploy_anti_stale_v2.py \
+    --dist www-pages-dist \
+    --offline \
+    --expected-sha "$EXPECTED_SHA" \
+    --authorized-sha "$AUTHORIZED_SHA" \
+    --receipt "$OFFLINE_ANTI_STALE_RECEIPT"; then
+    cp "$LIVE_ANTI_STALE_RECEIPT" "$ANTI_STALE_RECEIPT"
+    log "FAIL: candidate-only offline anti-stale guard did not pass"
+    exit 1
+  fi
+  if ! python3 scripts/verify-nf-www-offline-recovery.py \
+    --live-receipt "$LIVE_ANTI_STALE_RECEIPT" \
+    --offline-receipt "$OFFLINE_ANTI_STALE_RECEIPT" \
+    --expected-sha "$EXPECTED_SHA" \
+    --output "$ANTI_STALE_RECEIPT"; then
+    log "FAIL: live outage does not meet the strict offline recovery contract"
+    exit 1
+  fi
+fi
 
 ensure_project
 sync_pages_secrets

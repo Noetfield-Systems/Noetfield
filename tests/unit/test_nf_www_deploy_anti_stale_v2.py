@@ -104,3 +104,7 @@ def test_deploy_and_workflow_wiring_remain_non_skippable() -> None:
     assert "scripts/nf_www_deploy_anti_stale_v2.py" in production
     assert "scripts/nf_www_deploy_anti_stale_v2.py" in ci
     assert "--offline" in ci
+    assert 'NF_WWW_ALLOW_OFFLINE_RECOVERY: "1"' in production
+    assert "scripts/verify-nf-www-offline-recovery.py" in deploy
+    assert '--live "$CANONICAL"' in deploy
+    assert "--offline" in deploy
