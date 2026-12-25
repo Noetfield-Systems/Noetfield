@@ -19,6 +19,15 @@ function clean(value,max=500) {
   return value.trim().replace(/[\u0000-\u001F\u007F]/g,"").slice(0,max);
 }
 function normalizeName(value) { return clean(value,200).toLowerCase().replace(/\s+/g," ").trim(); }
+function safeWebsite(value) {
+  const candidate=clean(value,300);
+  try {
+    const parsed=new URL(candidate);
+    if(parsed.protocol!=="https:"||parsed.username||parsed.password
+      ||/localhost|127\\.0\\.0\\.1|192\\.168\\.|10\\./i.test(parsed.hostname)) return "";
+    return parsed.toString();
+  } catch { return ""; }
+}
 function constantTimeEqual(left,right) {
   if(typeof left!=="string"||typeof right!=="string"||left.length!==right.length) return false;
   let mismatch=0;
@@ -130,7 +139,7 @@ async function findExistingEvent(db,leadId) {
 }
 function buildIngestBatch(db,event,payloadHash,callbackUrl,env) {
   const lead=event.lead,leadId=lead.id,name=clean(lead.name,100),email=clean(lead.email,254).toLowerCase();
-  const company=clean(lead.company,200),normalizedName=normalizeName(company),industry=clean(lead.industry,100),website=clean(lead.website||"",300);
+  const company=clean(lead.company,200),normalizedName=normalizeName(company),industry=clean(lead.industry,100),website=safeWebsite(lead.website||"");
   const sector=/technology|software|saas|b2b tech/i.test(industry)?"technology":/professional|consult|services|agency/i.test(industry)?"professional_services":"other";
   const first=event.attribution.first_touch||{},last=event.attribution.last_non_direct_touch||{};
   const summary=[
@@ -155,7 +164,7 @@ function buildIngestBatch(db,event,payloadHash,callbackUrl,env) {
   const personSql=[
     "INSERT INTO corp_crm_people (id,account_id,full_name,email,role,consent_marketing,source_ref,created_at)",
     "SELECT ?,a.id,?,?,'Inbound business contact',0,?,? FROM corp_crm_accounts a WHERE a.normalized_name=?",
-    "ON CONFLICT(account_id,email) DO UPDATE SET full_name=excluded.full_name,role=excluded.role,source_ref=excluded.source_ref"
+    "ON CONFLICT(account_id,email) WHERE email<>'' DO UPDATE SET full_name=excluded.full_name,role=excluded.role,source_ref=excluded.source_ref"
   ].join(" ");
   const dealSql=[
     "INSERT INTO corp_crm_deals (id,account_id,person_id,source_intake_id,offer,stage,estimated_minor,currency,owner,next_action,source_channel,summary,created_at,updated_at)",
