@@ -649,6 +649,84 @@ async def dashboard(settings: object, *, search: str = "", stage: str = "",
         await db.close()
 
 
+
+async def demand_to_deal_summary(settings: object, *, days: int = 90) -> dict[str, Any]:
+    """PII-free executive source/funnel summary for the DEMAND TO DEAL integration."""
+    try:
+        window = int(days)
+    except (TypeError, ValueError):
+        raise CorporateCRMError("INVALID_REPORTING_WINDOW") from None
+    if window not in {7, 30, 90, 180, 365}:
+        raise CorporateCRMError("INVALID_REPORTING_WINDOW")
+    db=await asyncpg.connect(_database_url(settings))
+    try:
+        await schema(db)
+        totals=await db.fetchrow("""SELECT
+              count(*)::int AS inquiries,
+              count(DISTINCT account_id)::int AS accounts,
+              count(DISTINCT person_id)::int AS contacts,
+              count(DISTINCT deal_id)::int AS deals,
+              count(*) FILTER (WHERE notification_status='provider_accepted')::int AS notifications_accepted,
+              count(*) FILTER (WHERE notification_status='failed')::int AS notification_failures,
+              count(*) FILTER (WHERE callback_status='delivered')::int AS stage_callbacks_delivered,
+              count(*) FILTER (WHERE callback_status='failed')::int AS stage_callback_failures
+            FROM noetfield.corp_crm_dtd_events
+            WHERE source_system=$1 AND created_at >= now() - ($2::int * interval '1 day')""",
+            "demand-to-deal",window)
+        by_stage=await db.fetch("""SELECT d.stage,
+                count(*)::int AS deals,
+                COALESCE(sum(d.estimated_minor),0)::bigint AS estimated_pipeline_minor,
+                d.currency
+            FROM noetfield.corp_crm_dtd_events e
+            JOIN noetfield.corp_crm_deals d ON d.id=e.deal_id
+            WHERE e.source_system=$1 AND e.created_at >= now() - ($2::int * interval '1 day')
+            GROUP BY d.stage,d.currency
+            ORDER BY d.stage,d.currency""","demand-to-deal",window)
+        by_offer=await db.fetch("""SELECT d.offer,count(*)::int AS deals
+            FROM noetfield.corp_crm_dtd_events e
+            JOIN noetfield.corp_crm_deals d ON d.id=e.deal_id
+            WHERE e.source_system=$1 AND e.created_at >= now() - ($2::int * interval '1 day')
+            GROUP BY d.offer ORDER BY deals DESC,d.offer""","demand-to-deal",window)
+        notification_states=await db.fetch("""SELECT notification_status,count(*)::int AS events
+            FROM noetfield.corp_crm_dtd_events
+            WHERE source_system=$1 AND created_at >= now() - ($2::int * interval '1 day')
+            GROUP BY notification_status ORDER BY notification_status""","demand-to-deal",window)
+        callback_states=await db.fetch("""SELECT callback_status,count(*)::int AS events
+            FROM noetfield.corp_crm_dtd_events
+            WHERE source_system=$1 AND created_at >= now() - ($2::int * interval '1 day')
+            GROUP BY callback_status ORDER BY callback_status""","demand-to-deal",window)
+        def rows(items):
+            return [as_row(item) for item in items]
+        return {
+            "schema":"noetfield.corporate-crm.demand-to-deal-summary.v1",
+            "source_system":"demand-to-deal",
+            "window_days":window,
+            "generated_at":datetime.now(UTC).isoformat(),
+            "metrics":{
+                "inquiries":int(totals["inquiries"] or 0),
+                "accounts":int(totals["accounts"] or 0),
+                "contacts":int(totals["contacts"] or 0),
+                "deals":int(totals["deals"] or 0),
+                "internal_notifications_provider_accepted":int(totals["notifications_accepted"] or 0),
+                "internal_notification_failures":int(totals["notification_failures"] or 0),
+                "stage_callbacks_delivered":int(totals["stage_callbacks_delivered"] or 0),
+                "stage_callback_failures":int(totals["stage_callback_failures"] or 0),
+            },
+            "by_stage":rows(by_stage),
+            "by_offer":rows(by_offer),
+            "notification_states":rows(notification_states),
+            "callback_states":rows(callback_states),
+            "data_quality":{
+                "revenue_claims":"NOT_INFERRED_FROM_INQUIRY_OR_ESTIMATED_PIPELINE",
+                "estimated_amounts":"ZERO_UNTIL_A_HUMAN_UPDATES_THE_DEAL",
+                "customer_pii_included":False,
+                "source_of_truth":"NOETFIELD_CORPORATE_CRM",
+            },
+        }
+    finally:
+        await db.close()
+
+
 async def detail(settings: object, *, deal_id: str) -> dict[str, Any]:
     identifier=uuid.UUID(uuid_text(deal_id,"DEAL_ID"))
     db=await asyncpg.connect(_database_url(settings))
