@@ -188,7 +188,7 @@ jobs:
             npx --yes wrangler@4.103.0 pages secret bulk "$RUNNER_TEMP/noetfield-dtd-hmac-pages.json" --project-name demand-to-deal
           fi
 
-          printf '%s' "https://crm.noetfield.com/api/corporate-crm/integrations/demand-to-deal/webhook" |
+          printf '%s' "https://crm-ingest.noetfield.com/api/corporate-crm/integrations/demand-to-deal/webhook" |
             npx --yes wrangler@4.103.0 pages secret put LEADS_WEBHOOK --project-name demand-to-deal
 
       - name: Verify public CRM health and Pages configuration update
@@ -196,7 +196,7 @@ jobs:
         run: |
           set -euo pipefail
           for attempt in $(seq 1 18); do
-            if curl -fsS --max-time 8 https://crm.noetfield.com/health -o "$RUNNER_TEMP/crm-health.json"; then
+            if curl -fsS --max-time 8 https://crm-ingest.noetfield.com/health -o "$RUNNER_TEMP/crm-health.json"; then
               break
             fi
             sleep 5
