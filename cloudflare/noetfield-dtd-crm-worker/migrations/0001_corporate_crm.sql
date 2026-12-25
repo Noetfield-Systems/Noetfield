@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS corp_crm_people (
 );
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_corp_crm_people_email
-  ON corp_crm_people(account_id, lower(email)) WHERE email <> '';
+  ON corp_crm_people(account_id, email) WHERE email <> '';
 
 CREATE TABLE IF NOT EXISTS corp_crm_deals (
   id TEXT PRIMARY KEY NOT NULL,
