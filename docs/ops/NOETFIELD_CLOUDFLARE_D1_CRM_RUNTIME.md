@@ -105,7 +105,8 @@ The internal `NEW` stage is not mapped back to `new_inquiry`; the original `diag
 
 ## 6. GitHub Actions and deployment configuration
 
-Workflow: `.github/workflows/deploy-noetfield-dtd-crm-worker.yml`
+Validation workflow: `.github/workflows/deploy-noetfield-dtd-crm-worker.yml`.
+Production deployment: Founder OS workflow `.github/workflows/demand-to-deal-crm-cloudflare-release.yml` in `Noetfield-Systems/sina_founder_os`.
 
 The validation job runs:
 - Worker and dashboard JavaScript syntax checks;
