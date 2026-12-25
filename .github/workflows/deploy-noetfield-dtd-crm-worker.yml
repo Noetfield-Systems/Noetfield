@@ -96,7 +96,7 @@ jobs:
                OR has_function_privilege('authenticated','public.demand_to_deal_summary(integer)','EXECUTE') THEN
               RAISE EXCEPTION 'Supabase RPC grants are not restricted correctly';
             END IF;
-          END $;
+          END $$;
           SELECT 'DTD CRM SQL contract PASS' AS result;
           SQL
       - name: Verify migration is idempotent
