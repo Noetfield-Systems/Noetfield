@@ -46,11 +46,11 @@ def main() -> None:
 
     # Verify native foreign-key path and the terminal-disposition law.
     connection.execute(
-        "INSERT INTO corp_crm_accounts VALUES (?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO corp_crm_accounts VALUES (?,?,?,?,?,?,?,?,?,?,?)",
         ("acc-1", "example systems", "Example Systems", "", "buyer", "technology", "", "Owner", "", "now", "now"),
     )
     connection.execute(
-        "INSERT INTO corp_crm_people VALUES (?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO corp_crm_people VALUES (?,?,?,?,?,?,?,?)",
         ("person-1", "acc-1", "Alex Morgan", "alex@example.org", "Founder", 0, "", "now"),
     )
     connection.execute(
