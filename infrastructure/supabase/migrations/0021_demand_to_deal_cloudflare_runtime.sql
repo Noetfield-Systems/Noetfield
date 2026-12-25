@@ -4,17 +4,8 @@
 
 CREATE SCHEMA IF NOT EXISTS noetfield;
 
--- CRM relations are intentionally not exposed through the Supabase Data API.
--- Revoke only this venture's CRM relations; do not alter privileges for the
--- other Noetfield schemas/tables that share the same Supabase project.
+-- The CRM table grants are tightened after the relations are created below.
 GRANT USAGE ON SCHEMA noetfield TO service_role;
-REVOKE ALL ON TABLE
-  noetfield.corp_crm_accounts,
-  noetfield.corp_crm_people,
-  noetfield.corp_crm_deals,
-  noetfield.corp_crm_activities,
-  noetfield.corp_crm_dtd_events
-FROM PUBLIC, anon, authenticated;
 
 
 CREATE TABLE IF NOT EXISTS noetfield.corp_crm_accounts (
@@ -99,6 +90,18 @@ ALTER TABLE noetfield.corp_crm_activities
   ADD COLUMN IF NOT EXISTS decision_data jsonb;
 CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
   ON noetfield.corp_crm_activities(deal_id,created_at DESC);
+
+-- CRM relations are intentionally not exposed through the Supabase Data API.
+-- Revoke only this venture's CRM relations; do not alter privileges for the
+-- other Noetfield schemas/tables that share the same Supabase project.
+REVOKE ALL ON TABLE
+  noetfield.corp_crm_accounts,
+  noetfield.corp_crm_people,
+  noetfield.corp_crm_deals,
+  noetfield.corp_crm_activities,
+  noetfield.corp_crm_dtd_events
+FROM PUBLIC, anon, authenticated;
+
 
 CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
   event_id text PRIMARY KEY,
