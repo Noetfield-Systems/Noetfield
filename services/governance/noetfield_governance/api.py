@@ -2570,7 +2570,9 @@ class CorporateDealRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     account_id: str
     offer: Literal["rwa_technical_sprint","ai_sales_os_pilot","asset_administration",
-                   "business_automation","strategic_partnership","engineering_services","other"]
+                   "business_automation","strategic_partnership","engineering_services",
+                   "revenue_growth_consultation","revenue_system_diagnostic","revenue_engine_build",
+                   "growth_operating_partnership","other"]
     owner: str = Field(min_length=1,max_length=120)
     next_action: str = Field(min_length=1,max_length=400)
     currency: Literal["usd","cad"] = "cad"
@@ -2587,7 +2589,9 @@ class CorporateImportRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     intake_id: str
     offer: Literal["rwa_technical_sprint","ai_sales_os_pilot","asset_administration",
-                   "business_automation","strategic_partnership","engineering_services","other"]
+                   "business_automation","strategic_partnership","engineering_services",
+                   "revenue_growth_consultation","revenue_system_diagnostic","revenue_engine_build",
+                   "growth_operating_partnership","other"]
     owner: str = Field(min_length=1,max_length=120)
     next_action: str = Field(min_length=1,max_length=400)
     currency: Literal["usd","cad"] = "cad"
@@ -3302,6 +3306,30 @@ async def corporate_workpacket_status(deal_id:str,request:Request)->dict[str,obj
         return await workpacket_for_deal(settings,deal_id=deal_id)
     except WorkPacketError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
+@app.get("/api/corporate-crm/integrations/demand-to-deal/summary", tags=["operations"], include_in_schema=False)
+async def corporate_demand_to_deal_summary(request: Request, days: int = 90) -> dict[str, object]:
+    """Private, PII-free executive funnel summary from canonical CRM records."""
+    _require_connect_desk_operator(request)
+    from noetfield_governance.corporate_crm import CorporateCRMError, demand_to_deal_summary
+    try:
+        return await demand_to_deal_summary(settings, days=days)
+    except CorporateCRMError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/corporate-crm/integrations/demand-to-deal/webhook", tags=["integrations"], include_in_schema=False)
+async def corporate_demand_to_deal_webhook(request: Request) -> dict[str, object]:
+    """Narrow HMAC-authenticated ingestion for DEMAND TO DEAL; no operator auth bypass."""
+    raw = await request.body()
+    from noetfield_governance.demand_to_deal_integration import (
+        ingest_event, DemandToDealIntegrationError,
+    )
+    try:
+        return await ingest_event(settings, raw, request.headers)
+    except DemandToDealIntegrationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
 @app.post("/api/corporate-crm/accounts", tags=["operations"], include_in_schema=False)

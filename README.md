@@ -71,3 +71,9 @@ make verify-local-dev   # smoke checks only
 **Cursor Cloud:** forward port **13080** in the **Ports** panel, then open the globe link. See [docs/LOCAL_DEV.md](docs/LOCAL_DEV.md).
 
 **Go live:** [docs/GO_LIVE.md](docs/GO_LIVE.md) · [docs/RUNBOOK.md](docs/RUNBOOK.md) · [docs/PRACTICAL_PLAYBOOK.md](docs/PRACTICAL_PLAYBOOK.md)
+
+
+## DEMAND TO DEAL commercial intake integration
+- [Native Corporate CRM integration contract](docs/ops/DEMAND-TO-DEAL-CRM-INTEGRATION.md) — signed, idempotent website inquiry ingestion; CRM stage callbacks; internal notification boundaries; private PII-free source-to-pipeline summary.
+- The Corporate CRM remains canonical for organizations, contacts and deals. DTD D1 remains the website intake/outbox record.
+- Production is not connected until the exact receiver URL, both shared secret pairs, owner, notification provider and round-trip acceptance test are configured.

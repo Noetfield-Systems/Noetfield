@@ -25,7 +25,9 @@ SECTOR = frozenset({"private_credit", "real_estate", "business_acquisition",
                     "financial_services", "professional_services", "technology",
                     "industry", "other"})
 OFFER = frozenset({"rwa_technical_sprint", "token_launch_engineering", "ai_sales_os_pilot", "asset_administration",
-                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "engineering_services", "other"})
+                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "engineering_services",
+                   "revenue_growth_consultation", "revenue_system_diagnostic", "revenue_engine_build",
+                   "growth_operating_partnership", "other"})
 STAGE = frozenset({"NEW", "QUALIFYING", "DISCOVERY", "SCOPE_SENT", "NEGOTIATING",
                    "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"})
 ACTIVITY = frozenset({"RELATIONSHIP_DECISION","NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
@@ -173,6 +175,26 @@ async def schema(db: asyncpg.Connection) -> None:
     await db.execute("""ALTER TABLE noetfield.corp_crm_activities ADD COLUMN IF NOT EXISTS decision_data jsonb""")
     await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
         ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
+    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
+        event_id text PRIMARY KEY,
+        source_system text NOT NULL,
+        lead_id text NOT NULL UNIQUE,
+        payload_sha256 text NOT NULL,
+        account_id uuid NOT NULL REFERENCES noetfield.corp_crm_accounts(id),
+        person_id uuid REFERENCES noetfield.corp_crm_people(id),
+        deal_id uuid NOT NULL REFERENCES noetfield.corp_crm_deals(id),
+        callback_url text NOT NULL,
+        current_dtd_stage text NOT NULL DEFAULT 'new_inquiry',
+        notification_status text NOT NULL DEFAULT 'not_configured',
+        notification_message_id text NOT NULL DEFAULT '',
+        notification_error text NOT NULL DEFAULT '',
+        callback_status text NOT NULL DEFAULT 'not_attempted',
+        callback_http_status integer,
+        callback_attempted_at timestamptz,
+        created_at timestamptz NOT NULL DEFAULT now()
+    )""")
+    await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_dtd_deal_idx
+        ON noetfield.corp_crm_dtd_events(deal_id)""")
     from noetfield_governance.crm_terminal_disposition import ensure_terminal_disposition
     await ensure_terminal_disposition(db)
 
@@ -461,9 +483,20 @@ async def deal_update(settings: object, *, deal_id: str, expected_revision: int,
           date_only(next_date),estimated_minor,bounded(summary,2200),scope)
         if row is None:
             raise CorporateCRMError("DEAL_NOT_FOUND_OR_REVISION_CONFLICT")
-        return as_row(row)
+        result=as_row(row)
     finally:
         await db.close()
+    # DTD sync is best-effort: the canonical CRM update remains committed even if
+    # the remote DTD callback is unavailable. Failed callbacks remain visible in
+    # the integration record and can be retried by a later operator stage action.
+    try:
+        from noetfield_governance.demand_to_deal_integration import emit_stage_update
+        callback=await emit_stage_update(settings,result)
+        result["demand_to_deal_callback"]=callback
+    except Exception:
+        result["demand_to_deal_callback"]={"status":"failed"}
+    return result
+
 
 
 async def activity_create(settings: object, *, deal_id: str, kind: str,
@@ -612,6 +645,84 @@ async def dashboard(settings: object, *, search: str = "", stage: str = "",
                 "cash_source":"signed Stripe webhook ledger, matched to canonical scope and intake",
                 "operator_activity_claims":"OPERATOR_REPORTED_NOT_PROVIDER_ATTESTED",
                 "fieldwork_contact_data_included":False}
+    finally:
+        await db.close()
+
+
+
+async def demand_to_deal_summary(settings: object, *, days: int = 90) -> dict[str, Any]:
+    """PII-free executive source/funnel summary for the DEMAND TO DEAL integration."""
+    try:
+        window = int(days)
+    except (TypeError, ValueError):
+        raise CorporateCRMError("INVALID_REPORTING_WINDOW") from None
+    if window not in {7, 30, 90, 180, 365}:
+        raise CorporateCRMError("INVALID_REPORTING_WINDOW")
+    db=await asyncpg.connect(_database_url(settings))
+    try:
+        await schema(db)
+        totals=await db.fetchrow("""SELECT
+              count(*)::int AS inquiries,
+              count(DISTINCT account_id)::int AS accounts,
+              count(DISTINCT person_id)::int AS contacts,
+              count(DISTINCT deal_id)::int AS deals,
+              count(*) FILTER (WHERE notification_status='provider_accepted')::int AS notifications_accepted,
+              count(*) FILTER (WHERE notification_status='failed')::int AS notification_failures,
+              count(*) FILTER (WHERE callback_status='delivered')::int AS stage_callbacks_delivered,
+              count(*) FILTER (WHERE callback_status='failed')::int AS stage_callback_failures
+            FROM noetfield.corp_crm_dtd_events
+            WHERE source_system=$1 AND created_at >= now() - ($2::int * interval '1 day')""",
+            "demand-to-deal",window)
+        by_stage=await db.fetch("""SELECT d.stage,
+                count(*)::int AS deals,
+                COALESCE(sum(d.estimated_minor),0)::bigint AS estimated_pipeline_minor,
+                d.currency
+            FROM noetfield.corp_crm_dtd_events e
+            JOIN noetfield.corp_crm_deals d ON d.id=e.deal_id
+            WHERE e.source_system=$1 AND e.created_at >= now() - ($2::int * interval '1 day')
+            GROUP BY d.stage,d.currency
+            ORDER BY d.stage,d.currency""","demand-to-deal",window)
+        by_offer=await db.fetch("""SELECT d.offer,count(*)::int AS deals
+            FROM noetfield.corp_crm_dtd_events e
+            JOIN noetfield.corp_crm_deals d ON d.id=e.deal_id
+            WHERE e.source_system=$1 AND e.created_at >= now() - ($2::int * interval '1 day')
+            GROUP BY d.offer ORDER BY deals DESC,d.offer""","demand-to-deal",window)
+        notification_states=await db.fetch("""SELECT notification_status,count(*)::int AS events
+            FROM noetfield.corp_crm_dtd_events
+            WHERE source_system=$1 AND created_at >= now() - ($2::int * interval '1 day')
+            GROUP BY notification_status ORDER BY notification_status""","demand-to-deal",window)
+        callback_states=await db.fetch("""SELECT callback_status,count(*)::int AS events
+            FROM noetfield.corp_crm_dtd_events
+            WHERE source_system=$1 AND created_at >= now() - ($2::int * interval '1 day')
+            GROUP BY callback_status ORDER BY callback_status""","demand-to-deal",window)
+        def rows(items):
+            return [as_row(item) for item in items]
+        return {
+            "schema":"noetfield.corporate-crm.demand-to-deal-summary.v1",
+            "source_system":"demand-to-deal",
+            "window_days":window,
+            "generated_at":datetime.now(UTC).isoformat(),
+            "metrics":{
+                "inquiries":int(totals["inquiries"] or 0),
+                "accounts":int(totals["accounts"] or 0),
+                "contacts":int(totals["contacts"] or 0),
+                "deals":int(totals["deals"] or 0),
+                "internal_notifications_provider_accepted":int(totals["notifications_accepted"] or 0),
+                "internal_notification_failures":int(totals["notification_failures"] or 0),
+                "stage_callbacks_delivered":int(totals["stage_callbacks_delivered"] or 0),
+                "stage_callback_failures":int(totals["stage_callback_failures"] or 0),
+            },
+            "by_stage":rows(by_stage),
+            "by_offer":rows(by_offer),
+            "notification_states":rows(notification_states),
+            "callback_states":rows(callback_states),
+            "data_quality":{
+                "revenue_claims":"NOT_INFERRED_FROM_INQUIRY_OR_ESTIMATED_PIPELINE",
+                "estimated_amounts":"ZERO_UNTIL_A_HUMAN_UPDATES_THE_DEAL",
+                "customer_pii_included":False,
+                "source_of_truth":"NOETFIELD_CORPORATE_CRM",
+            },
+        }
     finally:
         await db.close()
 
