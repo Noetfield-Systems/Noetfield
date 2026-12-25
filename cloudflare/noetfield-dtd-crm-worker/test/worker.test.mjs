@@ -49,7 +49,7 @@ function signedDtdRequest(event, secret = INGEST_SECRET) {
   const body = JSON.stringify(event);
   const timestamp = String(Math.floor(Date.now() / 1000));
   const signature = createHmac("sha256", secret).update(timestamp + "." + body).digest("hex");
-  return new Request(ORIGIN + "/api/corporate-crm/integrations/demand-to-deal/webhook", {
+  return new Request("https://crm-ingest.noetfield.com/api/corporate-crm/integrations/demand-to-deal/webhook", {
     method: "POST",
     headers: {
       "content-type": "application/json",
@@ -138,6 +138,35 @@ test("rejects invalid signatures, stale signatures and marketing consent", async
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("ingest hostname exposes only the signed inbound webhook", async () => {
+  const { env } = fakeEnv();
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => Response.json({
+    duplicate: false, event_id: "b4af6652-c585-4f88-9f9c-3053e9be10b8",
+    account_id: "00000000-0000-0000-0000-000000000001",
+    person_id: "00000000-0000-0000-0000-000000000002",
+    deal_id: "00000000-0000-0000-0000-000000000003",
+    initial_stage: "NEW", notification_status: "not_configured"
+  });
+  try {
+    const admin = await worker.fetch(new Request("https://crm-ingest.noetfield.com/api/summary"), env);
+    assert.equal(admin.status, 404);
+    const root = await worker.fetch(new Request("https://crm-ingest.noetfield.com/"), env);
+    assert.equal(root.status, 404);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("admin hostname refuses the public HMAC webhook route", async () => {
+  const { env } = fakeEnv();
+  const response = await worker.fetch(
+    signedDtdRequest(makeEvent()),
+    { ...env, CF_ACCESS_TEAM_DOMAIN: TEAM, CF_ACCESS_AUD_TAG: AUD }
+  );
+  assert.equal(response.status, 404);
 });
 
 test("refuses admin APIs without a signed Cloudflare Access JWT", async () => {
