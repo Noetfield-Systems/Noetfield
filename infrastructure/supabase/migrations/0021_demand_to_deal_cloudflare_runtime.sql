@@ -247,7 +247,7 @@ BEGIN
     RAISE EXCEPTION 'INVALID_DTD_EVENT_FIELDS' USING ERRCODE='22023';
   END;
 
-  IF     OR p_event->>'event_id' IS DISTINCT FROM v_id
+  IF p_event->>'event_id' IS DISTINCT FROM v_id
      OR p_event->>'idempotency_key' IS DISTINCT FROM v_id
      OR v_lead->>'id' IS DISTINCT FROM v_id
      OR v_expected_stage='' OR v_initial_stage IS DISTINCT FROM v_expected_stage
