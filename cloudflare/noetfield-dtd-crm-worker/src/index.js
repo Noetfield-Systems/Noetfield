@@ -268,7 +268,7 @@ async function handleDtdWebhook(request,env) {
 }
 function mapNativeStage(stage,offer) {
   switch(stage) {
-    case "NEW": return "new_inquiry";
+    case "NEW": return null;
     case "QUALIFYING": return "triage";
     case "SCOPE_SENT": return ["revenue_engine_build","growth_operating_partnership"].includes(offer)?"build_proposed":"diagnostic_proposed";
     case "SIGNED":
