@@ -77,7 +77,7 @@ jobs:
         run: |
           set -euo pipefail
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
-          DO $
+          DO $contract$
           BEGIN
             IF to_regclass('noetfield.corp_crm_accounts') IS NULL
                OR to_regclass('noetfield.corp_crm_people') IS NULL
@@ -96,7 +96,7 @@ jobs:
                OR has_function_privilege('authenticated','public.demand_to_deal_summary(integer)','EXECUTE') THEN
               RAISE EXCEPTION 'Supabase RPC grants are not restricted correctly';
             END IF;
-          END $$;
+          END $contract$;
           SELECT 'DTD CRM SQL contract PASS' AS result;
           SQL
       - name: Verify migration is idempotent
