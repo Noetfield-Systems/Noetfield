@@ -13,7 +13,7 @@ const NATIVE_STAGES = new Set([
   "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"
 ]);
 
-let accessJwksCache = { expiresAt: 0, keys: [] };
+const accessJwksCache = new Map();
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -65,7 +65,8 @@ async function hmacSha256Hex(secret, message) {
 
 async function getAccessJwks(teamDomain) {
   const now = Date.now();
-  if (accessJwksCache.expiresAt > now && accessJwksCache.keys.length) return accessJwksCache.keys;
+  const cached = accessJwksCache.get(teamDomain);
+  if (cached && cached.expiresAt > now && cached.keys.length) return cached.keys;
   const response = await fetch("https://" + teamDomain + "/cdn-cgi/access/certs", {
     headers: { accept: "application/json" },
     cf: { cacheTtl: 300, cacheEverything: false }
@@ -73,7 +74,7 @@ async function getAccessJwks(teamDomain) {
   if (!response.ok) throw new Error("ACCESS_JWKS_UNAVAILABLE");
   const payload = await response.json();
   if (!Array.isArray(payload.keys) || payload.keys.length === 0) throw new Error("ACCESS_JWKS_INVALID");
-  accessJwksCache = { expiresAt: now + 5 * 60_000, keys: payload.keys };
+  accessJwksCache.set(teamDomain, { expiresAt: now + 5 * 60_000, keys: payload.keys });
   return payload.keys;
 }
 
