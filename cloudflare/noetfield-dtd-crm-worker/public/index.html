@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#111b17">
+  <title>DEMAND TO DEAL · Revenue Command</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="DEMAND TO DEAL Revenue Command">
+        <span class="brand-mark">D↗</span>
+        <span><strong>DEMAND TO DEAL</strong><small>REVENUE COMMAND</small></span>
+      </a>
+      <div class="top-meta"><span class="secure-dot"></span><span>PRIVATE CRM WORKSPACE</span><span id="identity">VERIFYING ACCESS…</span></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">NOETFIELD CORPORATE CRM · CANONICAL PIPELINE</div>
+        <h1>One commercial system.<br><em>Every opportunity accountable.</em></h1>
+        <p>Demand, qualification, scope and delivery in one operating view. Requests enter as NEW; only evidence-backed human decisions advance a deal.</p>
+      </section>
+
+      <section class="toolbar">
+        <div><strong>Revenue Intelligence</strong><small>Aggregate source-to-pipeline view · no customer contact PII</small></div>
+        <div class="toolbar-actions">
+          <select id="window" aria-label="Reporting window">
+            <option value="7">7 days</option><option value="30">30 days</option>
+            <option value="90" selected>90 days</option><option value="180">180 days</option><option value="365">365 days</option>
+          </select>
+          <button id="refresh" class="button button-secondary" type="button">Refresh</button>
+        </div>
+      </section>
+
+      <section id="kpis" class="kpi-grid" aria-live="polite">
+        <article class="kpi"><span>Accepted inquiries</span><strong>—</strong><small>Website intake records</small></article>
+        <article class="kpi"><span>Native CRM deals</span><strong>—</strong><small>Canonical opportunities</small></article>
+        <article class="kpi"><span>Internal notices accepted</span><strong>—</strong><small>Provider accepted, not inbox read</small></article>
+        <article class="kpi"><span>Stage callbacks delivered</span><strong>—</strong><small>CRM → DTD verified</small></article>
+      </section>
+
+      <section class="panel-grid">
+        <article class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">PIPELINE DISTRIBUTION</span><h2>By native CRM stage</h2></div></div>
+          <div id="stages" class="stage-grid"><p class="muted">Loading…</p></div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">ENGAGEMENT MIX</span><h2>By offer</h2></div></div>
+          <div id="offers" class="simple-list"><p class="muted">Loading…</p></div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div><span class="eyebrow">CANONICAL CORPORATE CRM</span><h2>Opportunity register</h2><p class="muted">Account name and commercial fields only. Contact PII is intentionally excluded.</p></div>
+          <span id="deal-count" class="count-pill">— deals</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Company</th><th>Engagement</th><th>Stage</th><th>Est. value</th><th>Owner</th><th>Integration</th></tr></thead>
+            <tbody id="deals"><tr><td colspan="6" class="muted">Loading opportunities…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel editor-panel">
+        <div class="panel-heading"><div><span class="eyebrow">HUMAN CONTROL</span><h2>Update opportunity</h2><p class="muted">Select a deal above. Material stage changes require an explicit owner action and scope evidence where applicable.</p></div></div>
+        <form id="deal-form">
+          <input id="deal-id" type="hidden">
+          <input id="revision" type="hidden">
+          <div class="form-grid">
+            <label>Company<input id="deal-company" disabled></label>
+            <label>Current offer<input id="deal-offer" disabled></label>
+            <label>Pipeline stage<select id="deal-stage">
+              <option value="NEW">NEW</option><option value="QUALIFYING">QUALIFYING</option>
+              <option value="DISCOVERY">DISCOVERY</option><option value="SCOPE_SENT">SCOPE_SENT</option>
+              <option value="NEGOTIATING">NEGOTIATING</option><option value="SIGNED">SIGNED</option>
+              <option value="IN_DELIVERY">IN_DELIVERY</option><option value="DELIVERED">DELIVERED</option>
+              <option value="RETAINED">RETAINED</option><option value="LOST">LOST</option>
+            </select></label>
+            <label>Accountable owner<input id="deal-owner" maxlength="120" required></label>
+            <label class="wide">Next action<input id="deal-next-action" maxlength="400" required></label>
+            <label>Next date<input id="deal-next-date" type="date"></label>
+            <label>Estimated pipeline (CAD)<input id="deal-value" type="number" min="0" max="10000000000" step="0.01" value="0"></label>
+            <label class="wide">Accepted scope evidence URL <span class="optional">(required for SIGNED and delivery stages)</span><input id="deal-scope" type="url" placeholder="https://…"></label>
+            <label class="wide">Operating summary<textarea id="deal-summary" rows="3" maxlength="2200"></textarea></label>
+          </div>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit">Save opportunity update</button>
+            <button class="button button-secondary" id="retry-stage" type="button" disabled>Retry DTD stage sync</button>
+            <button class="button button-secondary" id="retry-notice" type="button" disabled>Retry internal notice</button>
+            <span id="form-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><span class="eyebrow">INTEGRATION HEALTH</span><h2>Delivery and callback states</h2></div></div>
+        <div class="health-grid"><div><h3>Internal notifications</h3><div id="notifications" class="simple-list"></div></div><div><h3>CRM → DTD callbacks</h3><div id="callbacks" class="simple-list"></div></div></div>
+        <p id="quality" class="quality-note">Revenue is never inferred from inquiry volume or estimated pipeline. Verified cash belongs to the existing financial evidence ledger.</p>
+      </section>
+      <div class="footer">NOETFIELD SYSTEMS · CLOUDflare WORKERS + SUPABASE POSTGRES · PRIVATE OPERATIONS</div>
+    </main>
+  </div>
+</body>
+</html>
