@@ -117,7 +117,8 @@ Detailed lane ownership and anti-duplication rules are locked in `docs/ops/NOETF
 | Worker `noetfield-dtd-crm` binding `CRM_DB` | Same D1 database ID as `LEADS_DB` | Implemented in feature branch; deploy pending |
 | Worker hostname `crm.noetfield.com` | Private CRM dashboard/admin API | Awaiting Worker deploy and Cloudflare Access application/policy |
 | Worker hostname `crm-ingest.noetfield.com` | HMAC-only inbound lead endpoint | Awaiting Worker deploy |
-| GitHub Actions | Validate D1 migration, deploy Worker, provision paired HMAC secrets | Workflow authored; CI/deploy pending |
+| Noetfield GitHub Actions | Validate D1 migration, HMAC, Access and Worker tests | Validation workflow active |
+| Founder OS GitHub Actions | Deploy Worker, apply D1 migration, provision paired HMAC secrets and publish receipt | Central deployment workflow being commissioned |
 | Sina Founder OS | Release DTD Pages/D1 and publish sanitized DTD release receipts | Existing control-plane workflow |
 
 This lane uses Cloudflare as the only infrastructure provider. GitHub is source control/CI/CD. There is no Railway, Supabase, Postgres, D1 clone or parallel CRM in this lane. This does not assert that unrelated Noetfield services have migrated.
