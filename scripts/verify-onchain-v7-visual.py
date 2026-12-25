@@ -112,7 +112,7 @@ def main() -> int:
                 assert platform and outcomes
                 platform_h = platform["height"]
                 result["platform_height"] = round(platform_h)
-                assert platform_h <= 222, ("Reference platform expanded beyond its 214px content row and 6px breathing space", platform)
+                assert platform_h <= 216, ("Reference platform must fit its 214px content row plus border without external padding", platform)
                 assert outcomes["y"] < 870, ("Reference first-fold no longer shows outcomes", outcomes)
                 assert platform_h < 290, ("Platform lost compact reference geometry",platform_h)
                 result["reference_outcomes_top"] = round(outcomes["y"])
