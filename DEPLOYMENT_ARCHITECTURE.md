@@ -68,3 +68,16 @@ pytest tests
 ```
 
 Report: `docs/PRODUCTION_READINESS_REPORT.md`
+
+
+## DEMAND TO DEAL — Cloudflare-only CRM runtime
+
+The DEMAND TO DEAL CRM is a dedicated Cloudflare lane and must not inherit the legacy hosting decisions of unrelated Noetfield services.
+
+- Public DTD site: Cloudflare Pages project `demand-to-deal`.
+- Database: existing Cloudflare D1 `demand-to-deal-leads`, bound as `LEADS_DB` in Pages and `CRM_DB` in the Noetfield Worker.
+- Private CRM API/dashboard: Cloudflare Worker `noetfield-dtd-crm` on `crm.noetfield.com`, protected by Cloudflare Access and Worker-side JWT validation.
+- Signed server-to-server lead intake: same Worker on `crm-ingest.noetfield.com`, exposing one HMAC-only endpoint.
+- Source and CI/CD: GitHub Actions.
+
+**Infrastructure rule for this CRM lane:** Cloudflare only. GitHub is source control/CI/CD, not runtime. No Railway, Supabase, Postgres or separate database is used for DEMAND TO DEAL CRM. Other Noetfield service lanes remain outside this scope.

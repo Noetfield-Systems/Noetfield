@@ -77,3 +77,14 @@ make verify-local-dev   # smoke checks only
 - [Native Corporate CRM integration contract](docs/ops/DEMAND-TO-DEAL-CRM-INTEGRATION.md) — signed, idempotent website inquiry ingestion; CRM stage callbacks; internal notification boundaries; private PII-free source-to-pipeline summary.
 - The Corporate CRM remains canonical for organizations, contacts and deals. DTD D1 remains the website intake/outbox record.
 - Production is not connected until the exact receiver URL, both shared secret pairs, owner, notification provider and round-trip acceptance test are configured.
+
+
+## DEMAND TO DEAL — Cloudflare-only CRM lane
+
+- [Architecture and commissioning runbook](docs/ops/NOETFIELD_CLOUDFLARE_D1_CRM_RUNTIME.md)
+- Private console: `https://crm.noetfield.com` (Cloudflare Access + Worker JWT validation)
+- HMAC-only intake: `https://crm-ingest.noetfield.com`
+- Worker: `noetfield-dtd-crm`
+- The private Worker uses `CRM_DB` and DTD Pages uses `LEADS_DB`; both bind to the same existing Cloudflare D1 database `demand-to-deal-leads`.
+- GitHub provides source control and CI/CD only. This CRM lane does not use Railway, Supabase, Postgres or a second database.
+- The DTD intake, attribution, pipeline history and native Corporate CRM records live in one Cloudflare D1 source of truth.

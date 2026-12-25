@@ -103,3 +103,21 @@ Not in active Noetfield production path (`SUPABASE_URL=missing_or_local` in ops 
 Detailed lane ownership and anti-duplication rules are locked in `docs/ops/NOETFIELD_OWNERSHIP_SYNC_CHARTER_LOCKED_v1.md`.
 
 **Locked by:** noetfeld-os-cursor-chat
+
+
+---
+
+## DEMAND TO DEAL CRM — Cloudflare-only lane (2026-12-25)
+
+| Resource | Role | Status |
+|---|---|---|
+| Cloudflare Pages `demand-to-deal` | Public DTD website, forms and D1-backed intake console | Existing production Pages site; CRM table additions are in the DTD feature branch |
+| Cloudflare D1 `demand-to-deal-leads` | One source of truth for leads, attribution, bookings, stage history and `corp_crm_*` entities | Existing D1 database; new corporate CRM tables/migration authored |
+| Pages binding `LEADS_DB` | DTD Pages database binding | Existing |
+| Worker `noetfield-dtd-crm` binding `CRM_DB` | Same D1 database ID as `LEADS_DB` | Implemented in feature branch; deploy pending |
+| Worker hostname `crm.noetfield.com` | Private CRM dashboard/admin API | Awaiting Worker deploy and Cloudflare Access application/policy |
+| Worker hostname `crm-ingest.noetfield.com` | HMAC-only inbound lead endpoint | Awaiting Worker deploy |
+| GitHub Actions | Validate D1 migration, deploy Worker, provision paired HMAC secrets | Workflow authored; CI/deploy pending |
+| Sina Founder OS | Release DTD Pages/D1 and publish sanitized DTD release receipts | Existing control-plane workflow |
+
+This lane uses Cloudflare as the only infrastructure provider. GitHub is source control/CI/CD. There is no Railway, Supabase, Postgres, D1 clone or parallel CRM in this lane. This does not assert that unrelated Noetfield services have migrated.
