@@ -347,6 +347,65 @@ try:
                 metrics=page.evaluate("()=>({document:document.documentElement.scrollWidth,viewport:innerWidth})")
                 # Keep existing legacy-page layout defects visible in the receipt, not silently hidden.
                 receipt["corporate_chrome"]["browser_checks"].append({"route":route,"width":width,"navigation":True,"horizontal_overflow":metrics["document"]>metrics["viewport"]+2})
+                if route == "/company-os/":
+                    local_header = page.locator("header.nav")
+                    local_nav = local_header.locator("nav.navlinks")
+                    assert local_header.count() == 1 and local_nav.count() == 1, (route, width)
+                    expected_company_links = [
+                        "#roles", "#method", "#engage", "#recorded-workflow", "/tools/",
+                        "/connect/?intent=business&initiative=noetfield&topic=commission-workflow",
+                    ]
+                    actual_company_links = local_nav.locator("a").evaluate_all(
+                        "els=>els.map(e=>e.getAttribute('href'))"
+                    )
+                    assert actual_company_links == expected_company_links, (route, width, actual_company_links)
+                    assert all(link.is_visible() for link in local_nav.locator("a").all()), (
+                        "Company OS navigation hides a destination", width
+                    )
+                    assert local_header.evaluate("(e)=>e.scrollWidth<=e.clientWidth+2"), (
+                        "Company OS local header overflows", width
+                    )
+                    local_links = local_nav.locator("a").evaluate_all(
+                        "els=>els.map(e=>{const r=e.getBoundingClientRect();return {href:e.getAttribute('href'),height:r.height,left:r.left,right:r.right}})"
+                    )
+                    assert all(link["left"] >= -1 and link["right"] <= width + 1 for link in local_links), (
+                        "Company OS navigation link escapes viewport", width, local_links
+                    )
+                    if width <= 760:
+                        assert all(link["height"] >= 44 for link in local_links), (
+                            "Company OS navigation has a touch target below 44px", width, local_links
+                        )
+                        assert local_header.locator(".wrap").evaluate(
+                            "(e)=>getComputedStyle(e).flexDirection === 'column'"
+                        ), ("Company OS mobile navigation did not stack", width)
+                    anchors = ["sales-operations", "support-operations", "marketing-operations", "recorded-workflow"]
+                    assert all(page.locator("#"+anchor).count() == 1 for anchor in anchors), (route, width)
+                    role_actions = page.locator(".role-action")
+                    assert role_actions.count() == 3, (route, width)
+                    action_data = role_actions.evaluate_all(
+                        "els=>els.map(e=>({href:e.getAttribute('href'),height:e.getBoundingClientRect().height}))"
+                    )
+                    assert action_data[0]["href"] == "#engage", (route, width, action_data)
+                    assert all(item["height"] >= 44 for item in action_data), (
+                        "Company OS role action below 44px", width, action_data
+                    )
+                    assert "CAD $750" in page.locator("#engage").inner_text(), (
+                        "Company OS published pilot price changed unexpectedly", width
+                    )
+                    # Exercise the in-page anchor links against real targets at mobile and desktop widths.
+                    local_nav.locator("a[href='#recorded-workflow']").click()
+                    assert page.url.endswith("/company-os/#recorded-workflow"), (width, page.url)
+                    page.locator(".nf-e-steps a[href='#support-operations']").click()
+                    assert page.url.endswith("/company-os/#support-operations"), (width, page.url)
+                    target_box = page.locator("#support-operations").bounding_box()
+                    assert target_box and target_box["y"] >= 70, (
+                        "Company OS support anchor is obscured by sticky navigation", width, target_box
+                    )
+                    receipt["corporate_chrome"].setdefault("company_os_navigation_checks", []).append(
+                        {"width":width,"links":len(actual_company_links),"role_actions":len(action_data),
+                         "anchors":len(anchors),"touch_targets_checked":width<=760,
+                         "horizontal_overflow":False,"cross_section_anchors":2}
+                    )
                 if route in ONCHAIN_SERVICE_ROUTES:
                     assert metrics["document"] <= metrics["viewport"] + 2, (
                         "Onchain service page has horizontal overflow", route, width, metrics
