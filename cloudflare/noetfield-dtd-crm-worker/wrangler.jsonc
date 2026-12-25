@@ -1,0 +1,33 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "noetfield-dtd-crm",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "SUPABASE_URL": "https://tkgpapowwplupyekpivy.supabase.co",
+    "DTD_PUBLIC_ORIGIN": "https://demand-to-deal.pages.dev",
+    "CRM_OWNER": "Noetfield Revenue",
+    "RESEND_FROM": "Noetfield Intake <notifications@noetfield.com>",
+    "RESEND_TO": "operations@noetfield.com"
+  },
+  "routes": [
+    { "pattern": "crm.noetfield.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public/",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "secrets": {
+    "required": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "DEMAND_TO_DEAL_WEBHOOK_SECRET",
+      "DEMAND_TO_DEAL_STAGE_WEBHOOK_SECRET",
+      "CF_ACCESS_TEAM_DOMAIN",
+      "CF_ACCESS_AUD_TAG"
+    ]
+  }
+}
