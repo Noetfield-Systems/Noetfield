@@ -369,16 +369,16 @@ BEGIN
   WHERE source_system='demand-to-deal' AND created_at>=now()-(p_days*interval '1 day');
 
   SELECT COALESCE(jsonb_agg(jsonb_build_object(
-    'stage',d.stage,'deals',q.deals,'estimated_pipeline_minor',q.amount_minor,'currency',q.currency
-  ) ORDER BY d.stage,q.currency),'[]'::jsonb) INTO v_stages
+    'stage',q.stage,'deals',q.deals,'estimated_pipeline_minor',q.amount_minor,'currency',q.currency
+  ) ORDER BY q.stage,q.currency),'[]'::jsonb) INTO v_stages
   FROM (
-    SELECT d.stage,d.currency,count(*)::integer deals,coalesce(sum(d.estimated_minor),0)::bigint amount_minor
+    SELECT d.stage,d.currency,count(*)::integer deals,
+           coalesce(sum(d.estimated_minor),0)::bigint amount_minor
     FROM noetfield.corp_crm_dtd_events e
     JOIN noetfield.corp_crm_deals d ON d.id=e.deal_id
     WHERE e.source_system='demand-to-deal' AND e.created_at>=now()-(p_days*interval '1 day')
     GROUP BY d.stage,d.currency
-  ) q
-  JOIN LATERAL (SELECT q.stage) d ON true;
+  ) q;
 
   SELECT COALESCE(jsonb_agg(jsonb_build_object('offer',offer,'deals',deals) ORDER BY deals DESC),'[]'::jsonb)
     INTO v_offers
@@ -562,7 +562,83 @@ BEGIN
     RAISE EXCEPTION 'INVALID_DEAL_UPDATE' USING ERRCODE='22023';
   END IF;
   IF p_stage IN ('SIGNED','IN_DELIVERY','DELIVERED','RETAINED')
-     AND (v_scope !~ '^https://[^[:space:]]+$' OR v_scope ~ '@|localhost|127[.]0[.]0[.]1') THEN
+     AND (v_scope !~ '^https://[^/@[:space:]]+(/[^[:space:]]*)?
+    RAISE EXCEPTION 'SIGNED_SCOPE_EVIDENCE_REQUIRED' USING ERRCODE='22023';
+  END IF;
+
+  SELECT * INTO v_deal FROM noetfield.corp_crm_deals WHERE id=p_deal_id FOR UPDATE;
+  IF NOT FOUND OR v_deal.source_channel<>'demand-to-deal' THEN
+    RAISE EXCEPTION 'DTD_DEAL_NOT_FOUND' USING ERRCODE='P0002';
+  END IF;
+  IF v_deal.revision<>p_expected_revision THEN
+    RAISE EXCEPTION 'DEAL_REVISION_CONFLICT' USING ERRCODE='40001';
+  END IF;
+
+  UPDATE noetfield.corp_crm_deals SET
+    stage=p_stage,owner=btrim(p_owner),next_action=btrim(p_next_action),
+    next_date=p_next_date,estimated_minor=p_estimated_minor,
+    summary=left(COALESCE(p_summary,''),2200),accepted_scope_url=v_scope,
+    revision=revision+1,updated_at=now()
+    WHERE id=p_deal_id RETURNING * INTO v_deal;
+
+  INSERT INTO noetfield.corp_crm_activities(id,deal_id,kind,actor,note,evidence_url,source_status)
+  VALUES (gen_random_uuid(),v_deal.id,'NOTE','Noetfield Corporate CRM',
+    'Deal updated to '||p_stage||'. Next action: '||btrim(p_next_action),
+    v_scope,'OPERATOR_REPORTED');
+
+  SELECT * INTO v_event FROM noetfield.corp_crm_dtd_events WHERE deal_id=p_deal_id FOR UPDATE;
+  IF FOUND THEN
+    v_callback_stage:=CASE p_stage
+      WHEN 'NEW' THEN 'new_inquiry'
+      WHEN 'QUALIFYING' THEN 'triage'
+      WHEN 'SCOPE_SENT' THEN CASE WHEN v_deal.offer IN ('revenue_engine_build','growth_operating_partnership')
+          THEN 'build_proposed' ELSE 'diagnostic_proposed' END
+      WHEN 'SIGNED' THEN CASE v_deal.offer
+          WHEN 'revenue_system_diagnostic' THEN 'diagnostic_won'
+          WHEN 'revenue_engine_build' THEN 'build_won'
+          WHEN 'growth_operating_partnership' THEN 'operating_partnership'
+          ELSE NULL END
+      WHEN 'RETAINED' THEN 'operating_partnership'
+      WHEN 'LOST' THEN 'closed_lost'
+      ELSE NULL END;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'deal',jsonb_build_object('id',v_deal.id,'stage',v_deal.stage,
+      'revision',v_deal.revision,'offer',v_deal.offer),
+    'callback',CASE WHEN FOUND AND v_callback_stage IS NOT NULL
+        AND v_callback_stage IS DISTINCT FROM v_event.current_dtd_stage
+      THEN jsonb_build_object(
+        'lead_id',v_event.lead_id,'callback_url',v_event.callback_url,
+        'previous_stage',v_event.current_dtd_stage,'stage',v_callback_stage,
+        'occurred_at',now()
+      ) ELSE NULL END
+  );
+END
+$$;
+
+REVOKE ALL ON FUNCTION public.demand_to_deal_health() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_ingest(jsonb,text,text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_summary(integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_deals(integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_stage_callback_for_deal(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_notification_details(text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_set_notification_status(text,text,text,text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_set_callback_status(text,text,integer,text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_update_stage(uuid,integer,text,text,text,date,bigint,text,text) FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_health() TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_ingest(jsonb,text,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_summary(integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_deals(integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_stage_callback_for_deal(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_notification_details(text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_set_notification_status(text,text,text,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_set_callback_status(text,text,integer,text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_update_stage(uuid,integer,text,text,text,date,bigint,text,text) TO service_role;
+
+NOTIFY pgrst, 'reload schema';
+ OR v_scope ~ 'localhost|127[.]0[.]0[.]1|192[.]168[.]') THEN
     RAISE EXCEPTION 'SIGNED_SCOPE_EVIDENCE_REQUIRED' USING ERRCODE='22023';
   END IF;
 
