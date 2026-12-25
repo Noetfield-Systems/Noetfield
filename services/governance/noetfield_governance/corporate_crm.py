@@ -25,7 +25,9 @@ SECTOR = frozenset({"private_credit", "real_estate", "business_acquisition",
                     "financial_services", "professional_services", "technology",
                     "industry", "other"})
 OFFER = frozenset({"rwa_technical_sprint", "token_launch_engineering", "ai_sales_os_pilot", "asset_administration",
-                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "engineering_services", "other"})
+                   "business_automation", "strategic_partnership", "clinic_technology_assessment", "engineering_services",
+                   "revenue_growth_consultation", "revenue_system_diagnostic", "revenue_engine_build",
+                   "growth_operating_partnership", "other"})
 STAGE = frozenset({"NEW", "QUALIFYING", "DISCOVERY", "SCOPE_SENT", "NEGOTIATING",
                    "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"})
 ACTIVITY = frozenset({"RELATIONSHIP_DECISION","NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
@@ -173,6 +175,26 @@ async def schema(db: asyncpg.Connection) -> None:
     await db.execute("""ALTER TABLE noetfield.corp_crm_activities ADD COLUMN IF NOT EXISTS decision_data jsonb""")
     await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
         ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
+    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
+        event_id text PRIMARY KEY,
+        source_system text NOT NULL,
+        lead_id text NOT NULL UNIQUE,
+        payload_sha256 text NOT NULL,
+        account_id uuid NOT NULL REFERENCES noetfield.corp_crm_accounts(id),
+        person_id uuid REFERENCES noetfield.corp_crm_people(id),
+        deal_id uuid NOT NULL REFERENCES noetfield.corp_crm_deals(id),
+        callback_url text NOT NULL,
+        current_dtd_stage text NOT NULL DEFAULT 'new_inquiry',
+        notification_status text NOT NULL DEFAULT 'not_configured',
+        notification_message_id text NOT NULL DEFAULT '',
+        notification_error text NOT NULL DEFAULT '',
+        callback_status text NOT NULL DEFAULT 'not_attempted',
+        callback_http_status integer,
+        callback_attempted_at timestamptz,
+        created_at timestamptz NOT NULL DEFAULT now()
+    )""")
+    await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_dtd_deal_idx
+        ON noetfield.corp_crm_dtd_events(deal_id)""")
     from noetfield_governance.crm_terminal_disposition import ensure_terminal_disposition
     await ensure_terminal_disposition(db)
 
@@ -461,9 +483,20 @@ async def deal_update(settings: object, *, deal_id: str, expected_revision: int,
           date_only(next_date),estimated_minor,bounded(summary,2200),scope)
         if row is None:
             raise CorporateCRMError("DEAL_NOT_FOUND_OR_REVISION_CONFLICT")
-        return as_row(row)
+        result=as_row(row)
     finally:
         await db.close()
+    # DTD sync is best-effort: the canonical CRM update remains committed even if
+    # the remote DTD callback is unavailable. Failed callbacks remain visible in
+    # the integration record and can be retried by a later operator stage action.
+    try:
+        from noetfield_governance.demand_to_deal_integration import emit_stage_update
+        callback=await emit_stage_update(settings,result)
+        result["demand_to_deal_callback"]=callback
+    except Exception:
+        result["demand_to_deal_callback"]={"status":"failed"}
+    return result
+
 
 
 async def activity_create(settings: object, *, deal_id: str, kind: str,
