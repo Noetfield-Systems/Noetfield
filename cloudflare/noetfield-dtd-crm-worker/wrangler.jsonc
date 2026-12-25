@@ -24,8 +24,6 @@
   "secrets": {
     "required": [
       "SUPABASE_SERVICE_ROLE_KEY",
-      "DEMAND_TO_DEAL_WEBHOOK_SECRET",
-      "DEMAND_TO_DEAL_STAGE_WEBHOOK_SECRET"
-    ]
+          ]
   }
 }
