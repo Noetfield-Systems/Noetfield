@@ -1,0 +1,34 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "noetfield-dtd-crm",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-25",
+  "account_id": "0d0b967b77e2e5535455d39ff3dae72c",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "DTD_PUBLIC_ORIGIN": "https://demand-to-deal.pages.dev",
+    "CRM_OWNER": "Noetfield Revenue",
+    "RESEND_FROM": "",
+    "RESEND_TO": "",
+    "CF_ACCESS_TEAM_DOMAIN": "",
+    "CF_ACCESS_AUD_TAG": ""
+  },
+  "routes": [
+    { "pattern": "crm.noetfield.com", "custom_domain": true },
+    { "pattern": "crm-ingest.noetfield.com", "custom_domain": true }
+  ],
+  "d1_databases": [
+    {
+      "binding": "CRM_DB",
+      "database_name": "demand-to-deal-leads",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "assets": {
+    "directory": "./public/",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  }
+}
