@@ -1,6 +1,8 @@
 # DEMAND TO DEAL → Native Noetfield Corporate CRM
 
-**Status:** Integration code and tests on branch `feature/demand-to-deal-webhook-integration-2026-12-24`. Not production-connected until the paired secrets and notification owner are configured and the live acceptance test is completed.
+**Status:** Integration code and tests are on the default branch. Production linkage is not considered commissioned until the paired secrets, named owner, internal notification route and live end-to-end acceptance test are confirmed.
+
+**Operating procedure:** the DTD repository's `PRODUCTION-COMMISSIONING-PACK.md` is the cross-system source of truth for environment setup, secret pairing, Calendly, test sequencing and launch acceptance. Never store secret values in this document or in Git.
 
 ## 1. System ownership
 
