@@ -58,7 +58,8 @@ def _constant_equal(left: str, right: str) -> bool:
 def _origin() -> str:
     raw = os.getenv("DEMAND_TO_DEAL_PUBLIC_ORIGIN", "https://demand-to-deal.pages.dev").strip().rstrip("/")
     parsed = urllib.parse.urlsplit(raw)
-    if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.path:
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
+            or parsed.path or parsed.query or parsed.fragment):
         raise DemandToDealIntegrationError("INVALID_DTD_PUBLIC_ORIGIN", 503)
     return raw
 
@@ -68,6 +69,21 @@ def _validate_callback(value: Any) -> str:
     if not isinstance(value, str) or value != expected:
         raise DemandToDealIntegrationError("INVALID_DTD_STAGE_CALLBACK")
     return expected
+
+
+def _safe_website(value: Any) -> str:
+    candidate = _clean(value, 300)
+    if not candidate:
+        return ""
+    try:
+        parsed = urllib.parse.urlsplit(candidate)
+        if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
+                or parsed.fragment or any(ch.isspace() for ch in candidate)):
+            return ""
+        # Drop tracking query strings before storing a website on a corporate account.
+        return urllib.parse.urlunsplit(("https", parsed.netloc, parsed.path, "", ""))
+    except ValueError:
+        return ""
 
 
 def verify_envelope(raw: bytes, headers: Any) -> tuple[dict[str, Any], str]:
@@ -80,6 +96,10 @@ def verify_envelope(raw: bytes, headers: Any) -> tuple[dict[str, Any], str]:
     signature = str(headers.get("x-dtd-signature", "")).strip().lower()
     event_id = str(headers.get("x-dtd-event-id", "")).strip()
     idempotency = str(headers.get("idempotency-key", "")).strip()
+    header_event = str(headers.get("x-dtd-event", "")).strip()
+    header_version = str(headers.get("x-dtd-version", "")).strip()
+    if header_event != "lead.created" or header_version != EVENT_VERSION:
+        raise DemandToDealIntegrationError("UNSUPPORTED_WEBHOOK_HEADERS", 422)
     if not re.fullmatch(r"\d{10}", timestamp) or not re.fullmatch(r"sha256=[a-f0-9]{64}", signature):
         raise DemandToDealIntegrationError("INVALID_SIGNATURE_ENVELOPE", 401)
     if abs(int(time.time()) - int(timestamp)) > SIGNATURE_WINDOW_SECONDS:
@@ -259,7 +279,7 @@ async def ingest_event(settings: Any, raw: bytes, headers: Any) -> dict[str, Any
                 account = await account_create(
                     settings, name=_clean(lead["company"], 200), kind="buyer",
                     sector=_sector(_clean(lead["industry"], 100)), owner="Noetfield Revenue",
-                    website=_clean(lead.get("website"), 300) if _clean(lead.get("website"), 300).startswith("https://") else "",
+                    website=_safe_website(lead.get("website")),
                     notes="Inbound request from DEMAND TO DEAL; canonical event ID " + lead_id,
                     _db=db,
                 )
