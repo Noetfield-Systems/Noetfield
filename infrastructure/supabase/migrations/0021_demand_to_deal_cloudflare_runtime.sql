@@ -229,9 +229,9 @@ BEGIN
      OR p_event->>'idempotency_key' IS DISTINCT FROM v_id
      OR v_lead->>'id' IS DISTINCT FROM v_id
      OR v_expected_stage='' OR v_initial_stage IS DISTINCT FROM v_expected_stage
-     OR jsonb_typeof(v_attribution)<>'object'
-     OR v_consent->>'granted'<>'true'
-     OR v_consent->>'marketing_opt_in'<>'false'
+     OR COALESCE(jsonb_typeof(v_attribution),'')<>'object'
+     OR v_consent->>'granted' IS DISTINCT FROM 'true'
+     OR v_consent->>'marketing_opt_in' IS DISTINCT FROM 'false'
      OR p_expected_callback_url IS NULL
      OR v_callback IS DISTINCT FROM p_expected_callback_url
      OR p_expected_callback_url !~ '^https://[^/]+/api/crm/stage$' THEN
@@ -438,7 +438,9 @@ BEGIN
         'estimated_minor',d.estimated_minor,'currency',d.currency,
         'owner',d.owner,'next_action',d.next_action,'next_date',d.next_date,
         'summary',d.summary,'accepted_scope_url',d.accepted_scope_url,
-        'revision',d.revision,'created_at',d.created_at,'updated_at',d.updated_at
+        'revision',d.revision,'created_at',d.created_at,'updated_at',d.updated_at,
+        'lead_id',e.lead_id,'notification_status',e.notification_status,
+        'callback_status',e.callback_status
       ) AS row_data
     FROM noetfield.corp_crm_dtd_events e
     JOIN noetfield.corp_crm_deals d ON d.id=e.deal_id
@@ -450,6 +452,41 @@ BEGIN
   RETURN v_result;
 END
 $$;
+
+CREATE OR REPLACE FUNCTION public.demand_to_deal_stage_callback_for_deal(p_deal_id uuid)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path=pg_catalog,public,noetfield AS $
+DECLARE v_row record; v_target text;
+BEGIN
+  SELECT e.lead_id,e.callback_url,e.current_dtd_stage,d.stage,d.offer,d.revision
+    INTO v_row
+    FROM noetfield.corp_crm_dtd_events e
+    JOIN noetfield.corp_crm_deals d ON d.id=e.deal_id
+    WHERE e.deal_id=p_deal_id AND e.source_system='demand-to-deal';
+  IF NOT FOUND THEN RETURN NULL; END IF;
+  v_target:=CASE v_row.stage
+    WHEN 'NEW' THEN 'new_inquiry'
+    WHEN 'QUALIFYING' THEN 'triage'
+    WHEN 'SCOPE_SENT' THEN CASE WHEN v_row.offer IN ('revenue_engine_build','growth_operating_partnership')
+        THEN 'build_proposed' ELSE 'diagnostic_proposed' END
+    WHEN 'SIGNED' THEN CASE v_row.offer
+        WHEN 'revenue_system_diagnostic' THEN 'diagnostic_won'
+        WHEN 'revenue_engine_build' THEN 'build_won'
+        WHEN 'growth_operating_partnership' THEN 'operating_partnership'
+        ELSE NULL END
+    WHEN 'RETAINED' THEN 'operating_partnership'
+    WHEN 'LOST' THEN 'closed_lost'
+    ELSE NULL END;
+  IF v_target IS NULL OR v_target IS NOT DISTINCT FROM v_row.current_dtd_stage THEN
+    RETURN NULL;
+  END IF;
+  RETURN jsonb_build_object(
+    'lead_id',v_row.lead_id,'callback_url',v_row.callback_url,
+    'previous_stage',v_row.current_dtd_stage,'stage',v_target,
+    'revision',v_row.revision,'occurred_at',now()
+  );
+END
+$;
 
 CREATE OR REPLACE FUNCTION public.demand_to_deal_notification_details(p_lead_id text)
 RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER
@@ -584,6 +621,7 @@ REVOKE ALL ON FUNCTION public.demand_to_deal_health() FROM PUBLIC, anon, authent
 REVOKE ALL ON FUNCTION public.demand_to_deal_ingest(jsonb,text,text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.demand_to_deal_summary(integer) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.demand_to_deal_deals(integer) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.demand_to_deal_stage_callback_for_deal(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.demand_to_deal_notification_details(text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.demand_to_deal_set_notification_status(text,text,text,text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.demand_to_deal_set_callback_status(text,text,integer,text) FROM PUBLIC, anon, authenticated;
@@ -593,6 +631,7 @@ GRANT EXECUTE ON FUNCTION public.demand_to_deal_health() TO service_role;
 GRANT EXECUTE ON FUNCTION public.demand_to_deal_ingest(jsonb,text,text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.demand_to_deal_summary(integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.demand_to_deal_deals(integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demand_to_deal_stage_callback_for_deal(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.demand_to_deal_notification_details(text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.demand_to_deal_set_notification_status(text,text,text,text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.demand_to_deal_set_callback_status(text,text,integer,text) TO service_role;
