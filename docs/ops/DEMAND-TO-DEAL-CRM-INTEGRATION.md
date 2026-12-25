@@ -1,146 +1,149 @@
 # DEMAND TO DEAL → Native Noetfield Corporate CRM
 
-**Status:** Integration code and tests on branch `feature/demand-to-deal-webhook-integration-2026-12-24`. Not production-connected until the paired secrets and notification owner are configured and the live acceptance test is completed.
+**Architecture:** Cloudflare Pages + D1 → Cloudflare Worker → Supabase Postgres.  
+**Railway dependency:** none for the DEMAND TO DEAL CRM path.  
+**Code status:** implemented on the Cloudflare/Supabase feature branch; production commissioning is gated by GitHub secrets, Cloudflare Access setup, migration and live acceptance.
 
 ## 1. System ownership
 
-- Website and durable inquiry intake: Cloudflare Pages + D1 in `Noetfield-Systems/DEMAND-TO-DEAL`.
-- Canonical accounts, contacts and opportunities: native Noetfield Corporate CRM in `noetfield.corp_crm_*`.
-- Deployment control plane and sanitized release receipts: Founder OS.
-- No parallel CRM is created in DTD or Founder OS.
-
-DTD D1 preserves the submitted inquiry and downstream delivery status. Noetfield owns the canonical corporate account, person, deal and sales timeline. Every accepted event carries a stable UUID used for idempotency.
-
-## 2. Inbound endpoint
-
-`POST https://platform.noetfield.com/api/corporate-crm/integrations/demand-to-deal/webhook`
-
-The endpoint is deliberately not protected by the browser operator cookie; it is a machine-to-machine route that requires a timestamped HMAC signature. It does not bypass or weaken the operator authentication used by human CRM routes.
-
-### DTD Cloudflare Pages configuration
-
-| Variable / secret | Value |
+| Capability | System of record |
 |---|---|
-| `LEADS_WEBHOOK` | Exact endpoint above |
-| `LEADS_WEBHOOK_SECRET` | High-entropy shared secret, 32+ characters |
-| `CRM_STAGE_WEBHOOK_SECRET` | Separate high-entropy shared secret for CRM → DTD callbacks |
+| Public website and lead forms | Cloudflare Pages project `demand-to-deal` |
+| Durable inbound form record and form-stage history | Cloudflare D1 binding `LEADS_DB` |
+| Canonical organizations, contacts, deals and activities | Supabase Postgres project `tkgpapowwplupyekpivy`, schema `noetfield` |
+| CRM application/API edge | Cloudflare Worker `noetfield-dtd-crm` |
+| Deployment and release evidence | GitHub Actions + Founder OS release receipt |
 
-### Noetfield platform environment
+No parallel CRM is created. DTD D1 is the intake/outbox ledger; the existing `noetfield.corp_crm_*` model is the canonical corporate CRM. The Worker writes to that same model using narrowly-scoped Postgres RPCs.
 
-| Variable / secret | Value |
-|---|---|
-| `DEMAND_TO_DEAL_WEBHOOK_SECRET` | Same value as DTD `LEADS_WEBHOOK_SECRET` |
-| `DEMAND_TO_DEAL_STAGE_WEBHOOK_SECRET` | Same value as DTD `CRM_STAGE_WEBHOOK_SECRET` |
-| `DEMAND_TO_DEAL_PUBLIC_ORIGIN` | `https://demand-to-deal.pages.dev` until the approved custom domain is attached |
-| `DEMAND_TO_DEAL_CRM_OWNER` | Named accountable CRM owner; current code default is `Noetfield Revenue` |
+## 2. Two-host security boundary
 
-Generate the two high-entropy secrets independently and set each pair to the same value on the two services. Never place values in source files, GitHub workflow YAML, browser code, documentation, release receipts or chat. Use the hosting platform's encrypted secret manager.
+### Private operator console
+- URL: `https://crm.noetfield.com/`
+- Cloudflare Access application: self-hosted application for this exact hostname.
+- Worker verifies the Access JWT signature using Cloudflare's published JWKS, issuer, audience, expiry, authenticated email and the `@noetfield.com` domain.
+- Static assets and every admin API require successful JWT validation. Missing Access configuration fails closed.
+- APIs: `GET /api/summary`, `GET /api/deals`, `POST /api/deals/{id}/stage`, `POST /api/deals/{id}/sync-stage`, `POST /api/notifications/{lead_id}/retry`.
+- Public page metadata is `noindex,nofollow`; it is not a substitute for Cloudflare Access.
 
-## 3. Signature and payload validation
+### Public machine-to-machine ingestion
+- URL: `POST https://crm-ingest.noetfield.com/api/corporate-crm/integrations/demand-to-deal/webhook`
+- This hostname exposes only `/health` and the single HMAC-protected ingestion route. It does not serve dashboard files or administrative APIs.
+- It validates exact raw-body HMAC-SHA256, timestamp within five minutes, event/version headers, stable UUID/idempotency key, body hash, event type, consent and callback URL.
+- The two hostnames map to the same Worker but have separate route policies in the Worker. A request to the ingestion path on the private hostname is rejected.
 
-The event schema is `demand-to-deal.crm-event`, version `1.1.0`.
+Cloudflare Custom Domains create the DNS records and certificates for attached hostnames when deployed. A separate Access application and allow policy must be configured for `crm.noetfield.com`; no Access login or policy is fabricated by the repository deployment.
 
-The receiver verifies:
-- exact raw JSON body HMAC-SHA256 over `<x-dtd-timestamp>.<raw-body>`;
-- five-minute timestamp window;
-- `x-dtd-event=lead.created` and `x-dtd-version=1.1.0`;
-- signature, stable event ID and idempotency key all match the lead UUID;
-- supported lead type, required company/contact fields and valid email;
-- inquiry-response consent is true and marketing consent is false;
-- callback URL matches the configured DTD origin exactly;
-- initial stage corresponds to the request type.
+## 3. Supabase Postgres data path
 
-The receiver rejects stale signatures, unsupported schema, altered payloads, invalid callback URLs and conflicting reuse of an event ID.
+Migration: `infrastructure/supabase/migrations/0021_demand_to_deal_cloudflare_runtime.sql`
 
-## 4. CRM records and conservative initial stage
+The additive migration creates or reuses:
+- `noetfield.corp_crm_accounts`
+- `noetfield.corp_crm_people`
+- `noetfield.corp_crm_deals`
+- `noetfield.corp_crm_activities`
+- `noetfield.corp_crm_dtd_events`
 
-Within a Postgres transaction, the adapter:
-1. Acquires an advisory lock for the stable DTD Lead ID.
-2. Checks the unique DTD event ledger and payload hash.
-3. Creates or resolves the corporate account.
-4. Creates or resolves the contact with `consent_marketing=false`.
-5. Creates one native deal with source channel `demand-to-deal`, currency CAD, estimated value zero, and a human review next action.
-6. Writes the DTD event → account/person/deal mapping.
+It preserves the existing terminal-disposition triggers. It revokes direct table access for `PUBLIC`, `anon` and `authenticated` only on the five CRM relations touched by this integration; it does not change the permissions of unrelated Noetfield tables.
 
-Initial native CRM stage is always `NEW`. An inquiry is not automatically classified as QUALIFYING, SIGNED or PAID.
+The Worker has one Supabase `service_role` key. It calls specific `SECURITY DEFINER` RPCs; all of these RPCs are revoked from public and authenticated roles and granted only to `service_role`.
 
-| DTD request | Native CRM offer | Initial native stage |
-|---|---|---|
-| `discovery_call` | `revenue_growth_consultation` | `NEW` |
-| `diagnostic_request` | `revenue_system_diagnostic` | `NEW` |
+### Inbound record rules
 
-No payment, contract signature, customer message or marketing subscription is created by this integration.
+1. Verify HMAC and the event envelope in the Cloudflare Worker.
+2. Revalidate the event schema, lead identity, consent and callback URL in Postgres.
+3. Acquire an advisory transaction lock for the stable DTD lead UUID.
+4. Resolve/create one corporate Account and Contact.
+5. Create one Deal with native stage `NEW`, CAD currency, zero estimated value, and human review as the next action.
+6. Store the payload hash and event-to-record mapping in the idempotency ledger.
 
-## 5. Idempotency and recovery
+A duplicate identical delivery returns existing IDs. Reuse of the same ID with a different payload hash is rejected. Marketing consent remains false; no customer email, contract, payment, or revenue event is created by lead intake.
 
-- Event ID and idempotency key are the same stable DTD Lead UUID.
-- No duplicate account/person/deal event is created for a duplicate identical payload.
-- Reuse of the same ID with a different body hash returns a conflict.
-- DTD retries transient transport errors and retryable HTTP statuses up to three attempts.
-- DTD keeps the D1 inquiry even if the native CRM destination is unavailable.
-- Protected replay is available at the DTD `POST /api/webhook/replay` endpoint; it skips records already marked delivered.
-- A durable queue, autonomous dead-letter processor and scheduled alerting are not claimed by this adapter. The receiver should be monitored and failures should be replayed through the approved operator procedure.
+## 4. CRM → DTD Stage callback
 
-## 6. Internal notification behavior
-
-After the CRM transaction is committed, the adapter attempts an internal operations email only if existing Noetfield intake email notifications and Resend configuration are enabled.
-
-Expected settings:
-- `intake_email_notify_enabled=true`
-- `resend_api_key`
-- `intake_email_from`
-- `intake_email_to` or the canonical operations inbox
-
-The notification uses the DTD event ID as the Resend idempotency key. It identifies company, contact, request type, native deal ID and the required human next action. No email is sent to the submitting contact, and no marketing consent is created. A provider-accepted notification means the email API accepted the request; it is not proof that a human read it.
-
-## 7. CRM → DTD stage callback
-
-When an operator updates a deal in the native CRM, the integration attempts a signed callback to:
+A human stage change in the private console is written to canonical Postgres using optimistic revision control. Supported, unambiguous mappings are then sent to:
 
 `POST https://demand-to-deal.pages.dev/api/crm/stage`
 
-The callback uses the shared stage secret, HMAC-SHA256, current timestamp, event ID and previous-stage check. DTD records the updated stage and stage history. Supported mappings are intentionally conservative:
+The callback is signed with HMAC-SHA256 and contains a deterministic event ID. Delivery status is recorded in the DTD event ledger. Unmapped native stages (for example, generic discovery or delivery states) are not inferred as a booking or a sale. Failed callbacks can be retried using the private console's sync action.
 
-| Native CRM stage | DTD stage |
-|---|---|
-| NEW | `new_inquiry` |
-| QUALIFYING | `triage` |
-| SCOPE_SENT | `diagnostic_proposed` or `build_proposed` based on offer |
-| SIGNED | `diagnostic_won`, `build_won` or `operating_partnership` based on offer |
-| RETAINED | `operating_partnership` |
-| LOST | `closed_lost` |
-| DISCOVERY / NEGOTIATING / IN_DELIVERY / DELIVERED | No automatic equivalent; no stage is inferred |
+## 5. Notifications
 
-Failed callbacks do not roll back the canonical CRM change. A subsequent operator stage action can retry synchronization; callback status remains visible in the integration ledger.
+The Worker sends only an internal operations notice via Resend, and only when all three are configured:
+- `RESEND_API_KEY` secret;
+- `RESEND_FROM` verified sender variable;
+- `RESEND_TO` operations recipient variable.
 
-## 8. Private Revenue Intelligence view
+The current code has `RESEND_FROM` intentionally blank until a verified sender is approved; `RESEND_TO` is `operations@noetfield.com`. Until a valid sender is set, notification state remains `not_configured`. Resend provider acceptance is not proof that a person read the email. No customer auto-ack or marketing is sent.
 
-The existing authenticated Corporate CRM interface includes a DEMAND TO DEAL source panel backed by:
+## 6. Revenue Intelligence
 
-`GET /api/corporate-crm/integrations/demand-to-deal/summary?days=90`
+The private console reads aggregate and redacted views from Supabase:
+- inquiry/account/contact/deal counts;
+- native stage and offer mix;
+- estimated pipeline by stage, explicitly labelled estimated;
+- notification and callback health states.
 
-Allowed windows: 7, 30, 90, 180 and 365 days. The endpoint requires the normal Connect Desk operator session and returns aggregate-only metrics:
-- accepted website inquiries, unique accounts/contacts and native deals;
-- deal counts and zero/approved estimate values by CRM stage and offer;
-- internal notification states;
-- stage callback delivery states.
+The deals list intentionally excludes contact email and phone. Contact PII is returned only by the dedicated internal-notification retry RPC, and only the service-role Worker can execute that function. Revenue and paid-cash evidence are not inferred from lead counts or estimate values; existing financial evidence remains authoritative.
 
-It includes no contact names, emails or other customer PII. It explicitly distinguishes inquiries and estimated pipeline from verified revenue. Paid status is never inferred from this source summary; verified cash remains the existing signed payment ledger.
+## 7. GitHub Actions and required configuration
 
-## 9. Production acceptance checklist
+Workflow: `.github/workflows/deploy-noetfield-dtd-crm-worker.yml`
 
-- [ ] Merge the Noetfield code and run Platform CI.
-- [ ] Deploy the updated Platform API to the real production runtime.
-- [ ] Configure both shared secret pairs in their respective secret managers.
-- [ ] Configure the CRM owner and confirm the service identity.
-- [ ] Verify internal operations mail configuration and recipient.
-- [ ] Submit a synthetic DTD growth-call lead and a synthetic Diagnostic lead.
-- [ ] Confirm each creates exactly one native account/person/deal with stage NEW and zero estimated value.
-- [ ] Replay each event and verify no duplicate CRM records or duplicate notifications.
-- [ ] Update one deal stage and verify the signed DTD callback and stage-history readback.
-- [ ] Simulate a receiver outage, replay one failed DTD event, and verify idempotency.
-- [ ] Confirm the private dashboard counts the event without showing PII.
-- [ ] Remove synthetic test records after verification.
-- [ ] Record an auditable production acceptance receipt.
+The validation path runs:
+- Worker JavaScript syntax checks and Node tests;
+- migration 0021 against a clean PostgreSQL 16 service;
+- checks that the DTD tables/RPCs exist;
+- checks that `anon` and `authenticated` cannot directly access CRM relations or execute private RPCs;
+- a second migration application to verify idempotency.
 
-**Do not call the integration live until the deployed Platform API, matching secrets, named owner, internal notification and round-trip test all pass.**
+The main-branch deployment path then:
+1. applies the canonical ordered Supabase migrations using `NOETFIELD_SUPABASE_DATABASE_URL`;
+2. verifies the Supabase health RPC using the service-role key;
+3. deploys the Worker using Wrangler;
+4. preserves existing matching HMAC key pairs, or generates new 256-bit values and writes each pair to both sides;
+5. sets DTD Pages `LEADS_WEBHOOK` to the isolated ingest hostname;
+6. checks the public ingest health endpoint.
+
+GitHub repository secrets:
+- `CLOUDFLARE_API_TOKEN`
+- `NOETFIELD_SUPABASE_DATABASE_URL`
+- `NOETFIELD_SUPABASE_SERVICE_ROLE_KEY`
+- `RESEND_API_KEY` (optional)
+
+GitHub repository variables:
+- `CF_ACCESS_TEAM_DOMAIN`
+- `CF_ACCESS_AUD_TAG`
+
+The workflow generates these matched secret pairs without exposing their values in logs:
+- Worker `DEMAND_TO_DEAL_WEBHOOK_SECRET` = Pages `LEADS_WEBHOOK_SECRET`
+- Worker `DEMAND_TO_DEAL_STAGE_WEBHOOK_SECRET` = Pages `CRM_STAGE_WEBHOOK_SECRET`
+
+The Pages secrets take effect on the next DTD Pages deployment. After the Worker workflow completes, trigger the Founder OS DTD Cloudflare release workflow to apply the new Pages configuration.
+
+## 8. One-time Cloudflare Access setup
+
+In Cloudflare Zero Trust:
+1. Create a Self-hosted Access application for `crm.noetfield.com` only.
+2. Create an Allow policy for the approved Noetfield operator identity/group (email domain alone should not be the only control if a narrower operator group is available).
+3. Copy the Access team domain into GitHub variable `CF_ACCESS_TEAM_DOMAIN`.
+4. Copy the exact application AUD tag into `CF_ACCESS_AUD_TAG`.
+5. Test that no Access token receives 401, an authorized `@noetfield.com` identity can read the console, and a valid token for a different audience or email domain is rejected.
+6. Do not put Access in front of `crm-ingest.noetfield.com`; that host is authenticated by HMAC, not browser login.
+
+## 9. Production commissioning acceptance
+
+Do not label the CRM production-connected until all are true:
+- [ ] GitHub deployment secrets and Access variables are configured.
+- [ ] Migration 0021 and migration idempotency test pass.
+- [ ] Cloudflare Worker deployment succeeds and `crm-ingest.noetfield.com/health` returns Supabase-backed health.
+- [ ] Cloudflare Access application is set up and protects `crm.noetfield.com`.
+- [ ] DTD Pages secret pair is provisioned and a new Pages release applies it.
+- [ ] A signed synthetic event creates exactly one native Account, Contact, Deal and event mapping.
+- [ ] Replaying the same event returns the same IDs and does not duplicate records.
+- [ ] A native stage update produces a signed DTD callback and appears in D1 stage history.
+- [ ] Notification is either provider-accepted or honestly shown as not configured; no customer email is sent.
+- [ ] Test data is removed and a sanitized release/acceptance receipt is recorded.
+
+**Deployment is not the same as end-to-end acceptance.** The CRM UI stays closed until Cloudflare Access is configured, and the DTD webhook remains disconnected until a successful Pages release uses the matching secret pair.
