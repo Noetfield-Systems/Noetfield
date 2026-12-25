@@ -186,13 +186,14 @@ test("rejects a validly signed Access identity outside the Noetfield domain", as
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT", kid: "test-kid-2" })).toString("base64url");
   const payload = Buffer.from(JSON.stringify({
-    iss: "https://" + TEAM, aud: [AUD], email: "intruder@example.org",
+    iss: "https://" + "restricted.cloudflareaccess.com", aud: [AUD], email: "intruder@example.org",
     iat: now, exp: now + 300
   })).toString("base64url");
   const message = header + "." + payload;
   const signature = sign("RSA-SHA256", Buffer.from(message), privateKey).toString("base64url");
   const token = message + "." + signature;
   const originalFetch = globalThis.fetch;
+  const otherTeam = "restricted.cloudflareaccess.com";
   globalThis.fetch = async () => Response.json({ keys: [{ ...jwk, kid: "test-kid-2", kty: "RSA", alg: "RS256" }] });
   try {
     const { verifyCloudflareAccess } = await import("../src/index.js");
@@ -201,7 +202,7 @@ test("rejects a validly signed Access identity outside the Noetfield domain", as
         "cf-access-jwt-assertion": token,
         "cf-access-authenticated-user-email": "intruder@example.org"
       }
-    }), { CF_ACCESS_TEAM_DOMAIN: TEAM, CF_ACCESS_AUD_TAG: AUD });
+    }), { CF_ACCESS_TEAM_DOMAIN: otherTeam, CF_ACCESS_AUD_TAG: AUD });
     assert.equal(result.ok, false);
     assert.equal(result.status, 401);
   } finally {
