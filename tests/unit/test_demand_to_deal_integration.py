@@ -300,3 +300,11 @@ def test_unsafe_website_urls_are_not_persisted_on_the_native_account():
     assert _safe_website("https://user:password@example.org") == ""
     assert _safe_website("javascript:alert(1)") == ""
     assert _safe_website("https://example.org/about?utm_source=private#team") == "https://example.org/about"
+
+
+def test_private_or_local_website_addresses_are_dropped_not_allowed_as_account_links():
+    from noetfield_governance.demand_to_deal_integration import _safe_website
+    assert _safe_website("https://127.0.0.1/admin") == ""
+    assert _safe_website("https://192.168.1.5") == ""
+    assert _safe_website("https://localhost") == ""
+    assert _safe_website("https://service.internal") == ""
