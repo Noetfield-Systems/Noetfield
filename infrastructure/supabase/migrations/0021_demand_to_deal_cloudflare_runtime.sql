@@ -219,12 +219,13 @@ DECLARE
   v_last jsonb;
 BEGIN
   IF p_event IS NULL OR jsonb_typeof(p_event) <> 'object'
-     OR p_event->>'schema' <> 'demand-to-deal.crm-event'
-     OR p_event->>'schema_version' <> '1.1.0'
-     OR p_event->>'event_type' <> 'lead.created'
-     OR p_event->>'event' <> 'lead.created'
-     OR p_event->>'source_system' <> 'demand-to-deal'
-     OR p_payload_sha256 !~ '^[0-9a-f]{64}
+     OR p_event->>'schema' IS DISTINCT FROM 'demand-to-deal.crm-event'
+     OR p_event->>'schema_version' IS DISTINCT FROM '1.1.0'
+     OR p_event->>'event_type' IS DISTINCT FROM 'lead.created'
+     OR p_event->>'event' IS DISTINCT FROM 'lead.created'
+     OR p_event->>'source_system' IS DISTINCT FROM 'demand-to-deal'
+     OR length(COALESCE(p_payload_sha256,'')) <> 64
+     OR translate(COALESCE(p_payload_sha256,''),'0123456789abcdef','') <> '' THEN
     RAISE EXCEPTION 'INVALID_DTD_EVENT' USING ERRCODE='22023';
   END IF;
 
@@ -240,8 +241,13 @@ BEGIN
   v_initial_stage := COALESCE(v_pipeline->>'initial_stage','');
   v_callback := COALESCE(p_event#>>'{callbacks,stage_update_url}','');
 
-  IF v_id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
-     OR p_event->>'event_id' IS DISTINCT FROM v_id
+  BEGIN
+    PERFORM v_id::uuid;
+  EXCEPTION WHEN invalid_text_representation THEN
+    RAISE EXCEPTION 'INVALID_DTD_EVENT_FIELDS' USING ERRCODE='22023';
+  END;
+
+  IF     OR p_event->>'event_id' IS DISTINCT FROM v_id
      OR p_event->>'idempotency_key' IS DISTINCT FROM v_id
      OR v_lead->>'id' IS DISTINCT FROM v_id
      OR v_expected_stage='' OR v_initial_stage IS DISTINCT FROM v_expected_stage
@@ -249,8 +255,9 @@ BEGIN
      OR v_consent->>'granted' IS DISTINCT FROM 'true'
      OR v_consent->>'marketing_opt_in' IS DISTINCT FROM 'false'
      OR p_expected_callback_url IS NULL
-     OR v_callback IS DISTINCT FROM p_expected_callback_url
-     OR p_expected_callback_url !~ '^https://[^/]+/api/crm/stage$' THEN
+     OR left(p_expected_callback_url,8) <> 'https://'
+     OR right(p_expected_callback_url,14) <> '/api/crm/stage'
+     OR v_callback IS DISTINCT FROM p_expected_callback_url THEN
     RAISE EXCEPTION 'INVALID_DTD_EVENT_FIELDS' USING ERRCODE='22023';
   END IF;
 
@@ -263,8 +270,12 @@ BEGIN
      OR v_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$' THEN
     RAISE EXCEPTION 'INVALID_DTD_CONTACT' USING ERRCODE='22023';
   END IF;
-  IF v_website !~ '^https://[^/[:space:]]+(/[^[:space:]]*)?$'
-     OR v_website ~ '@|localhost|127[.]0[.]0[.]1|192[.]168[.]|10[.]' THEN
+  IF left(v_website,8) <> 'https://'
+     OR position('@' in v_website) > 0
+     OR lower(v_website) LIKE '%localhost%'
+     OR v_website LIKE '%127.0.0.1%'
+     OR v_website LIKE '%192.168.%'
+     OR v_website LIKE '%10.%' THEN
     v_website := '';
   END IF;
 
