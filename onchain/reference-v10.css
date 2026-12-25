@@ -88,10 +88,11 @@
  .v8-network-entry{display:none}
  .v5-hero-services{width:clamp(220px,14.6vw,247px);flex-basis:clamp(220px,14.6vw,247px);max-width:25%;padding:10px 14px;margin-top:0;transform:translateY(-3px)}
  .v5-hero-services a{min-height:52px}
- .v5-network-inner{min-height:48px;gap:13px}.v5-network-names{gap:clamp(10px,1.4vw,24px)}
+ /* Fit the reference desktop fold without shrinking navigation controls. */
+ .v5-network-inner{min-height:44px;gap:13px}.v5-network-names{gap:clamp(10px,1.4vw,24px)}
  .v5-network-names button{font-size:13px}.v5-network-names button b{font-size:19px}
  .v5-network-label{flex-basis:clamp(185px,18vw,250px)}
- .v5-platform{padding:10px 0;min-height:235px}
+ .v5-platform{padding:3px 0;min-height:220px}
  .v5-platform-layout{min-height:214px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.38fr);gap:clamp(13px,1.6vw,28px)}
  .v5-platform-copy h2{font-size:clamp(28px,2.15vw,37px);margin:7px 0 9px}
  .v5-platform-copy>p:not(.v5-section-label){font-size:11.5px;line-height:1.37;margin-bottom:3px}
