@@ -1,4 +1,5 @@
 -- DEMAND TO DEAL native CRM runtime on Cloudflare Workers + Supabase Postgres.
+-- UUIDs are validated using PostgreSQL casts and hashes using length/hex translation, not nested regex syntax.
 -- One canonical CRM. Cloudflare Worker is the only public/API edge; these RPCs
 -- are callable only with Supabase service_role and do not expose PII to anon/authenticated.
 
