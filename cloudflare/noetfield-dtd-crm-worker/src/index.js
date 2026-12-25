@@ -112,7 +112,8 @@ async function verifyCloudflareAccess(request, env) {
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     const email = clean(claims.email || "", 254).toLowerCase();
     const now = Math.floor(Date.now() / 1000);
-    if (claims.iss !== issuer || !audiences.includes(audience)
+    const acceptedIssuers = new Set([issuer, issuer + "/"]);
+    if (!acceptedIssuers.has(claims.iss) || !audiences.includes(audience)
         || !Number.isFinite(claims.exp) || claims.exp <= now
         || (claims.nbf && Number(claims.nbf) > now + 30)
         || (claims.iat && Number(claims.iat) > now + 30)
