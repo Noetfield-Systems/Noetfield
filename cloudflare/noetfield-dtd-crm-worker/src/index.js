@@ -551,9 +551,20 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") return handleHealth(env);
+
+    // The ingestion hostname has exactly one public HMAC-authenticated route and no UI.
+    if (url.hostname === "crm-ingest.noetfield.com") {
+      if (url.pathname === "/api/corporate-crm/integrations/demand-to-deal/webhook") {
+        if (request.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
+        return handleDtdWebhook(request, env);
+      }
+      return json({ error: "NOT_FOUND" }, 404);
+    }
+
+    // The operator hostname is protected independently by Cloudflare Access JWT validation.
+    if (url.hostname !== "crm.noetfield.com") return json({ error: "HOST_NOT_ALLOWED" }, 404);
     if (url.pathname === "/api/corporate-crm/integrations/demand-to-deal/webhook") {
-      if (request.method !== "POST") return json({ error: "METHOD_NOT_ALLOWED" }, 405);
-      return handleDtdWebhook(request, env);
+      return json({ error: "INGEST_HOST_REQUIRED" }, 404);
     }
     if (url.pathname.startsWith("/api/")) {
       const user = await requireAdmin(request, env);
