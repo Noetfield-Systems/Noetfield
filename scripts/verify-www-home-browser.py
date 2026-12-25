@@ -9,6 +9,13 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "www-pages-dist"
 OUT = ROOT / "homepage-browser-receipts"
+
+ONCHAIN_SERVICE_ROUTES = (
+    "/onchain/rwa/",
+    "/onchain/policy/",
+    "/onchain/stablecoin/",
+    "/onchain/agents/",
+)
 OUT.mkdir(exist_ok=True)
 WORKER_HOME_CSP = (
     "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; "
@@ -337,6 +344,81 @@ try:
                 metrics=page.evaluate("()=>({document:document.documentElement.scrollWidth,viewport:innerWidth})")
                 # Keep existing legacy-page layout defects visible in the receipt, not silently hidden.
                 receipt["corporate_chrome"]["browser_checks"].append({"route":route,"width":width,"navigation":True,"horizontal_overflow":metrics["document"]>metrics["viewport"]+2})
+                if route in ONCHAIN_SERVICE_ROUTES:
+                    route_errors = []
+                    page.on("pageerror", lambda error: route_errors.append(str(error)))
+                    assert metrics["document"] <= metrics["viewport"] + 2, (
+                        "Onchain service page has horizontal overflow", route, width, metrics
+                    )
+                    local_header = page.locator(".nf-header")
+                    local_menu = local_header.locator(".nf-menu")
+                    local_nav = local_header.locator(".nf-nav")
+                    local_cta = local_header.locator(".nf-head-cta")
+                    assert local_header.count() == 1 and local_cta.count() == 1, (route, width)
+                    assert local_header.evaluate("(e)=>e.scrollWidth<=e.clientWidth+2"), (
+                        "Onchain service header overflows", route, width
+                    )
+                    if width <= 1120:
+                        assert local_menu.is_visible(), ("service menu missing", route, width)
+                        menu_box = local_menu.evaluate(
+                            "(e)=>{const r=e.getBoundingClientRect();return {width:r.width,height:r.height}}"
+                        )
+                        cta_height = local_cta.evaluate("(e)=>e.getBoundingClientRect().height")
+                        assert menu_box["width"] >= 44 and menu_box["height"] >= 44, (
+                            "service menu touch target below 44px", route, width, menu_box
+                        )
+                        assert cta_height >= 44, (
+                            "service CTA touch target below 44px", route, width, cta_height
+                        )
+                        assert local_menu.get_attribute("aria-expanded") == "false", (route, width)
+                        assert local_menu.get_attribute("aria-controls") == "nfNav", (route, width)
+                        assert not local_nav.is_visible(), ("service menu must start closed", route, width)
+                        local_menu.click()
+                        assert local_menu.get_attribute("aria-expanded") == "true", (route, width)
+                        assert local_menu.get_attribute("aria-label") == "Close service navigation", (route, width)
+                        assert local_nav.is_visible(), ("service navigation did not open", route, width)
+                        service_links = local_nav.locator("a")
+                        assert service_links.count() == 7, (route, width)
+                        link_metrics = service_links.evaluate_all(
+                            "els=>els.map(e=>{const r=e.getBoundingClientRect();return {href:e.getAttribute('href'),height:r.height,left:r.left,right:r.right}})"
+                        )
+                        assert all(x["height"] >= 44 for x in link_metrics), (
+                            "service navigation contains a touch target below 44px", route, width, link_metrics
+                        )
+                        assert all(x["left"] >= -1 and x["right"] <= width + 1 for x in link_metrics), (
+                            "service navigation link escapes viewport", route, width, link_metrics
+                        )
+                        panel_box = local_nav.evaluate(
+                            "(e)=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,height:r.height,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight,overflowY:getComputedStyle(e).overflowY}}"
+                        )
+                        assert panel_box["left"] >= -1 and panel_box["right"] <= width + 1, (
+                            "service navigation panel escapes viewport", route, width, panel_box
+                        )
+                        assert panel_box["overflowY"] in ("auto", "scroll"), (
+                            "service navigation panel is not scrollable", route, width, panel_box
+                        )
+                        page.keyboard.press("Escape")
+                        assert local_menu.get_attribute("aria-expanded") == "false", (route, width)
+                        assert local_menu.get_attribute("aria-label") == "Open service navigation", (route, width)
+                        assert not local_nav.is_visible(), ("Escape did not close service navigation", route, width)
+                        if route == "/onchain/rwa/" and width == 320:
+                            local_menu.click()
+                            local_nav.locator("a[href='/onchain/policy/']").click()
+                            assert page.url.endswith("/onchain/policy/"), (
+                                "service navigation did not complete cross-page navigation", page.url
+                            )
+                            assert page.locator(".nf-header").count() == 1
+                    else:
+                        assert not local_menu.is_visible(), ("desktop service menu should be hidden", route, width)
+                        assert local_nav.is_visible(), ("desktop service navigation should be visible", route, width)
+                        assert all(link.is_visible() for link in local_nav.locator("a").all()), (route, width)
+                    assert not route_errors, ("Onchain service navigation raised page errors", route, width, route_errors)
+                    receipt["corporate_chrome"].setdefault("onchain_service_navigation_checks", []).append(
+                        {"route":route,"width":width,"document_width":metrics["document"],"viewport_width":width,
+                         "local_menu_checked":width<=1120,"touch_targets_checked":width<=1120,
+                         "cross_page_navigation_checked":route=="/onchain/rwa/" and width==320,
+                         "horizontal_overflow":False,"page_errors":route_errors}
+                    )
                 if width in (1440,390) and route in ("/engineering/","/solutions/","/applications/","/company-os/"):
                     page.screenshot(path=str(OUT/f"corporate-{route.strip('/').replace('/','-')}-{width}.png"),animations="disabled")
             # Real cross-page navigation, including the destination of Solutions (not an anchor).
