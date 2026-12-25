@@ -286,9 +286,10 @@ async def ingest_event(settings: Any, raw: bytes, headers: Any) -> dict[str, Any
                 duplicate = True
             else:
                 source_url = _origin() + "/"
+                crm_owner = _clean(os.getenv("DEMAND_TO_DEAL_CRM_OWNER", ""), 160) or "Noetfield Revenue"
                 account = await account_create(
                     settings, name=_clean(lead["company"], 200), kind="buyer",
-                    sector=_sector(_clean(lead["industry"], 100)), owner="Noetfield Revenue",
+                    sector=_sector(_clean(lead["industry"], 100)), owner=crm_owner,
                     website=_safe_website(lead.get("website")),
                     notes="Inbound request from DEMAND TO DEAL; canonical event ID " + lead_id,
                     _db=db,
@@ -300,7 +301,7 @@ async def ingest_event(settings: Any, raw: bytes, headers: Any) -> dict[str, Any
                 )
                 deal = await deal_create(
                     settings, account_id=account["id"], person_id=person["id"],
-                    offer=_offer(lead["lead_type"]), owner=os.getenv("DEMAND_TO_DEAL_CRM_OWNER", "Noetfield Revenue"),
+                    offer=_offer(lead["lead_type"]), owner=crm_owner,
                     next_action="Review fit, assign an accountable owner, and confirm the next step",
                     currency="cad", estimated_minor=0, source_channel=SOURCE,
                     summary=_summary(event), _db=db,
