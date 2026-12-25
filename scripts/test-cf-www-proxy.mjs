@@ -6,6 +6,9 @@ import { pathToFileURL } from "node:url";
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const source = fs.readFileSync(path.join(root, "infra/cf-www-proxy/src/worker.js"), "utf8");
 const wrangler = fs.readFileSync(path.join(root, "infra/cf-www-proxy/wrangler.toml"), "utf8");
+if (!wrangler.includes('compatibility_flags = ["cache_option_enabled"]')) {
+  throw new Error("cache: no-store requires the cache_option_enabled Worker compatibility flag");
+}
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`;
 const worker = (await import(moduleUrl)).default;
 const releaseSha = "626b9b68512b6c474f759bff134ca251b053960d";

@@ -1,6 +1,8 @@
 name = "noetfield-www-proxy"
 main = "src/worker.js"
 compatibility_date = "2024-11-01"
+# Required by the Worker fetch cache: no-store origin-pinning policy.
+compatibility_flags = ["cache_option_enabled"]
 account_id = "0d0b967b77e2e5535455d39ff3dae72c"
 
 routes = [
