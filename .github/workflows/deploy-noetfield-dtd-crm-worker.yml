@@ -78,7 +78,6 @@ jobs:
           set -euo pipefail
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
           DO $
-          DECLARE fn text;
           BEGIN
             IF to_regclass('noetfield.corp_crm_accounts') IS NULL
                OR to_regclass('noetfield.corp_crm_people') IS NULL
@@ -106,7 +105,6 @@ jobs:
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infrastructure/supabase/migrations/0021_demand_to_deal_cloudflare_runtime.sql
 
   deploy:
-    needs: validate  deploy:
     needs: [validate, sql-contract]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
