@@ -3309,7 +3309,7 @@ async def corporate_workpacket_status(deal_id:str,request:Request)->dict[str,obj
 
 
 @app.get("/api/corporate-crm/integrations/demand-to-deal/summary", tags=["operations"], include_in_schema=False)
-async def corporate_demand_to_deal_summary(days: int = 90, request: Request = None) -> dict[str, object]:
+async def corporate_demand_to_deal_summary(request: Request, days: int = 90) -> dict[str, object]:
     """Private, PII-free executive funnel summary from canonical CRM records."""
     _require_connect_desk_operator(request)
     from noetfield_governance.corporate_crm import CorporateCRMError, demand_to_deal_summary
