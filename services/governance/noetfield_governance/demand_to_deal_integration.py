@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import hmac
+import ipaddress
 import json
 import os
 import re
@@ -80,6 +81,15 @@ def _safe_website(value: Any) -> str:
         if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
                 or parsed.fragment or any(ch.isspace() for ch in candidate)):
             return ""
+        hostname = parsed.hostname.rstrip(".").lower()
+        if hostname in {"localhost", "example.com"} or hostname.endswith((".localhost", ".local", ".internal")):
+            return ""
+        try:
+            address = ipaddress.ip_address(hostname)
+            if not address.is_global:
+                return ""
+        except ValueError:
+            pass
         # Drop tracking query strings before storing a website on a corporate account.
         return urllib.parse.urlunsplit(("https", parsed.netloc, parsed.path, "", ""))
     except ValueError:
