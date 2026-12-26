@@ -68,3 +68,11 @@ For WS-07 Investor Experience and WS-10 Partner Ecosystem work, read the private
 Relevant workstreams: [Parent #595](https://github.com/Noetfield-Systems/Noetfield/issues/595) · [WS-07 #602](https://github.com/Noetfield-Systems/Noetfield/issues/602) · [WS-10 #605](https://github.com/Noetfield-Systems/Noetfield/issues/605) · [Prompt-pack PR #594](https://github.com/Noetfield-Systems/Noetfield/pull/594).
 
 Private candidate profiles and communications remain exclusively in the internal Investor repository; do not copy them into this public repository.
+
+
+## WS-10 — Existing CRM integration contract
+
+- [Partner-to-Corporate-CRM contract](04_WS10_PARTNER_CRM_INTEGRATION_CONTRACT.md)
+- [Machine-readable mapping schema](../../../schemas/partner-ecosystem-corporate-crm-mapping.v1.schema.json)
+
+The existing Noetfield Corporate CRM already supports Partners, typed account roles, referral attribution and evidence-backed activities. WS-10 must use it rather than build another CRM. Partner commission payout automation and live runtime read/write remain separate acceptance items.
