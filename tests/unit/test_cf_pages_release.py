@@ -623,7 +623,7 @@ def test_intake_e2e_non_json_failure_does_not_collapse_to_json_closing_brace(mon
         surface="www",
     )
 
-    assert failures == ["intake_e2e exit_code=1 output=nf_intake_e2e: transport unavailable"]
+    assert failures == ["www_canonical: intake_e2e exit_code=1 output=nf_intake_e2e: transport unavailable"]
 
 
 def test_www_function_bundle_verifier_guards_current_intake_persistence_contract() -> None:
