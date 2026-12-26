@@ -26,7 +26,8 @@ DEFAULT_WWW_BASE = "https://www.noetfield.com"
 
 
 def make_request_id() -> str:
-    return f"RID-E2E-{int(time.time())}"
+    # Direct Platform and canonical WWW probes can execute within one second.
+    return f"RID-E2E-{time.time_ns()}"
 
 
 def fetch_json(
