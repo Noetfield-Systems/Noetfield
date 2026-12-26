@@ -31,6 +31,7 @@ FORCE_NOINDEX_PREFIXES = (
 )
 
 FORCE_NOINDEX_EXACT = {
+    "/proof/noetfield/",
     "/404.html",
     "/gate/sales/thanks/",
     "/copilot/quickscan/thanks/",

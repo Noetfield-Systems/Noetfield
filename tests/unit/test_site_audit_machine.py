@@ -44,3 +44,62 @@ def test_latest_receipt_has_schema_v2() -> None:
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     assert receipt.get("schema") == "nf-site-audit-receipt-v2"
     assert "/Users/" not in json.dumps(receipt)
+
+
+def _load_module(path: str, name: str):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, ROOT / path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_superseded_proof_route_is_statically_noindex_nofollow() -> None:
+    import re
+
+    page = (ROOT / "proof/noetfield/index.html").read_text(encoding="utf-8")
+    match = re.search(
+        r'<meta\s+name=["\']robots["\']\s+content=["\']([^"\']+)["\']',
+        page,
+        re.IGNORECASE,
+    )
+    assert match is not None, "superseded page must have a robots meta tag"
+    directives = {part.strip().lower() for part in match.group(1).split(",")}
+    assert {"noindex", "nofollow"}.issubset(directives)
+    assert "index" not in directives
+
+
+def test_superseded_proof_route_cannot_be_reopened_for_indexing() -> None:
+    module = _load_module(
+        "scripts/open_public_pages_for_index_v1.py",
+        "open_public_pages_for_index_v1",
+    )
+    assert module.must_stay_noindex("/proof/noetfield/")
+
+
+def test_superseded_proof_route_is_absent_from_sitemap() -> None:
+    import xml.etree.ElementTree as ET
+
+    root = ET.parse(ROOT / "sitemap.xml").getroot()
+    namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+    locations = {
+        node.text.strip()
+        for node in root.findall("sm:url/sm:loc", namespace)
+        if node.text
+    }
+    assert "https://www.noetfield.com/proof/noetfield/" not in locations
+
+
+def test_superseded_reconciliation_checks_real_robots_directives() -> None:
+    module = _load_module(
+        "scripts/nf_sff_final_reconciliation_v1.py",
+        "nf_sff_final_reconciliation_v1",
+    )
+    findings = module.route_audit()["findings"]
+    retired_route_findings = [
+        finding for finding in findings
+        if finding.get("route") in {"/proof/noetfield/", "sitemap.xml"}
+    ]
+    assert retired_route_findings == [], retired_route_findings
