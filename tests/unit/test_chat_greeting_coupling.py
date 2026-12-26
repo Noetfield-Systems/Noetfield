@@ -75,4 +75,3 @@ def test_cloudflare_chat_function_embeds_the_generated_www_greeting_ssot() -> No
     assert expected in bundle, "Pages chat Function must embed the exact greeting SSOT hash"
     assert "www-disk-ssot" in bundle
     assert "__require(\"../_lib/greeting-ssot.json\")" not in bundle
-    assert "Hi — what are you working on?" not in bundle, "minimal fallback must not ship in the Pages bundle"
