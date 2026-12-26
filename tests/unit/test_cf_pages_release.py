@@ -607,6 +607,6 @@ def test_www_function_bundle_verifier_guards_current_intake_persistence_contract
 
     assert 'INTAKE_SOURCE = ROOT / "api" / "intake.js"' in verifier
     assert 'INTAKE_BUNDLE = ROOT / "functions" / "api" / "intake.js"' in verifier
-    for marker in ("platformPersisted", "NOTIFIED_NOT_PERSISTED", "intakePersisted"):
+    for marker in ("platformPersisted", "NOTIFIED_NOT_PERSISTED", "intake_persisted"):
         assert marker in verifier
     assert "verify-www-greeting-function-bundle.py" in makefile
