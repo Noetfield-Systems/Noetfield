@@ -187,6 +187,81 @@ def send_telegram_alert(*, title: str, lines: list[str]) -> bool:
         return False
 
 
+def intake_e2e_failure_detail(result: subprocess.CompletedProcess[str]) -> str:
+    """Summarize a failed JSON receipt without leaking submitted contact data."""
+    stdout = (result.stdout or "").strip()
+    stderr = (result.stderr or "").strip()
+    receipt: dict[str, object] | None = None
+
+    if stdout:
+        try:
+            parsed = json.loads(stdout)
+            if isinstance(parsed, dict):
+                receipt = parsed
+        except json.JSONDecodeError:
+            # Preserve useful diagnostics if a warning was printed before the JSON.
+            start = stdout.find("{")
+            end = stdout.rfind("}")
+            if start >= 0 and end > start:
+                try:
+                    parsed = json.loads(stdout[start : end + 1])
+                    if isinstance(parsed, dict):
+                        receipt = parsed
+                except json.JSONDecodeError:
+                    pass
+
+    if receipt is not None:
+        status = str(receipt.get("status") or "unknown")
+        reason = str(receipt.get("reason") or "unspecified")
+        parts = [
+            f"intake_e2e status={status}",
+            f"reason={reason}",
+            f"exit_code={result.returncode}",
+        ]
+
+        submit = receipt.get("submit")
+        if isinstance(submit, dict):
+            if submit.get("http_status") is not None:
+                parts.append(f"submit_http={submit['http_status']}")
+            for key, label in (
+                ("submission_state", "state"),
+                ("intake_kind", "kind"),
+                ("telegram_mode", "telegram_mode"),
+            ):
+                value = submit.get(key)
+                if value is not None:
+                    parts.append(f"{label}={str(value)[:48]}")
+            for key, label in (
+                ("intake_persisted", "persisted"),
+                ("telegram_delivered", "telegram_delivered"),
+                ("telegram_skipped_probe", "telegram_skipped_probe"),
+                ("www_telegram_configured", "www_telegram_configured"),
+                ("ops_telegram_configured", "ops_telegram_configured"),
+                ("www_email_configured", "www_email_configured"),
+            ):
+                if key in submit:
+                    parts.append(f"{label}={str(bool(submit[key])).lower()}")
+
+        dedupe = receipt.get("dedupe")
+        if isinstance(dedupe, dict):
+            if dedupe.get("http_status") is not None:
+                parts.append(f"dedupe_http={dedupe['http_status']}")
+            if "dedupe_ok" in dedupe:
+                parts.append(f"dedupe_ok={str(bool(dedupe['dedupe_ok'])).lower()}")
+            if "deduped" in dedupe:
+                parts.append(f"deduped={str(bool(dedupe['deduped'])).lower()}")
+        return " ".join(parts)
+
+    # A non-JSON failure still gets a bounded, useful diagnostic. Never echo
+    # arbitrary request payloads or the full stdout, which can contain PII.
+    line = next((item.strip() for item in stderr.splitlines() if item.strip()), "")
+    if not line:
+        line = next((item.strip() for item in stdout.splitlines() if item.strip()), "")
+    if not line:
+        line = "no diagnostic output"
+    return f"intake_e2e exit_code={result.returncode} output={line[:240]}"
+
+
 def verify_intake_e2e(*, www_base: str, platform_base: str, surface: str) -> list[str]:
     # Canonical production path is www /api/intake (Pages → platform), even for platform deploy checks.
     intake_url = f"{www_base.rstrip('/')}/api/intake"
@@ -207,9 +282,7 @@ def verify_intake_e2e(*, www_base: str, platform_base: str, surface: str) -> lis
         check=False,
     )
     if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip().splitlines()
-        line = detail[-1] if detail else "intake e2e failed"
-        return [line]
+        return [intake_e2e_failure_detail(result)]
     return []
 
 
