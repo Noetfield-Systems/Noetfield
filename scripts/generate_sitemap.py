@@ -48,6 +48,7 @@ EXCLUDE_EXACT = {
     "/factory/",
     "/investor-workflows/",
     "/pricing/",
+    "/proof/noetfield/",
     "/research-packs/privacy.html",
     "/research-packs/terms.html",
     "/trust-ledger/sample-report/",
