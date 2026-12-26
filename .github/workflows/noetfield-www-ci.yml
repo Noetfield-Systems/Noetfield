@@ -66,6 +66,7 @@ on:
       - "tests/unit/test_cf_pages_release.py"
       - "tests/unit/test_nf_www_deploy_anti_stale_v2.py"
       - "tests/unit/test_social_preview_v2.py"
+      - "tests/unit/test_site_audit_machine.py"
       - "tests/unit/test_continuous_optimization_service.py"
       - "tests/unit/test_intake_optimization_routing.cjs"
       - "config/noetfield-www-protected-surfaces.v2.json"
@@ -138,6 +139,7 @@ on:
       - "tests/unit/test_cf_pages_release.py"
       - "tests/unit/test_nf_www_deploy_anti_stale_v2.py"
       - "tests/unit/test_social_preview_v2.py"
+      - "tests/unit/test_site_audit_machine.py"
       - "tests/unit/test_continuous_optimization_service.py"
       - "tests/unit/test_intake_optimization_routing.cjs"
       - "config/noetfield-www-protected-surfaces.v2.json"
@@ -251,6 +253,9 @@ jobs:
 
       - name: Delivery release contracts
         run: python3 -m pytest -q tests/unit/test_corporate_surface.py tests/unit/test_ai_motor_category.py tests/unit/test_cf_pages_release.py tests/unit/test_nf_www_deploy_anti_stale_v2.py tests/unit/test_social_preview_v2.py tests/unit/test_continuous_optimization_service.py
+
+      - name: Superseded URL indexing regression tests
+        run: python3 -m pytest -q tests/unit/test_site_audit_machine.py
 
       - name: Public site health
         run: python3 scripts/report_slo_health_v1.py --scope public-site-ci --budget-seconds 180 -- make site-health
