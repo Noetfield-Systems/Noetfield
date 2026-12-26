@@ -76,7 +76,7 @@ def main() -> int:
     required_intake_markers = (
         "platformPersisted",
         "NOTIFIED_NOT_PERSISTED",
-        "intakePersisted",
+        "intake_persisted",
     )
     for marker in required_intake_markers:
         if marker not in intake_source:
