@@ -67,6 +67,7 @@ on:
       - "tests/unit/test_nf_www_deploy_anti_stale_v2.py"
       - "tests/unit/test_social_preview_v2.py"
       - "tests/unit/test_site_audit_machine.py"
+      - "tests/unit/test_chat_greeting_coupling.py"
       - "tests/unit/test_continuous_optimization_service.py"
       - "tests/unit/test_intake_optimization_routing.cjs"
       - "config/noetfield-www-protected-surfaces.v2.json"
@@ -140,6 +141,7 @@ on:
       - "tests/unit/test_nf_www_deploy_anti_stale_v2.py"
       - "tests/unit/test_social_preview_v2.py"
       - "tests/unit/test_site_audit_machine.py"
+      - "tests/unit/test_chat_greeting_coupling.py"
       - "tests/unit/test_continuous_optimization_service.py"
       - "tests/unit/test_intake_optimization_routing.cjs"
       - "config/noetfield-www-protected-surfaces.v2.json"
@@ -193,6 +195,9 @@ jobs:
 
       - name: Exact public artifact verification
         run: make verify-static-www
+
+      - name: WWW chat greeting Function bundle regression
+        run: python3 -m pytest -q tests/unit/test_chat_greeting_coupling.py
 
       - name: Install browser verification dependency
         run: |
