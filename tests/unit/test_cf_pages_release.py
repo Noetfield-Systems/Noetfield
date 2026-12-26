@@ -485,3 +485,115 @@ def test_company_os_outcome_navigation_and_mobile_contract() -> None:
     assert "Company OS local header overflows" in browser
     assert "Company OS support anchor is obscured by sticky navigation" in browser
     assert "company_os_navigation_checks" in browser
+
+
+def _load_nf_post_deploy_verifier():
+    spec = importlib.util.spec_from_file_location(
+        "nf_post_deploy_verify_test_module",
+        ROOT / "scripts" / "nf_post_deploy_verify.py",
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_intake_e2e_failure_reports_structured_reason_without_contact_data(monkeypatch) -> None:
+    module = _load_nf_post_deploy_verifier()
+    receipt = {
+        "status": "fail",
+        "reason": "intake_submit_failed",
+        "contact_email": "private-contact@example.invalid",
+        "submit": {
+            "http_status": 502,
+            "submission_state": "NOT_DELIVERED",
+            "intake_kind": "test",
+            "intake_persisted": False,
+            "telegram_delivered": False,
+            "www_telegram_configured": False,
+            "www_email_configured": True,
+            "detail": "Private details must not be echoed",
+        },
+        "dedupe": None,
+    }
+    result = subprocess.CompletedProcess(
+        args=["nf_intake_e2e.py", "--json"],
+        returncode=1,
+        stdout=json.dumps(receipt, indent=2),
+        stderr="",
+    )
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: result)
+
+    failures = module.verify_intake_e2e(
+        www_base="https://www.noetfield.com",
+        platform_base="https://platform.noetfield.com",
+        surface="www",
+    )
+
+    assert len(failures) == 1
+    assert "intake_e2e status=fail" in failures[0]
+    assert "reason=intake_submit_failed" in failures[0]
+    assert "submit_http=502" in failures[0]
+    assert "state=NOT_DELIVERED" in failures[0]
+    assert "persisted=false" in failures[0]
+    assert "www_telegram_configured=false" in failures[0]
+    assert failures[0] != "}"
+    assert "private-contact@example.invalid" not in failures[0]
+    assert "Private details must not be echoed" not in failures[0]
+
+
+def test_intake_e2e_dedupe_failure_reports_dedupe_status(monkeypatch) -> None:
+    module = _load_nf_post_deploy_verifier()
+    receipt = {
+        "status": "fail",
+        "reason": "db_dedupe_failed",
+        "submit": {
+            "http_status": 200,
+            "intake_persisted": True,
+            "telegram_skipped_probe": True,
+        },
+        "dedupe": {
+            "http_status": 200,
+            "dedupe_ok": False,
+            "deduped": False,
+        },
+    }
+    result = subprocess.CompletedProcess(
+        args=["nf_intake_e2e.py", "--json"],
+        returncode=1,
+        stdout=json.dumps(receipt, indent=2),
+        stderr="",
+    )
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: result)
+
+    failures = module.verify_intake_e2e(
+        www_base="https://www.noetfield.com",
+        platform_base="https://platform.noetfield.com",
+        surface="www",
+    )
+
+    assert len(failures) == 1
+    assert "reason=db_dedupe_failed" in failures[0]
+    assert "submit_http=200" in failures[0]
+    assert "persisted=true" in failures[0]
+    assert "dedupe_http=200" in failures[0]
+    assert "dedupe_ok=false" in failures[0]
+
+
+def test_intake_e2e_non_json_failure_does_not_collapse_to_json_closing_brace(monkeypatch) -> None:
+    module = _load_nf_post_deploy_verifier()
+    result = subprocess.CompletedProcess(
+        args=["nf_intake_e2e.py", "--json"],
+        returncode=1,
+        stdout="}",
+        stderr="nf_intake_e2e: transport unavailable",
+    )
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: result)
+
+    failures = module.verify_intake_e2e(
+        www_base="https://www.noetfield.com",
+        platform_base="https://platform.noetfield.com",
+        surface="www",
+    )
+
+    assert failures == ["intake_e2e exit_code=1 output=nf_intake_e2e: transport unavailable"]
