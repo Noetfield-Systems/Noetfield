@@ -77,6 +77,9 @@ def main() -> int:
         "platformPersisted",
         "NOTIFIED_NOT_PERSISTED",
         "intake_persisted",
+        "platform_http_status",
+        "platform_response_intake_id_present",
+        "platform_response_keys",
     )
     for marker in required_intake_markers:
         if marker not in intake_source:
