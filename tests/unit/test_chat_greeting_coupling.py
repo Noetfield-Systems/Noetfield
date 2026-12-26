@@ -60,3 +60,10 @@ def test_public_chat_greeting_is_owned_by_www_ssot() -> None:
     assert 'platformBase + "/api/public/chat/greeting"' not in route
     assert "www_base.rstrip('/')}/api/public/chat" in verifier
     assert 'platform_base.rstrip("/")}/api/public/chat/health' not in verifier
+
+
+def test_public_chat_route_uses_the_generated_greeting_ssot_path() -> None:
+    route = (ROOT / "api" / "public" / "chat" / "index.js").read_text(encoding="utf-8")
+
+    assert 'require("../../_lib/greeting-ssot.json")' in route
+    assert 'require("../_lib/greeting-ssot.json")' not in route

@@ -123,6 +123,7 @@ verify-no-vendor-names:
 verify-static-www:
 	@chmod +x scripts/build-www-pages-dist.sh scripts/verify-www-pages-dist.sh scripts/verify-www-artifact-determinism.sh
 	./scripts/build-www-pages-dist.sh
+	python3 scripts/verify-www-greeting-function-bundle.py
 	python3 scripts/noetfield_social_preview_v2.py verify
 	python3 scripts/verify_yc_social_links_v1.py
 	python3 scripts/verify-public-output-allowlist.py

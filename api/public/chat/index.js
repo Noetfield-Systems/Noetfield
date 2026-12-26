@@ -85,7 +85,7 @@ function routeOnlyFallback() {
 
 function localGreetingPayload() {
   try {
-    const data = require("../_lib/greeting-ssot.json");
+    const data = require("../../_lib/greeting-ssot.json");
     const greeting = String(data.greeting || "").trim();
     const citations = Array.isArray(data.citations) ? data.citations : [];
     return {
