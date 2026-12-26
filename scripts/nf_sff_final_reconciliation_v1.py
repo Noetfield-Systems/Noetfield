@@ -93,11 +93,37 @@ def route_audit() -> dict:
     noetfield = ROOT / "proof/noetfield/index.html"
     if noetfield.is_file():
         t = noetfield.read_text(encoding="utf-8")
-        if "HISTORICAL ARTIFACT" not in t or "noindex,nofollow" not in t:
-            findings.append({"route": "/proof/noetfield/", "severity": "P0", "reason": "superseded banner incomplete"})
+        robots = re.search(
+            r'<meta\s+name=["\']robots["\']\s+content=["\']([^"\']+)["\']',
+            t,
+            re.IGNORECASE,
+        )
+        directives = (
+            {item.strip().lower() for item in robots.group(1).split(",")}
+            if robots
+            else set()
+        )
+        if (
+            "HISTORICAL ARTIFACT" not in t
+            or not {"noindex", "nofollow"}.issubset(directives)
+            or "index" in directives
+        ):
+            findings.append({
+                "route": "/proof/noetfield/",
+                "severity": "P0",
+                "reason": "superseded page must declare robots noindex,nofollow",
+            })
     sm = (ROOT / "sitemap.xml").read_text(encoding="utf-8") if (ROOT / "sitemap.xml").is_file() else ""
-    if "/proof/noetfield/" in sm:
-        findings.append({"route": "sitemap.xml", "severity": "P0", "reason": "proof/noetfield still in sitemap"})
+    sitemap_urls = {
+        match.group(1).strip()
+        for match in re.finditer(r"<loc>\s*(.*?)\s*</loc>", sm)
+    }
+    if "https://www.noetfield.com/proof/noetfield/" in sitemap_urls:
+        findings.append({
+            "route": "sitemap.xml",
+            "severity": "P0",
+            "reason": "proof/noetfield still in sitemap",
+        })
     return {"routes_checked": len(CANONICAL_ROUTES), "findings": findings, "pass": not findings}
 
 
