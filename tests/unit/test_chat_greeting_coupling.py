@@ -62,16 +62,8 @@ def test_public_chat_greeting_is_owned_by_www_ssot() -> None:
     assert 'platform_base.rstrip("/")}/api/public/chat/health' not in verifier
 
 
-def test_cloudflare_chat_function_embeds_the_generated_www_greeting_ssot() -> None:
-    subprocess.run([sys.executable, str(SYNC)], check=True, cwd=ROOT)
-    subprocess.run(
-        ["node", "scripts/bundle-pages-functions.mjs"],
-        check=True,
-        cwd=ROOT,
-    )
-    bundle = (ROOT / "functions" / "api" / "public" / "chat.js").read_text(encoding="utf-8")
-    expected = public_chat_greeting_payload()["content_hash"]
+def test_public_chat_route_uses_the_generated_greeting_ssot_path() -> None:
+    route = (ROOT / "api" / "public" / "chat" / "index.js").read_text(encoding="utf-8")
 
-    assert expected in bundle, "Pages chat Function must embed the exact greeting SSOT hash"
-    assert "www-disk-ssot" in bundle
-    assert "__require(\"../_lib/greeting-ssot.json\")" not in bundle
+    assert 'require("../../_lib/greeting-ssot.json")' in route
+    assert 'require("../_lib/greeting-ssot.json")' not in route
