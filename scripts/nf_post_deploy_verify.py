@@ -227,10 +227,18 @@ def intake_e2e_failure_detail(result: subprocess.CompletedProcess[str]) -> str:
                 ("submission_state", "state"),
                 ("intake_kind", "kind"),
                 ("telegram_mode", "telegram_mode"),
+                ("platform_http_status", "platform_http"),
+                ("platform_response_ok", "platform_ok"),
+                ("platform_response_intake_id_present", "platform_intake_id"),
+                ("platform_response_state", "platform_state"),
+                ("platform_response_persisted", "platform_persisted"),
+                ("platform_error_code", "platform_error"),
+                ("platform_fetch_error_class", "platform_fetch_error"),
             ):
                 value = submit.get(key)
                 if value is not None:
-                    parts.append(f"{label}={str(value)[:48]}")
+                    rendered = str(value).lower() if isinstance(value, bool) else str(value)[:48]
+                    parts.append(f"{label}={rendered}")
             for key, label in (
                 ("intake_persisted", "persisted"),
                 ("telegram_delivered", "telegram_delivered"),
@@ -263,27 +271,32 @@ def intake_e2e_failure_detail(result: subprocess.CompletedProcess[str]) -> str:
 
 
 def verify_intake_e2e(*, www_base: str, platform_base: str, surface: str) -> list[str]:
-    # Canonical production path is www /api/intake (Pages → platform), even for platform deploy checks.
-    intake_url = f"{www_base.rstrip('/')}/api/intake"
-
-    result = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "scripts" / "nf_intake_e2e.py"),
-            "--intake-url",
-            intake_url,
-            "--platform-base",
-            platform_base.rstrip("/"),
-            "--json",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
+    # Independent request IDs distinguish a Platform API failure from a WWW
+    # Pages/Worker forwarding failure. Both paths must persist and deduplicate.
+    checks = (
+        ("platform_direct", f"{platform_base.rstrip('/')}/api/intake"),
+        ("www_canonical", f"{www_base.rstrip('/')}/api/intake"),
     )
-    if result.returncode != 0:
-        return [intake_e2e_failure_detail(result)]
-    return []
+    failures: list[str] = []
+    for label, intake_url in checks:
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "nf_intake_e2e.py"),
+                "--intake-url",
+                intake_url,
+                "--platform-base",
+                platform_base.rstrip("/"),
+                "--json",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            failures.append(f"{label}: {intake_e2e_failure_detail(result)}")
+    return failures
 
 
 def main() -> int:

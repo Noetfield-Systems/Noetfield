@@ -522,7 +522,16 @@ def test_intake_e2e_failure_reports_structured_reason_without_contact_data(monke
         stdout=json.dumps(receipt, indent=2),
         stderr="",
     )
-    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: result)
+    results = iter([
+        subprocess.CompletedProcess(
+            args=["nf_intake_e2e.py", "--intake-url", "https://platform.noetfield.com/api/intake"],
+            returncode=0,
+            stdout=json.dumps({"ok": True, "status": "pass"}),
+            stderr="",
+        ),
+        result,
+    ])
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: next(results))
 
     failures = module.verify_intake_e2e(
         www_base="https://www.noetfield.com",
@@ -531,7 +540,7 @@ def test_intake_e2e_failure_reports_structured_reason_without_contact_data(monke
     )
 
     assert len(failures) == 1
-    assert "intake_e2e status=fail" in failures[0]
+    assert "www_canonical: intake_e2e status=fail" in failures[0]
     assert "reason=intake_submit_failed" in failures[0]
     assert "submit_http=502" in failures[0]
     assert "state=NOT_DELIVERED" in failures[0]
@@ -564,7 +573,16 @@ def test_intake_e2e_dedupe_failure_reports_dedupe_status(monkeypatch) -> None:
         stdout=json.dumps(receipt, indent=2),
         stderr="",
     )
-    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: result)
+    results = iter([
+        subprocess.CompletedProcess(
+            args=["nf_intake_e2e.py", "--intake-url", "https://platform.noetfield.com/api/intake"],
+            returncode=0,
+            stdout=json.dumps({"ok": True, "status": "pass"}),
+            stderr="",
+        ),
+        result,
+    ])
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: next(results))
 
     failures = module.verify_intake_e2e(
         www_base="https://www.noetfield.com",
@@ -588,7 +606,16 @@ def test_intake_e2e_non_json_failure_does_not_collapse_to_json_closing_brace(mon
         stdout="}",
         stderr="nf_intake_e2e: transport unavailable",
     )
-    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: result)
+    results = iter([
+        subprocess.CompletedProcess(
+            args=["nf_intake_e2e.py", "--intake-url", "https://platform.noetfield.com/api/intake"],
+            returncode=0,
+            stdout=json.dumps({"ok": True, "status": "pass"}),
+            stderr="",
+        ),
+        result,
+    ])
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: next(results))
 
     failures = module.verify_intake_e2e(
         www_base="https://www.noetfield.com",
@@ -596,7 +623,7 @@ def test_intake_e2e_non_json_failure_does_not_collapse_to_json_closing_brace(mon
         surface="www",
     )
 
-    assert failures == ["intake_e2e exit_code=1 output=nf_intake_e2e: transport unavailable"]
+    assert failures == ["www_canonical: intake_e2e exit_code=1 output=nf_intake_e2e: transport unavailable"]
 
 
 def test_www_function_bundle_verifier_guards_current_intake_persistence_contract() -> None:
@@ -610,3 +637,95 @@ def test_www_function_bundle_verifier_guards_current_intake_persistence_contract
     for marker in ("platformPersisted", "NOTIFIED_NOT_PERSISTED", "intake_persisted"):
         assert marker in verifier
     assert "verify-www-greeting-function-bundle.py" in makefile
+
+
+def test_intake_e2e_checks_direct_platform_then_canonical_www(monkeypatch) -> None:
+    module = _load_nf_post_deploy_verifier()
+    calls = []
+    passed = subprocess.CompletedProcess(
+        args=["nf_intake_e2e.py"],
+        returncode=0,
+        stdout=json.dumps({"ok": True, "status": "pass"}),
+        stderr="",
+    )
+
+    def fake_run(args, **kwargs):
+        calls.append(args)
+        return passed
+
+    monkeypatch.setattr(module.subprocess, "run", fake_run)
+    failures = module.verify_intake_e2e(
+        www_base="https://www.noetfield.com",
+        platform_base="https://platform.noetfield.com",
+        surface="www",
+    )
+
+    assert failures == []
+    assert len(calls) == 2
+    assert "https://platform.noetfield.com/api/intake" in calls[0]
+    assert "https://www.noetfield.com/api/intake" in calls[1]
+
+
+def test_direct_platform_failure_is_reported_separately_from_www(monkeypatch) -> None:
+    module = _load_nf_post_deploy_verifier()
+    direct_receipt = {
+        "status": "fail",
+        "reason": "intake_submit_failed",
+        "submit": {
+            "http_status": 202,
+            "submission_state": "NOTIFIED_NOT_PERSISTED",
+            "platform_http_status": 202,
+            "platform_response_intake_id_present": False,
+        },
+    }
+    direct_fail = subprocess.CompletedProcess(
+        args=["nf_intake_e2e.py"],
+        returncode=1,
+        stdout=json.dumps(direct_receipt),
+        stderr="",
+    )
+    canonical_pass = subprocess.CompletedProcess(
+        args=["nf_intake_e2e.py"],
+        returncode=0,
+        stdout=json.dumps({"ok": True}),
+        stderr="",
+    )
+    results = iter([direct_fail, canonical_pass])
+    monkeypatch.setattr(module.subprocess, "run", lambda *args, **kwargs: next(results))
+
+    failures = module.verify_intake_e2e(
+        www_base="https://www.noetfield.com",
+        platform_base="https://platform.noetfield.com",
+        surface="www",
+    )
+
+    assert len(failures) == 1
+    assert failures[0].startswith("platform_direct:")
+    assert "platform_http=202" in failures[0]
+    assert "platform_intake_id=false" in failures[0]
+
+
+def test_intake_test_response_exposes_only_safe_upstream_diagnostics() -> None:
+    source = (ROOT / "api" / "intake.js").read_text(encoding="utf-8")
+    assert "platform_http_status" in source
+    assert "platform_response_intake_id_present" in source
+    assert "platform_response_keys" in source
+    assert "platformFetchErrorClass" in source
+    assert "notifyExtras.intake_persisted = platformPersisted" in source
+    assert "platformData.detail" not in source
+
+
+def test_intake_e2e_request_ids_are_unique_at_subsecond_resolution() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "nf_intake_e2e_unique_request_id",
+        ROOT / "scripts" / "nf_intake_e2e.py",
+    )
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    first = module.make_request_id()
+    second = module.make_request_id()
+    assert first.startswith("RID-E2E-")
+    assert second.startswith("RID-E2E-")
+    assert first != second

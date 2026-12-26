@@ -32,6 +32,9 @@ module.exports = async function handler(req, res) {
   const platformBase = (process.env.PLATFORM_API_BASE || "https://platform.noetfield.com").replace(/\/$/, "");
   let platformData = null;
   let platformOk = false;
+  let platformHttpStatus = null;
+  let platformFetchErrorClass = null;
+  let platformErrorCode = null;
 
   try {
     const forward = await fetch(platformBase + "/api/intake", {
@@ -39,12 +42,20 @@ module.exports = async function handler(req, res) {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
     });
+    platformHttpStatus = forward.status;
     platformData = await forward.json().catch(function () {
       return {};
     });
     platformOk = forward.ok;
+    if (platformData && typeof platformData === "object") {
+      const code = platformData.error_code || platformData.code || platformData.reason_code;
+      if (typeof code === "string" && /^[A-Za-z0-9_:-]{1,80}$/.test(code)) {
+        platformErrorCode = code;
+      }
+    }
   } catch (err) {
-    console.error("platform_intake_forward_failed", err && err.message ? err.message : err);
+    platformFetchErrorClass = err && err.name ? String(err.name).slice(0, 48) : "fetch_error";
+    console.error("platform_intake_forward_failed", platformFetchErrorClass);
   }
 
   // Only a Platform-acknowledged stored record is a durable intake.
@@ -83,8 +94,27 @@ module.exports = async function handler(req, res) {
   };
   if (intakeKind === "test") {
     notifyExtras.telegram_skipped_probe = Boolean(telegramResult.telegram_skipped_probe);
-    notifyExtras.intake_persisted = platformOk;
+    notifyExtras.intake_persisted = platformPersisted;
     notifyExtras.dedupe_checked = deduped;
+    notifyExtras.platform_http_status = platformHttpStatus;
+    notifyExtras.platform_response_ok = platformOk;
+    notifyExtras.platform_response_intake_id_present = Boolean(
+      platformData && typeof platformData.intake_id === "string" && platformData.intake_id
+    );
+    notifyExtras.platform_response_state =
+      platformData && typeof platformData.submission_state === "string"
+        ? platformData.submission_state.slice(0, 48)
+        : null;
+    notifyExtras.platform_response_persisted =
+      platformData && typeof platformData.intake_persisted === "boolean"
+        ? platformData.intake_persisted
+        : null;
+    notifyExtras.platform_error_code = platformErrorCode;
+    notifyExtras.platform_fetch_error_class = platformFetchErrorClass;
+    notifyExtras.platform_response_keys =
+      platformData && typeof platformData === "object"
+        ? Object.keys(platformData).slice(0, 16).sort()
+        : [];
   }
 
   let emailResult = { ops: false, ack: false, configured: emailConfigured() };
