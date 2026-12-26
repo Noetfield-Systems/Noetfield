@@ -237,7 +237,8 @@ def intake_e2e_failure_detail(result: subprocess.CompletedProcess[str]) -> str:
             ):
                 value = submit.get(key)
                 if value is not None:
-                    parts.append(f"{label}={str(value)[:48]}")
+                    rendered = str(value).lower() if isinstance(value, bool) else str(value)[:48]
+                    parts.append(f"{label}={rendered}")
             for key, label in (
                 ("intake_persisted", "persisted"),
                 ("telegram_delivered", "telegram_delivered"),
