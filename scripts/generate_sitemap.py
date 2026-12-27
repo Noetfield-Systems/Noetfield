@@ -69,6 +69,7 @@ PRIORITY = {
     "/clinic/": 0.9,
     "/tools/": 0.9,
     "/proof/": 0.9,
+    "/evidence/": 0.9,
     "/deterministic-api/": 0.9,
     "/applications/": 0.9,
     "/applications/trustfield/": 0.9,
@@ -126,7 +127,7 @@ def path_for_route(route: str) -> Path:
 
 
 def changefreq(url: str) -> str:
-    if url in ("/", "/motors/", "/tools/", "/developers/", "/system/", "/deterministic-api/"):
+    if url in ("/", "/motors/", "/tools/", "/developers/", "/system/", "/deterministic-api/", "/evidence/"):
         return "weekly"
     return "monthly"
 
