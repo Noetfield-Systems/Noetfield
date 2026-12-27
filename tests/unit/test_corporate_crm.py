@@ -195,6 +195,22 @@ def test_meeting_source_events_complete_a_verified_lifecycle_without_promoting_r
     assert history[5]["meeting_event"]["source_status"]=="INDEPENDENTLY_VERIFIED"
 
 
+def test_event_time_regression_compares_absolute_instants_across_timezone_offsets():
+    history=[]
+    later_utc=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",meeting_reference="meeting:utc-order",
+        source_event_id="utc-offset-proposal-001",
+        occurred_at="2026-12-27T17:00:00-08:00"),"MEETING_PROPOSED")
+    validate_meeting_transition(history,"MEETING_PROPOSED",later_utc)
+    history.append({"kind":"MEETING_PROPOSED","meeting_event":later_utc})
+    earlier_utc=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_CLARIFICATION_REQUIRED",source="EMAIL",
+        meeting_reference="meeting:utc-order",source_event_id="utc-offset-clarification-001",
+        occurred_at="2026-12-27T22:00:00Z"),"MEETING_CLARIFICATION_REQUIRED")
+    with pytest.raises(CorporateCRMError,match="MEETING_EVENT_TIME_REGRESSION"):
+        validate_meeting_transition(history,"MEETING_CLARIFICATION_REQUIRED",earlier_utc)
+
+
 def test_outboundos_reported_meeting_can_be_ingested_without_fabricating_invitation():
     event=validate_meeting_event(_meeting_event_fixture(
         "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",
