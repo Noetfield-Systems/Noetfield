@@ -193,6 +193,20 @@ def test_meeting_source_events_complete_a_verified_lifecycle_without_promoting_r
     assert history[5]["meeting_event"]["source_status"]=="INDEPENDENTLY_VERIFIED"
 
 
+def test_outboundos_reported_meeting_can_be_ingested_without_fabricating_invitation():
+    event=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",
+        meeting_reference="outboundos:meeting-123456",
+        source_event_id="outboundos:meeting-123456:MEETING_BOOKED_REPORTED",
+        purpose="Resolve a material deployment question.",
+        expected_outcome="Decide whether further investigation is justified."),
+        "MEETING_BOOKED_REPORTED")
+    validate_meeting_transition([],"MEETING_BOOKED_REPORTED",event)
+    assert event["direction"]=="INTERNAL"
+    assert event["source_status"]=="OPERATOR_REPORTED"
+    assert event["lifecycle_state"]=="MEETING_BOOKED_REPORTED"
+
+
 def test_meeting_lifecycle_rejects_out_of_order_unverified_and_conflicting_events():
     proposed=validate_meeting_event(_meeting_event_fixture(
         "MEETING_PROPOSED",source_event_id="order-proposal-001"),"MEETING_PROPOSED")
