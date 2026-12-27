@@ -231,6 +231,7 @@ def test_meeting_lifecycle_rejects_out_of_order_unverified_and_conflicting_event
 
 
 def test_conflicting_email_and_calendar_times_require_clarification_before_booking():
+    from datetime import datetime, timezone
     history=[]
     proposed=validate_meeting_event(_meeting_event_fixture(
         "MEETING_PROPOSED",source="EMAIL",source_event_id="conflict-email-001",
