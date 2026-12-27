@@ -138,8 +138,8 @@ def verify_envelope(raw: bytes, headers: Any, *, now: int | None = None) -> tupl
         raise MeetingEventIntegrationError("INVALID_MEETING_EVENT_ACTIVITY", 422)
     if not 1 <= len(event["note"].strip()) <= 2000:
         raise MeetingEventIntegrationError("INVALID_MEETING_EVENT_NOTE", 422)
-    if not isinstance(event.get("evidence_url"), str) or not event["evidence_url"].strip():
-        raise MeetingEventIntegrationError("MEETING_EVENT_EVIDENCE_REQUIRED", 422)
+    if not isinstance(event.get("evidence_url"), str):
+        raise MeetingEventIntegrationError("INVALID_MEETING_EVENT_EVIDENCE_URL", 422)
     outcome = event.get("meeting_outcome")
     if outcome is not None and not isinstance(outcome, dict):
         raise MeetingEventIntegrationError("INVALID_MEETING_EVENT_OUTCOME", 422)
@@ -165,6 +165,7 @@ async def ingest_event(settings: Any, raw: bytes, headers: Any) -> dict[str, Any
             # branch. Provider adapters must verify the original provider
             # receipt before signing the event sent to this endpoint.
             provider_receipt_validated=source in PROVIDER_SOURCES,
+            trusted_source_signature_validated=True,
         )
     except CorporateCRMError as exc:
         raise MeetingEventIntegrationError(str(exc), 422) from exc
