@@ -144,3 +144,34 @@ The allowed transition path is proposal → clarification → invitation → rep
 - The current relationship decision is checked while the deal row is locked. Terminal `ARCHIVE`, `EXCLUDE_PROJECT`, `DO_NOT_REENGAGE`, and `STOP_ADDRESS` decisions block new outbound meeting invitations. Inbound history and existing provider receipts remain recordable.
 - This source change and its isolated tests do not run a production schema migration or mutate production CRM records. Runtime adoption requires the existing authorized deployment and authenticated readback path.
 
+
+## Signed meeting-event source ingress — 2026-12-27
+
+Source adapters ingest through the existing Platform API, without browser/operator cookies:
+
+`POST /api/corporate-crm/integrations/meeting-events/webhook`
+
+The event envelope is `noetfield.meeting-event.ingest` version `1.0.0`; the nested event is the canonical `noetfield.meeting-event.v1`. The receiver accepts only an exact bounded shape and maps it into the existing `corp_crm_activities` ledger through `activity_create`.
+
+### Source-specific secrets
+
+Configure a distinct random secret of at least 32 bytes for each permitted adapter:
+
+- `MEETING_EVENT_WEBHOOK_SECRET_EMAIL`
+- `MEETING_EVENT_WEBHOOK_SECRET_LINKEDIN`
+- `MEETING_EVENT_WEBHOOK_SECRET_OUTBOUNDOS`
+- `MEETING_EVENT_WEBHOOK_SECRET_MANUAL`
+- `MEETING_EVENT_WEBHOOK_SECRET_GOOGLE_CALENDAR`
+- `MEETING_EVENT_WEBHOOK_SECRET_GOOGLE_MEET`
+- `MEETING_EVENT_WEBHOOK_SECRET_OUTLOOK_CALENDAR`
+- `MEETING_EVENT_WEBHOOK_SECRET_CALENDLY`
+- `MEETING_EVENT_WEBHOOK_SECRET_ZOOM`
+- `MEETING_EVENT_WEBHOOK_SECRET_TEAMS`
+
+Do not reuse one global secret across source systems. The signature is HMAC-SHA256 over the exact raw request bytes, prefixed by the 10-digit Unix timestamp and a period. Required headers are `X-Noetfield-Event: meeting.event`, `X-Noetfield-Version: 1.0.0`, `X-Noetfield-Timestamp`, `X-Noetfield-Signature: sha256=<hex>`, `X-Noetfield-Event-Id`, and `Idempotency-Key`. The signature window is five minutes; maximum request body is 32 KiB.
+
+The stable event/idempotency identity is `SOURCE_SYSTEM:source_event_id`. Reusing that ID with an identical event returns an idempotent replay; changed contents or cross-deal reuse are rejected by the native CRM ledger.
+
+**Provider secret custody is a security boundary.** Calendar and meeting-platform secrets must be available only to a trusted server-side adapter that independently validates the native provider receipt before signing. A generic caller cannot set `provider_receipt_validated`; that flag is not in the public request model. Gmail/LinkedIn/OutboundOS source secrets authorize only their declared reported evidence and cannot upgrade it to provider-confirmed/independently verified status.
+
+No source secret is included in Git or exposed to client applications. Production receipt verification remains disabled until the relevant source adapter, secret and authenticated runtime are configured and read back. This source PR adds the receiver and synthetic integration tests; it does not deploy secret values or claim live provider connections.
