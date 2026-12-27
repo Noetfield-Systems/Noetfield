@@ -404,6 +404,11 @@ async def schema(db: asyncpg.Connection) -> None:
         created_at timestamptz NOT NULL DEFAULT now()
     )""")
     await db.execute("""ALTER TABLE noetfield.corp_crm_activities ADD COLUMN IF NOT EXISTS decision_data jsonb""")
+    await db.execute("""ALTER TABLE noetfield.corp_crm_activities
+        ADD COLUMN IF NOT EXISTS external_event_id text""")
+    await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_crm_activity_external_event_unique
+        ON noetfield.corp_crm_activities(external_event_id)
+        WHERE external_event_id IS NOT NULL""")
     await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
         ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
     await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
@@ -732,6 +737,7 @@ async def deal_update(settings: object, *, deal_id: str, expected_revision: int,
 
 async def activity_create(settings: object, *, deal_id: str, kind: str,
                           actor: str, note: str, evidence_url: str = "", decision: dict | None = None,
+                          meeting_event: dict | None = None,
                           meeting_outcome: dict | None = None) -> dict[str, Any]:
     identifier=uuid.UUID(uuid_text(deal_id,"DEAL_ID"))
     event=choices(kind,ACTIVITY,"ACTIVITY_KIND")
@@ -739,12 +745,19 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
     if event in EVIDENCE_ACTIVITY and not evidence:
         raise CorporateCRMError("EXTERNAL_ACTIVITY_NEEDS_EVIDENCE")
     meeting_payload=None
-    if event=="MEETING_OUTCOME_CAPTURED":
+    meeting_event_payload=None
+    if event in MEETING_EVENT_KINDS:
         if decision is not None:
-            raise CorporateCRMError("MEETING_OUTCOME_CANNOT_BE_RELATIONSHIP_DECISION")
-        meeting_payload=validate_meeting_outcome(meeting_outcome)
-    elif meeting_outcome is not None:
-        raise CorporateCRMError("MEETING_OUTCOME_EVENT_REQUIRED")
+            raise CorporateCRMError("MEETING_EVENT_CANNOT_BE_RELATIONSHIP_DECISION")
+        meeting_event_payload=validate_meeting_event(meeting_event,event)
+        if event=="MEETING_OUTCOME_CAPTURED":
+            meeting_payload=validate_meeting_outcome(meeting_outcome)
+            if meeting_payload["meeting_reference"]!=meeting_event_payload["meeting_reference"]:
+                raise CorporateCRMError("MEETING_OUTCOME_REFERENCE_MISMATCH")
+        elif meeting_outcome is not None:
+            raise CorporateCRMError("MEETING_OUTCOME_EVENT_REQUIRED")
+    elif meeting_event is not None or meeting_outcome is not None:
+        raise CorporateCRMError("MEETING_ACTIVITY_KIND_REQUIRED")
     db=await asyncpg.connect(_database_url(settings))
     try:
         await schema(db)
@@ -774,6 +787,44 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
                     VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) RETURNING *""",uuid.uuid4(),identifier,event,
                     required(actor,120,"ACTOR"),payload["reason"],evidence,json.dumps(payload))
                 return as_row(row)
+        if event in MEETING_EVENT_KINDS:
+            source_event_key=meeting_event_payload["source_system"]+":"+meeting_event_payload["source_event_id"]
+            decision_data={"meeting_event":meeting_event_payload}
+            if meeting_payload is not None:
+                decision_data["meeting_outcome"]=meeting_payload
+            async with db.transaction():
+                if not await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE id=$1 FOR UPDATE",identifier):
+                    raise CorporateCRMError("DEAL_NOT_FOUND")
+                prior=await db.fetch(
+                    "SELECT kind,decision_data FROM noetfield.corp_crm_activities WHERE deal_id=$1 AND kind=ANY($2::text[]) ORDER BY created_at,id",
+                    identifier,list(MEETING_EVENT_KINDS))
+                replay=await db.fetchrow(
+                    "SELECT * FROM noetfield.corp_crm_activities WHERE external_event_id=$1",
+                    source_event_key)
+                if replay:
+                    existing_data=json_obj(replay["decision_data"])
+                    if replay["kind"]!=event or existing_data!=decision_data:
+                        raise CorporateCRMError("MEETING_EVENT_REPLAY_CONFLICT")
+                    result=as_row(replay)
+                    result["idempotent_replay"]=True
+                    return result
+                previous=[]
+                for row in prior:
+                    stored=json_obj(row["decision_data"])
+                    if isinstance(stored.get("meeting_event"),dict):
+                        previous.append({"kind":row["kind"],"meeting_event":stored["meeting_event"]})
+                validate_meeting_transition(previous,event,meeting_event_payload)
+                row=await db.fetchrow("""INSERT INTO noetfield.corp_crm_activities(
+                    id,deal_id,kind,actor,note,evidence_url,source_status,
+                    external_event_id,decision_data)
+                    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb) RETURNING *""",
+                    uuid.uuid4(),identifier,event,required(actor,120,"ACTOR"),
+                    required(note,2000,"ACTIVITY_NOTE"),evidence,
+                    meeting_event_payload["source_status"],source_event_key,
+                    json.dumps(decision_data))
+                result=as_row(row)
+                result["idempotent_replay"]=False
+                return result
         if decision is not None:
             raise CorporateCRMError("DECISION_ACTIVITY_KIND_REQUIRED")
         if not await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE id=$1",identifier):
