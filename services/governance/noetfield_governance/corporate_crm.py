@@ -229,7 +229,7 @@ def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise CorporateCRMError("MEETING_OCCURRED_AT_MUST_BE_TIMEZONE_AWARE")
     scheduled_for=value.get("scheduled_for")
-    if kind in {"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED","MEETING_HELD"}:
+    if kind in {"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"}:
         if not isinstance(scheduled_for,str):
             raise CorporateCRMError("MEETING_SCHEDULED_TIME_REQUIRED")
         try:
