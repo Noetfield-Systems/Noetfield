@@ -361,6 +361,13 @@ def test_operator_activity_cannot_self_assert_calendar_or_attendance_verificatio
             evidence_url="https://evidence.noetfield.net/operator-faked-calendar-001",
             meeting_event=calendar_event))
 
+    from noetfield_governance.api import CorporateActivityRequest
+    with pytest.raises(Exception):
+        CorporateActivityRequest(
+            kind="MEETING_BOOKED_CONFIRMED",actor="Operator",
+            note="Cannot supply internal verification flag.",
+            evidence_url="https://evidence.noetfield.net/operator-faked-calendar-001",
+            meeting_event=calendar_event,provider_receipt_validated=True)
 
 def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome():
     from contextlib import asynccontextmanager
