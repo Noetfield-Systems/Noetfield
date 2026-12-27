@@ -284,6 +284,60 @@ def test_conflicting_email_and_calendar_times_require_clarification_before_booki
 
 
 
+
+def test_conflicting_email_and_calendar_times_require_clarification_before_booking():
+    from datetime import datetime, timezone
+    history=[]
+    proposed=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",source_event_id="conflict-email-001",
+        occurred_at="2026-12-27T15:00:00Z"),"MEETING_PROPOSED")
+    validate_meeting_transition(history,"MEETING_PROPOSED",proposed)
+    history.append({"kind":"MEETING_PROPOSED","meeting_event":proposed})
+
+    invite=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",source_event_id="conflict-invite-001",
+        occurred_at="2026-12-27T15:02:00Z",scheduled_for="2026-12-28T17:00:00-08:00",
+        purpose="Resolve whether a deployment pilot is viable.",
+        expected_outcome="Confirm the decision-maker and actual deployment environment."),
+        "MEETING_INVITE_SENT")
+    validate_meeting_transition(history,"MEETING_INVITE_SENT",invite)
+    history.append({"kind":"MEETING_INVITE_SENT","meeting_event":invite})
+
+    conflicting_calendar=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_event_id="conflict-calendar-001",
+        occurred_at="2026-12-27T15:03:00Z",scheduled_for="2026-12-28T18:00:00-08:00",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]),
+        "MEETING_BOOKED_CONFIRMED")
+    with pytest.raises(CorporateCRMError,match="MEETING_SCHEDULE_CONFLICT"):
+        validate_meeting_transition(history,"MEETING_BOOKED_CONFIRMED",conflicting_calendar)
+
+    clarification=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_CLARIFICATION_REQUIRED",source="EMAIL",
+        source_event_id="conflict-clarification-001",
+        occurred_at="2026-12-27T15:04:00Z"),"MEETING_CLARIFICATION_REQUIRED")
+    validate_meeting_transition(history,"MEETING_CLARIFICATION_REQUIRED",clarification)
+    history.append({"kind":"MEETING_CLARIFICATION_REQUIRED","meeting_event":clarification})
+
+    corrected_invite=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",source_event_id="conflict-invite-corrected-001",
+        occurred_at="2026-12-27T15:05:00Z",scheduled_for="2026-12-28T18:00:00-08:00",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]),
+        "MEETING_INVITE_SENT")
+    validate_meeting_transition(history,"MEETING_INVITE_SENT",corrected_invite)
+    history.append({"kind":"MEETING_INVITE_SENT","meeting_event":corrected_invite})
+
+    confirmed=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_event_id="conflict-calendar-corrected-001",
+        occurred_at="2026-12-27T15:06:00Z",scheduled_for="2026-12-29T02:00:00Z",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]),
+        "MEETING_BOOKED_CONFIRMED")
+    validate_meeting_transition(history,"MEETING_BOOKED_CONFIRMED",confirmed)
+    assert datetime.fromisoformat(confirmed["scheduled_for"]).astimezone(timezone.utc).isoformat()=="2026-12-29T02:00:00+00:00"
+
+
+
 def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome():
     from contextlib import asynccontextmanager
     from datetime import datetime, timezone
