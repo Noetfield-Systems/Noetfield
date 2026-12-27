@@ -345,6 +345,23 @@ def test_conflicting_email_and_calendar_times_require_clarification_before_booki
 
 
 
+def test_operator_activity_cannot_self_assert_calendar_or_attendance_verification():
+    from noetfield_governance.corporate_crm import activity_create
+    calendar_event=_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_event_id="operator-faked-calendar-001",
+        occurred_at="2026-12-27T15:00:00Z",
+        purpose="Confirm a material deployment question.",
+        expected_outcome="Identify the authorized deployment decision-maker.")
+    with pytest.raises(CorporateCRMError,match="MEETING_PROVIDER_RECEIPT_NOT_VERIFIED_BY_TRUSTED_ADAPTER"):
+        asyncio.run(activity_create(
+            object(),deal_id="5a8a3e45-7a1d-4f5b-a5d8-22aa7aef4123",
+            kind="MEETING_BOOKED_CONFIRMED",actor="Operator",
+            note="Caller supplied provider claim without verified receipt.",
+            evidence_url="https://evidence.noetfield.net/operator-faked-calendar-001",
+            meeting_event=calendar_event))
+
+
 def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome():
     from contextlib import asynccontextmanager
     from datetime import datetime, timezone
@@ -392,7 +409,10 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
         return await crm.activity_create(
             object(),deal_id=target_deal,kind=kind,actor="E2E test adapter",
             note=note,evidence_url="https://evidence.noetfield.net/"+event["source_event_id"],
-            meeting_event=event,meeting_outcome=outcome)
+            meeting_event=event,meeting_outcome=outcome,
+            provider_receipt_validated=event["source_system"] in {
+                "GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY","GOOGLE_MEET","ZOOM","TEAMS"
+            })
 
     timeline=[
         ("MEETING_PROPOSED",_meeting_event_fixture(
