@@ -280,10 +280,13 @@ def validate_meeting_transition(previous: list[dict[str, Any]], kind: str,
             continue
         if payload.get("meeting_reference")==meeting_ref:
             history.append((payload.get("occurred_at",""),row.get("kind",""),payload))
-    history.sort(key=lambda x:x[0])
+    history.sort(key=lambda x:datetime.fromisoformat(
+        x[0].replace("Z","+00:00")).astimezone(UTC))
     if history:
-        last_time=datetime.fromisoformat(history[-1][0].replace("Z","+00:00"))
-        incoming_time=datetime.fromisoformat(incoming["occurred_at"].replace("Z","+00:00"))
+        last_time=datetime.fromisoformat(
+            history[-1][0].replace("Z","+00:00")).astimezone(UTC)
+        incoming_time=datetime.fromisoformat(
+            incoming["occurred_at"].replace("Z","+00:00")).astimezone(UTC)
         if incoming_time < last_time:
             raise CorporateCRMError("MEETING_EVENT_TIME_REGRESSION")
     agreed_schedule=None
