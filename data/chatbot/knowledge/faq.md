@@ -7,14 +7,18 @@ Noetfield Systems Inc. is a technology engineering company working across intell
 ## What should I explore?
 
 - **Software with AI:** open https://app.noetfield.com/ or request a scoped software project through /connect/.
-- **Company OS:** scoped AI-enabled business workflows for sales, support and operations. Human approvals remain required for external sends, pricing, commitments and publishing. See /company-os/ for current scope.
+- **Company OS:** scoped AI-enabled business workflows for sales, support and operations. Human approvals remain required for external sends, pricing, commitments and publishing. The bounded AI Sales OS pilot is CAD $750 after written scope acceptance. See /company-os/ for current scope.
 - **Real-World Capital:** asset readiness, private-credit and acquisition workflows, and technical delivery at /real-world-capital/. The published RWA / Policy-to-Execution Technical Sprint is US$950; the US$475 deposit is payable only after written scope acceptance.
 - **Collaboration:** founders, developers, specialists and partners can explore opportunities at /work-with-us/ and /partners/.
 - **Community:** free, consent-based product interest and updates at /community/. This is not an automatic user account or token right.
 
+## What is the current AI diagnostic and implementation ladder?
+
+The published one-week AI Diagnostic Sprint is CAD $2,500 for first clients; standard CAD $2,500–$5,000. Automation Build is displayed at $8,000+ and AI Ops Partner at $3,000/month without stated currency; confirm currency and scope. Use /intelligence/intake/.
+
 ## Do specialized AI-governance offerings exist?
 
-Yes. The Copilot Governance Pack page currently displays a $2k–$10k range: QuickScan is $2k–$3.5k and the Readiness Pilot is $5k–$10k. Trust Brief is displayed at $10k for a six-week diagnostic; Bank Pilot is custom. Confirm the live page, currency and signed scope before quoting. These specialist programmes are not the entire corporate identity. See /copilot/pilot/.
+Yes. The Copilot Governance Pack Starter checkout is US$2,000; the separate CAD $2,000–$10,000 Readiness Pilot planning band includes QuickScan $2k–$3.5k and Readiness $5k–$10k references on /copilot/pilot/. Standard Trust Brief checkout is US$10,000 for six weeks; CAD estimator figures are planning only. Bank Pilot is custom. Confirm written scope and the current checkout terms at /trust-brief/intake/. These specialist programmes are not the entire corporate identity.
 
 ## What does governance work deliver when scoped?
 

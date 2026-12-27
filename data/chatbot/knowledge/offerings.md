@@ -33,6 +33,11 @@ The new /solutions/ catalog contains 19 bounded commercial proposals. Prices are
 - Published bounded AI Sales OS pilot: CAD $750 setup for one lead-to-follow-up workflow after written scope acceptance. Other integrations and managed service are quoted separately.
 - Entry: /company-os/ and /connect/?intent=business.
 
+## Intelligence — AI diagnostic and implementation
+
+- AI Diagnostic Sprint: CAD $2,500 first-client rate (one week); standard CAD $2,500–$5,000, subject to scope and invoice.
+- Automation Build: $8,000+ displayed; AI Ops Partner: $3,000/month displayed. Currency is not stated for those two labels. Confirm written scope, billing currency and capacity. /intelligence/intake/.
+
 ## Real-World Capital — Digital Asset Services
 
 - Tokenization readiness, private-credit workflows, asset/economic rights mapping, acquisition technical preparation.
@@ -42,12 +47,13 @@ The new /solutions/ catalog contains 19 bounded commercial proposals. Prices are
 ## AI Software Builder and scoped software engineering
 
 - The Noetfield App is available at https://app.noetfield.com/.
+- White-label AI Engineering Sprint starts at US$4,900; managed delivery from US$7,500/month. Agent-Ready API / MCP Integration starts at US$2,490; expanded production-oriented integration from US$4,500. See /engineering/ and the existing engineering/catalog.json; scoped quotes only, not new checkout SKUs.
 - Scoped software builds are commissioned through /connect/. Do not invent a monthly SaaS price or promise full-stack features beyond current capability.
 
 ## Specialized governance offerings
 
 1. **Copilot Governance Pack:** 90-day governed readiness; published Starter US$2,000 one-time self-serve checkout; larger scopes by SOW.
-2. **Trust Brief:** six-week diagnostic; published reference US$10,000, subject to agreed scope.
+2. **Trust Brief:** six-week diagnostic; standard US$10,000 checkout, subject to agreed scope. The separate CAD Trust Brief estimator is planning only. The Copilot scoped CAD $2,000–$10,000 planning band is not its US$2,000 Starter checkout. See /trust-brief/intake/.
 3. **Bank Pilot:** custom, read-only shadow governance; inquiry and statement of work, no direct checkout.
 
 These are specialized offer references. Their deliverables can include a board PDF, procurement ZIP and metadata-only M365 evidence index. Check the relevant service page before a price promise.

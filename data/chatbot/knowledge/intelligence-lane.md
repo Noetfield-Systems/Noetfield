@@ -4,7 +4,7 @@
 
 The current commercial entry points are Company OS (/company-os/), the corporate solutions catalog (/solutions/), and scoped project intake (/connect/). The specialized Intelligence lane remains available at /intelligence/ and /intelligence/intake/.
 
-Historical SME planning references include Diagnostic Sprint CAD $2,500-$5,000, Automation Build from CAD $8,000, AI Ops Partner CAD $3,000/month, and possible future vertical SaaS CAD $99-$499/month. These are historical estimates, not current checkout guarantees. Verify the published offer and agreed written scope before quoting. Do not direct customers to /pricing/ as a current price catalog.
+The published AI Diagnostic Sprint is CAD $2,500 for first clients (case-study rate); the same intake page displays a standard range of $2,500–$5,000 in the CAD pricing paragraph. It is a one-week fixed-scope diagnostic with an invoice after scope confirmation. Automation Build is displayed at $8,000+ and AI Ops Partner at $3,000/month, **currency not stated** on those offer-card labels; confirm billing currency and written scope. Company OS also offers a distinct CAD $750 bounded AI Sales OS pilot after written scope acceptance. Use /intelligence/intake/, /intelligence/ and /company-os/; /pricing/ is a legacy specialized page, not the canonical commercial catalog. No future SaaS subscription price is claimed.
 
 ## Specialized institutional offers
 

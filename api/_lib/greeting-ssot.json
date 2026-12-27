@@ -1,0 +1,9 @@
+{
+  "schema": "noetfield-public-chat-greeting-v1",
+  "content_hash": "fd0c53e83a1867a90a4eeff0e55b28ee90798a32af649ad3354d792c136b5d24",
+  "greeting": "Hi \u2014 I can help you figure out if Noetfield fits what you're working on, or start with a Diagnostic Sprint to audit your AI setup. What are you working on?",
+  "citations": [
+    "/intelligence/intake/",
+    "/company-os/"
+  ]
+}
