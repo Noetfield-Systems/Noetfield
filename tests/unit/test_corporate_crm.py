@@ -327,14 +327,13 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
         assert outcome_replay["idempotent_replay"] is True
         assert len(db.rows)==len(timeline)+1
 
-        no_held_deal="7b8a3e45-7a1d-4f5b-a5d8-22aa7aef4123"
         # No matching MEETING_HELD event exists for a second meeting reference.
         premature={**outcome_event,"meeting_reference":"gcal:event:another-meeting-456",
                     "source_event_id":"founder-premature-outcome-001"}
         with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
-            asyncio.run(crm.validate_meeting_transition([], "MEETING_OUTCOME_CAPTURED",
-                crm.validate_meeting_event(premature,"MEETING_OUTCOME_CAPTURED")))
-    assert db.closed is False  # the fake is reused for the complete isolated transaction sequence
+            crm.validate_meeting_transition([], "MEETING_OUTCOME_CAPTURED",
+                crm.validate_meeting_event(premature,"MEETING_OUTCOME_CAPTURED"))
+    assert db.closed is True
 
 def test_deduplicate_organization_case_and_whitespace():
     assert normalize_account("  Acme   Capital  ") == "acme capital"
