@@ -28,6 +28,7 @@ def test_corporate_segments_do_not_contain_web3_fieldwork_projects():
 def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None,
                             source_event_id="fixture-event-0001",
                             occurred_at="2026-12-27T15:00:00Z",
+                            scheduled_for="2026-12-27T16:00:00Z",
                             purpose="", expected_outcome=""):
     defaults={"EMAIL":"SOURCE_REPORTED","LINKEDIN":"SOURCE_REPORTED",
               "OUTBOUNDOS":"OPERATOR_REPORTED","MANUAL":"OPERATOR_REPORTED",
@@ -41,6 +42,10 @@ def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None,
         "source_event_id":source_event_id,
         "source_status":source_status or defaults[source],
         "occurred_at":occurred_at,
+        "scheduled_for":scheduled_for if kind in {
+            "MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED",
+            "MEETING_BOOKED_CONFIRMED","MEETING_HELD"
+        } else None,
         "purpose":purpose,
         "expected_outcome":expected_outcome,
     }
