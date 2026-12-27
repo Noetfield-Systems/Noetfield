@@ -182,10 +182,12 @@ def test_independent_verifier_only_accepts_real_paid_draft_callback(monkeypatch)
     deal_id=uuid4();platform_id=uuid4()
     raw={"id":platform_id,"deal_id":deal_id,"engine":"COMPANY_OS","state":"ACKNOWLEDGED",
          "source_intake_id":"INT-ABCDEF123456","payment_event_id":"evt_live_123456789",
-         "external_workpacket_id":"cwp_0123456789abcdef0123456789abcdef"}
+         "external_workpacket_id":"cwp_0123456789abcdef0123456789abcdef",
+         "payment_session_id":"cs_live_123456789","scope_ref":"SOW-COMPANY-001"}
     db=AsyncMock()
     db.fetchrow.return_value=raw
-    paid={"source_intake_id":raw["source_intake_id"],"payment_event_id":raw["payment_event_id"]}
+    paid={"source_intake_id":raw["source_intake_id"],"payment_event_id":raw["payment_event_id"],
+          "engine":raw["engine"],"scope_ref":raw["scope_ref"],"session_id":raw["payment_session_id"]}
     response={
         "schema":"noetfield.commercial-draft-verified.v1",
         "state":"RUNNING","source_workpacket_id":raw["external_workpacket_id"],
