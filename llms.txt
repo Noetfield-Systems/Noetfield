@@ -59,7 +59,7 @@ These are the three primary product-led routes for buyers and AI agents. Follow 
 - [Founding Community — Early Access](https://www.noetfield.com/community/): Opt-in updates and product interest, no wallet required
 - [Investor and Diligence Gateway](https://www.noetfield.com/investors/): First-party evidence and corporate investment information, not an offer to invest
 - [Proof and Assurance](https://www.noetfield.com/proof/): First-party records and limitations
-- [Unified Evidence & Weekly Inbound](https://www.noetfield.com/evidence/): Live health/demo/registry receipts for all platforms plus weekly qualified-inbound dashboard (baseline zeros); machine-readable at https://www.noetfield.com/evidence/data.json
+- [Unified Evidence & Weekly Inbound](https://www.noetfield.com/proof/platforms/): Live health/demo/registry receipts for all platforms plus weekly qualified-inbound dashboard (baseline zeros); machine-readable at https://www.noetfield.com/proof/platforms/data.json
 - [API description](https://www.noetfield.com/openapi.json): Public read resources and the existing commercial intake endpoint
 
 - [AEGIS Decision Assurance](https://aegis.noetfield.com/): Public research demonstration of policy impact analysis, bounded evaluation replay and reproducible evidence; synthetic data, no government affiliation or certification. [Developer guide](https://aegis.noetfield.com/developers), [public read-only MCP](https://aegis.noetfield.com/mcp).
