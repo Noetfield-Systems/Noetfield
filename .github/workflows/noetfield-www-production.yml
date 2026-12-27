@@ -136,8 +136,10 @@ jobs:
           else
             published=""
           fi
+          # Release-control and test-only changes are not public artifact changes.
+          # Activating this guard must not republish unchanged production surfaces.
           relevant=true
-          if [[ -n "$published" ]] && git diff --quiet "$published" HEAD -- ':(glob)**/*.html' assets api functions data/noetfield-social-preview-v2.json governance/www-public-artifact-v1.json governance/www-pages-routes.json governance/PUBLIC_OUTPUT_DENYLIST.json infra/cf-www-proxy scripts sitemap.xml robots.txt BingSiteAuth.xml _redirects .github/workflows/noetfield-www-production.yml corporate.json llms.txt llms-full.txt technology-directory.json deterministic-api; then
+          if [[ -n "$published" ]] && git diff --quiet "$published" HEAD -- ':(glob)**/*.html' assets api functions data/noetfield-social-preview-v2.json governance/www-public-artifact-v1.json governance/www-pages-routes.json governance/PUBLIC_OUTPUT_DENYLIST.json infra/cf-www-proxy scripts sitemap.xml robots.txt BingSiteAuth.xml _redirects corporate.json llms.txt llms-full.txt technology-directory.json deterministic-api ':!scripts/nf_www_release_trigger_guard.py' ':!scripts/www_pr_automerge_v1.mjs' ':!scripts/www_pr_automerge_v1.test.mjs'; then
             relevant=false
           fi
           # Independent repository API readback authenticates the exact merge.
