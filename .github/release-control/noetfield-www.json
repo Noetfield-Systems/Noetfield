@@ -1,6 +1,6 @@
 {
   "schema": "noetfield.www-release-control.v1",
-  "operation": "pause",
-  "expected_main": "a8a55bdf3e2ef727afd3741e9d0e53b7a0c8f565",
+  "operation": "restore",
+  "expected_main": "d7290ed5d4b7fdbaa1a3f1a0b7429481b1e7b8df",
   "approval_receipt": "EXACT_OWNER_RELEASE_CONTROL_APPROVAL"
 }
