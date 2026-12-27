@@ -293,7 +293,7 @@ def validate_meeting_transition(previous: list[dict[str, Any]], kind: str,
         prior_scheduled=prior_payload.get("scheduled_for")
         if prior_scheduled:
             agreed_schedule=datetime.fromisoformat(
-                prior_scheduled.replace("Z","+00:00")).astimezone(timezone.utc)
+                prior_scheduled.replace("Z","+00:00")).astimezone(UTC)
     if incoming.get("scheduled_for") and kind!="MEETING_CLARIFICATION_REQUIRED":
         incoming_time=datetime.fromisoformat(
             incoming["scheduled_for"].replace("Z","+00:00")).astimezone(timezone.utc)
