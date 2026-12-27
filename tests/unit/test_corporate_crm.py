@@ -449,12 +449,14 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
         db.relationship_decision="DO_NOT_REENGAGE"
         inbound_after_terminal=_meeting_event_fixture(
             "MEETING_PROPOSED",source="LINKEDIN",
+            meeting_reference="meeting:terminal-disposition",
             source_event_id="terminal-inbound-observed-001",
             occurred_at="2026-12-27T15:32:00Z")
         recorded_inbound=asyncio.run(record("MEETING_PROPOSED",inbound_after_terminal))
         assert recorded_inbound["idempotent_replay"] is False
         blocked_outbound=_meeting_event_fixture(
             "MEETING_INVITE_SENT",source="EMAIL",
+            meeting_reference="meeting:terminal-disposition",
             source_event_id="terminal-outbound-invite-001",
             occurred_at="2026-12-27T15:33:00Z",
             purpose="Attempt to re-open a closed relationship.",
