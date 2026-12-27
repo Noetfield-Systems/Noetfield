@@ -207,7 +207,21 @@ def test_meeting_lifecycle_rejects_out_of_order_unverified_and_conflicting_event
 
     bad_calendar=_meeting_event_fixture("MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
         source_status="OPERATOR_REPORTED",source_event_id="unverified-calendar-001",
-        purpose="Purpose","expected_outcome" if False else "expected_outcome")
+        occurred_at="2026-12-27T15:06:00Z",
+        purpose="Resolve one material question.",
+        expected_outcome="Decide whether further research is justified.")
+    with pytest.raises(CorporateCRMError,match="MEETING_CALENDAR_PROVIDER_RECEIPT_REQUIRED"):
+        validate_meeting_event(bad_calendar,"MEETING_BOOKED_CONFIRMED")
+
+    no_purpose=_meeting_event_fixture("MEETING_INVITE_SENT",source_event_id="no-purpose-001",
+        purpose="",expected_outcome="")
+    with pytest.raises(CorporateCRMError,match="MEETING_PURPOSE_AND_EXPECTED_OUTCOME_REQUIRED"):
+        validate_meeting_event(no_purpose,"MEETING_INVITE_SENT")
+
+    naive_time=_meeting_event_fixture("MEETING_PROPOSED",source_event_id="naive-time-001",
+        occurred_at="2026-12-27T15:00:00")
+    with pytest.raises(CorporateCRMError,match="MEETING_OCCURRED_AT_MUST_BE_TIMEZONE_AWARE"):
+        validate_meeting_event(naive_time,"MEETING_PROPOSED")
 
 
 def test_deduplicate_organization_case_and_whitespace():
