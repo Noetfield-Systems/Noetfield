@@ -535,13 +535,12 @@ def test_meeting_purpose_scenarios_generic_linkedin_exploratory_obligation_and_o
     apply(history_a,"MEETING_CLARIFICATION_REQUIRED",_meeting_event_fixture(
         "MEETING_CLARIFICATION_REQUIRED",source="EMAIL",meeting_reference="meeting:scenario-a",
         source_event_id="scenario-a-clarify-001",occurred_at="2026-12-27T15:02:00Z"))
-    premature_booking=validate_meeting_event(_meeting_event_fixture(
-        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",meeting_reference="meeting:scenario-a",
-        source_event_id="scenario-a-premature-001",occurred_at="2026-12-27T15:03:00Z",
-        purpose="A defined material question.",expected_outcome="A concrete decision."),
-        "MEETING_BOOKED_REPORTED")
-    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
-        validate_meeting_transition(history_a,"MEETING_BOOKED_REPORTED",premature_booking)
+    purposeless_invite=_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",direction="OUTBOUND",
+        meeting_reference="meeting:scenario-a",source_event_id="scenario-a-premature-001",
+        occurred_at="2026-12-27T15:03:00Z",purpose="",expected_outcome="")
+    with pytest.raises(CorporateCRMError,match="MEETING_PURPOSE_AND_EXPECTED_OUTCOME_REQUIRED"):
+        validate_meeting_event(purposeless_invite,"MEETING_INVITE_SENT")
 
     # B — Siroos/SiroOS remains LinkedIn-originated; no Gmail substitution.
     linkedin=validate_meeting_event(_meeting_event_fixture(
