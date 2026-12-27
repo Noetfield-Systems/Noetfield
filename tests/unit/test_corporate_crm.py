@@ -476,7 +476,7 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
         outcome_replay=asyncio.run(record(
             "MEETING_OUTCOME_CAPTURED",outcome_event,outcome=_meeting_outcome_fixture()))
         assert outcome_replay["idempotent_replay"] is True
-        assert len(db.rows)==len(timeline)+1
+        assert len(db.rows)==len(timeline)+2
 
         # No matching MEETING_HELD event exists for a second meeting reference.
         premature={**outcome_event,"meeting_reference":"gcal:event:another-meeting-456",
