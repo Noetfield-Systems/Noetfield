@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = Path.home() / ".sina" / "secrets.env"
 PLATFORM_BASE = "https://platform.noetfield.com"
+CRM_BASE = "https://crm-ingest.noetfield.com"
 WWW_BASE = "https://www.noetfield.com"
 USER_AGENT = "noetfield-post-deploy-verify/1.0"
 PIN_FILE = ROOT / "data" / "nf-platform-deploy-pin-v1.json"
@@ -271,10 +272,10 @@ def intake_e2e_failure_detail(result: subprocess.CompletedProcess[str]) -> str:
 
 
 def verify_intake_e2e(*, www_base: str, platform_base: str, surface: str) -> list[str]:
-    # Independent request IDs distinguish a Platform API failure from a WWW
+    # Independent request IDs distinguish a CRM (Cloudflare D1) failure from a WWW
     # Pages/Worker forwarding failure. Both paths must persist and deduplicate.
     checks = (
-        ("platform_direct", f"{platform_base.rstrip('/')}/api/intake"),
+        ("crm_direct", f"{platform_base.rstrip('/')}/api/intake"),
         ("www_canonical", f"{www_base.rstrip('/')}/api/intake"),
     )
     failures: list[str] = []
@@ -305,7 +306,7 @@ def main() -> int:
     parser.add_argument("--surface", choices=("www", "platform", "both"), default="both")
     parser.add_argument("--deploy-failed", default="", help="Set when deploy command failed before verify")
     parser.add_argument("--www-base", default=WWW_BASE, help="WWW base URL for live checks")
-    parser.add_argument("--platform-base", default=PLATFORM_BASE, help="Platform base URL for intake status polling")
+    parser.add_argument("--platform-base", default=CRM_BASE, help="Durable CRM base URL for intake E2E (Cloudflare D1)")
     parser.add_argument(
         "--provider-verified-release",
         action="store_true",

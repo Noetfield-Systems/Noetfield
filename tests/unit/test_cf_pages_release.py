@@ -639,7 +639,7 @@ def test_www_function_bundle_verifier_guards_current_intake_persistence_contract
     assert "verify-www-greeting-function-bundle.py" in makefile
 
 
-def test_intake_e2e_checks_direct_platform_then_canonical_www(monkeypatch) -> None:
+def test_intake_e2e_checks_direct_crm_then_canonical_www(monkeypatch) -> None:
     module = _load_nf_post_deploy_verifier()
     calls = []
     passed = subprocess.CompletedProcess(
@@ -662,11 +662,11 @@ def test_intake_e2e_checks_direct_platform_then_canonical_www(monkeypatch) -> No
 
     assert failures == []
     assert len(calls) == 2
-    assert "https://platform.noetfield.com/api/intake" in calls[0]
+    assert "https://platform.noetfield.com/api/intake" in calls[0]  # platform_base arg is the durable CRM base
     assert "https://www.noetfield.com/api/intake" in calls[1]
 
 
-def test_direct_platform_failure_is_reported_separately_from_www(monkeypatch) -> None:
+def test_direct_crm_failure_is_reported_separately_from_www(monkeypatch) -> None:
     module = _load_nf_post_deploy_verifier()
     direct_receipt = {
         "status": "fail",
@@ -700,7 +700,7 @@ def test_direct_platform_failure_is_reported_separately_from_www(monkeypatch) ->
     )
 
     assert len(failures) == 1
-    assert failures[0].startswith("platform_direct:")
+    assert failures[0].startswith("crm_direct:")
     assert "platform_http=202" in failures[0]
     assert "platform_intake_id=false" in failures[0]
 
