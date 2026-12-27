@@ -170,6 +170,7 @@ MEETING_SOURCE_SYSTEMS = frozenset({
 MEETING_SOURCE_STATUSES = frozenset({
     "SOURCE_REPORTED", "OPERATOR_REPORTED", "PROVIDER_CONFIRMED", "INDEPENDENTLY_VERIFIED",
 })
+MEETING_EVENT_DIRECTIONS = frozenset({"INBOUND","OUTBOUND","PROVIDER","INTERNAL"})
 MEETING_TERMINAL_STATES = frozenset({
     "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
 })
@@ -179,7 +180,7 @@ def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
     """Validate source provenance before an event can enter the native CRM ledger."""
     keys={
         "schema","meeting_reference","lifecycle_state","source_system","source_event_id",
-        "source_status","occurred_at","scheduled_for","purpose","expected_outcome",
+        "source_status","direction","occurred_at","scheduled_for","purpose","expected_outcome",
     }
     if not isinstance(value,dict) or set(value)!=keys:
         raise CorporateCRMError("INVALID_MEETING_EVENT_SHAPE")
@@ -193,6 +194,13 @@ def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
         raise CorporateCRMError("INVALID_MEETING_REFERENCE")
     source=choices(value.get("source_system"),MEETING_SOURCE_SYSTEMS,"MEETING_SOURCE_SYSTEM")
     source_status=choices(value.get("source_status"),MEETING_SOURCE_STATUSES,"MEETING_SOURCE_STATUS")
+    direction=choices(value.get("direction"),MEETING_EVENT_DIRECTIONS,"MEETING_EVENT_DIRECTION")
+    if source in {"GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY","GOOGLE_MEET","ZOOM","TEAMS"} and direction!="PROVIDER":
+        raise CorporateCRMError("MEETING_PROVIDER_DIRECTION_REQUIRED")
+    if source in {"OUTBOUNDOS","MANUAL"} and direction!="INTERNAL":
+        raise CorporateCRMError("MEETING_INTERNAL_DIRECTION_REQUIRED")
+    if kind=="MEETING_INVITE_SENT" and direction!="OUTBOUND":
+        raise CorporateCRMError("MEETING_INVITE_MUST_BE_OUTBOUND")
     source_event_id=value.get("source_event_id")
     if not isinstance(source_event_id,str) or not MEETING_REFERENCE_RE.fullmatch(source_event_id.strip()):
         raise CorporateCRMError("INVALID_MEETING_SOURCE_EVENT_ID")
@@ -253,6 +261,7 @@ def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
         "source_system":source,
         "source_event_id":source_event_id.strip(),
         "source_status":source_status,
+        "direction":direction,
         "occurred_at":parsed.isoformat(),
         "scheduled_for":scheduled_for,
         "purpose":purpose,
@@ -835,6 +844,13 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
             async with db.transaction():
                 if not await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE id=$1 FOR UPDATE",identifier):
                     raise CorporateCRMError("DEAL_NOT_FOUND")
+                if meeting_event_payload["direction"]=="OUTBOUND":
+                    terminal=await db.fetchval("""SELECT decision_data->>'decision'
+                        FROM noetfield.corp_crm_activities
+                        WHERE deal_id=$1 AND kind='RELATIONSHIP_DECISION'
+                        ORDER BY created_at DESC,id DESC LIMIT 1""",identifier)
+                    if terminal in {"ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"}:
+                        raise CorporateCRMError("TERMINAL_RELATIONSHIP_BLOCKS_OUTBOUND_MEETING")
                 prior=await db.fetch(
                     "SELECT kind,decision_data FROM noetfield.corp_crm_activities WHERE deal_id=$1 AND kind=ANY($2::text[]) ORDER BY created_at,id",
                     identifier,list(MEETING_EVENT_KINDS))
