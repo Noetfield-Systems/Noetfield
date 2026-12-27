@@ -3,7 +3,7 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isAutomergeLane, rollupReady } from "./www_pr_automerge_v1.mjs";
+import { isAutomergeLane, rollupReady, mergeReceipt } from "./www_pr_automerge_v1.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const workflow = readFileSync(
@@ -48,4 +48,14 @@ test("workflow and script never squash-merge without GitHub --auto", () => {
   assert.equal((script.match(/"merge"/g) || []).length, 1);
   assert.doesNotMatch(script, /--delete-branch/);
   assert.doesNotMatch(workflow, /gh pr merge/);
+});
+
+test("only an observed completed main merge can authorize release",()=>{
+ const before="a".repeat(40),after="b".repeat(40),repository="Noetfield-Systems/Noetfield",runId="19";
+ const merged=[{number:42,state:"MERGED",baseRefName:"main",mergeCommit:{oid:after}}];
+ const args={repository,runId,before,after,queued:[42],merged};
+ assert.equal(mergeReceipt(args).after_sha,after);
+ assert.equal(mergeReceipt({...args,after:before}),null);
+ assert.equal(mergeReceipt({...args,queued:[]}),null);
+ assert.equal(mergeReceipt({...args,merged:[{...merged[0],state:"OPEN"}]}),null);
 });

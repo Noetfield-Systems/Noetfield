@@ -4,6 +4,11 @@ name: Noetfield WWW Production
 
 on:
   workflow_dispatch:
+    inputs:
+      authorized_sha:
+        description: Exact current main commit authorized for manual release
+        required: true
+        type: string
   schedule:
     - cron: '7 15 * * *'
   # GitHub Actions auto-merge can suppress normal push-triggered workflows.
@@ -83,6 +88,7 @@ on:
       - ".github/workflows/noetfield-www-production.yml"
 
 permissions:
+  actions: read
   contents: read
   issues: write
   pull-requests: write
@@ -92,8 +98,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  scheduled-check:
-    if: github.event_name == 'schedule'
+  release-preflight:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -103,33 +108,49 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Compare published release with relevant main changes
+      - name: Retrieve exact auto-merge receipt
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'WWW PR GitHub auto-merge' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ github.event.workflow_run.id }}
+          name: www-automerge-receipt-${{ github.event.workflow_run.id }}
+          path: .release-trigger
+      - name: Compare exact authorization, actual main and published commit
         id: compare
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AUTHORIZED_SHA: ${{ inputs.authorized_sha }}
         run: |
           set -euo pipefail
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          actual=$(git rev-parse HEAD)
+          test "$actual" = "$main" && test "$actual" = "$GITHUB_SHA" || {
+            echo "required=false" >> "$GITHUB_OUTPUT"; echo "STALE_MAIN"; exit 0;
+          }
           live=$(curl -fsSI --max-time 20 https://www.noetfield.com/ | tr -d '\r' | awk 'tolower($1)=="x-noetfield-release:" {print $2}' | tail -1 || true)
-          required=false
-          if [[ ! "$live" =~ ^[0-9a-f]{40}$ ]] || ! git merge-base --is-ancestor "$live" HEAD; then
-            required=true
-          elif ! git diff --quiet "$live" HEAD -- ':(glob)**/*.html' assets api functions data/noetfield-social-preview-v2.json governance/www-public-artifact-v1.json governance/www-pages-routes.json governance/PUBLIC_OUTPUT_DENYLIST.json infra/cf-www-proxy scripts sitemap.xml robots.txt BingSiteAuth.xml _redirects .github/workflows/noetfield-www-production.yml; then
-            required=true
+          if [[ "$live" =~ ^[0-9a-f]{40}$ ]] && git merge-base --is-ancestor "$live" HEAD; then
+            published="$live"
+          else
+            published=""
           fi
-          echo "required=$required" >> "$GITHUB_OUTPUT"
-          echo "PUBLISHED_RELEASE=$live RECOVERY_REQUIRED=$required"
+          relevant=true
+          if [[ -n "$published" ]] && git diff --quiet "$published" HEAD -- ':(glob)**/*.html' assets api functions data/noetfield-social-preview-v2.json governance/www-public-artifact-v1.json governance/www-pages-routes.json governance/PUBLIC_OUTPUT_DENYLIST.json infra/cf-www-proxy scripts sitemap.xml robots.txt BingSiteAuth.xml _redirects .github/workflows/noetfield-www-production.yml corporate.json llms.txt llms-full.txt technology-directory.json deterministic-api; then
+            relevant=false
+          fi
+          # Independent repository API readback authenticates the exact merge.
+          if [[ -f .release-trigger/www-automerge-receipt.json ]]; then
+            pr=$(python3 -c 'import json; x=json.load(open(".release-trigger/www-automerge-receipt.json")); p=x.get("pr"); print(p if isinstance(p,int) and p>0 else "")' || true)
+            if [[ "$pr" =~ ^[0-9]+$ ]]; then
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" > .release-trigger/pr.json
+            fi
+          fi
+          python3 scripts/nf_www_release_trigger_guard.py --event "$GITHUB_EVENT_PATH" --event-name "$GITHUB_EVENT_NAME" --repository "$GITHUB_REPOSITORY" --main "$main" --published "$published" --authorized "${AUTHORIZED_SHA:-}" --receipt .release-trigger/www-automerge-receipt.json --pr .release-trigger/pr.json --relevant "$relevant" >> "$GITHUB_OUTPUT"
   deploy-exact-main:
-    needs: scheduled-check
-    if: >-
-      always() && (github.event_name == 'workflow_dispatch' ||
-      github.event_name == 'push' ||
-      (github.event_name == 'schedule' && needs.scheduled-check.outputs.required == 'true') ||
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.conclusion == 'success' &&
-       ((github.event.workflow_run.name == 'WWW PR GitHub auto-merge' &&
-         github.event.workflow_run.head_branch == 'main') ||
-        github.event.workflow_run.head_sha == github.sha)) ||
-      (github.event_name == 'pull_request' &&
-       github.event.pull_request.merged == true))
+    needs: release-preflight
+    if: needs.release-preflight.outputs.required == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -187,10 +208,13 @@ jobs:
 
       - name: Verify exact release candidate
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           exec > >(tee release-receipts/predeploy-verification.log) 2>&1
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           make verify-static-www
           python3 -m pytest -q \
             tests/unit/test_corporate_surface.py \
@@ -198,8 +222,10 @@ jobs:
             tests/unit/test_ai_motor_category.py \
             tests/unit/test_cf_pages_release.py \
             tests/unit/test_nf_www_deploy_anti_stale_v2.py \
+            tests/unit/test_nf_www_release_trigger_guard.py \
             tests/unit/test_nf_www_offline_recovery.py \
             tests/unit/test_social_preview_v2.py
+          node --test scripts/www_pr_automerge_v1.test.mjs tests/unit/test_intake_persistence_contract.cjs
           node scripts/test-cf-www-proxy.mjs
           node scripts/test-onchain-route-bridge.mjs
           bash -n scripts/deploy-www-cloudflare.sh scripts/deploy-cf-www-proxy.sh
@@ -221,6 +247,7 @@ jobs:
         shell: bash
         env:
           CI: "true"
+          GH_TOKEN: ${{ github.token }}
           CLOUDFLARE_ACCOUNT_ID: "0d0b967b77e2e5535455d39ff3dae72c"
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_PAGES_BRANCH: "main"
@@ -242,6 +269,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
           LOG="release-receipts/noetfield-www-production.log"
           RECEIPT="release-receipts/noetfield-www-production.json"
           bash scripts/deploy-www-cloudflare.sh 2>&1 | tee "$LOG"
