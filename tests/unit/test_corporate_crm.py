@@ -11,8 +11,9 @@ from httpx import ASGITransport, AsyncClient
 
 from noetfield_governance.api import app
 from noetfield_governance.corporate_crm import (
-    CorporateCRMError, KIND, OFFER, STAGE, normalize_account,
-    validate_intake, source_url, date_only, uuid_text,
+    CorporateCRMError, KIND, OFFER, STAGE, ACTIVITY, EVIDENCE_ACTIVITY,
+    normalize_account, validate_intake, source_url, date_only, uuid_text,
+    validate_meeting_outcome,
 )
 
 
@@ -21,6 +22,76 @@ def test_corporate_segments_do_not_contain_web3_fieldwork_projects():
     assert "rwa_technical_sprint" in OFFER and "ai_sales_os_pilot" in OFFER
     assert "SIGNED" in STAGE and "RETAINED" in STAGE
     assert "ARQANT" not in OFFER and "BuildRelay" not in OFFER
+
+
+
+def _meeting_outcome_fixture():
+    return {
+        "schema":"noetfield.meeting-outcome.v1",
+        "meeting_reference":"gcal:event:meeting-123",
+        "attendance_status":"HELD",
+        "stated_objective":"Determine whether a defined deployment pilot is worth investigating.",
+        "topics":["Deployment environment","Counterparty contribution"],
+        "facts":[
+            {"statement":"Counterparty stated that two organizations may be available for discovery.",
+             "evidence_class":"COUNTERPARTY_STATED",
+             "evidence_refs":["notes:meeting:2026-12-27"]}
+        ],
+        "evidence_refs":["https://docs.noetfield.com/meeting-notes/meeting-123"],
+        "decisions":["Investigate the proposed deployment environment before scheduling another call."],
+        "unresolved_issues":["Actual decision-maker and deployment authority remain unknown."],
+        "counterparty_commitments":[
+            {"party":"COUNTERPARTY","commitment":"Send a description of the two candidate organizations.",
+             "evidence_refs":["notes:meeting:2026-12-27"]}
+        ],
+        "founder_decisions":["Do not create a qualified opportunity until the deployment evidence is reviewed."],
+        "owners":["Counterparty — provide organization details","Founder OS — assess deployment fit"],
+        "next_actions":["Review the provided organization details if received."],
+        "stop_conditions":["Stop if no authorized deployment environment exists."],
+        "commercial_outcome":"USEFUL_RESEARCH_INSIGHT",
+    }
+
+
+def test_meeting_lifecycle_events_are_distinct_and_evidence_linked():
+    expected={
+        "MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED","MEETING_INVITE_SENT",
+        "MEETING_BOOKED_REPORTED","MEETING_HELD","MEETING_CANCELLED",
+        "MEETING_NO_SHOW","MEETING_OUTCOME_CAPTURED",
+    }
+    assert expected <= ACTIVITY
+    assert expected <= EVIDENCE_ACTIVITY
+    # Booking/holding are activity states, not CRM deal stages or conversion proof.
+    assert "MEETING_BOOKED_REPORTED" not in STAGE
+    assert "MEETING_HELD" not in STAGE
+
+
+def test_structured_meeting_outcome_requires_held_attendance_and_provenance():
+    from noetfield_governance.api import CorporateActivityRequest
+    outcome=_meeting_outcome_fixture()
+    clean=validate_meeting_outcome(outcome)
+    assert clean["attendance_status"]=="HELD"
+    assert clean["commercial_outcome"]=="USEFUL_RESEARCH_INSIGHT"
+    assert clean["facts"][0]["evidence_class"]=="COUNTERPARTY_STATED"
+    assert clean["counterparty_commitments"][0]["party"]=="COUNTERPARTY"
+
+    request=CorporateActivityRequest(
+        kind="MEETING_OUTCOME_CAPTURED",actor="Founder",
+        note="Source-linked meeting outcome assessed.",
+        evidence_url="https://docs.noetfield.com/meeting-notes/meeting-123",
+        meeting_outcome=outcome,
+    )
+    assert request.kind=="MEETING_OUTCOME_CAPTURED"
+
+    no_show={**outcome,"attendance_status":"NO_SHOW"}
+    with pytest.raises(CorporateCRMError,match="MEETING_OUTCOME_REQUIRES_HELD_ATTENDANCE"):
+        validate_meeting_outcome(no_show)
+    unsupported={**outcome,"commercial_outcome":"PARTNERSHIP_AGREED"}
+    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_COMMERCIAL_OUTCOME"):
+        validate_meeting_outcome(unsupported)
+    no_evidence={**outcome,"evidence_refs":[]}
+    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_EVIDENCE_REFS"):
+        validate_meeting_outcome(no_evidence)
+
 
 
 def test_deduplicate_organization_case_and_whitespace():
