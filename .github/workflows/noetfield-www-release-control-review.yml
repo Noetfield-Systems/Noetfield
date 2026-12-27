@@ -1,0 +1,25 @@
+name: Noetfield WWW Release Control Review
+on:
+  push:
+    branches: [review/noetfield-www-release-control-dry]
+    paths:
+      - ".github/release-control/noetfield-www.json"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: noetfield-www-release-control-review
+  cancel-in-progress: false
+jobs:
+  exact-control:
+    if: github.repository == 'Noetfield-Systems/Noetfield' && github.ref == 'refs/heads/review/noetfield-www-release-control-dry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate branch-local control contract (dry unless explicitly commissioned)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/noetfield-www-release-control-review.py

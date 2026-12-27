@@ -1,0 +1,5 @@
+{
+  "schema": "noetfield.www-release-control.v1",
+  "operation": "dry",
+  "expected_main": "a8a55bdf3e2ef727afd3741e9d0e53b7a0c8f565"
+}
