@@ -186,7 +186,7 @@ jobs:
         run: node --test tests/unit/test_intake_optimization_routing.cjs
 
       - name: Intake persistence and fallback truth contract
-        run: node --test tests/unit/test_intake_persistence_contract.cjs
+        run: node --test tests/unit/test_intake_persistence_contract.cjs scripts/www_pr_automerge_v1.test.mjs
 
       - name: Clinic V2 interaction and route contract
         run: |
@@ -257,7 +257,7 @@ jobs:
             --authorized-sha "$SHA"
 
       - name: Delivery release contracts
-        run: python3 -m pytest -q tests/unit/test_corporate_surface.py tests/unit/test_ai_motor_category.py tests/unit/test_cf_pages_release.py tests/unit/test_nf_www_deploy_anti_stale_v2.py tests/unit/test_social_preview_v2.py tests/unit/test_continuous_optimization_service.py
+        run: python3 -m pytest -q tests/unit/test_corporate_surface.py tests/unit/test_ai_motor_category.py tests/unit/test_cf_pages_release.py tests/unit/test_nf_www_deploy_anti_stale_v2.py tests/unit/test_nf_www_release_trigger_guard.py tests/unit/test_social_preview_v2.py tests/unit/test_continuous_optimization_service.py
 
       - name: Superseded URL indexing regression tests
         run: python3 -m pytest -q tests/unit/test_site_audit_machine.py

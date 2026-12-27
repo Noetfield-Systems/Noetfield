@@ -5,6 +5,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { writeFileSync } from "node:fs";
 
 const BLOCKED_EXACT = new Set(["main", "master"]);
 const BLOCKED_PREFIXES = ["factory/", "dependabot/"];
@@ -104,7 +105,18 @@ function queueAutoMerge(pr) {
   return true;
 }
 
+export function mergeReceipt({repository,runId,before,after,queued,merged}) {
+  const SHA=/^[a-f0-9]{40}$/;
+  if(!SHA.test(before)||!SHA.test(after)||before===after)return null;
+  const final=merged.find(item=>queued.includes(item.number)&&item.state==="MERGED"&&item.baseRefName==="main"&&item.mergeCommit?.oid===after);
+  if(!final)return null;
+  return {schema:"noetfield.www-automerge-receipt.v1",repository,run_id:String(runId),before_sha:before,after_sha:after,pr:final.number};
+}
+function mainSha() {
+  return gh(["api","repos/"+process.env.GITHUB_REPOSITORY+"/git/ref/heads/main","--jq",".object.sha"]);
+}
 function main() {
+  const before=mainSha();
   const all =
     ghJson([
       "pr",
@@ -121,11 +133,17 @@ function main() {
     console.log("NO_OPEN_AUTOMERGE_PRS");
     return;
   }
-  let queued = 0;
+  const queued=[];
   for (const pr of prs) {
-    if (queueAutoMerge(pr)) queued += 1;
+    if (queueAutoMerge(pr)) queued.push(pr.number);
   }
-  console.log(`WWW_PR_AUTOMERGE_DONE queued=${queued} scanned=${prs.length}`);
+  console.log(`WWW_PR_AUTOMERGE_DONE queued=${queued.length} scanned=${prs.length}`);
+  if(!queued.length)return;
+  const after=mainSha();
+  const merged=queued.map(number=>({number,...ghJson(["pr","view",String(number),"--json","state,baseRefName,mergeCommit"])}));
+  const receipt=mergeReceipt({repository:process.env.GITHUB_REPOSITORY,runId:process.env.GITHUB_RUN_ID,before,after,queued,merged});
+  if(receipt)writeFileSync("www-automerge-receipt.json",JSON.stringify(receipt)+"\n");
+  else console.log("NO_VERIFIED_ACTUAL_MAIN_MERGE; no release authorization");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
