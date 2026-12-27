@@ -291,6 +291,23 @@ def test_signed_event_ingress_traverses_source_adapters_into_native_crm_ledger(m
     assert db.closed is True
 
 
+def test_meeting_event_http_endpoint_rejects_oversized_body_before_ingress():
+    from httpx import ASGITransport, AsyncClient
+    from noetfield_governance.api import app
+    from noetfield_governance import meeting_event_integration as ingress
+
+    async def run():
+        with patch.object(ingress,"ingest_event",new=AsyncMock()) as ingest:
+            async with AsyncClient(transport=ASGITransport(app=app),base_url="http://test") as client:
+                response=await client.post(
+                    "/api/corporate-crm/integrations/meeting-events/webhook",
+                    content=b"x"*(ingress.MAX_BODY+1))
+            assert response.status_code==413
+            assert response.json()["detail"]=="INVALID_MEETING_EVENT_BODY_SIZE"
+            ingest.assert_not_awaited()
+    asyncio.run(run())
+
+
 def test_meeting_event_http_endpoint_requires_hmac_and_uses_same_ingress(monkeypatch):
     from httpx import ASGITransport, AsyncClient
     from noetfield_governance.api import app
