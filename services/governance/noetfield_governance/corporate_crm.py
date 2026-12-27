@@ -250,8 +250,11 @@ def validate_meeting_transition(previous: list[dict[str, Any]], kind: str,
         if payload.get("meeting_reference")==meeting_ref:
             history.append((payload.get("occurred_at",""),row.get("kind",""),payload))
     history.sort(key=lambda x:x[0])
-    if history and incoming["occurred_at"] < history[-1][0]:
-        raise CorporateCRMError("MEETING_EVENT_TIME_REGRESSION")
+    if history:
+        last_time=datetime.fromisoformat(history[-1][0].replace("Z","+00:00"))
+        incoming_time=datetime.fromisoformat(incoming["occurred_at"].replace("Z","+00:00"))
+        if incoming_time < last_time:
+            raise CorporateCRMError("MEETING_EVENT_TIME_REGRESSION")
     states=[x[1] for x in history]
     last=states[-1] if states else None
     allowed={
@@ -798,12 +801,17 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
                 prior=await db.fetch(
                     "SELECT kind,decision_data FROM noetfield.corp_crm_activities WHERE deal_id=$1 AND kind=ANY($2::text[]) ORDER BY created_at,id",
                     identifier,list(MEETING_EVENT_KINDS))
+                activity_actor=required(actor,120,"ACTOR")
+                activity_note=required(note,2000,"ACTIVITY_NOTE")
                 replay=await db.fetchrow(
                     "SELECT * FROM noetfield.corp_crm_activities WHERE external_event_id=$1",
                     source_event_key)
                 if replay:
                     existing_data=json_obj(replay["decision_data"])
-                    if replay["kind"]!=event or existing_data!=decision_data:
+                    if (replay["kind"]!=event or existing_data!=decision_data
+                            or replay["actor"]!=activity_actor or replay["note"]!=activity_note
+                            or replay["evidence_url"]!=evidence
+                            or replay["source_status"]!=meeting_event_payload["source_status"]):
                         raise CorporateCRMError("MEETING_EVENT_REPLAY_CONFLICT")
                     result=as_row(replay)
                     result["idempotent_replay"]=True
@@ -818,8 +826,8 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
                     id,deal_id,kind,actor,note,evidence_url,source_status,
                     external_event_id,decision_data)
                     VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb) RETURNING *""",
-                    uuid.uuid4(),identifier,event,required(actor,120,"ACTOR"),
-                    required(note,2000,"ACTIVITY_NOTE"),evidence,
+                    uuid.uuid4(),identifier,event,activity_actor,
+                    activity_note,evidence,
                     meeting_event_payload["source_status"],source_event_key,
                     json.dumps(decision_data))
                 result=as_row(row)
