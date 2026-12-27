@@ -791,11 +791,14 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
                           actor: str, note: str, evidence_url: str = "", decision: dict | None = None,
                           meeting_event: dict | None = None,
                           meeting_outcome: dict | None = None,
-                          provider_receipt_validated: bool = False) -> dict[str, Any]:
+                          provider_receipt_validated: bool = False,
+                          trusted_source_signature_validated: bool = False) -> dict[str, Any]:
     identifier=uuid.UUID(uuid_text(deal_id,"DEAL_ID"))
     event=choices(kind,ACTIVITY,"ACTIVITY_KIND")
     evidence=source_url(evidence_url)
-    if event in EVIDENCE_ACTIVITY and not evidence:
+    if event in EVIDENCE_ACTIVITY and not evidence and not (
+        event in MEETING_EVENT_KINDS and trusted_source_signature_validated is True
+    ):
         raise CorporateCRMError("EXTERNAL_ACTIVITY_NEEDS_EVIDENCE")
     meeting_payload=None
     meeting_event_payload=None
