@@ -266,6 +266,76 @@ async function handleDtdWebhook(request,env) {
     return json({error:"CRM_INGEST_TEMPORARILY_UNAVAILABLE"},503);
   }
 }
+function isTestIntake(body) {
+  const m=(body&&typeof body.metadata==="object"&&body.metadata)?body.metadata:{};
+  if(m.intake_kind==="test") return true;
+  if(["nf_intake_e2e","nf_probe_cron"].includes(clean(m.form_id||"",80).toLowerCase())) return true;
+  if(["e2e","probe"].includes(clean(m.topic||"",40).toLowerCase())) return true;
+  if(["e2e@noetfield.com","probe@noetfield.com"].includes(clean(body.contact_email||"",254).toLowerCase())) return true;
+  return /^RID-(E2E|PROBE)-/.test(clean(body.request_id||"",80).toUpperCase());
+}
+async function wwwIntakeId(requestId) {
+  return "INT-"+(await sha256Hex("noetfield-www-intake:"+requestId)).slice(0,12).toUpperCase();
+}
+async function findWwwIntake(db,requestId) {
+  return db.prepare("SELECT d.id AS deal_id,d.account_id,d.person_id,d.stage,d.created_at FROM corp_crm_activities a JOIN corp_crm_deals d ON d.id=a.deal_id WHERE a.external_event_id=?")
+    .bind("www-intake:"+requestId).first();
+}
+async function handleWwwIntake(request,env) {
+  const parsed=await readJson(request,MAX_BODY_BYTES); if(!parsed.ok) return parsed.response;
+  const body=parsed.value;
+  const organization=clean(body.organization,200),name=clean(body.contact_name,100);
+  const email=clean(body.contact_email,254).toLowerCase(),message=clean(body.message,4000);
+  if(!organization||!name||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||message.length<3) {
+    return json({error:"INTAKE_REQUIRED_FIELDS_MISSING",intake_persisted:false},422);
+  }
+  let requestId=clean(body.request_id||"",80).toUpperCase();
+  if(!/^[A-Z0-9][A-Z0-9-]{7,79}$/.test(requestId)) requestId="RID-WWW-"+crypto.randomUUID().toUpperCase();
+  const intakeId=await wwwIntakeId(requestId),kind=isTestIntake(body)?"test":"lead";
+  try {
+    const db=dbFor(env),existing=await findWwwIntake(db,requestId);
+    if(existing) return json({ok:true,intake_id:intakeId,request_id:requestId,deal_id:existing.deal_id,
+      account_id:existing.account_id,person_id:existing.person_id,deduped:true,intake_kind:kind,
+      intake_persisted:true,submission_state:"PERSISTED",record_provenance:"cloudflare-d1-crm",
+      telegram_skipped_probe:kind==="test",telegram_mode:"receipt_only"});
+    const now=new Date().toISOString(),normalizedName=normalizeName(organization);
+    const accountId=crypto.randomUUID(),personId=crypto.randomUUID(),dealId=crypto.randomUUID(),activityId=crypto.randomUUID();
+    const offer=clean(body.sku||"general",80)||"general",owner=clean(env.CRM_OWNER||"Noetfield Revenue",120);
+    const summary=["Source: www.noetfield.com intake.","Intake ID: "+intakeId,"Request ID: "+requestId,
+      "Kind: "+kind,"Vector: "+clean(body.vector||"contact",80),"Offer/SKU: "+offer,"Message: "+message].join("\n").slice(0,2200);
+    await db.batch([
+      db.prepare("INSERT INTO corp_crm_accounts (id,normalized_name,name,website,kind,sector,owner,notes,created_at,updated_at) VALUES (?,?,?,'','buyer','other',?,?,?,?) ON CONFLICT(normalized_name) DO UPDATE SET updated_at=excluded.updated_at")
+        .bind(accountId,normalizedName,organization,owner,"Inbound www.noetfield.com inquiry; intake "+intakeId,now,now),
+      db.prepare("INSERT INTO corp_crm_people (id,account_id,full_name,email,role,consent_marketing,source_ref,created_at) SELECT ?,a.id,?,?,'Inbound business contact',0,'https://www.noetfield.com/',? FROM corp_crm_accounts a WHERE a.normalized_name=? ON CONFLICT(account_id,email) WHERE email<>'' DO UPDATE SET full_name=excluded.full_name,source_ref=excluded.source_ref")
+        .bind(personId,name,email,now,normalizedName),
+      db.prepare("INSERT INTO corp_crm_deals (id,account_id,person_id,source_intake_id,offer,stage,estimated_minor,currency,owner,next_action,source_channel,summary,created_at,updated_at) SELECT ?,a.id,p.id,NULL,?,'NEW',0,'cad',?,?,'noetfield-www',?,?,? FROM corp_crm_accounts a JOIN corp_crm_people p ON p.account_id=a.id AND lower(p.email)=? WHERE a.normalized_name=?")
+        .bind(dealId,offer,owner,kind==="test"?"Internal test record; no customer follow-up":"Review fit, assign an accountable owner, and confirm the next step",summary,now,now,email,normalizedName),
+      db.prepare("INSERT INTO corp_crm_activities (id,deal_id,kind,actor,note,evidence_url,source_status,external_event_id,decision_data,created_at) VALUES (?,?,'NOTE','Noetfield www intake',?,'','SYSTEM_RECORDED',?,?,?)")
+        .bind(activityId,dealId,(kind==="test"?"Internal test intake ":"New www inquiry ")+intakeId+" recorded in Cloudflare D1 CRM.","www-intake:"+requestId,JSON.stringify({intake_id:intakeId,request_id:requestId,intake_kind:kind}),now)
+    ]);
+    const stored=await findWwwIntake(db,requestId);
+    if(!stored) throw new Error("D1_WWW_INTAKE_READBACK_FAILED");
+    return json({ok:true,intake_id:intakeId,request_id:requestId,deal_id:stored.deal_id,
+      account_id:stored.account_id,person_id:stored.person_id,deduped:false,intake_kind:kind,
+      intake_persisted:true,submission_state:"PERSISTED",record_provenance:"cloudflare-d1-crm",
+      telegram_skipped_probe:kind==="test",telegram_mode:"receipt_only"});
+  } catch(error) {
+    console.error("www intake D1 persist failed:",clean(error.message||"INTAKE_FAILED",120));
+    return json({error:"INTAKE_PERSIST_TEMPORARILY_UNAVAILABLE",intake_persisted:false},503);
+  }
+}
+async function handleWwwIntakeStatus(env,url) {
+  const requestId=clean(url.searchParams.get("request_id")||"",80).toUpperCase();
+  if(!/^[A-Z0-9][A-Z0-9-]{7,79}$/.test(requestId)) return json({error:"REQUEST_ID_INVALID"},422);
+  try {
+    const stored=await findWwwIntake(dbFor(env),requestId);
+    if(!stored) return json({found:false,request_id:requestId,intake_persisted:false},404);
+    return json({found:true,request_id:requestId,intake_id:await wwwIntakeId(requestId),
+      deal_id:stored.deal_id,stage:stored.stage,created_at:stored.created_at,
+      intake_persisted:true,submission_state:"PERSISTED",record_provenance:"cloudflare-d1-crm"});
+  } catch { return json({error:"INTAKE_STATUS_UNAVAILABLE"},503); }
+}
+
 function mapNativeStage(stage,offer) {
   switch(stage) {
     case "NEW": return null;
@@ -450,6 +520,14 @@ export default {
     const url=new URL(request.url);
     if(request.method==="GET"&&url.pathname==="/health") return handleHealth(env);
     if(url.hostname==="crm-ingest.noetfield.com") {
+      if(url.pathname==="/api/intake") {
+        if(request.method!=="POST") return json({error:"METHOD_NOT_ALLOWED"},405);
+        return handleWwwIntake(request,env);
+      }
+      if(url.pathname==="/api/intake/status") {
+        if(request.method!=="GET") return json({error:"METHOD_NOT_ALLOWED"},405);
+        return handleWwwIntakeStatus(env,url);
+      }
       if(url.pathname==="/api/corporate-crm/integrations/demand-to-deal/webhook") {
         if(request.method!=="POST") return json({error:"METHOD_NOT_ALLOWED"},405);
         return handleDtdWebhook(request,env);

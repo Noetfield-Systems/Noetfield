@@ -21,7 +21,7 @@ from nf_factory_lib_v1 import iso_now, write_event, write_sina  # noqa: E402
 
 USER_AGENT = "noetfield-intake-e2e/2.0"
 SCHEMA_VERSION = "nf-intake-e2e-v2"
-DEFAULT_PLATFORM_BASE = "https://platform.noetfield.com"
+DEFAULT_PLATFORM_BASE = "https://crm-ingest.noetfield.com"
 DEFAULT_WWW_BASE = "https://www.noetfield.com"
 
 
@@ -57,6 +57,8 @@ def fetch_json(
 
 
 def intake_health_url(base: str) -> str:
+    if "crm-ingest" in base:
+        return f"{base.rstrip('/')}/health"
     return f"{base.rstrip('/')}/api/intake/health"
 
 
@@ -95,8 +97,8 @@ def skip_reason_for_target(*, intake_url: str, platform_base: str) -> str | None
     platform_code, platform_health = fetch_json(intake_health_url(platform_base))
     if platform_code != 200:
         return f"platform_intake_health_unreachable:{platform_code}"
-    if platform_health.get("storage") != "postgres":
-        return "platform_intake_storage_not_postgres"
+    if platform_health.get("storage") not in ("postgres", "cloudflare-d1") and platform_health.get("database") != "cloudflare-d1":
+        return "platform_intake_storage_not_durable"
 
     parsed = urllib.parse.urlparse(intake_url)
     target_base = f"{parsed.scheme}://{parsed.netloc}"

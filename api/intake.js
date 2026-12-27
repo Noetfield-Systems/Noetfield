@@ -29,6 +29,9 @@ module.exports = async function handler(req, res) {
   }
 
   const body = ensureTestMetadata(req.body || {});
+  // Durable record first: Cloudflare D1 Corporate CRM (crm-ingest). The legacy
+  // Railway Platform API is only a fallback; it must never be the sole store.
+  const crmBase = (process.env.CRM_INTAKE_BASE || "https://crm-ingest.noetfield.com").replace(/\/$/, "");
   const platformBase = (process.env.PLATFORM_API_BASE || "https://platform.noetfield.com").replace(/\/$/, "");
   let platformData = null;
   let platformOk = false;
@@ -36,8 +39,10 @@ module.exports = async function handler(req, res) {
   let platformFetchErrorClass = null;
   let platformErrorCode = null;
 
-  try {
-    const forward = await fetch(platformBase + "/api/intake", {
+  const persistTargets = [crmBase, platformBase];
+  for (const targetBase of persistTargets) {
+   try {
+    const forward = await fetch(targetBase + "/api/intake", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
@@ -53,9 +58,12 @@ module.exports = async function handler(req, res) {
         platformErrorCode = code;
       }
     }
-  } catch (err) {
+   } catch (err) {
     platformFetchErrorClass = err && err.name ? String(err.name).slice(0, 48) : "fetch_error";
     console.error("platform_intake_forward_failed", platformFetchErrorClass);
+   }
+   if (platformOk && platformData && typeof platformData.intake_id === "string" &&
+       /^INT-[A-Za-z0-9-]{6,80}$/.test(platformData.intake_id)) break;
   }
 
   // Only a Platform-acknowledged stored record is a durable intake.
@@ -129,7 +137,7 @@ module.exports = async function handler(req, res) {
       ...platformData,
       ...notifyExtras,
       intake_persisted: true,
-      record_provenance: "platform-api-persisted",
+      record_provenance: (platformData && platformData.record_provenance) || "platform-api-persisted",
       submission_state: "PERSISTED",
       email_delivered: emailResult.ops,
       email_ack: emailResult.ack,

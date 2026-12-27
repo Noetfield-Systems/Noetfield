@@ -16,11 +16,11 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ detail: "Method not allowed" });
   }
 
-  const platformBase = (process.env.PLATFORM_API_BASE || "https://platform.noetfield.com").replace(/\/$/, "");
+  const platformBase = (process.env.CRM_INTAKE_BASE || "https://crm-ingest.noetfield.com").replace(/\/$/, "");
   let platform = {};
   let platformReachable = false;
   try {
-    const r = await fetch(platformBase + "/api/intake/health", {
+    const r = await fetch(platformBase + "/health", {
       headers: { Accept: "application/json" },
     });
     if (r.ok) {
@@ -37,13 +37,13 @@ module.exports = async function handler(req, res) {
 
   const wwwTelegram = telegramConfigured();
   const wwwEmail = emailConfigured();
-  const platformEnabled = platform.enabled === true;
+  const platformEnabled = platform.enabled === true || platform.ok === true;
   const intakeReady = platformEnabled || wwwTelegram || wwwEmail || Boolean(platform.ops_email_configured);
 
   return res.status(200).json({
     enabled: intakeReady,
     intake_email: CANONICAL,
-    storage: platform.storage || (platformEnabled ? "postgres" : wwwTelegram ? "www-telegram" : "www-proxy"),
+    storage: platform.database || platform.storage || (platformEnabled ? "cloudflare-d1" : wwwTelegram ? "www-telegram" : "www-proxy"),
     ops_webhook_configured: Boolean(platform.ops_webhook_configured),
     ops_telegram_configured: wwwTelegram,
     ops_email_configured: wwwEmail || Boolean(platform.ops_email_configured),
