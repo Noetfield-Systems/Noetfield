@@ -29,20 +29,17 @@ module.exports = async function handler(req, res) {
   }
 
   const body = ensureTestMetadata(req.body || {});
-  // Durable record first: Cloudflare D1 Corporate CRM (crm-ingest). The legacy
-  // Railway Platform API is only a fallback; it must never be the sole store.
+  if (!body.request_id) body.request_id = "RID-WWW-" + crypto.randomUUID().toUpperCase();
+  // Single durable target. Never fall back to another database after an ambiguous write.
   const crmBase = (process.env.CRM_INTAKE_BASE || "https://crm-ingest.noetfield.com").replace(/\/$/, "");
-  const platformBase = (process.env.PLATFORM_API_BASE || "https://platform.noetfield.com").replace(/\/$/, "");
   let platformData = null;
   let platformOk = false;
   let platformHttpStatus = null;
   let platformFetchErrorClass = null;
   let platformErrorCode = null;
 
-  const persistTargets = [crmBase, platformBase];
-  for (const targetBase of persistTargets) {
-   try {
-    const forward = await fetch(targetBase + "/api/intake", {
+  try {
+    const forward = await fetch(crmBase + "/api/intake", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify(body),
@@ -58,20 +55,22 @@ module.exports = async function handler(req, res) {
         platformErrorCode = code;
       }
     }
-   } catch (err) {
+  } catch (err) {
     platformFetchErrorClass = err && err.name ? String(err.name).slice(0, 48) : "fetch_error";
     console.error("platform_intake_forward_failed", platformFetchErrorClass);
-   }
-   if (platformOk && platformData && typeof platformData.intake_id === "string" &&
-       /^INT-[A-Za-z0-9-]{6,80}$/.test(platformData.intake_id)) break;
+  }
+  if (platformHttpStatus === 409 || platformHttpStatus === 422) {
+    return res.status(platformHttpStatus).json({detail: platformHttpStatus === 409 ? "Intake request ID was already used for a different submission" : "Invalid intake fields", request_id: body.request_id, intake_persisted: false, submission_state: "REJECTED"});
   }
 
   // Only a Platform-acknowledged stored record is a durable intake.
   // Telegram/email fallback is operational notification, NOT a Company OS
   // workstream or a persisted record. In particular never mint a fake intake_id.
   const platformPersisted = Boolean(
-    platformOk && platformData && typeof platformData.intake_id === "string" &&
-    /^INT-[A-Za-z0-9-]{6,80}$/.test(platformData.intake_id)
+    platformOk && platformData && platformData.intake_persisted === true &&
+    platformData.record_provenance === "cloudflare-d1-crm" &&
+    platformData.request_id === String(body.request_id).toUpperCase() &&
+    typeof platformData.intake_id === "string" && /^INT-[A-Za-z0-9-]{6,80}$/.test(platformData.intake_id)
   );
   const intakeId = platformPersisted ? platformData.intake_id : randomIntakeId();
   const deduped = Boolean(platformPersisted && platformData.deduped);
@@ -127,7 +126,7 @@ module.exports = async function handler(req, res) {
 
   let emailResult = { ops: false, ack: false, configured: emailConfigured() };
   try {
-    emailResult = await sendIntakeEmails(body, { intakeId: intakeId, rid: body.request_id || null });
+    if (!deduped) emailResult = await sendIntakeEmails(body, { intakeId: intakeId, rid: body.request_id || null });
   } catch (err) {
     console.error("intake_email_archive_failed", err && err.message ? err.message : err);
   }

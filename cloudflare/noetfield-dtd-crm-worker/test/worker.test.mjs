@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
 import { createHmac, createHash, generateKeyPairSync, sign } from "node:crypto";
 import worker from "../src/index.js";
 
@@ -286,52 +288,58 @@ test("the CRM Worker health route declares Cloudflare D1 as its database", async
   assert.equal(body.database, "cloudflare-d1");
 });
 
-test("www intake persists a durable CRM deal and dedupes by request_id", async () => {
-  let stored = null; const batches = [];
-  const db = {
+test("www intake persists one durable SQLite-backed CRM record, handles races and rejects changed replays", async () => {
+  const database = new DatabaseSync(":memory:");
+  database.exec("PRAGMA foreign_keys=ON; CREATE TABLE leads(id TEXT PRIMARY KEY);");
+  database.exec(readFileSync(new URL("../migrations/0001_corporate_crm.sql", import.meta.url), "utf8"));
+  let batchCount=0;
+  const db={
     prepare(sql) {
-      const st = { sql, values: [], bind(...v) { this.values = v; return this; },
-        async first() { return sql.includes("corp_crm_activities") ? stored : null; },
-        async run() { return { success: true, meta: { changes: 1 } }; } };
-      return st;
+      return {sql,values:[],bind(...v){this.values=v;return this;},
+        async first(){return database.prepare(this.sql).get(...this.values)||null;}};
     },
-    async batch(statements) {
-      batches.push(statements.map((s) => s.sql));
-      stored = { deal_id: statements[2].values[0], account_id: statements[0].values[0],
-        person_id: statements[1].values[0], stage: "NEW", created_at: new Date().toISOString() };
-      return statements.map(() => ({ success: true, meta: { changes: 1 } }));
+    async batch(statements){
+      batchCount++;
+      database.exec("BEGIN");
+      try {for(const st of statements)database.prepare(st.sql).run(...st.values);database.exec("COMMIT");}
+      catch(error){database.exec("ROLLBACK");throw error;}
+      return statements.map(()=>({success:true}));
     }
   };
-  const payload = { organization: "NF E2E Deploy Verify", contact_name: "NF E2E Bot",
-    contact_email: "e2e@noetfield.com", message: "Automated intake E2E health probe",
-    request_id: "RID-E2E-123456789", sku: "general", vector: "contact",
-    metadata: { form_id: "nf_intake_e2e", topic: "e2e", intake_kind: "test" } };
-  const make = () => new Request("https://crm-ingest.noetfield.com/api/intake", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
-  const first = await worker.fetch(make(), makeEnv(db));
-  const firstBody = await first.json();
-  assert.equal(first.status, 200);
-  assert.match(firstBody.intake_id, /^INT-[A-F0-9]{12}$/);
-  assert.equal(firstBody.intake_persisted, true);
-  assert.equal(firstBody.submission_state, "PERSISTED");
-  assert.equal(firstBody.intake_kind, "test");
-  assert.ok(firstBody.deal_id);
-  assert.equal(batches.length, 1);
-  assert.ok(batches[0].some((sql) => sql.includes("'noetfield-www'")));
-  const second = await worker.fetch(make(), makeEnv(db));
-  const secondBody = await second.json();
-  assert.equal(secondBody.deduped, true);
-  assert.equal(secondBody.intake_id, firstBody.intake_id);
-  assert.equal(secondBody.deal_id, firstBody.deal_id);
-  assert.equal(batches.length, 1);
-  const status = await worker.fetch(
-    new Request("https://crm-ingest.noetfield.com/api/intake/status?request_id=RID-E2E-123456789"),
-    makeEnv(db));
-  const statusBody = await status.json();
-  assert.equal(status.status, 200);
-  assert.equal(statusBody.found, true);
-  assert.equal(statusBody.intake_id, firstBody.intake_id);
-  assert.equal(statusBody.deal_id, firstBody.deal_id);
+  const payload={organization:"Synthetic Example",contact_name:"Synthetic Contact",contact_email:"e2e@example.invalid",
+    message:"Automated offline intake fixture",request_id:"RID-E2E-123456789",sku:"general",vector:"contact",
+    metadata:{form_id:"nf_intake_e2e",topic:"e2e",intake_kind:"test"}};
+  const make=(body=payload)=>new Request("https://crm-ingest.noetfield.com/api/intake",
+    {method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  const env=makeEnv(db);
+  const [first,second]=await Promise.all([worker.fetch(make(),env),worker.fetch(make(),env)]);
+  const receipts=await Promise.all([first.json(),second.json()]);
+  assert.equal(first.status,200);assert.equal(second.status,200);
+  assert.equal(receipts.filter(r=>r.deduped===false).length,1);
+  assert.equal(receipts.filter(r=>r.deduped===true).length,1);
+  assert.equal(receipts[0].intake_id,receipts[1].intake_id);
+  for(const receipt of receipts){
+    assert.match(receipt.intake_id,/^INT-[A-F0-9]{12}$/);
+    assert.equal(receipt.intake_persisted,true);assert.equal(receipt.intake_kind,"test");
+    for(const field of ["account_id","person_id","deal_id","stage"])assert.equal(Object.hasOwn(receipt,field),false);
+  }
+  for(const table of ["corp_crm_accounts","corp_crm_people","corp_crm_deals","corp_crm_activities"])
+    assert.equal(database.prepare("SELECT count(*) AS n FROM "+table).get().n,1);
+  const conflicts=await Promise.all([
+    worker.fetch(make({...payload,message:"Different content"}),env),
+    worker.fetch(make({...payload,contact_email:"other@example.invalid"}),env),
+    worker.fetch(make({...payload,metadata:{...payload.metadata,role:"changed"}}),env)
+  ]);
+  for(const response of conflicts){assert.equal(response.status,409);assert.equal((await response.json()).intake_persisted,false);}
+  const replay=await worker.fetch(make({...payload,metadata:{intake_kind:"test",topic:"e2e",form_id:"nf_intake_e2e"}}),env);
+  assert.equal(replay.status,200);assert.equal((await replay.json()).deduped,true);
+  const status=await worker.fetch(new Request("https://crm-ingest.noetfield.com/api/intake/status?request_id=RID-E2E-123456789"),env);
+  const statusBody=await status.json();assert.equal(status.status,200);assert.equal(statusBody.intake_id,receipts[0].intake_id);
+  for(const field of ["account_id","person_id","deal_id","stage","created_at"])assert.equal(Object.hasOwn(statusBody,field),false);
+  const priorBatches=batchCount;
+  const invalid=await worker.fetch(make({...payload,request_id:"bad"}),env);
+  assert.equal(invalid.status,422);assert.equal(batchCount,priorBatches);
+  database.close();
 });
 
 test("www intake rejects missing required fields without persisting", async () => {
