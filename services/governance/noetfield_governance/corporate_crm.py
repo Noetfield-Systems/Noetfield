@@ -179,7 +179,7 @@ def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
     """Validate source provenance before an event can enter the native CRM ledger."""
     keys={
         "schema","meeting_reference","lifecycle_state","source_system","source_event_id",
-        "source_status","occurred_at","purpose","expected_outcome",
+        "source_status","occurred_at","scheduled_for","purpose","expected_outcome",
     }
     if not isinstance(value,dict) or set(value)!=keys:
         raise CorporateCRMError("INVALID_MEETING_EVENT_SHAPE")
@@ -220,6 +220,27 @@ def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
         raise CorporateCRMError("INVALID_MEETING_OCCURRED_AT") from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise CorporateCRMError("MEETING_OCCURRED_AT_MUST_BE_TIMEZONE_AWARE")
+    scheduled_for=value.get("scheduled_for")
+    if kind in {"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED","MEETING_HELD"}:
+        if not isinstance(scheduled_for,str):
+            raise CorporateCRMError("MEETING_SCHEDULED_TIME_REQUIRED")
+        try:
+            scheduled_dt=datetime.fromisoformat(scheduled_for.replace("Z","+00:00"))
+        except ValueError as exc:
+            raise CorporateCRMError("INVALID_MEETING_SCHEDULED_TIME") from exc
+        if scheduled_dt.tzinfo is None or scheduled_dt.utcoffset() is None:
+            raise CorporateCRMError("MEETING_SCHEDULED_TIME_MUST_BE_TIMEZONE_AWARE")
+        scheduled_for=scheduled_dt.isoformat()
+    elif scheduled_for is not None:
+        if not isinstance(scheduled_for,str):
+            raise CorporateCRMError("INVALID_MEETING_SCHEDULED_TIME")
+        try:
+            scheduled_dt=datetime.fromisoformat(scheduled_for.replace("Z","+00:00"))
+        except ValueError as exc:
+            raise CorporateCRMError("INVALID_MEETING_SCHEDULED_TIME") from exc
+        if scheduled_dt.tzinfo is None or scheduled_dt.utcoffset() is None:
+            raise CorporateCRMError("MEETING_SCHEDULED_TIME_MUST_BE_TIMEZONE_AWARE")
+        scheduled_for=scheduled_dt.isoformat()
     purpose=bounded(value.get("purpose",""),700)
     expected=bounded(value.get("expected_outcome",""),700)
     if kind in {"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"}:
@@ -233,6 +254,7 @@ def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
         "source_event_id":source_event_id.strip(),
         "source_status":source_status,
         "occurred_at":parsed.isoformat(),
+        "scheduled_for":scheduled_for,
         "purpose":purpose,
         "expected_outcome":expected,
     }
@@ -255,11 +277,21 @@ def validate_meeting_transition(previous: list[dict[str, Any]], kind: str,
         incoming_time=datetime.fromisoformat(incoming["occurred_at"].replace("Z","+00:00"))
         if incoming_time < last_time:
             raise CorporateCRMError("MEETING_EVENT_TIME_REGRESSION")
+    if incoming.get("scheduled_for"):
+        incoming_time=datetime.fromisoformat(incoming["scheduled_for"].replace("Z","+00:00")).astimezone(timezone.utc)
+        for _,_,prior_payload in history:
+            prior_scheduled=prior_payload.get("scheduled_for")
+            if prior_scheduled:
+                prior_time=datetime.fromisoformat(prior_scheduled.replace("Z","+00:00")).astimezone(timezone.utc)
+                if prior_time!=incoming_time and kind not in {"MEETING_CLARIFICATION_REQUIRED"}:
+                    raise CorporateCRMError("MEETING_SCHEDULE_CONFLICT")
     states=[x[1] for x in history]
     last=states[-1] if states else None
     allowed={
         "MEETING_PROPOSED":{None},
-        "MEETING_CLARIFICATION_REQUIRED":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED"},
+        "MEETING_CLARIFICATION_REQUIRED":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED",
+                                           "MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED",
+                                           "MEETING_BOOKED_CONFIRMED"},
         "MEETING_INVITE_SENT":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED"},
         "MEETING_BOOKED_REPORTED":{"MEETING_INVITE_SENT"},
         "MEETING_BOOKED_CONFIRMED":{"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED"},
