@@ -22,6 +22,7 @@ from noetfield_governance.corporate_crm import (
 )
 
 _ALLOWED = {"fieldwork-outreach-arqant.up.railway.app"}
+_SUPPRESSED = frozenset({"DO_NOT_CONTACT", "DISQUALIFIED"})
 _CONTACT_BASIS = frozenset({
  "OPTED_IN","EXISTING_RELATIONSHIP","PUBLIC_BUSINESS_PARTNERSHIP_CHANNEL",
  "INTRODUCED_BY_MUTUAL_CONTACT","OTHER_DOCUMENTED_BASIS",
@@ -48,7 +49,7 @@ def _canonical(url: str) -> str:
     return urlunsplit(("https",u.netloc.lower(),u.path.rstrip("/") or "/","",""))
 
 
-def _valid_source(item: dict[str,Any]) -> dict[str,Any] | None:
+def _valid_source(item: dict[str,Any], *, include_suppressed: bool = False) -> dict[str,Any] | None:
     if not isinstance(item,dict) or item.get("identity_status")!="SOURCE_ACCOUNT_NOT_VERIFIED_CUSTOMER":
         return None
     if item.get("person_contact_exported") is not False or item.get("message_sent") is not False:
@@ -68,12 +69,20 @@ def _valid_source(item: dict[str,Any]) -> dict[str,Any] | None:
         evidence=source_url(str(item.get("evidence_url") or ""))
     except CorporateCRMError:
         return None
+    if not evidence:
+        return None
     status=str(item.get("review_status") or "DISCOVERED_ACCOUNT")
-    if status in {"DO_NOT_CONTACT","DISQUALIFIED"}:
+    if status in _SUPPRESSED and not include_suppressed:
+        return None
+    try:
+        score=int(item.get("original_public_research_score") or 0)
+    except (TypeError,ValueError,OverflowError):
+        return None
+    if not -(2**31)<=score<2**31:
         return None
     return {"source_key":key,"organization":name,"lane":lane,
             "original_url":profile,"website":website,"evidence_url":evidence,
-            "review_status":status,"score":int(item.get("original_public_research_score") or 0),
+            "review_status":status,"score":score,
             "provider":str(item.get("source_provider") or "")[:120],
             "reviewed_at":str(item.get("reviewed_at") or "")[:80]}
 
@@ -154,11 +163,18 @@ async def sync_corporate_research(settings: object, *, limit: int = 100,
         data.get("sent_messages")!=0 or
         not isinstance(data.get("items"),list) or len(data["items"])>limit):
         raise CorporateCRMError("FIELDWORK_BRIDGE_SCOPE_VIOLATION")
-    clean=[s for v in data["items"] if (s:=_valid_source(v))]
+    clean=[s for v in data["items"] if (s:=_valid_source(v,include_suppressed=True))]
+    # A suppression wins over an active duplicate in the same page regardless
+    # of order. Status can only become more restrictive via this importer.
+    clean.sort(key=lambda s: 0 if s["review_status"]=="DO_NOT_CONTACT" else
+               1 if s["review_status"]=="DISQUALIFIED" else 2)
     db=await asyncpg.connect(_database_url(settings))
     try:
         await _schema(db)
         inserted=0
+        suppressed=0
+        suppression_conflicts=0
+        active_count=0
         async with db.transaction():
             for item in clean:
                 row=await db.fetchrow("""INSERT INTO noetfield.corp_research_sources(
@@ -169,13 +185,29 @@ async def sync_corporate_research(settings: object, *, limit: int = 100,
                     item["source_key"],item["organization"],item["lane"],
                     item["original_url"],item["website"],item["evidence_url"],
                     item["review_status"],item["score"],item["provider"],item["reviewed_at"])
-                inserted+=int(bool(row))
+                if item["review_status"] in _SUPPRESSED:
+                    # Explicit suppression from the scoped public-source bridge
+                    # must not disappear on a duplicate. Match BOTH stable source
+                    # identity and its canonical URL, never alias by name/email.
+                    suppressed_row=await db.fetchrow("""UPDATE noetfield.corp_research_sources
+                       SET review_status=CASE WHEN review_status='DO_NOT_CONTACT'
+                         THEN review_status ELSE $3 END,last_sync_at=now()
+                       WHERE source_key=$1 AND original_url=$2
+                       RETURNING source_key""",item["source_key"],item["original_url"],
+                       item["review_status"])
+                    suppressed+=int(bool(suppressed_row))
+                    suppression_conflicts+=int(not bool(suppressed_row))
+                else:
+                    active_count+=1
+                    inserted+=int(bool(row))
         count=await db.fetchval("SELECT count(*)::int FROM noetfield.corp_research_sources")
         by_lane=await db.fetch("SELECT lane,count(*)::int n FROM noetfield.corp_research_sources GROUP BY lane")
         return {"provider":"FIELDWORK_ORIGINAL_PUBLIC_SOURCE",
                 "scope":"RESEARCH_ONLY_NOT_VERIFIED_LEAD",
-                "scanned":len(data["items"]),"accepted":len(clean),
-                "created":inserted,"already_staged":len(clean)-inserted,
+                "scanned":len(data["items"]),"accepted":active_count,
+                "created":inserted,"already_staged":active_count-inserted,
+                "suppression_observations":suppressed,
+                "suppression_identity_conflicts":suppression_conflicts,
                 "rejected":len(data["items"])-len(clean),
                 "total_staged":int(count or 0),
                 "staged_by_lane":{r["lane"]:int(r["n"]) for r in by_lane},
@@ -247,6 +279,8 @@ async def promote_corporate_source(settings: object, *, source_key: str,
                                     WHERE source_key=$1 FOR UPDATE""",source_key)
             if row is None:
                 raise CorporateCRMError("UNKNOWN_FIELDWORK_SOURCE")  # legacy error code
+            if row["review_status"] in _SUPPRESSED:
+                raise CorporateCRMError("SOURCE_SUPPRESSED")
             if row["promoted_deal_id"]:
                 persisted=await db.fetchrow("""SELECT d.id,d.account_id,d.person_id
                     FROM noetfield.corp_crm_deals d
@@ -259,8 +293,6 @@ async def promote_corporate_source(settings: object, *, source_key: str,
                         "deal_id":str(persisted["id"]),"account_id":str(persisted["account_id"]),
                         "person_id":str(persisted["person_id"]),"source_key":source_key,
                         "outreach_sent":False,"payment_verified":False}
-            if row["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"}:
-                raise CorporateCRMError("SOURCE_SUPPRESSED")
             from noetfield_governance.corporate_engineering_proposals import proposal_from_row
             engineering=proposal_from_row(dict(row))
             offer=("strategic_partnership" if engineering else
