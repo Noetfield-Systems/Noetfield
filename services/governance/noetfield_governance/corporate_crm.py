@@ -277,14 +277,19 @@ def validate_meeting_transition(previous: list[dict[str, Any]], kind: str,
         incoming_time=datetime.fromisoformat(incoming["occurred_at"].replace("Z","+00:00"))
         if incoming_time < last_time:
             raise CorporateCRMError("MEETING_EVENT_TIME_REGRESSION")
-    if incoming.get("scheduled_for"):
-        incoming_time=datetime.fromisoformat(incoming["scheduled_for"].replace("Z","+00:00")).astimezone(timezone.utc)
-        for _,_,prior_payload in history:
-            prior_scheduled=prior_payload.get("scheduled_for")
-            if prior_scheduled:
-                prior_time=datetime.fromisoformat(prior_scheduled.replace("Z","+00:00")).astimezone(timezone.utc)
-                if prior_time!=incoming_time and kind not in {"MEETING_CLARIFICATION_REQUIRED"}:
-                    raise CorporateCRMError("MEETING_SCHEDULE_CONFLICT")
+    agreed_schedule=None
+    for _,prior_kind,prior_payload in history:
+        if prior_kind=="MEETING_CLARIFICATION_REQUIRED":
+            agreed_schedule=None
+        prior_scheduled=prior_payload.get("scheduled_for")
+        if prior_scheduled:
+            agreed_schedule=datetime.fromisoformat(
+                prior_scheduled.replace("Z","+00:00")).astimezone(timezone.utc)
+    if incoming.get("scheduled_for") and kind!="MEETING_CLARIFICATION_REQUIRED":
+        incoming_time=datetime.fromisoformat(
+            incoming["scheduled_for"].replace("Z","+00:00")).astimezone(timezone.utc)
+        if agreed_schedule is not None and agreed_schedule!=incoming_time:
+            raise CorporateCRMError("MEETING_SCHEDULE_CONFLICT")
     states=[x[1] for x in history]
     last=states[-1] if states else None
     allowed={
