@@ -32,13 +32,15 @@ STAGE = frozenset({"NEW", "QUALIFYING", "DISCOVERY", "SCOPE_SENT", "NEGOTIATING"
                    "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"})
 ACTIVITY = frozenset({"RELATIONSHIP_DECISION","NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
                       "MEETING_PROPOSED", "MEETING_CLARIFICATION_REQUIRED", "MEETING_INVITE_SENT",
-                      "MEETING_BOOKED_REPORTED", "MEETING_HELD", "MEETING_CANCELLED", "MEETING_NO_SHOW",
-                      "MEETING_OUTCOME_CAPTURED", "SCOPE_SENT", "SCOPE_SIGNED",
+                      "MEETING_BOOKED_REPORTED", "MEETING_BOOKED_CONFIRMED", "MEETING_HELD",
+                      "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
+                      "SCOPE_SENT", "SCOPE_SIGNED",
                       "REFERRAL_PROPOSED", "REFERRAL_ACCEPTED", "DELIVERY_ACCEPTED", "FOLLOWUP_COMPLETED"})
 EVIDENCE_ACTIVITY = frozenset({"RELATIONSHIP_DECISION","EMAIL_SENT_REPORTED", "REPLY_REPORTED",
     "MEETING_PROPOSED", "MEETING_CLARIFICATION_REQUIRED", "MEETING_INVITE_SENT",
-    "MEETING_BOOKED_REPORTED", "MEETING_HELD", "MEETING_CANCELLED", "MEETING_NO_SHOW",
-    "MEETING_OUTCOME_CAPTURED", "SCOPE_SIGNED", "REFERRAL_ACCEPTED", "DELIVERY_ACCEPTED"})
+    "MEETING_BOOKED_REPORTED", "MEETING_BOOKED_CONFIRMED", "MEETING_HELD",
+    "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
+    "SCOPE_SIGNED", "REFERRAL_ACCEPTED", "DELIVERY_ACCEPTED"})
 MEETING_OUTCOME_CATEGORIES = frozenset({
     "QUALIFIED_BUSINESS_OPPORTUNITY", "COMMERCIAL_PROPOSAL_REQUESTED",
     "STRATEGIC_PARTNERSHIP_POTENTIAL_IDENTIFIED", "EXPLICIT_NEXT_STEP_AGREED",
@@ -154,6 +156,123 @@ def _meeting_text_list(value: Any, label: str, *, maximum: int = 20, limit: int 
             raise CorporateCRMError("INVALID_" + label)
         result.append(clean)
     return result
+
+
+MEETING_EVENT_KINDS = frozenset({
+    "MEETING_PROPOSED", "MEETING_CLARIFICATION_REQUIRED", "MEETING_INVITE_SENT",
+    "MEETING_BOOKED_REPORTED", "MEETING_BOOKED_CONFIRMED", "MEETING_HELD",
+    "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
+})
+MEETING_SOURCE_SYSTEMS = frozenset({
+    "EMAIL", "LINKEDIN", "OUTBOUNDOS", "MANUAL",
+    "GOOGLE_CALENDAR", "OUTLOOK_CALENDAR", "CALENDLY", "GOOGLE_MEET", "ZOOM", "TEAMS",
+})
+MEETING_SOURCE_STATUSES = frozenset({
+    "SOURCE_REPORTED", "OPERATOR_REPORTED", "PROVIDER_CONFIRMED", "INDEPENDENTLY_VERIFIED",
+})
+MEETING_TERMINAL_STATES = frozenset({
+    "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
+})
+
+
+def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
+    """Validate source provenance before an event can enter the native CRM ledger."""
+    keys={
+        "schema","meeting_reference","lifecycle_state","source_system","source_event_id",
+        "source_status","occurred_at","purpose","expected_outcome",
+    }
+    if not isinstance(value,dict) or set(value)!=keys:
+        raise CorporateCRMError("INVALID_MEETING_EVENT_SHAPE")
+    if value.get("schema")!="noetfield.meeting-event.v1":
+        raise CorporateCRMError("INVALID_MEETING_EVENT_SCHEMA")
+    kind=choices(expected_kind,MEETING_EVENT_KINDS,"MEETING_EVENT_KIND")
+    if value.get("lifecycle_state")!=kind:
+        raise CorporateCRMError("MEETING_EVENT_KIND_MISMATCH")
+    meeting_ref=value.get("meeting_reference")
+    if not isinstance(meeting_ref,str) or not MEETING_REFERENCE_RE.fullmatch(meeting_ref.strip()):
+        raise CorporateCRMError("INVALID_MEETING_REFERENCE")
+    source=choices(value.get("source_system"),MEETING_SOURCE_SYSTEMS,"MEETING_SOURCE_SYSTEM")
+    source_status=choices(value.get("source_status"),MEETING_SOURCE_STATUSES,"MEETING_SOURCE_STATUS")
+    source_event_id=value.get("source_event_id")
+    if not isinstance(source_event_id,str) or not MEETING_REFERENCE_RE.fullmatch(source_event_id.strip()):
+        raise CorporateCRMError("INVALID_MEETING_SOURCE_EVENT_ID")
+    if SECRET_REFERENCE_RE.search(source_event_id):
+        raise CorporateCRMError("INVALID_MEETING_SOURCE_EVENT_ID")
+    trusted={
+        "EMAIL":"SOURCE_REPORTED","LINKEDIN":"SOURCE_REPORTED",
+        "OUTBOUNDOS":"OPERATOR_REPORTED","MANUAL":"OPERATOR_REPORTED",
+    }
+    if source in trusted and source_status!=trusted[source]:
+        raise CorporateCRMError("MEETING_SOURCE_STATUS_MISMATCH")
+    calendar_sources={"GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY"}
+    if source in calendar_sources and source_status not in {"PROVIDER_CONFIRMED","INDEPENDENTLY_VERIFIED"}:
+        raise CorporateCRMError("MEETING_CALENDAR_PROVIDER_RECEIPT_REQUIRED")
+    if source in {"GOOGLE_MEET","ZOOM","TEAMS"} and source_status!="INDEPENDENTLY_VERIFIED":
+        raise CorporateCRMError("MEETING_ATTENDANCE_RECEIPT_REQUIRED")
+    if kind=="MEETING_HELD" and source in calendar_sources and source_status!="INDEPENDENTLY_VERIFIED":
+        raise CorporateCRMError("MEETING_ATTENDANCE_RECEIPT_REQUIRED")
+    occurred=value.get("occurred_at")
+    if not isinstance(occurred,str):
+        raise CorporateCRMError("INVALID_MEETING_OCCURRED_AT")
+    try:
+        parsed=datetime.fromisoformat(occurred.replace("Z","+00:00"))
+    except ValueError as exc:
+        raise CorporateCRMError("INVALID_MEETING_OCCURRED_AT") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise CorporateCRMError("MEETING_OCCURRED_AT_MUST_BE_TIMEZONE_AWARE")
+    purpose=bounded(value.get("purpose",""),700)
+    expected=bounded(value.get("expected_outcome",""),700)
+    if kind in {"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"}:
+        if not purpose or not expected:
+            raise CorporateCRMError("MEETING_PURPOSE_AND_EXPECTED_OUTCOME_REQUIRED")
+    return {
+        "schema":"noetfield.meeting-event.v1",
+        "meeting_reference":meeting_ref.strip(),
+        "lifecycle_state":kind,
+        "source_system":source,
+        "source_event_id":source_event_id.strip(),
+        "source_status":source_status,
+        "occurred_at":parsed.isoformat(),
+        "purpose":purpose,
+        "expected_outcome":expected,
+    }
+
+
+def validate_meeting_transition(previous: list[dict[str, Any]], kind: str,
+                                incoming: dict[str, Any]) -> None:
+    """Enforce a one-way, evidence-linked meeting lifecycle for one CRM deal."""
+    history=[]
+    meeting_ref=incoming["meeting_reference"]
+    for row in previous:
+        payload=row.get("meeting_event")
+        if not isinstance(payload,dict):
+            continue
+        if payload.get("meeting_reference")==meeting_ref:
+            history.append((payload.get("occurred_at",""),row.get("kind",""),payload))
+    history.sort(key=lambda x:x[0])
+    if history and incoming["occurred_at"] < history[-1][0]:
+        raise CorporateCRMError("MEETING_EVENT_TIME_REGRESSION")
+    states=[x[1] for x in history]
+    last=states[-1] if states else None
+    allowed={
+        "MEETING_PROPOSED":{None},
+        "MEETING_CLARIFICATION_REQUIRED":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED"},
+        "MEETING_INVITE_SENT":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED"},
+        "MEETING_BOOKED_REPORTED":{"MEETING_INVITE_SENT"},
+        "MEETING_BOOKED_CONFIRMED":{"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED"},
+        "MEETING_HELD":{"MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"},
+        "MEETING_CANCELLED":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED",
+                             "MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED",
+                             "MEETING_BOOKED_CONFIRMED"},
+        "MEETING_NO_SHOW":{"MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"},
+        "MEETING_OUTCOME_CAPTURED":{"MEETING_HELD"},
+    }
+    if last not in allowed[kind]:
+        raise CorporateCRMError("INVALID_MEETING_TRANSITION")
+    if kind in MEETING_TERMINAL_STATES and kind in states:
+        raise CorporateCRMError("MEETING_TERMINAL_EVENT_ALREADY_RECORDED")
+    if kind=="MEETING_OUTCOME_CAPTURED" and "MEETING_OUTCOME_CAPTURED" in states:
+        raise CorporateCRMError("MEETING_OUTCOME_ALREADY_CAPTURED")
 
 
 def validate_meeting_outcome(value: Any) -> dict[str, Any]:
