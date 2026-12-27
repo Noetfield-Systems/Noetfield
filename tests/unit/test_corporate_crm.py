@@ -25,7 +25,7 @@ def test_corporate_segments_do_not_contain_web3_fieldwork_projects():
 
 
 
-def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None,
+def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None, direction=None,
                             source_event_id="fixture-event-0001",
                             occurred_at="2026-12-27T15:00:00Z",
                             scheduled_for="2026-12-27T16:00:00Z",
@@ -41,6 +41,12 @@ def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None,
         "source_system":source,
         "source_event_id":source_event_id,
         "source_status":source_status or defaults[source],
+        "direction":direction or (
+            "PROVIDER" if source in {"GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY","GOOGLE_MEET","ZOOM","TEAMS"}
+            else "INTERNAL" if source in {"OUTBOUNDOS","MANUAL"}
+            else "OUTBOUND" if kind=="MEETING_INVITE_SENT"
+            else "INBOUND"
+        ),
         "occurred_at":occurred_at,
         "scheduled_for":scheduled_for if kind in {
             "MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED",
@@ -351,6 +357,8 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
         async def transaction(self):
             yield self
         async def fetchval(self,query,*args):
+            if "SELECT decision_data->>'decision'" in query:
+                return getattr(self,"relationship_decision",None)
             if "corp_crm_deals" in query:
                 return 1
             raise AssertionError(query)
@@ -430,6 +438,23 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
             asyncio.run(record(timeline[2][0],timeline[2][1],
                 target_deal="7b8a3e45-7a1d-4f5b-a5d8-22aa7aef4123"))
         assert len(db.rows)==len(timeline)
+
+        db.relationship_decision="DO_NOT_REENGAGE"
+        inbound_after_terminal=_meeting_event_fixture(
+            "MEETING_PROPOSED",source="LINKEDIN",
+            source_event_id="terminal-inbound-observed-001",
+            occurred_at="2026-12-27T15:32:00Z")
+        recorded_inbound=asyncio.run(record("MEETING_PROPOSED",inbound_after_terminal))
+        assert recorded_inbound["idempotent_replay"] is False
+        blocked_outbound=_meeting_event_fixture(
+            "MEETING_INVITE_SENT",source="EMAIL",
+            source_event_id="terminal-outbound-invite-001",
+            occurred_at="2026-12-27T15:33:00Z",
+            purpose="Attempt to re-open a closed relationship.",
+            expected_outcome="This event must be blocked.")
+        with pytest.raises(CorporateCRMError,match="TERMINAL_RELATIONSHIP_BLOCKS_OUTBOUND_MEETING"):
+            asyncio.run(record("MEETING_INVITE_SENT",blocked_outbound))
+        db.relationship_decision=None
 
         outcome_event=_meeting_event_fixture(
             "MEETING_OUTCOME_CAPTURED",source="MANUAL",
