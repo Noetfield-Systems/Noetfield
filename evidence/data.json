@@ -1,0 +1,352 @@
+{
+  "schema": "noetfield-unified-evidence-v1",
+  "probed_at_utc": "2026-12-27T00:30:52.132885+00:00",
+  "method": "Sequential HTTPS GET probe of each platform home + health/demo/llms/MCP-card endpoints; status codes recorded as returned. A 200 proves reachability only, not customers or revenue.",
+  "claims_boundary": "No verified revenue, customer, committed seed, or real-money volume is claimed for any platform on this page. Sandbox/testnet/paper modes are labeled as returned by each platform's own health endpoint where available.",
+  "registry_receipts": [
+    {
+      "registry": "Official MCP Registry",
+      "name": "com.surejson/surejson",
+      "search_url": "https://registry.modelcontextprotocol.io/v0/servers?search=surejson",
+      "status": 200
+    },
+    {
+      "registry": "Official MCP Registry",
+      "name": "com.noetfield.agentnorth/agentnorth",
+      "search_url": "https://registry.modelcontextprotocol.io/v0/servers?search=agentnorth",
+      "status": 200
+    }
+  ],
+  "weekly_inbound_dashboard": {
+    "definition": "Qualified inbound = a real prospective customer/partner/donor who initiates contact with an identifiable need and a reachable reply path. Automated welcomes, bots, crawlers, followers and page views do not count.",
+    "cadence": "Updated weekly, week starting Monday. Unknown/not-yet-instrumented counts are shown as baseline 0, never estimated.",
+    "weeks": [
+      {
+        "week_starting": "2026-12-21",
+        "note": "Baseline week. Instrumentation starts here; zeros mean unknown-or-none, not a measured market result."
+      }
+    ]
+  },
+  "platforms": [
+    {
+      "name": "Noetfield",
+      "home_url": "https://www.noetfield.com/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://www.noetfield.com/llms.txt",
+          "status": 200
+        },
+        {
+          "url": "https://www.noetfield.com/status/",
+          "status": 200
+        },
+        {
+          "url": "https://www.noetfield.com/proof/",
+          "status": 200
+        }
+      ],
+      "honest_label": "Holding / platform surface. Proof and status pages already existed; this page unifies receipts across platforms.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "Yare Clinic / SourceB",
+      "home_url": "https://sourceb.app/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://sourceb.app/demo",
+          "status": 200
+        },
+        {
+          "url": "https://sourceb.app/evidence",
+          "status": 200
+        },
+        {
+          "url": "https://sourceb.app/llms.txt",
+          "status": 200
+        },
+        {
+          "url": "https://sourceb.app/.well-known/mcp.json",
+          "status": 404
+        }
+      ],
+      "honest_label": "Service-business growth platform. Demo + own evidence page live. MCP card gap: 404 at probe time. No verified customer/revenue claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "1 inbound DM observed 2026-12-25 was an automated welcome, not qualified; qualified=0"
+      }
+    },
+    {
+      "name": "BuildWorkflow",
+      "home_url": "https://buildworkflow.ca/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://buildworkflow.ca/api/health",
+          "status": 200
+        },
+        {
+          "url": "https://buildworkflow.ca/llms.txt",
+          "status": 200
+        }
+      ],
+      "honest_label": "Workflow platform, free tools entry. No verified customer/revenue claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "RenovateMatch",
+      "home_url": "https://renovatematch.app/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://renovatematch.app/health/ready",
+          "status": 200
+        },
+        {
+          "url": "https://renovatematch.app/llms.txt",
+          "status": 200
+        }
+      ],
+      "honest_label": "Renovation matching marketplace, free both sides. Intake enabled per health receipt. No verified revenue claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "SureJSON",
+      "home_url": "https://surejson.com/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://surejson.com/health",
+          "status": 200
+        },
+        {
+          "url": "https://surejson.com/llms.txt",
+          "status": 200
+        },
+        {
+          "url": "https://surejson.com/.well-known/mcp.json",
+          "status": 200
+        }
+      ],
+      "honest_label": "Data-cleanup tools platform. Listed in official MCP Registry (receipt below). No verified paid customer claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "AgentNorth",
+      "home_url": "https://agentnorth.noetfield.com/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://agentnorth.noetfield.com/health",
+          "status": 200
+        },
+        {
+          "url": "https://agentnorth.noetfield.com/llms.txt",
+          "status": 200
+        },
+        {
+          "url": "https://agentnorth.noetfield.com/.well-known/mcp.json",
+          "status": 200
+        }
+      ],
+      "honest_label": "Governed agent-finance aggregator layer, not an exchange. Health receipt: testnet/synthetic, broadcast=false. Listed in official MCP Registry. No real-money volume claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "Payable",
+      "home_url": "https://payable.win/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://payable.win/api/health",
+          "status": 200
+        },
+        {
+          "url": "https://payable.win/llms.txt",
+          "status": 200
+        }
+      ],
+      "honest_label": "Governed financial authority platform. Health receipt: sandbox, settlement=simulation_only, billingConfigured=false. No production payment execution claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "TrustField",
+      "home_url": "https://trustfield.ca/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://trustfield.ca/llms.txt",
+          "status": 200
+        },
+        {
+          "url": "https://trustfield.ca/.well-known/mcp.json",
+          "status": 200
+        },
+        {
+          "url": "https://trustfield.ca/en/careers",
+          "status": 307,
+          "note": "307 redirect observed via HEAD; body fetch was interrupted"
+        }
+      ],
+      "honest_label": "Trust/MSP platform surface. Careers page answered 307 redirect to canonical at probe time. No verified customer claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "Motive",
+      "home_url": "https://motive-growth.sina-kazemnezhad-ca.workers.dev/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://motive-growth.sina-kazemnezhad-ca.workers.dev/llms.txt",
+          "status": 200
+        }
+      ],
+      "honest_label": "Professional-services growth platform (marketplace/workspace). Workers.dev surface; custom domain not yet claimed. No verified customer claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "777 Foundation",
+      "home_url": "https://www.the777foundation.org/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://www.the777foundation.org/donate.html",
+          "status": 200
+        },
+        {
+          "url": "https://www.the777foundation.org/llms.txt",
+          "status": 200
+        }
+      ],
+      "honest_label": "Registered BC non-profit (not a registered charity; no tax receipts). Donations page live. English-only public site.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "NorthExchange",
+      "home_url": "https://northexchange.sina-kazemnezhad-ca.workers.dev/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://northexchange.sina-kazemnezhad-ca.workers.dev/health",
+          "status": 200
+        }
+      ],
+      "honest_label": "Exchange venture in paper/sandbox mode. No real money, no trading volume claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "VERIDCODE",
+      "home_url": "https://veridcode.vercel.app/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://veridcode.vercel.app/health",
+          "status": 404
+        }
+      ],
+      "honest_label": "Agent-economy early access. Home live; /health returned 404 at probe time \u2014 gap, not hidden.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "SourceA",
+      "home_url": "https://sourcea.app/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://sourcea.app/health",
+          "status": 200
+        },
+        {
+          "url": "https://sourcea.app/llms.txt",
+          "status": 200
+        }
+      ],
+      "honest_label": "Modular AI platform / source-and-proof layer. No verified revenue/customer claimed.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "Partner Workspace",
+      "home_url": "https://partner-workspace.sina-kazemnezhad-ca.workers.dev/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://partner-workspace.sina-kazemnezhad-ca.workers.dev/health",
+          "status": 200
+        }
+      ],
+      "honest_label": "Internal team portal (invitation-only sign-in). Listed for completeness; not a public marketing surface.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    },
+    {
+      "name": "AETHER",
+      "home_url": "https://aether.sina-kazemnezhad-ca.workers.dev/",
+      "home_status": 200,
+      "checks": [
+        {
+          "url": "https://aether.sina-kazemnezhad-ca.workers.dev/health",
+          "status": 401
+        }
+      ],
+      "honest_label": "Independent product consuming coding-agent capabilities. Home live; /health returned 401 (auth-gated) at probe time.",
+      "weekly_inbound": {
+        "week_starting": "2026-12-21",
+        "qualified_inbound": 0,
+        "basis": "baseline: not yet instrumented / unknown counted as 0"
+      }
+    }
+  ]
+}
