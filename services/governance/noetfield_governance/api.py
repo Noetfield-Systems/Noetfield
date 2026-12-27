@@ -2616,13 +2616,15 @@ class CorporateActivityRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["RELATIONSHIP_DECISION","NOTE","CALL_ATTEMPT","EMAIL_SENT_REPORTED","REPLY_REPORTED",
                   "MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED","MEETING_INVITE_SENT",
-                  "MEETING_BOOKED_REPORTED","MEETING_HELD","MEETING_CANCELLED","MEETING_NO_SHOW",
-                  "MEETING_OUTCOME_CAPTURED","SCOPE_SENT","SCOPE_SIGNED",
+                  "MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED","MEETING_HELD",
+                  "MEETING_CANCELLED","MEETING_NO_SHOW","MEETING_OUTCOME_CAPTURED",
+                  "SCOPE_SENT","SCOPE_SIGNED",
                   "REFERRAL_PROPOSED","REFERRAL_ACCEPTED","DELIVERY_ACCEPTED","FOLLOWUP_COMPLETED"]
     actor: str = Field(min_length=1,max_length=120)
     note: str = Field(min_length=1,max_length=2000)
     evidence_url: str = Field(default="",max_length=1000)
     decision: dict[str, Any] | None = None
+    meeting_event: dict[str, Any] | None = None
     meeting_outcome: dict[str, Any] | None = None
 
 
