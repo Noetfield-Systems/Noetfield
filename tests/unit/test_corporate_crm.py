@@ -26,6 +26,7 @@ def test_corporate_segments_do_not_contain_web3_fieldwork_projects():
 
 
 def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None, direction=None,
+                            meeting_reference="gcal:event:meeting-123",
                             source_event_id="fixture-event-0001",
                             occurred_at="2026-12-27T15:00:00Z",
                             scheduled_for="2026-12-27T16:00:00Z",
@@ -36,7 +37,7 @@ def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None, directio
               "GOOGLE_MEET":"INDEPENDENTLY_VERIFIED"}
     return {
         "schema":"noetfield.meeting-event.v1",
-        "meeting_reference":"gcal:event:meeting-123",
+        "meeting_reference":meeting_reference,
         "lifecycle_state":kind,
         "source_system":source,
         "source_event_id":source_event_id,
@@ -479,92 +480,101 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
 
 
 def test_meeting_purpose_scenarios_generic_linkedin_exploratory_obligation_and_outcomes():
-    history=[]
-
-    def apply(kind,event):
+    def apply(history,kind,event):
         clean=validate_meeting_event(event,kind)
         validate_meeting_transition(history,kind,clean)
         history.append({"kind":kind,"meeting_event":clean})
         return clean
 
-    # A — An invitation without a meaningful purpose is clarification, not booking.
-    proposed=apply("MEETING_PROPOSED",_meeting_event_fixture(
-        "MEETING_PROPOSED",source="EMAIL",source_event_id="scenario-a-generic-001"))
-    clarify=apply("MEETING_CLARIFICATION_REQUIRED",_meeting_event_fixture(
-        "MEETING_CLARIFICATION_REQUIRED",source="EMAIL",source_event_id="scenario-a-clarify-001",
-        occurred_at="2026-12-27T15:02:00Z"))
-    premature_booking=_meeting_event_fixture(
-        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",source_event_id="scenario-a-premature-001",
-        occurred_at="2026-12-27T15:03:00Z",
-        purpose="",expected_outcome="")
-    with pytest.raises(CorporateCRMError,match="MEETING_PURPOSE_AND_EXPECTED_OUTCOME_REQUIRED"):
-        validate_meeting_event(premature_booking,"MEETING_BOOKED_REPORTED")
+    # A — A generic invitation requires clarification before an invitation is sent.
+    history_a=[]
+    proposed_a=apply(history_a,"MEETING_PROPOSED",_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",meeting_reference="meeting:scenario-a",
+        source_event_id="scenario-a-generic-001"))
+    apply(history_a,"MEETING_CLARIFICATION_REQUIRED",_meeting_event_fixture(
+        "MEETING_CLARIFICATION_REQUIRED",source="EMAIL",meeting_reference="meeting:scenario-a",
+        source_event_id="scenario-a-clarify-001",occurred_at="2026-12-27T15:02:00Z"))
+    premature_booking=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",meeting_reference="meeting:scenario-a",
+        source_event_id="scenario-a-premature-001",occurred_at="2026-12-27T15:03:00Z",
+        purpose="A defined material question.",expected_outcome="A concrete decision."),
+        "MEETING_BOOKED_REPORTED")
+    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
+        validate_meeting_transition(history_a,"MEETING_BOOKED_REPORTED",premature_booking)
 
-    # B — Siroos / SiroOS is sourced from LinkedIn; Gmail is not substituted.
+    # B — Siroos/SiroOS remains LinkedIn-originated; no Gmail substitution.
     linkedin=validate_meeting_event(_meeting_event_fixture(
-        "MEETING_PROPOSED",source="LINKEDIN",source_event_id="scenario-b-linkedin-001",
+        "MEETING_PROPOSED",source="LINKEDIN",meeting_reference="meeting:siroos-linkedin",
+        source_event_id="linkedin-siroos-message-001",
         occurred_at="2026-12-27T15:04:00Z"),"MEETING_PROPOSED")
     assert linkedin["source_system"]=="LINKEDIN"
     assert linkedin["source_status"]=="SOURCE_REPORTED"
-    assert linkedin["source_event_id"]=="scenario-b-linkedin-001"
+    assert linkedin["source_event_id"]=="linkedin-siroos-message-001"
 
-    # C — Purposeful exploratory discovery is permitted without a signed-deal prerequisite.
-    exploratory=apply("MEETING_INVITE_SENT",_meeting_event_fixture(
-        "MEETING_INVITE_SENT",source="EMAIL",source_event_id="scenario-c-exploratory-001",
-        occurred_at="2026-12-27T15:05:00Z",purpose="Resolve whether two parties share a material deployment opportunity.",
-        expected_outcome="Identify a concrete unknown and decide whether further work is justified."))
-    assert "exploratory" not in exploratory["purpose"].lower() or exploratory["expected_outcome"]
+    # C — A material exploratory conversation is allowed without a signed-deal prerequisite.
+    history_c=[]
+    proposed_c=apply(history_c,"MEETING_PROPOSED",_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-c-proposal-001"))
+    exploratory=apply(history_c,"MEETING_INVITE_SENT",_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-c-invite-001",occurred_at="2026-12-27T15:05:00Z",
+        purpose="Resolve whether the parties share a material deployment opportunity.",
+        expected_outcome="Identify one concrete unknown and decide whether further work is justified."))
+    assert exploratory["purpose"] and exploratory["expected_outcome"]
+    assert "signed_deal" not in exploratory
 
-    # E — Mandatory operational/contractual meetings are not blocked by commercial qualification.
-    obligation=validate_meeting_event(_meeting_event_fixture(
-        "MEETING_INVITE_SENT",source="EMAIL",source_event_id="scenario-e-obligation-001",
-        occurred_at="2026-12-27T15:06:00Z",purpose="Complete the existing contractual service review.",
-        expected_outcome="Resolve the contractual delivery checklist and outstanding risks."),
-        "MEETING_INVITE_SENT")
-    self_history=[{"kind":"MEETING_PROPOSED","meeting_event":proposed}]
-    validate_meeting_transition(self_history,"MEETING_INVITE_SENT",obligation)
-
-    # D — A provider receipt confirms the booking; an independent attendance receipt establishes held.
-    booked=apply("MEETING_BOOKED_CONFIRMED",_meeting_event_fixture(
-        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
-        source_event_id="scenario-d-calendar-001",occurred_at="2026-12-27T15:07:00Z",
+    # D — A calendar provider confirms booking; independently verified attendance establishes held.
+    booked=apply(history_c,"MEETING_BOOKED_CONFIRMED",_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-c-calendar-001",occurred_at="2026-12-27T15:07:00Z",
         purpose=exploratory["purpose"],expected_outcome=exploratory["expected_outcome"]))
     assert booked["source_status"]=="PROVIDER_CONFIRMED"
-    held=apply("MEETING_HELD",_meeting_event_fixture(
-        "MEETING_HELD",source="GOOGLE_MEET",
-        source_event_id="scenario-d-attendance-001",occurred_at="2026-12-27T15:30:00Z"))
+    held=apply(history_c,"MEETING_HELD",_meeting_event_fixture(
+        "MEETING_HELD",source="GOOGLE_MEET",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-c-attendance-001",occurred_at="2026-12-27T15:30:00Z"))
     assert held["source_status"]=="INDEPENDENTLY_VERIFIED"
 
-    # G — A booked meeting cannot be promoted to an outcome before it is held.
-    booked_only=[{"kind":"MEETING_PROPOSED","meeting_event":proposed},
-                 {"kind":"MEETING_INVITE_SENT","meeting_event":exploratory},
-                 {"kind":"MEETING_BOOKED_CONFIRMED","meeting_event":booked}]
+    # E — Mandatory contractual/operational meetings remain permitted without a commercial qualification.
+    history_e=[]
+    apply(history_e,"MEETING_PROPOSED",_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",meeting_reference="meeting:scenario-e",
+        source_event_id="scenario-e-proposal-001"))
+    obligation=apply(history_e,"MEETING_INVITE_SENT",_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",meeting_reference="meeting:scenario-e",
+        source_event_id="scenario-e-invite-001",occurred_at="2026-12-27T15:06:00Z",
+        purpose="Complete the existing contractual service review.",
+        expected_outcome="Resolve the contractual delivery checklist and outstanding risks."))
+    self.assertIn("contractual",obligation["purpose"].lower())
+
+    # G — A booked meeting without attendance evidence cannot produce a meeting outcome.
+    booked_only=history_c[:-1]
     early=validate_meeting_event(_meeting_event_fixture(
-        "MEETING_OUTCOME_CAPTURED",source="MANUAL",
+        "MEETING_OUTCOME_CAPTURED",source="MANUAL",meeting_reference="meeting:scenario-c",
         source_event_id="scenario-g-early-outcome-001",
         occurred_at="2026-12-27T15:20:00Z"),"MEETING_OUTCOME_CAPTURED")
     with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
         validate_meeting_transition(booked_only,"MEETING_OUTCOME_CAPTURED",early)
 
-    # H — No meaningful result is a legitimate, evidence-backed final outcome.
+    # H — No meaningful result is a valid source-linked outcome; no follow-up is forced.
     no_result={
         **_meeting_outcome_fixture(),
         "commercial_outcome":"NO_MEANINGFUL_OUTCOME",
         "decisions":[],
         "counterparty_commitments":[],
-        "founder_decisions":["Do not spend more time on this relationship without new evidence."],
+        "founder_decisions":["Do not spend more time without new evidence."],
         "owners":[],
         "next_actions":[],
         "stop_conditions":["Reopen only on a new material counterparty event."],
     }
     assert validate_meeting_outcome(no_result)["commercial_outcome"]=="NO_MEANINGFUL_OUTCOME"
 
-    # I — A useful research insight remains distinct from a qualified opportunity or revenue.
+    # I — A useful research insight is not automatically a qualified opportunity or revenue.
     useful=validate_meeting_outcome(_meeting_outcome_fixture())
     assert useful["commercial_outcome"]=="USEFUL_RESEARCH_INSIGHT"
-    assert useful["commercial_outcome"] not in {"QUALIFIED_BUSINESS_OPPORTUNITY","COMMERCIAL_PROPOSAL_REQUESTED"}
-
-
+    assert useful["commercial_outcome"] not in {
+        "QUALIFIED_BUSINESS_OPPORTUNITY","COMMERCIAL_PROPOSAL_REQUESTED"
+    }
 
 def test_deduplicate_organization_case_and_whitespace():
     assert normalize_account("  Acme   Capital  ") == "acme capital"
