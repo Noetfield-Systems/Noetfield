@@ -266,9 +266,9 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
     async def connect(_url): return db
     deal_id="5a8a3e45-7a1d-4f5b-a5d8-22aa7aef4123"
 
-    async def record(kind,event,*,note="Source event ingested.",outcome=None):
+    async def record(kind,event,*,note="Source event ingested.",outcome=None,target_deal=deal_id):
         return await crm.activity_create(
-            object(),deal_id=deal_id,kind=kind,actor="E2E test adapter",
+            object(),deal_id=target_deal,kind=kind,actor="E2E test adapter",
             note=note,evidence_url="https://evidence.noetfield.net/"+event["source_event_id"],
             meeting_event=event,meeting_outcome=outcome)
 
@@ -312,6 +312,10 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
         assert len(db.rows)==len(timeline)
         with pytest.raises(CorporateCRMError,match="MEETING_EVENT_REPLAY_CONFLICT"):
             asyncio.run(record(timeline[2][0],timeline[2][1],note="Altered replay"))
+        assert len(db.rows)==len(timeline)
+        with pytest.raises(CorporateCRMError,match="MEETING_EVENT_REPLAY_CONFLICT"):
+            asyncio.run(record(timeline[2][0],timeline[2][1],
+                target_deal="7b8a3e45-7a1d-4f5b-a5d8-22aa7aef4123"))
         assert len(db.rows)==len(timeline)
 
         outcome_event=_meeting_event_fixture(
