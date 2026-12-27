@@ -787,7 +787,8 @@ async def deal_update(settings: object, *, deal_id: str, expected_revision: int,
 async def activity_create(settings: object, *, deal_id: str, kind: str,
                           actor: str, note: str, evidence_url: str = "", decision: dict | None = None,
                           meeting_event: dict | None = None,
-                          meeting_outcome: dict | None = None) -> dict[str, Any]:
+                          meeting_outcome: dict | None = None,
+                          provider_receipt_validated: bool = False) -> dict[str, Any]:
     identifier=uuid.UUID(uuid_text(deal_id,"DEAL_ID"))
     event=choices(kind,ACTIVITY,"ACTIVITY_KIND")
     evidence=source_url(evidence_url)
@@ -799,6 +800,13 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
         if decision is not None:
             raise CorporateCRMError("MEETING_EVENT_CANNOT_BE_RELATIONSHIP_DECISION")
         meeting_event_payload=validate_meeting_event(meeting_event,event)
+        provider_event=(meeting_event_payload["source_system"] in {
+            "GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY","GOOGLE_MEET","ZOOM","TEAMS"
+        })
+        if provider_event and meeting_event_payload["source_status"] in {
+            "PROVIDER_CONFIRMED","INDEPENDENTLY_VERIFIED"
+        } and provider_receipt_validated is not True:
+            raise CorporateCRMError("MEETING_PROVIDER_RECEIPT_NOT_VERIFIED_BY_TRUSTED_ADAPTER")
         if event=="MEETING_OUTCOME_CAPTURED":
             meeting_payload=validate_meeting_outcome(meeting_outcome)
             if meeting_payload["meeting_reference"]!=meeting_event_payload["meeting_reference"]:
