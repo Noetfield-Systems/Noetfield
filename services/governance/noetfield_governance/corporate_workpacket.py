@@ -136,6 +136,17 @@ async def _paid_row(db:asyncpg.Connection,deal_uuid:uuid.UUID,*,lock:bool=False)
     return raw
 
 
+def _require_workpacket_binding(row:Any,paid:dict[str,Any],error_code:str)->None:
+    """Reject stale or incomplete WorkPackets even when the current case is paid."""
+    fields=(("source_intake_id","source_intake_id"),("engine","engine"),
+            ("scope_ref","scope_ref"),("payment_session_id","session_id"),
+            ("payment_event_id","payment_event_id"))
+    for stored,current in fields:
+        expected=paid.get(current)
+        if not isinstance(expected,str) or not expected.strip() or row.get(stored)!=expected:
+            raise WorkPacketError(error_code)
+
+
 async def admit_paid_workpacket(settings:object,*,deal_id:str)->dict[str,Any]:
     try:
         deal_uuid=uuid.UUID(deal_id)
@@ -156,10 +167,7 @@ async def admit_paid_workpacket(settings:object,*,deal_id:str)->dict[str,Any]:
             row=await db.fetchrow("SELECT * FROM noetfield.corp_workpackets WHERE deal_id=$1",deal_uuid)
             if not row:
                 raise WorkPacketError("WORKPACKET_PERSISTENCE_UNCONFIRMED")
-            if (row["source_intake_id"]!=info["source_intake_id"] or
-                row["payment_session_id"]!=info["session_id"] or
-                row["scope_ref"]!=info["scope_ref"]):
-                raise WorkPacketError("WORKPACKET_SOURCE_CONFLICT")
+            _require_workpacket_binding(row,info,"WORKPACKET_SOURCE_CONFLICT")
             return {"workpacket_id":str(row["id"]),"deal_id":str(deal_uuid),
                     "state":row["state"],"engine":row["engine"],
                     "source_intake_id":row["source_intake_id"],
@@ -369,8 +377,7 @@ async def record_signed_result(settings:object,event:dict[str,Any])->dict[str,An
             # Re-check the signed live source-bound Stripe payment before accepting
             # even an independently signed verifier result.
             paid=validate_paid_case(await _paid_row(db,row["deal_id"]))
-            if paid["session_id"]!=row["payment_session_id"] or paid["payment_event_id"]!=row["payment_event_id"]:
-                raise WorkPacketError("VERIFIER_PAYMENT_CHANGED")
+            _require_workpacket_binding(row,paid,"VERIFIER_PAYMENT_CHANGED")
             event_id=event["provider_event_id"]
             inserted=await db.fetchrow("""INSERT INTO noetfield.corp_workpacket_events(
                      provider_event_id,workpacket_id,status,verifier_receipt_url)
@@ -439,7 +446,8 @@ async def customer_accept_workpacket(settings:object,*,deal_id:str,
         await ensure_customer_access_schema(db)
         async with db.transaction():
             membership=await db.fetchrow("""SELECT ca.deal_id,w.id AS workpacket_id,
-               w.state,w.artifact_url,w.verifier_receipt_url,w.payment_event_id
+               w.state,w.artifact_url,w.verifier_receipt_url,w.payment_event_id,
+               w.payment_session_id,w.source_intake_id,w.engine,w.scope_ref
                FROM noetfield.corp_customer_access ca
                JOIN noetfield.corp_workpackets w ON w.deal_id=ca.deal_id
                WHERE ca.deal_id=$1 AND ca.email_hash=$2 AND ca.active=true
@@ -449,8 +457,7 @@ async def customer_accept_workpacket(settings:object,*,deal_id:str,
             if membership["state"]!="VERIFIED" or not membership["artifact_url"] or not membership["verifier_receipt_url"]:
                 raise WorkPacketError("INDEPENDENT_VERIFIED_DELIVERABLE_REQUIRED")
             paid=validate_paid_case(await _paid_row(db,identifier))
-            if paid["payment_event_id"]!=membership["payment_event_id"]:
-                raise WorkPacketError("CURRENT_LIVE_PAYMENT_REQUIRED")
+            _require_workpacket_binding(membership,paid,"CURRENT_LIVE_PAYMENT_REQUIRED")
             ack=await db.fetchrow("""INSERT INTO noetfield.corp_workpacket_acceptances(
                    id,deal_id,customer_email_hash,customer_subject_hash,workpacket_id,artifact_url)
                    VALUES($1,$2,$3,$4,$5,$6)
@@ -483,9 +490,10 @@ async def check_accepted_delivery(settings:object,*,deal_id:str,
     try:
         await prepare_workpackets(db)
         row=await db.fetchrow("""SELECT w.artifact_url,w.state,w.verifier_receipt_url,
+                       w.source_intake_id,w.engine,w.scope_ref,w.payment_session_id,w.payment_event_id,
                        a.id AS receipt_id,a.artifact_url AS accepted_artifact
                  FROM noetfield.corp_workpackets w
-                 JOIN noetfield.corp_workpacket_acceptances a ON a.workpacket_id=w.id
+                 JOIN noetfield.corp_workpacket_acceptances a ON a.workpacket_id=w.id AND a.deal_id=w.deal_id
                  JOIN noetfield.corp_customer_access ca ON ca.deal_id=a.deal_id
                       AND ca.email_hash=a.customer_email_hash AND ca.active=true
                  WHERE w.deal_id=$1 ORDER BY a.accepted_at ASC LIMIT 1""",identifier)
@@ -502,6 +510,7 @@ async def check_accepted_delivery(settings:object,*,deal_id:str,
         if acceptance_url and acceptance_url!=canonical_acceptance:
             raise WorkPacketError("CUSTOMER_ACCEPTANCE_RECEIPT_MISMATCH")
         paid=validate_paid_case(await _paid_row(db,identifier))
+        _require_workpacket_binding(row,paid,"CURRENT_LIVE_PAYMENT_REQUIRED")
         return artifact,canonical_acceptance
     finally:
         await db.close()
@@ -581,22 +590,21 @@ async def verify_company_os_draft(settings:object,*,deal_id:str)->dict[str,Any]:
     try:
         await prepare_workpackets(db)
         row=await db.fetchrow("""SELECT id,deal_id,engine,state,source_intake_id,
-             external_workpacket_id,payment_event_id
+             external_workpacket_id,payment_event_id,payment_session_id,scope_ref
            FROM noetfield.corp_workpackets WHERE deal_id=$1""",deal_uuid)
         if row is None:
             raise WorkPacketError("PAID_WORKPACKET_NOT_ADMITTED")
         if row["engine"]!="COMPANY_OS":
             return {"state":"RWA_CLINIC_VERIFIER_NOT_CONNECTED","independently_verified_delivery":False}
+        if row["state"] in {"VERIFIED","RUNNING","ACKNOWLEDGED"}:
+            paid=validate_paid_case(await _paid_row(db,row["deal_id"]))
+            _require_workpacket_binding(row,paid,"PAID_SCOPE_CHANGED_BEFORE_DRAFT_VERIFIER")
         if row["state"]=="VERIFIED":
             return {"state":"ALREADY_INDEPENDENTLY_VERIFIED","independently_verified_delivery":True}
         if row["state"]=="RUNNING":
             return {"state":"DRAFT_REVIEW_ALREADY_RECORDED","independently_verified_delivery":False}
         if row["state"]!="ACKNOWLEDGED" or not row["external_workpacket_id"]:
             return {"state":"PROVIDER_DISPATCH_ACK_REQUIRED","independently_verified_delivery":False}
-        paid=validate_paid_case(await _paid_row(db,row["deal_id"]))
-        if (paid["source_intake_id"]!=row["source_intake_id"] or
-            paid["payment_event_id"]!=row["payment_event_id"]):
-            raise WorkPacketError("PAID_SCOPE_CHANGED_BEFORE_DRAFT_VERIFIER")
         outgoing={
           "platform_workpacket_id":str(row["id"]),
           "external_workpacket_id":row["external_workpacket_id"],
