@@ -1,10 +1,19 @@
 name: WWW PR GitHub auto-merge
 
-# Queue GitHub auto-merge when Noetfield PR checks go green.
+# Queue one exact eligible Noetfield PR after its own checks go green.
 # This workflow is the merger. Agents must not squash-merge after the fact.
 
 on:
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Exact open PR number authorized for auto-merge
+        required: true
+        type: string
+      head_sha:
+        description: Exact authorized PR head commit (40 lowercase hex characters)
+        required: true
+        type: string
   workflow_run:
     workflows:
       - validate
@@ -24,24 +33,23 @@ concurrency:
 
 jobs:
   queue:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
           sparse-checkout: |
             scripts/www_pr_automerge_v1.mjs
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Queue GitHub auto-merge on green PRs
+      - name: Queue GitHub auto-merge on exact eligible PR
         env:
           GH_TOKEN: ${{ github.token }}
-          TRIGGER_BRANCH: ${{ github.event.workflow_run.head_branch || '' }}
-          TRIGGER_NAME: ${{ github.event.workflow_run.name || 'workflow_dispatch' }}
-          TRIGGER_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }}
         run: node scripts/www_pr_automerge_v1.mjs
 
       - name: Publish actual main merge receipt only when verified
