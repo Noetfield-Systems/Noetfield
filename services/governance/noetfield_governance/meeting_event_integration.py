@@ -53,6 +53,24 @@ class MeetingEventIntegrationError(ValueError):
         self.status_code = status_code
 
 
+async def read_limited_body(request: Any) -> bytes:
+    """Bound request memory use before JSON parsing or HMAC verification."""
+    content_length = _header(request.headers, "content-length")
+    if content_length:
+        if not content_length.isdecimal():
+            raise MeetingEventIntegrationError("INVALID_MEETING_EVENT_CONTENT_LENGTH", 400)
+        if int(content_length) > MAX_BODY:
+            raise MeetingEventIntegrationError("INVALID_MEETING_EVENT_BODY_SIZE", 413)
+    chunks: list[bytes] = []
+    total = 0
+    async for chunk in request.stream():
+        total += len(chunk)
+        if total > MAX_BODY:
+            raise MeetingEventIntegrationError("INVALID_MEETING_EVENT_BODY_SIZE", 413)
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def _header(headers: Any, name: str) -> str:
     try:
         return str(headers.get(name, "")).strip()
