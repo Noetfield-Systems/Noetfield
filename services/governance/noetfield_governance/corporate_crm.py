@@ -50,7 +50,7 @@ MEETING_FACT_CLASSES = frozenset({
 })
 MEETING_PARTIES = frozenset({"FOUNDER", "COUNTERPARTY", "OTHER"})
 MEETING_REFERENCE_RE = re.compile(r"^[A-Za-z0-9_.:/#-]{8,240}$")
-SECRET_REFERENCE_RE = re.compile(r"(?i)(bearer\\s+[a-z0-9._-]{12,}|sk-[a-z0-9_-]{12,}|api[_-]?key\\s*[:=]\\s*\\S+)")
+SECRET_REFERENCE_RE = re.compile(r"(?i)(bearer\s+[a-z0-9._-]{12,}|sk-[a-z0-9_-]{12,}|api[_-]?key\s*[:=]\s*\S+)")
 SOURCE_VECTORS = frozenset({"onchain-project", "external-opportunities", "contact",
                              "web-intake", "enterprise", "ai-value-governance-os", "general"})
 INTAKE_RE = re.compile(r"^INT-[A-Z0-9]{12}$")
