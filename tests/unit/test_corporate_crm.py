@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
@@ -464,7 +465,9 @@ def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome
             occurred_at="2026-12-27T15:30:00Z")),
     ]
 
-    with patch.object(crm.asyncpg,"connect",side_effect=connect), patch.object(crm,"schema",new=AsyncMock()):
+    with patch.object(crm.asyncpg,"connect",side_effect=connect), \
+         patch.object(crm,"_database_url",return_value="postgresql://isolated-test"), \
+         patch.object(crm,"schema",new=AsyncMock()):
         for kind,event in timeline:
             result=asyncio.run(record(kind,event))
             assert result["idempotent_replay"] is False
