@@ -111,7 +111,7 @@ def verify_envelope(raw: bytes, headers: Any, *, now: int | None = None) -> tupl
 
     timestamp = _header(headers, "x-noetfield-timestamp")
     signature = _header(headers, "x-noetfield-signature").lower()
-    if not re.fullmatch(r"\\d{10}", timestamp) or not re.fullmatch(r"sha256=[a-f0-9]{64}", signature):
+    if not re.fullmatch(r"\d{10}", timestamp) or not re.fullmatch(r"sha256=[a-f0-9]{64}", signature):
         raise MeetingEventIntegrationError("INVALID_MEETING_EVENT_SIGNATURE_ENVELOPE", 401)
     current = int(time.time()) if now is None else int(now)
     if abs(current - int(timestamp)) > SIGNATURE_WINDOW_SECONDS:
