@@ -13,7 +13,7 @@ from noetfield_governance.api import app
 from noetfield_governance.corporate_crm import (
     CorporateCRMError, KIND, OFFER, STAGE, ACTIVITY, EVIDENCE_ACTIVITY,
     normalize_account, validate_intake, source_url, date_only, uuid_text,
-    validate_meeting_outcome,
+    validate_meeting_event, validate_meeting_outcome, validate_meeting_transition,
 )
 
 
@@ -23,6 +23,27 @@ def test_corporate_segments_do_not_contain_web3_fieldwork_projects():
     assert "SIGNED" in STAGE and "RETAINED" in STAGE
     assert "ARQANT" not in OFFER and "BuildRelay" not in OFFER
 
+
+
+def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None,
+                            source_event_id="fixture-event-0001",
+                            occurred_at="2026-12-27T15:00:00Z",
+                            purpose="", expected_outcome=""):
+    defaults={"EMAIL":"SOURCE_REPORTED","LINKEDIN":"SOURCE_REPORTED",
+              "OUTBOUNDOS":"OPERATOR_REPORTED","MANUAL":"OPERATOR_REPORTED",
+              "GOOGLE_CALENDAR":"PROVIDER_CONFIRMED",
+              "GOOGLE_MEET":"INDEPENDENTLY_VERIFIED"}
+    return {
+        "schema":"noetfield.meeting-event.v1",
+        "meeting_reference":"gcal:event:meeting-123",
+        "lifecycle_state":kind,
+        "source_system":source,
+        "source_event_id":source_event_id,
+        "source_status":source_status or defaults[source],
+        "occurred_at":occurred_at,
+        "purpose":purpose,
+        "expected_outcome":expected_outcome,
+    }
 
 
 def _meeting_outcome_fixture():
@@ -55,8 +76,8 @@ def _meeting_outcome_fixture():
 def test_meeting_lifecycle_events_are_distinct_and_evidence_linked():
     expected={
         "MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED","MEETING_INVITE_SENT",
-        "MEETING_BOOKED_REPORTED","MEETING_HELD","MEETING_CANCELLED",
-        "MEETING_NO_SHOW","MEETING_OUTCOME_CAPTURED",
+        "MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED","MEETING_HELD",
+        "MEETING_CANCELLED","MEETING_NO_SHOW","MEETING_OUTCOME_CAPTURED",
     }
     assert expected <= ACTIVITY
     assert expected <= EVIDENCE_ACTIVITY
@@ -78,6 +99,10 @@ def test_structured_meeting_outcome_requires_held_attendance_and_provenance():
         kind="MEETING_OUTCOME_CAPTURED",actor="Founder",
         note="Source-linked meeting outcome assessed.",
         evidence_url="https://docs.noetfield.com/meeting-notes/meeting-123",
+        meeting_event=_meeting_event_fixture(
+            "MEETING_OUTCOME_CAPTURED",source="MANUAL",
+            source_event_id="manual-outcome-event-123",
+            occurred_at="2026-12-27T15:40:00Z"),
         meeting_outcome=outcome,
     )
     assert request.kind=="MEETING_OUTCOME_CAPTURED"
@@ -92,6 +117,97 @@ def test_structured_meeting_outcome_requires_held_attendance_and_provenance():
     with pytest.raises(CorporateCRMError,match="INVALID_MEETING_EVIDENCE_REFS"):
         validate_meeting_outcome(no_evidence)
 
+
+
+def test_meeting_source_events_complete_a_verified_lifecycle_without_promoting_reported_activity():
+    history=[]
+
+    def append(kind,event):
+        clean=validate_meeting_event(event,kind)
+        validate_meeting_transition(history,kind,clean)
+        history.append({"kind":kind,"meeting_event":clean})
+        return clean
+
+    proposed=append("MEETING_PROPOSED",_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",source_event_id="gmail-thread-001",
+        occurred_at="2026-12-27T15:00:00Z"))
+    assert proposed["source_status"]=="SOURCE_REPORTED"
+
+    clarification=append("MEETING_CLARIFICATION_REQUIRED",_meeting_event_fixture(
+        "MEETING_CLARIFICATION_REQUIRED",source="LINKEDIN",
+        source_event_id="linkedin-message-001",
+        occurred_at="2026-12-27T15:02:00Z"))
+    assert clarification["source_system"]=="LINKEDIN"
+
+    invite=append("MEETING_INVITE_SENT",_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",source_event_id="gmail-message-002",
+        occurred_at="2026-12-27T15:05:00Z",
+        purpose="Establish whether the partner has a real deployment opportunity.",
+        expected_outcome="Resolve deployment authority and identify the next evidence needed."))
+    assert invite["purpose"] and invite["expected_outcome"]
+
+    reported=append("MEETING_BOOKED_REPORTED",_meeting_event_fixture(
+        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",source_event_id="outboundos-meeting-001",
+        occurred_at="2026-12-27T15:07:00Z",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]))
+    assert reported["source_status"]=="OPERATOR_REPORTED"
+
+    confirmed=append("MEETING_BOOKED_CONFIRMED",_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_event_id="calendar-event-001",occurred_at="2026-12-27T15:08:00Z",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]))
+    assert confirmed["source_status"]=="PROVIDER_CONFIRMED"
+
+    held=append("MEETING_HELD",_meeting_event_fixture(
+        "MEETING_HELD",source="GOOGLE_MEET",source_event_id="meet-attendance-001",
+        occurred_at="2026-12-27T15:30:00Z"))
+    assert held["source_status"]=="INDEPENDENTLY_VERIFIED"
+
+    outcome_event=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_OUTCOME_CAPTURED",source="MANUAL",source_event_id="manual-outcome-001",
+        occurred_at="2026-12-27T15:35:00Z"),"MEETING_OUTCOME_CAPTURED")
+    validate_meeting_transition(history,"MEETING_OUTCOME_CAPTURED",outcome_event)
+    outcome=validate_meeting_outcome(_meeting_outcome_fixture())
+    assert outcome["meeting_reference"]==outcome_event["meeting_reference"]
+    history.append({"kind":"MEETING_OUTCOME_CAPTURED","meeting_event":outcome_event})
+
+    assert [x["kind"] for x in history]==[
+        "MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED","MEETING_INVITE_SENT",
+        "MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED","MEETING_HELD",
+        "MEETING_OUTCOME_CAPTURED",
+    ]
+    assert history[3]["meeting_event"]["source_status"]=="OPERATOR_REPORTED"
+    assert history[4]["meeting_event"]["source_status"]=="PROVIDER_CONFIRMED"
+    assert history[5]["meeting_event"]["source_status"]=="INDEPENDENTLY_VERIFIED"
+
+
+def test_meeting_lifecycle_rejects_out_of_order_unverified_and_conflicting_events():
+    proposed=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_PROPOSED",source_event_id="order-proposal-001"),"MEETING_PROPOSED")
+    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
+        validate_meeting_transition([],"MEETING_HELD",validate_meeting_event(
+            _meeting_event_fixture("MEETING_HELD",source="MANUAL",
+                                   source_event_id="order-held-001"),"MEETING_HELD"))
+
+    history=[{"kind":"MEETING_PROPOSED","meeting_event":proposed}]
+    invite=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source_event_id="order-invite-001",
+        occurred_at="2026-12-27T15:05:00Z",
+        purpose="Resolve one material question.",
+        expected_outcome="Decide whether further research is justified."),
+        "MEETING_INVITE_SENT")
+    validate_meeting_transition(history,"MEETING_INVITE_SENT",invite)
+    earlier=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",source_event_id="order-booking-001",
+        occurred_at="2026-12-27T15:04:00Z",purpose=invite["purpose"],
+        expected_outcome=invite["expected_outcome"]),"MEETING_BOOKED_REPORTED")
+    with pytest.raises(CorporateCRMError,match="MEETING_EVENT_TIME_REGRESSION"):
+        validate_meeting_transition(history+[{"kind":"MEETING_INVITE_SENT","meeting_event":invite}],
+                                    "MEETING_BOOKED_REPORTED",earlier)
+
+    bad_calendar=_meeting_event_fixture("MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_status="OPERATOR_REPORTED",source_event_id="unverified-calendar-001",
+        purpose="Purpose","expected_outcome" if False else "expected_outcome")
 
 
 def test_deduplicate_organization_case_and_whitespace():
