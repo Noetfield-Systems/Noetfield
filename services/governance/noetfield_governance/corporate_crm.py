@@ -808,7 +808,8 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
                     source_event_key)
                 if replay:
                     existing_data=json_obj(replay["decision_data"])
-                    if (replay["kind"]!=event or existing_data!=decision_data
+                    if (replay["deal_id"]!=identifier or replay["kind"]!=event
+                            or existing_data!=decision_data
                             or replay["actor"]!=activity_actor or replay["note"]!=activity_note
                             or replay["evidence_url"]!=evidence
                             or replay["source_status"]!=meeting_event_payload["source_status"]):
