@@ -120,3 +120,27 @@ Observed incident: Google authorization requested the trailing-slash Noetfield c
 
 ## DEMAND TO DEAL — connected B2B venture intake
 See [DEMAND-TO-DEAL-CRM-INTEGRATION.md](DEMAND-TO-DEAL-CRM-INTEGRATION.md) for the versioned HMAC contract, event idempotency, native account/contact/deal mapping, notification boundaries, stage callback and private revenue summary. The native CRM remains the system of record; this external intake is a separate B2B source channel and never imports Web3 Fieldwork contacts.
+
+## Meeting lifecycle and outcome event contract — 2026-12-27
+
+Meeting coordination is stored as activity in the existing `noetfield.corp_crm_activities` ledger. No separate meeting database, scheduler, CRM, or approval service is created.
+
+The authenticated operator endpoint remains:
+
+`POST /api/corporate-crm/deals/{deal_id}/activities`
+
+For meeting events, `meeting_event` must use `noetfield.meeting-event.v1` with a stable `meeting_reference`, source system, native `source_event_id`, source status, direction, timezone-aware `occurred_at`, optional/required timezone-aware `scheduled_for`, purpose, and expected output. `MEETING_INVITE_SENT`, `MEETING_BOOKED_REPORTED`, `MEETING_BOOKED_CONFIRMED`, and `MEETING_HELD` require a scheduled time. Booking/invitation events also require purpose and expected output.
+
+The allowed transition path is proposal → clarification → invitation → reported/provider-confirmed booking → held / cancelled / no-show → outcome captured. A held meeting outcome must include factual evidence references, evidence classes, decisions, unresolved issues, commitments, owners, next actions, stop conditions and a controlled commercial-outcome category. A booking is not a held meeting; a held meeting is not a qualified opportunity, partnership, conversion, or revenue.
+
+**Provenance and authorization boundary:**
+
+- EMAIL and LinkedIn messages are `SOURCE_REPORTED`; they can evidence what was proposed or stated, not provider booking or attendance.
+- OutboundOS and manual records are `OPERATOR_REPORTED`; they do not establish calendar booking, availability, invitations or attendance.
+- A calendar or meeting-platform receipt is only `PROVIDER_CONFIRMED` / `INDEPENDENTLY_VERIFIED` after a trusted server-side provider adapter validates the receipt.
+- The public operator request model deliberately has no `provider_receipt_validated` field. A caller cannot self-assert provider confirmation. The internal `activity_create` parameter is reserved for a trusted server-side verifier; no live Google Calendar / Meet adapter is claimed by this PR.
+- Event replay uses the unique `external_event_id` on the existing activity ledger. Replaying an identical source event is idempotent; a changed payload or cross-deal replay conflicts.
+- Timestamps must be timezone-aware. Conflicting scheduled times raise `MEETING_SCHEDULE_CONFLICT`; a clarification event must be captured before a corrected invitation/booking is accepted.
+- The current relationship decision is checked while the deal row is locked. Terminal `ARCHIVE`, `EXCLUDE_PROJECT`, `DO_NOT_REENGAGE`, and `STOP_ADDRESS` decisions block new outbound meeting invitations. Inbound history and existing provider receipts remain recordable.
+- This source change and its isolated tests do not run a production schema migration or mutate production CRM records. Runtime adoption requires the existing authorized deployment and authenticated readback path.
+
