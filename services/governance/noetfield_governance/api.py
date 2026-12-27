@@ -3336,6 +3336,19 @@ async def corporate_demand_to_deal_webhook(request: Request) -> dict[str, object
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 
+@app.post("/api/corporate-crm/integrations/meeting-events/webhook", tags=["integrations"], include_in_schema=False)
+async def corporate_meeting_event_webhook(request: Request) -> dict[str, object]:
+    """Per-source HMAC meeting event ingress into the original CRM activity ledger."""
+    raw = await request.body()
+    from noetfield_governance.meeting_event_integration import (
+        ingest_event, MeetingEventIntegrationError,
+    )
+    try:
+        return await ingest_event(settings, raw, request.headers)
+    except MeetingEventIntegrationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
 @app.post("/api/corporate-crm/accounts", tags=["operations"], include_in_schema=False)
 async def corporate_crm_account(body: CorporateAccountRequest,request: Request) -> dict[str, object]:
     from noetfield_governance.corporate_crm import CorporateCRMError, account_create
