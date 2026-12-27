@@ -224,6 +224,118 @@ def test_meeting_lifecycle_rejects_out_of_order_unverified_and_conflicting_event
         validate_meeting_event(naive_time,"MEETING_PROPOSED")
 
 
+
+def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome():
+    from contextlib import asynccontextmanager
+    from datetime import datetime, timezone
+    from noetfield_governance import corporate_crm as crm
+
+    class FakeDB:
+        def __init__(self):
+            self.rows=[]
+            self.closed=False
+        @asynccontextmanager
+        async def transaction(self):
+            yield self
+        async def fetchval(self,query,*args):
+            if "corp_crm_deals" in query:
+                return 1
+            raise AssertionError(query)
+        async def fetch(self,query,*args):
+            if "corp_crm_activities" in query:
+                deal_id=args[0]
+                return [{"kind":r["kind"],"decision_data":r["decision_data"]}
+                        for r in self.rows if r["deal_id"]==deal_id]
+            raise AssertionError(query)
+        async def fetchrow(self,query,*args):
+            if "WHERE external_event_id=$1" in query:
+                return next((r for r in self.rows if r["external_event_id"]==args[0]),None)
+            if "INSERT INTO noetfield.corp_crm_activities" in query:
+                (activity_id,deal_id,kind,actor,note,evidence_url,source_status,
+                 external_event_id,raw_json)=args
+                row={"id":activity_id,"deal_id":deal_id,"kind":kind,"actor":actor,
+                     "note":note,"evidence_url":evidence_url,"source_status":source_status,
+                     "external_event_id":external_event_id,"decision_data":json.loads(raw_json),
+                     "created_at":datetime.now(timezone.utc)}
+                self.rows.append(row)
+                return row
+            raise AssertionError(query)
+        async def close(self): self.closed=True
+
+    db=FakeDB()
+    async def connect(_url): return db
+    deal_id="5a8a3e45-7a1d-4f5b-a5d8-22aa7aef4123"
+
+    async def record(kind,event,*,note="Source event ingested.",outcome=None):
+        return await crm.activity_create(
+            object(),deal_id=deal_id,kind=kind,actor="E2E test adapter",
+            note=note,evidence_url="https://evidence.noetfield.net/"+event["source_event_id"],
+            meeting_event=event,meeting_outcome=outcome)
+
+    timeline=[
+        ("MEETING_PROPOSED",_meeting_event_fixture(
+            "MEETING_PROPOSED",source="EMAIL",source_event_id="gmail-source-msg-0001",
+            occurred_at="2026-12-27T15:00:00Z")),
+        ("MEETING_CLARIFICATION_REQUIRED",_meeting_event_fixture(
+            "MEETING_CLARIFICATION_REQUIRED",source="LINKEDIN",
+            source_event_id="linkedin-source-msg-0001",
+            occurred_at="2026-12-27T15:02:00Z")),
+        ("MEETING_INVITE_SENT",_meeting_event_fixture(
+            "MEETING_INVITE_SENT",source="EMAIL",source_event_id="gmail-source-msg-0002",
+            occurred_at="2026-12-27T15:05:00Z",
+            purpose="Establish whether a deployment opportunity exists.",
+            expected_outcome="Resolve deployment authority and next evidence needed.")),
+        ("MEETING_BOOKED_REPORTED",_meeting_event_fixture(
+            "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",
+            source_event_id="outboundos-meeting-0001",occurred_at="2026-12-27T15:07:00Z",
+            purpose="Establish whether a deployment opportunity exists.",
+            expected_outcome="Resolve deployment authority and next evidence needed.")),
+        ("MEETING_BOOKED_CONFIRMED",_meeting_event_fixture(
+            "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+            source_event_id="calendar-event-confirmed-001",occurred_at="2026-12-27T15:08:00Z",
+            purpose="Establish whether a deployment opportunity exists.",
+            expected_outcome="Resolve deployment authority and next evidence needed.")),
+        ("MEETING_HELD",_meeting_event_fixture(
+            "MEETING_HELD",source="GOOGLE_MEET",
+            source_event_id="meet-attendance-receipt-001",
+            occurred_at="2026-12-27T15:30:00Z")),
+    ]
+
+    with patch.object(crm.asyncpg,"connect",side_effect=connect), patch.object(crm,"schema",new=AsyncMock()):
+        for kind,event in timeline:
+            result=asyncio.run(record(kind,event))
+            assert result["idempotent_replay"] is False
+
+        # Exact provider replay is harmless; changed payload with the same native event id conflicts.
+        replay=asyncio.run(record(timeline[2][0],timeline[2][1]))
+        assert replay["idempotent_replay"] is True
+        assert len(db.rows)==len(timeline)
+        with pytest.raises(CorporateCRMError,match="MEETING_EVENT_REPLAY_CONFLICT"):
+            asyncio.run(record(timeline[2][0],timeline[2][1],note="Altered replay"))
+        assert len(db.rows)==len(timeline)
+
+        outcome_event=_meeting_event_fixture(
+            "MEETING_OUTCOME_CAPTURED",source="MANUAL",
+            source_event_id="founder-outcome-record-001",
+            occurred_at="2026-12-27T15:35:00Z")
+        outcome=asyncio.run(record(
+            "MEETING_OUTCOME_CAPTURED",outcome_event,outcome=_meeting_outcome_fixture()))
+        assert outcome["idempotent_replay"] is False
+        assert outcome["source_status"]=="OPERATOR_REPORTED"
+        outcome_replay=asyncio.run(record(
+            "MEETING_OUTCOME_CAPTURED",outcome_event,outcome=_meeting_outcome_fixture()))
+        assert outcome_replay["idempotent_replay"] is True
+        assert len(db.rows)==len(timeline)+1
+
+        no_held_deal="7b8a3e45-7a1d-4f5b-a5d8-22aa7aef4123"
+        # No matching MEETING_HELD event exists for a second meeting reference.
+        premature={**outcome_event,"meeting_reference":"gcal:event:another-meeting-456",
+                    "source_event_id":"founder-premature-outcome-001"}
+        with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
+            asyncio.run(crm.validate_meeting_transition([], "MEETING_OUTCOME_CAPTURED",
+                crm.validate_meeting_event(premature,"MEETING_OUTCOME_CAPTURED")))
+    assert db.closed is False  # the fake is reused for the complete isolated transaction sequence
+
 def test_deduplicate_organization_case_and_whitespace():
     assert normalize_account("  Acme   Capital  ") == "acme capital"
     assert normalize_account("ACME Capital") == "acme capital"
