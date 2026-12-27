@@ -2615,13 +2615,17 @@ class CorporateDealUpdateRequest(BaseModel):
 class CorporateActivityRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["RELATIONSHIP_DECISION","NOTE","CALL_ATTEMPT","EMAIL_SENT_REPORTED","REPLY_REPORTED",
-                  "MEETING_BOOKED_REPORTED","MEETING_HELD","SCOPE_SENT",
-                  "SCOPE_SIGNED","REFERRAL_PROPOSED","REFERRAL_ACCEPTED",
-                  "DELIVERY_ACCEPTED","FOLLOWUP_COMPLETED"]
+                  "MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED","MEETING_INVITE_SENT",
+                  "MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED","MEETING_HELD",
+                  "MEETING_CANCELLED","MEETING_NO_SHOW","MEETING_OUTCOME_CAPTURED",
+                  "SCOPE_SENT","SCOPE_SIGNED",
+                  "REFERRAL_PROPOSED","REFERRAL_ACCEPTED","DELIVERY_ACCEPTED","FOLLOWUP_COMPLETED"]
     actor: str = Field(min_length=1,max_length=120)
     note: str = Field(min_length=1,max_length=2000)
     evidence_url: str = Field(default="",max_length=1000)
     decision: dict[str, Any] | None = None
+    meeting_event: dict[str, Any] | None = None
+    meeting_outcome: dict[str, Any] | None = None
 
 
 @app.get("/api/corporate-crm/health", tags=["operations"], include_in_schema=False)
@@ -3329,6 +3333,19 @@ async def corporate_demand_to_deal_webhook(request: Request) -> dict[str, object
     try:
         return await ingest_event(settings, raw, request.headers)
     except DemandToDealIntegrationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+
+@app.post("/api/corporate-crm/integrations/meeting-events/webhook", tags=["integrations"], include_in_schema=False)
+async def corporate_meeting_event_webhook(request: Request) -> dict[str, object]:
+    """Per-source HMAC meeting event ingress into the original CRM activity ledger."""
+    from noetfield_governance.meeting_event_integration import (
+        ingest_event, read_limited_body, MeetingEventIntegrationError,
+    )
+    try:
+        raw = await read_limited_body(request)
+        return await ingest_event(settings, raw, request.headers)
+    except MeetingEventIntegrationError as exc:
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
 
 

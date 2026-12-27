@@ -10,7 +10,7 @@ import json
 import re
 import uuid
 from contextlib import asynccontextmanager
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timezone
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -31,12 +31,28 @@ OFFER = frozenset({"rwa_technical_sprint", "token_launch_engineering", "ai_sales
 STAGE = frozenset({"NEW", "QUALIFYING", "DISCOVERY", "SCOPE_SENT", "NEGOTIATING",
                    "SIGNED", "IN_DELIVERY", "DELIVERED", "RETAINED", "LOST"})
 ACTIVITY = frozenset({"RELATIONSHIP_DECISION","NOTE", "CALL_ATTEMPT", "EMAIL_SENT_REPORTED", "REPLY_REPORTED",
-                      "MEETING_BOOKED_REPORTED", "MEETING_HELD", "SCOPE_SENT",
-                      "SCOPE_SIGNED", "REFERRAL_PROPOSED", "REFERRAL_ACCEPTED",
-                      "DELIVERY_ACCEPTED", "FOLLOWUP_COMPLETED"})
+                      "MEETING_PROPOSED", "MEETING_CLARIFICATION_REQUIRED", "MEETING_INVITE_SENT",
+                      "MEETING_BOOKED_REPORTED", "MEETING_BOOKED_CONFIRMED", "MEETING_HELD",
+                      "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
+                      "SCOPE_SENT", "SCOPE_SIGNED",
+                      "REFERRAL_PROPOSED", "REFERRAL_ACCEPTED", "DELIVERY_ACCEPTED", "FOLLOWUP_COMPLETED"})
 EVIDENCE_ACTIVITY = frozenset({"RELATIONSHIP_DECISION","EMAIL_SENT_REPORTED", "REPLY_REPORTED",
-    "MEETING_BOOKED_REPORTED", "MEETING_HELD", "SCOPE_SIGNED",
-    "REFERRAL_ACCEPTED", "DELIVERY_ACCEPTED"})
+    "MEETING_PROPOSED", "MEETING_CLARIFICATION_REQUIRED", "MEETING_INVITE_SENT",
+    "MEETING_BOOKED_REPORTED", "MEETING_BOOKED_CONFIRMED", "MEETING_HELD",
+    "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
+    "SCOPE_SIGNED", "REFERRAL_ACCEPTED", "DELIVERY_ACCEPTED"})
+MEETING_OUTCOME_CATEGORIES = frozenset({
+    "QUALIFIED_BUSINESS_OPPORTUNITY", "COMMERCIAL_PROPOSAL_REQUESTED",
+    "STRATEGIC_PARTNERSHIP_POTENTIAL_IDENTIFIED", "EXPLICIT_NEXT_STEP_AGREED",
+    "USEFUL_RESEARCH_INSIGHT", "NO_STRATEGIC_FIT",
+    "NO_MEANINGFUL_OUTCOME", "FOLLOWUP_NOT_JUSTIFIED",
+})
+MEETING_FACT_CLASSES = frozenset({
+    "COUNTERPARTY_STATED", "DOCUMENTED", "INDEPENDENTLY_VERIFIED", "UNVERIFIED", "UNKNOWN",
+})
+MEETING_PARTIES = frozenset({"FOUNDER", "COUNTERPARTY", "OTHER"})
+MEETING_REFERENCE_RE = re.compile(r"^[A-Za-z0-9_.:/#-]{8,240}$")
+SECRET_REFERENCE_RE = re.compile(r"(?i)(bearer\s+[a-z0-9._-]{12,}|sk-[a-z0-9_-]{12,}|api[_-]?key\s*[:=]\s*\S+)")
 SOURCE_VECTORS = frozenset({"onchain-project", "external-opportunities", "contact",
                              "web-intake", "enterprise", "ai-value-governance-os", "general"})
 INTAKE_RE = re.compile(r"^INT-[A-Z0-9]{12}$")
@@ -112,6 +128,273 @@ def decision_projection(row: Any) -> dict[str, Any] | None:
     return {**value,"id":str(row["id"]),"evidence_url":row["evidence_url"],"actor":row["actor"],"created_at":row["created_at"].isoformat()}
 
 
+def _meeting_reference_list(value: Any, label: str, *, minimum: int = 0, maximum: int = 20) -> list[str]:
+    if not isinstance(value, list) or not minimum <= len(value) <= maximum:
+        raise CorporateCRMError("INVALID_" + label)
+    result=[]
+    for item in value:
+        if not isinstance(item, str):
+            raise CorporateCRMError("INVALID_" + label)
+        ref=item.strip()
+        if not MEETING_REFERENCE_RE.fullmatch(ref) or SECRET_REFERENCE_RE.search(ref):
+            raise CorporateCRMError("INVALID_" + label)
+        result.append(ref)
+    if len(result)!=len(set(result)):
+        raise CorporateCRMError("DUPLICATE_" + label)
+    return result
+
+
+def _meeting_text_list(value: Any, label: str, *, maximum: int = 20, limit: int = 500) -> list[str]:
+    if not isinstance(value, list) or len(value)>maximum:
+        raise CorporateCRMError("INVALID_" + label)
+    result=[]
+    for item in value:
+        if not isinstance(item,str):
+            raise CorporateCRMError("INVALID_" + label)
+        clean=item.strip()
+        if not clean or len(clean)>limit or SECRET_REFERENCE_RE.search(clean):
+            raise CorporateCRMError("INVALID_" + label)
+        result.append(clean)
+    return result
+
+
+MEETING_EVENT_KINDS = frozenset({
+    "MEETING_PROPOSED", "MEETING_CLARIFICATION_REQUIRED", "MEETING_INVITE_SENT",
+    "MEETING_BOOKED_REPORTED", "MEETING_BOOKED_CONFIRMED", "MEETING_HELD",
+    "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
+})
+MEETING_SOURCE_SYSTEMS = frozenset({
+    "EMAIL", "LINKEDIN", "OUTBOUNDOS", "MANUAL",
+    "GOOGLE_CALENDAR", "OUTLOOK_CALENDAR", "CALENDLY", "GOOGLE_MEET", "ZOOM", "TEAMS",
+})
+MEETING_SOURCE_STATUSES = frozenset({
+    "SOURCE_REPORTED", "OPERATOR_REPORTED", "PROVIDER_CONFIRMED", "INDEPENDENTLY_VERIFIED",
+})
+MEETING_EVENT_DIRECTIONS = frozenset({"INBOUND","OUTBOUND","PROVIDER","INTERNAL"})
+MEETING_TERMINAL_STATES = frozenset({
+    "MEETING_CANCELLED", "MEETING_NO_SHOW", "MEETING_OUTCOME_CAPTURED",
+})
+
+
+def validate_meeting_event(value: Any, expected_kind: str) -> dict[str, Any]:
+    """Validate source provenance before an event can enter the native CRM ledger."""
+    keys={
+        "schema","meeting_reference","lifecycle_state","source_system","source_event_id",
+        "source_status","direction","occurred_at","scheduled_for","purpose","expected_outcome",
+    }
+    if not isinstance(value,dict) or set(value)!=keys:
+        raise CorporateCRMError("INVALID_MEETING_EVENT_SHAPE")
+    if value.get("schema")!="noetfield.meeting-event.v1":
+        raise CorporateCRMError("INVALID_MEETING_EVENT_SCHEMA")
+    kind=choices(expected_kind,MEETING_EVENT_KINDS,"MEETING_EVENT_KIND")
+    if value.get("lifecycle_state")!=kind:
+        raise CorporateCRMError("MEETING_EVENT_KIND_MISMATCH")
+    meeting_ref=value.get("meeting_reference")
+    if not isinstance(meeting_ref,str) or not MEETING_REFERENCE_RE.fullmatch(meeting_ref.strip()):
+        raise CorporateCRMError("INVALID_MEETING_REFERENCE")
+    source=choices(value.get("source_system"),MEETING_SOURCE_SYSTEMS,"MEETING_SOURCE_SYSTEM")
+    source_status=choices(value.get("source_status"),MEETING_SOURCE_STATUSES,"MEETING_SOURCE_STATUS")
+    direction=choices(value.get("direction"),MEETING_EVENT_DIRECTIONS,"MEETING_EVENT_DIRECTION")
+    if source in {"GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY","GOOGLE_MEET","ZOOM","TEAMS"} and direction!="PROVIDER":
+        raise CorporateCRMError("MEETING_PROVIDER_DIRECTION_REQUIRED")
+    if source in {"OUTBOUNDOS","MANUAL"} and direction!="INTERNAL":
+        raise CorporateCRMError("MEETING_INTERNAL_DIRECTION_REQUIRED")
+    if kind=="MEETING_INVITE_SENT" and direction!="OUTBOUND":
+        raise CorporateCRMError("MEETING_INVITE_MUST_BE_OUTBOUND")
+    source_event_id=value.get("source_event_id")
+    if not isinstance(source_event_id,str) or not MEETING_REFERENCE_RE.fullmatch(source_event_id.strip()):
+        raise CorporateCRMError("INVALID_MEETING_SOURCE_EVENT_ID")
+    if SECRET_REFERENCE_RE.search(source_event_id):
+        raise CorporateCRMError("INVALID_MEETING_SOURCE_EVENT_ID")
+    trusted={
+        "EMAIL":"SOURCE_REPORTED","LINKEDIN":"SOURCE_REPORTED",
+        "OUTBOUNDOS":"OPERATOR_REPORTED","MANUAL":"OPERATOR_REPORTED",
+    }
+    if source in trusted and source_status!=trusted[source]:
+        raise CorporateCRMError("MEETING_SOURCE_STATUS_MISMATCH")
+    calendar_sources={"GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY"}
+    if source in calendar_sources and source_status not in {"PROVIDER_CONFIRMED","INDEPENDENTLY_VERIFIED"}:
+        raise CorporateCRMError("MEETING_CALENDAR_PROVIDER_RECEIPT_REQUIRED")
+    if source in {"GOOGLE_MEET","ZOOM","TEAMS"} and source_status!="INDEPENDENTLY_VERIFIED":
+        raise CorporateCRMError("MEETING_ATTENDANCE_RECEIPT_REQUIRED")
+    if kind=="MEETING_HELD" and source in calendar_sources and source_status!="INDEPENDENTLY_VERIFIED":
+        raise CorporateCRMError("MEETING_ATTENDANCE_RECEIPT_REQUIRED")
+    occurred=value.get("occurred_at")
+    if not isinstance(occurred,str):
+        raise CorporateCRMError("INVALID_MEETING_OCCURRED_AT")
+    try:
+        parsed=datetime.fromisoformat(occurred.replace("Z","+00:00"))
+    except ValueError as exc:
+        raise CorporateCRMError("INVALID_MEETING_OCCURRED_AT") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise CorporateCRMError("MEETING_OCCURRED_AT_MUST_BE_TIMEZONE_AWARE")
+    scheduled_for=value.get("scheduled_for")
+    if kind in {"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"}:
+        if not isinstance(scheduled_for,str):
+            raise CorporateCRMError("MEETING_SCHEDULED_TIME_REQUIRED")
+        try:
+            scheduled_dt=datetime.fromisoformat(scheduled_for.replace("Z","+00:00"))
+        except ValueError as exc:
+            raise CorporateCRMError("INVALID_MEETING_SCHEDULED_TIME") from exc
+        if scheduled_dt.tzinfo is None or scheduled_dt.utcoffset() is None:
+            raise CorporateCRMError("MEETING_SCHEDULED_TIME_MUST_BE_TIMEZONE_AWARE")
+        scheduled_for=scheduled_dt.isoformat()
+    elif scheduled_for is not None:
+        if not isinstance(scheduled_for,str):
+            raise CorporateCRMError("INVALID_MEETING_SCHEDULED_TIME")
+        try:
+            scheduled_dt=datetime.fromisoformat(scheduled_for.replace("Z","+00:00"))
+        except ValueError as exc:
+            raise CorporateCRMError("INVALID_MEETING_SCHEDULED_TIME") from exc
+        if scheduled_dt.tzinfo is None or scheduled_dt.utcoffset() is None:
+            raise CorporateCRMError("MEETING_SCHEDULED_TIME_MUST_BE_TIMEZONE_AWARE")
+        scheduled_for=scheduled_dt.isoformat()
+    purpose=bounded(value.get("purpose",""),700)
+    expected=bounded(value.get("expected_outcome",""),700)
+    if kind in {"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"}:
+        if not purpose or not expected:
+            raise CorporateCRMError("MEETING_PURPOSE_AND_EXPECTED_OUTCOME_REQUIRED")
+    return {
+        "schema":"noetfield.meeting-event.v1",
+        "meeting_reference":meeting_ref.strip(),
+        "lifecycle_state":kind,
+        "source_system":source,
+        "source_event_id":source_event_id.strip(),
+        "source_status":source_status,
+        "direction":direction,
+        "occurred_at":parsed.isoformat(),
+        "scheduled_for":scheduled_for,
+        "purpose":purpose,
+        "expected_outcome":expected,
+    }
+
+
+def validate_meeting_transition(previous: list[dict[str, Any]], kind: str,
+                                incoming: dict[str, Any]) -> None:
+    """Enforce a one-way, evidence-linked meeting lifecycle for one CRM deal."""
+    history=[]
+    meeting_ref=incoming["meeting_reference"]
+    for row in previous:
+        payload=row.get("meeting_event")
+        if not isinstance(payload,dict):
+            continue
+        if payload.get("meeting_reference")==meeting_ref:
+            history.append((payload.get("occurred_at",""),row.get("kind",""),payload))
+    history.sort(key=lambda x:datetime.fromisoformat(
+        x[0].replace("Z","+00:00")).astimezone(UTC))
+    if history:
+        last_time=datetime.fromisoformat(
+            history[-1][0].replace("Z","+00:00")).astimezone(UTC)
+        incoming_time=datetime.fromisoformat(
+            incoming["occurred_at"].replace("Z","+00:00")).astimezone(UTC)
+        if incoming_time < last_time:
+            raise CorporateCRMError("MEETING_EVENT_TIME_REGRESSION")
+    agreed_schedule=None
+    for _,prior_kind,prior_payload in history:
+        if prior_kind=="MEETING_CLARIFICATION_REQUIRED":
+            agreed_schedule=None
+        prior_scheduled=prior_payload.get("scheduled_for")
+        if prior_scheduled:
+            agreed_schedule=datetime.fromisoformat(
+                prior_scheduled.replace("Z","+00:00")).astimezone(UTC)
+    if incoming.get("scheduled_for") and kind!="MEETING_CLARIFICATION_REQUIRED":
+        incoming_time=datetime.fromisoformat(
+            incoming["scheduled_for"].replace("Z","+00:00")).astimezone(timezone.utc)
+        if agreed_schedule is not None and agreed_schedule!=incoming_time:
+            raise CorporateCRMError("MEETING_SCHEDULE_CONFLICT")
+    states=[x[1] for x in history]
+    last=states[-1] if states else None
+    allowed={
+        "MEETING_PROPOSED":{None},
+        "MEETING_CLARIFICATION_REQUIRED":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED",
+                                           "MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED",
+                                           "MEETING_BOOKED_CONFIRMED"},
+        "MEETING_INVITE_SENT":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED"},
+        "MEETING_BOOKED_REPORTED":{None,"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED","MEETING_INVITE_SENT"},
+        "MEETING_BOOKED_CONFIRMED":{"MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED"},
+        "MEETING_HELD":{"MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"},
+        "MEETING_CANCELLED":{"MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED",
+                             "MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED",
+                             "MEETING_BOOKED_CONFIRMED"},
+        "MEETING_NO_SHOW":{"MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED"},
+        "MEETING_OUTCOME_CAPTURED":{"MEETING_HELD"},
+    }
+    if last not in allowed[kind]:
+        raise CorporateCRMError("INVALID_MEETING_TRANSITION")
+    if kind in MEETING_TERMINAL_STATES and kind in states:
+        raise CorporateCRMError("MEETING_TERMINAL_EVENT_ALREADY_RECORDED")
+    if kind=="MEETING_OUTCOME_CAPTURED" and "MEETING_OUTCOME_CAPTURED" in states:
+        raise CorporateCRMError("MEETING_OUTCOME_ALREADY_CAPTURED")
+
+
+def validate_meeting_outcome(value: Any) -> dict[str, Any]:
+    """Validate a source-linked post-meeting record for the existing CRM activity ledger."""
+    keys={
+        "schema","meeting_reference","attendance_status","stated_objective","topics",
+        "facts","evidence_refs","decisions","unresolved_issues","counterparty_commitments",
+        "founder_decisions","owners","next_actions","stop_conditions","commercial_outcome",
+    }
+    if not isinstance(value,dict) or set(value)!=keys:
+        raise CorporateCRMError("INVALID_MEETING_OUTCOME_SHAPE")
+    if value.get("schema")!="noetfield.meeting-outcome.v1":
+        raise CorporateCRMError("INVALID_MEETING_OUTCOME_SCHEMA")
+    if value.get("attendance_status")!="HELD":
+        raise CorporateCRMError("MEETING_OUTCOME_REQUIRES_HELD_ATTENDANCE")
+    meeting_reference=value.get("meeting_reference")
+    if not isinstance(meeting_reference,str) or not MEETING_REFERENCE_RE.fullmatch(meeting_reference.strip()):
+        raise CorporateCRMError("INVALID_MEETING_REFERENCE")
+    objective=required(value.get("stated_objective"),700,"MEETING_OBJECTIVE")
+    evidence_refs=_meeting_reference_list(value.get("evidence_refs"),"MEETING_EVIDENCE_REFS",minimum=1,maximum=12)
+    topics=_meeting_text_list(value.get("topics"),"MEETING_TOPICS")
+    decisions=_meeting_text_list(value.get("decisions"),"MEETING_DECISIONS")
+    unresolved=_meeting_text_list(value.get("unresolved_issues"),"MEETING_UNRESOLVED_ISSUES")
+    founder_decisions=_meeting_text_list(value.get("founder_decisions"),"MEETING_FOUNDER_DECISIONS")
+    owners=_meeting_text_list(value.get("owners"),"MEETING_OWNERS")
+    next_actions=_meeting_text_list(value.get("next_actions"),"MEETING_NEXT_ACTIONS")
+    stop_conditions=_meeting_text_list(value.get("stop_conditions"),"MEETING_STOP_CONDITIONS")
+    facts=value.get("facts")
+    if not isinstance(facts,list) or len(facts)>20:
+        raise CorporateCRMError("INVALID_MEETING_FACTS")
+    clean_facts=[]
+    for fact in facts:
+        if not isinstance(fact,dict) or set(fact)!={"statement","evidence_class","evidence_refs"}:
+            raise CorporateCRMError("INVALID_MEETING_FACT")
+        statement=required(fact.get("statement"),700,"MEETING_FACT")
+        evidence_class=choices(fact.get("evidence_class"),MEETING_FACT_CLASSES,"MEETING_FACT_CLASS")
+        refs=_meeting_reference_list(fact.get("evidence_refs"),"MEETING_FACT_EVIDENCE",minimum=1,maximum=6)
+        clean_facts.append({"statement":statement,"evidence_class":evidence_class,"evidence_refs":refs})
+    commitments=value.get("counterparty_commitments")
+    if not isinstance(commitments,list) or len(commitments)>20:
+        raise CorporateCRMError("INVALID_MEETING_COMMITMENTS")
+    clean_commitments=[]
+    for item in commitments:
+        if not isinstance(item,dict) or set(item)!={"party","commitment","evidence_refs"}:
+            raise CorporateCRMError("INVALID_MEETING_COMMITMENT")
+        party=choices(item.get("party"),MEETING_PARTIES,"MEETING_COMMITMENT_PARTY")
+        commitment=required(item.get("commitment"),500,"MEETING_COMMITMENT")
+        refs=_meeting_reference_list(item.get("evidence_refs"),"MEETING_COMMITMENT_EVIDENCE",minimum=1,maximum=6)
+        clean_commitments.append({"party":party,"commitment":commitment,"evidence_refs":refs})
+    commercial_outcome=choices(value.get("commercial_outcome"),MEETING_OUTCOME_CATEGORIES,"MEETING_COMMERCIAL_OUTCOME")
+    return {
+        "schema":"noetfield.meeting-outcome.v1",
+        "meeting_reference":meeting_reference.strip(),
+        "attendance_status":"HELD",
+        "stated_objective":objective,
+        "topics":topics,
+        "facts":clean_facts,
+        "evidence_refs":evidence_refs,
+        "decisions":decisions,
+        "unresolved_issues":unresolved,
+        "counterparty_commitments":clean_commitments,
+        "founder_decisions":founder_decisions,
+        "owners":owners,
+        "next_actions":next_actions,
+        "stop_conditions":stop_conditions,
+        "commercial_outcome":commercial_outcome,
+    }
+
+
+
 def as_row(row: Any) -> dict[str, Any]:
     data = dict(row)
     for key, value in tuple(data.items()):
@@ -173,6 +456,11 @@ async def schema(db: asyncpg.Connection) -> None:
         created_at timestamptz NOT NULL DEFAULT now()
     )""")
     await db.execute("""ALTER TABLE noetfield.corp_crm_activities ADD COLUMN IF NOT EXISTS decision_data jsonb""")
+    await db.execute("""ALTER TABLE noetfield.corp_crm_activities
+        ADD COLUMN IF NOT EXISTS external_event_id text""")
+    await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_crm_activity_external_event_unique
+        ON noetfield.corp_crm_activities(external_event_id)
+        WHERE external_event_id IS NOT NULL""")
     await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
         ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
     await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
@@ -500,12 +788,39 @@ async def deal_update(settings: object, *, deal_id: str, expected_revision: int,
 
 
 async def activity_create(settings: object, *, deal_id: str, kind: str,
-                          actor: str, note: str, evidence_url: str = "", decision: dict | None = None) -> dict[str, Any]:
+                          actor: str, note: str, evidence_url: str = "", decision: dict | None = None,
+                          meeting_event: dict | None = None,
+                          meeting_outcome: dict | None = None,
+                          provider_receipt_validated: bool = False,
+                          trusted_source_signature_validated: bool = False) -> dict[str, Any]:
     identifier=uuid.UUID(uuid_text(deal_id,"DEAL_ID"))
     event=choices(kind,ACTIVITY,"ACTIVITY_KIND")
     evidence=source_url(evidence_url)
-    if event in EVIDENCE_ACTIVITY and not evidence:
+    if event in EVIDENCE_ACTIVITY and not evidence and not (
+        event in MEETING_EVENT_KINDS and trusted_source_signature_validated is True
+    ):
         raise CorporateCRMError("EXTERNAL_ACTIVITY_NEEDS_EVIDENCE")
+    meeting_payload=None
+    meeting_event_payload=None
+    if event in MEETING_EVENT_KINDS:
+        if decision is not None:
+            raise CorporateCRMError("MEETING_EVENT_CANNOT_BE_RELATIONSHIP_DECISION")
+        meeting_event_payload=validate_meeting_event(meeting_event,event)
+        provider_event=(meeting_event_payload["source_system"] in {
+            "GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY","GOOGLE_MEET","ZOOM","TEAMS"
+        })
+        if provider_event and meeting_event_payload["source_status"] in {
+            "PROVIDER_CONFIRMED","INDEPENDENTLY_VERIFIED"
+        } and provider_receipt_validated is not True:
+            raise CorporateCRMError("MEETING_PROVIDER_RECEIPT_NOT_VERIFIED_BY_TRUSTED_ADAPTER")
+        if event=="MEETING_OUTCOME_CAPTURED":
+            meeting_payload=validate_meeting_outcome(meeting_outcome)
+            if meeting_payload["meeting_reference"]!=meeting_event_payload["meeting_reference"]:
+                raise CorporateCRMError("MEETING_OUTCOME_REFERENCE_MISMATCH")
+        elif meeting_outcome is not None:
+            raise CorporateCRMError("MEETING_OUTCOME_EVENT_REQUIRED")
+    elif meeting_event is not None or meeting_outcome is not None:
+        raise CorporateCRMError("MEETING_ACTIVITY_KIND_REQUIRED")
     db=await asyncpg.connect(_database_url(settings))
     try:
         await schema(db)
@@ -535,15 +850,67 @@ async def activity_create(settings: object, *, deal_id: str, kind: str,
                     VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) RETURNING *""",uuid.uuid4(),identifier,event,
                     required(actor,120,"ACTOR"),payload["reason"],evidence,json.dumps(payload))
                 return as_row(row)
+        if event in MEETING_EVENT_KINDS:
+            source_event_key=meeting_event_payload["source_system"]+":"+meeting_event_payload["source_event_id"]
+            decision_data={"meeting_event":meeting_event_payload}
+            if meeting_payload is not None:
+                decision_data["meeting_outcome"]=meeting_payload
+            async with db.transaction():
+                if not await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE id=$1 FOR UPDATE",identifier):
+                    raise CorporateCRMError("DEAL_NOT_FOUND")
+                if meeting_event_payload["direction"]=="OUTBOUND":
+                    terminal=await db.fetchval("""SELECT decision_data->>'decision'
+                        FROM noetfield.corp_crm_activities
+                        WHERE deal_id=$1 AND kind='RELATIONSHIP_DECISION'
+                        ORDER BY created_at DESC,id DESC LIMIT 1""",identifier)
+                    if terminal in {"ARCHIVE","EXCLUDE_PROJECT","DO_NOT_REENGAGE","STOP_ADDRESS"}:
+                        raise CorporateCRMError("TERMINAL_RELATIONSHIP_BLOCKS_OUTBOUND_MEETING")
+                prior=await db.fetch(
+                    "SELECT kind,decision_data FROM noetfield.corp_crm_activities WHERE deal_id=$1 AND kind=ANY($2::text[]) ORDER BY created_at,id",
+                    identifier,list(MEETING_EVENT_KINDS))
+                activity_actor=required(actor,120,"ACTOR")
+                activity_note=required(note,2000,"ACTIVITY_NOTE")
+                replay=await db.fetchrow(
+                    "SELECT * FROM noetfield.corp_crm_activities WHERE external_event_id=$1",
+                    source_event_key)
+                if replay:
+                    existing_data=json_obj(replay["decision_data"])
+                    if (replay["deal_id"]!=identifier or replay["kind"]!=event
+                            or existing_data!=decision_data
+                            or replay["actor"]!=activity_actor or replay["note"]!=activity_note
+                            or replay["evidence_url"]!=evidence
+                            or replay["source_status"]!=meeting_event_payload["source_status"]):
+                        raise CorporateCRMError("MEETING_EVENT_REPLAY_CONFLICT")
+                    result=as_row(replay)
+                    result["idempotent_replay"]=True
+                    return result
+                previous=[]
+                for row in prior:
+                    stored=json_obj(row["decision_data"])
+                    if isinstance(stored.get("meeting_event"),dict):
+                        previous.append({"kind":row["kind"],"meeting_event":stored["meeting_event"]})
+                validate_meeting_transition(previous,event,meeting_event_payload)
+                row=await db.fetchrow("""INSERT INTO noetfield.corp_crm_activities(
+                    id,deal_id,kind,actor,note,evidence_url,source_status,
+                    external_event_id,decision_data)
+                    VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb) RETURNING *""",
+                    uuid.uuid4(),identifier,event,activity_actor,
+                    activity_note,evidence,
+                    meeting_event_payload["source_status"],source_event_key,
+                    json.dumps(decision_data))
+                result=as_row(row)
+                result["idempotent_replay"]=False
+                return result
         if decision is not None:
             raise CorporateCRMError("DECISION_ACTIVITY_KIND_REQUIRED")
         if not await db.fetchval("SELECT 1 FROM noetfield.corp_crm_deals WHERE id=$1",identifier):
             raise CorporateCRMError("DEAL_NOT_FOUND")
         row=await db.fetchrow("""INSERT INTO noetfield.corp_crm_activities(
-           id,deal_id,kind,actor,note,evidence_url)
-           VALUES($1,$2,$3,$4,$5,$6) RETURNING *""",
+           id,deal_id,kind,actor,note,evidence_url,decision_data)
+           VALUES($1,$2,$3,$4,$5,$6,$7::jsonb) RETURNING *""",
            uuid.uuid4(),identifier,event,required(actor,120,"ACTOR"),
-           required(note,2000,"ACTIVITY_NOTE"),evidence)
+           required(note,2000,"ACTIVITY_NOTE"),evidence,
+           json.dumps(meeting_payload) if meeting_payload is not None else None)
         return as_row(row)
     finally:
         await db.close()

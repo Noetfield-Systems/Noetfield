@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import asyncio
+import json
+from datetime import timezone
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
@@ -11,8 +13,9 @@ from httpx import ASGITransport, AsyncClient
 
 from noetfield_governance.api import app
 from noetfield_governance.corporate_crm import (
-    CorporateCRMError, KIND, OFFER, STAGE, normalize_account,
-    validate_intake, source_url, date_only, uuid_text,
+    CorporateCRMError, KIND, OFFER, STAGE, ACTIVITY, EVIDENCE_ACTIVITY,
+    normalize_account, validate_intake, source_url, date_only, uuid_text,
+    validate_meeting_event, validate_meeting_outcome, validate_meeting_transition,
 )
 
 
@@ -22,6 +25,563 @@ def test_corporate_segments_do_not_contain_web3_fieldwork_projects():
     assert "SIGNED" in STAGE and "RETAINED" in STAGE
     assert "ARQANT" not in OFFER and "BuildRelay" not in OFFER
 
+
+
+def _meeting_event_fixture(kind, *, source="EMAIL", source_status=None, direction=None,
+                            meeting_reference="gcal:event:meeting-123",
+                            source_event_id="fixture-event-0001",
+                            occurred_at="2026-12-27T15:00:00Z",
+                            scheduled_for="2026-12-27T16:00:00Z",
+                            purpose="", expected_outcome=""):
+    defaults={"EMAIL":"SOURCE_REPORTED","LINKEDIN":"SOURCE_REPORTED",
+              "OUTBOUNDOS":"OPERATOR_REPORTED","MANUAL":"OPERATOR_REPORTED",
+              "GOOGLE_CALENDAR":"PROVIDER_CONFIRMED",
+              "GOOGLE_MEET":"INDEPENDENTLY_VERIFIED"}
+    return {
+        "schema":"noetfield.meeting-event.v1",
+        "meeting_reference":meeting_reference,
+        "lifecycle_state":kind,
+        "source_system":source,
+        "source_event_id":source_event_id,
+        "source_status":source_status or defaults[source],
+        "direction":direction or (
+            "PROVIDER" if source in {"GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY","GOOGLE_MEET","ZOOM","TEAMS"}
+            else "INTERNAL" if source in {"OUTBOUNDOS","MANUAL"}
+            else "OUTBOUND" if kind=="MEETING_INVITE_SENT"
+            else "INBOUND"
+        ),
+        "occurred_at":occurred_at,
+        "scheduled_for":scheduled_for if kind in {
+            "MEETING_INVITE_SENT","MEETING_BOOKED_REPORTED",
+            "MEETING_BOOKED_CONFIRMED","MEETING_HELD"
+        } else None,
+        "purpose":purpose,
+        "expected_outcome":expected_outcome,
+    }
+
+
+def _meeting_outcome_fixture():
+    return {
+        "schema":"noetfield.meeting-outcome.v1",
+        "meeting_reference":"gcal:event:meeting-123",
+        "attendance_status":"HELD",
+        "stated_objective":"Determine whether a defined deployment pilot is worth investigating.",
+        "topics":["Deployment environment","Counterparty contribution"],
+        "facts":[
+            {"statement":"Counterparty stated that two organizations may be available for discovery.",
+             "evidence_class":"COUNTERPARTY_STATED",
+             "evidence_refs":["notes:meeting:2026-12-27"]}
+        ],
+        "evidence_refs":["https://docs.noetfield.com/meeting-notes/meeting-123"],
+        "decisions":["Investigate the proposed deployment environment before scheduling another call."],
+        "unresolved_issues":["Actual decision-maker and deployment authority remain unknown."],
+        "counterparty_commitments":[
+            {"party":"COUNTERPARTY","commitment":"Send a description of the two candidate organizations.",
+             "evidence_refs":["notes:meeting:2026-12-27"]}
+        ],
+        "founder_decisions":["Do not create a qualified opportunity until the deployment evidence is reviewed."],
+        "owners":["Counterparty — provide organization details","Founder OS — assess deployment fit"],
+        "next_actions":["Review the provided organization details if received."],
+        "stop_conditions":["Stop if no authorized deployment environment exists."],
+        "commercial_outcome":"USEFUL_RESEARCH_INSIGHT",
+    }
+
+
+def test_meeting_lifecycle_events_are_distinct_and_evidence_linked():
+    expected={
+        "MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED","MEETING_INVITE_SENT",
+        "MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED","MEETING_HELD",
+        "MEETING_CANCELLED","MEETING_NO_SHOW","MEETING_OUTCOME_CAPTURED",
+    }
+    assert expected <= ACTIVITY
+    assert expected <= EVIDENCE_ACTIVITY
+    # Booking/holding are activity states, not CRM deal stages or conversion proof.
+    assert "MEETING_BOOKED_REPORTED" not in STAGE
+    assert "MEETING_HELD" not in STAGE
+
+
+def test_structured_meeting_outcome_requires_held_attendance_and_provenance():
+    from noetfield_governance.api import CorporateActivityRequest
+    outcome=_meeting_outcome_fixture()
+    clean=validate_meeting_outcome(outcome)
+    assert clean["attendance_status"]=="HELD"
+    assert clean["commercial_outcome"]=="USEFUL_RESEARCH_INSIGHT"
+    assert clean["facts"][0]["evidence_class"]=="COUNTERPARTY_STATED"
+    assert clean["counterparty_commitments"][0]["party"]=="COUNTERPARTY"
+
+    request=CorporateActivityRequest(
+        kind="MEETING_OUTCOME_CAPTURED",actor="Founder",
+        note="Source-linked meeting outcome assessed.",
+        evidence_url="https://docs.noetfield.com/meeting-notes/meeting-123",
+        meeting_event=_meeting_event_fixture(
+            "MEETING_OUTCOME_CAPTURED",source="MANUAL",
+            source_event_id="manual-outcome-event-123",
+            occurred_at="2026-12-27T15:40:00Z"),
+        meeting_outcome=outcome,
+    )
+    assert request.kind=="MEETING_OUTCOME_CAPTURED"
+
+    no_show={**outcome,"attendance_status":"NO_SHOW"}
+    with pytest.raises(CorporateCRMError,match="MEETING_OUTCOME_REQUIRES_HELD_ATTENDANCE"):
+        validate_meeting_outcome(no_show)
+    unsupported={**outcome,"commercial_outcome":"PARTNERSHIP_AGREED"}
+    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_COMMERCIAL_OUTCOME"):
+        validate_meeting_outcome(unsupported)
+    no_evidence={**outcome,"evidence_refs":[]}
+    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_EVIDENCE_REFS"):
+        validate_meeting_outcome(no_evidence)
+
+
+
+def test_meeting_source_events_complete_a_verified_lifecycle_without_promoting_reported_activity():
+    history=[]
+
+    def append(kind,event):
+        clean=validate_meeting_event(event,kind)
+        validate_meeting_transition(history,kind,clean)
+        history.append({"kind":kind,"meeting_event":clean})
+        return clean
+
+    proposed=append("MEETING_PROPOSED",_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",source_event_id="gmail-thread-001",
+        occurred_at="2026-12-27T15:00:00Z"))
+    assert proposed["source_status"]=="SOURCE_REPORTED"
+
+    clarification=append("MEETING_CLARIFICATION_REQUIRED",_meeting_event_fixture(
+        "MEETING_CLARIFICATION_REQUIRED",source="LINKEDIN",
+        source_event_id="linkedin-message-001",
+        occurred_at="2026-12-27T15:02:00Z"))
+    assert clarification["source_system"]=="LINKEDIN"
+
+    invite=append("MEETING_INVITE_SENT",_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",source_event_id="gmail-message-002",
+        occurred_at="2026-12-27T15:05:00Z",
+        purpose="Establish whether the partner has a real deployment opportunity.",
+        expected_outcome="Resolve deployment authority and identify the next evidence needed."))
+    assert invite["purpose"] and invite["expected_outcome"]
+
+    reported=append("MEETING_BOOKED_REPORTED",_meeting_event_fixture(
+        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",source_event_id="outboundos-meeting-001",
+        occurred_at="2026-12-27T15:07:00Z",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]))
+    assert reported["source_status"]=="OPERATOR_REPORTED"
+
+    confirmed=append("MEETING_BOOKED_CONFIRMED",_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_event_id="calendar-event-001",occurred_at="2026-12-27T15:08:00Z",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]))
+    assert confirmed["source_status"]=="PROVIDER_CONFIRMED"
+
+    held=append("MEETING_HELD",_meeting_event_fixture(
+        "MEETING_HELD",source="GOOGLE_MEET",source_event_id="meet-attendance-001",
+        occurred_at="2026-12-27T15:30:00Z"))
+    assert held["source_status"]=="INDEPENDENTLY_VERIFIED"
+
+    outcome_event=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_OUTCOME_CAPTURED",source="MANUAL",source_event_id="manual-outcome-001",
+        occurred_at="2026-12-27T15:35:00Z"),"MEETING_OUTCOME_CAPTURED")
+    validate_meeting_transition(history,"MEETING_OUTCOME_CAPTURED",outcome_event)
+    outcome=validate_meeting_outcome(_meeting_outcome_fixture())
+    assert outcome["meeting_reference"]==outcome_event["meeting_reference"]
+    history.append({"kind":"MEETING_OUTCOME_CAPTURED","meeting_event":outcome_event})
+
+    assert [x["kind"] for x in history]==[
+        "MEETING_PROPOSED","MEETING_CLARIFICATION_REQUIRED","MEETING_INVITE_SENT",
+        "MEETING_BOOKED_REPORTED","MEETING_BOOKED_CONFIRMED","MEETING_HELD",
+        "MEETING_OUTCOME_CAPTURED",
+    ]
+    assert history[3]["meeting_event"]["source_status"]=="OPERATOR_REPORTED"
+    assert history[4]["meeting_event"]["source_status"]=="PROVIDER_CONFIRMED"
+    assert history[5]["meeting_event"]["source_status"]=="INDEPENDENTLY_VERIFIED"
+
+
+def test_event_time_regression_compares_absolute_instants_across_timezone_offsets():
+    history=[]
+    later_utc=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",meeting_reference="meeting:utc-order",
+        source_event_id="utc-offset-proposal-001",
+        occurred_at="2026-12-27T17:00:00-08:00"),"MEETING_PROPOSED")
+    validate_meeting_transition(history,"MEETING_PROPOSED",later_utc)
+    history.append({"kind":"MEETING_PROPOSED","meeting_event":later_utc})
+    earlier_utc=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_CLARIFICATION_REQUIRED",source="EMAIL",
+        meeting_reference="meeting:utc-order",source_event_id="utc-offset-clarification-001",
+        occurred_at="2026-12-27T22:00:00Z"),"MEETING_CLARIFICATION_REQUIRED")
+    with pytest.raises(CorporateCRMError,match="MEETING_EVENT_TIME_REGRESSION"):
+        validate_meeting_transition(history,"MEETING_CLARIFICATION_REQUIRED",earlier_utc)
+
+
+def test_outboundos_reported_meeting_can_be_ingested_without_fabricating_invitation():
+    event=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",
+        meeting_reference="outboundos:meeting-123456",
+        source_event_id="outboundos:meeting-123456:MEETING_BOOKED_REPORTED",
+        purpose="Resolve a material deployment question.",
+        expected_outcome="Decide whether further investigation is justified."),
+        "MEETING_BOOKED_REPORTED")
+    validate_meeting_transition([],"MEETING_BOOKED_REPORTED",event)
+    assert event["direction"]=="INTERNAL"
+    assert event["source_status"]=="OPERATOR_REPORTED"
+    assert event["lifecycle_state"]=="MEETING_BOOKED_REPORTED"
+
+
+def test_meeting_lifecycle_rejects_out_of_order_unverified_and_conflicting_events():
+    proposed=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_PROPOSED",source_event_id="order-proposal-001"),"MEETING_PROPOSED")
+    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
+        validate_meeting_transition([],"MEETING_HELD",validate_meeting_event(
+            _meeting_event_fixture("MEETING_HELD",source="MANUAL",
+                                   source_event_id="order-held-001"),"MEETING_HELD"))
+
+    history=[{"kind":"MEETING_PROPOSED","meeting_event":proposed}]
+    invite=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source_event_id="order-invite-001",
+        occurred_at="2026-12-27T15:05:00Z",
+        purpose="Resolve one material question.",
+        expected_outcome="Decide whether further research is justified."),
+        "MEETING_INVITE_SENT")
+    validate_meeting_transition(history,"MEETING_INVITE_SENT",invite)
+    earlier=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",source_event_id="order-booking-001",
+        occurred_at="2026-12-27T15:04:00Z",purpose=invite["purpose"],
+        expected_outcome=invite["expected_outcome"]),"MEETING_BOOKED_REPORTED")
+    with pytest.raises(CorporateCRMError,match="MEETING_EVENT_TIME_REGRESSION"):
+        validate_meeting_transition(history+[{"kind":"MEETING_INVITE_SENT","meeting_event":invite}],
+                                    "MEETING_BOOKED_REPORTED",earlier)
+
+    bad_calendar=_meeting_event_fixture("MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_status="OPERATOR_REPORTED",source_event_id="unverified-calendar-001",
+        occurred_at="2026-12-27T15:06:00Z",
+        purpose="Resolve one material question.",
+        expected_outcome="Decide whether further research is justified.")
+    with pytest.raises(CorporateCRMError,match="MEETING_CALENDAR_PROVIDER_RECEIPT_REQUIRED"):
+        validate_meeting_event(bad_calendar,"MEETING_BOOKED_CONFIRMED")
+
+    no_purpose=_meeting_event_fixture("MEETING_INVITE_SENT",source_event_id="no-purpose-001",
+        purpose="",expected_outcome="")
+    with pytest.raises(CorporateCRMError,match="MEETING_PURPOSE_AND_EXPECTED_OUTCOME_REQUIRED"):
+        validate_meeting_event(no_purpose,"MEETING_INVITE_SENT")
+
+    naive_time=_meeting_event_fixture("MEETING_PROPOSED",source_event_id="naive-time-001",
+        occurred_at="2026-12-27T15:00:00")
+    with pytest.raises(CorporateCRMError,match="MEETING_OCCURRED_AT_MUST_BE_TIMEZONE_AWARE"):
+        validate_meeting_event(naive_time,"MEETING_PROPOSED")
+
+
+
+def test_conflicting_email_and_calendar_times_require_clarification_before_booking():
+    from datetime import datetime, timezone
+    history=[]
+    proposed=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",source_event_id="conflict-email-001",
+        occurred_at="2026-12-27T15:00:00Z"),"MEETING_PROPOSED")
+    validate_meeting_transition(history,"MEETING_PROPOSED",proposed)
+    history.append({"kind":"MEETING_PROPOSED","meeting_event":proposed})
+
+    invite=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",source_event_id="conflict-invite-001",
+        occurred_at="2026-12-27T15:02:00Z",scheduled_for="2026-12-28T17:00:00-08:00",
+        purpose="Resolve whether a deployment pilot is viable.",
+        expected_outcome="Confirm the decision-maker and actual deployment environment."),
+        "MEETING_INVITE_SENT")
+    validate_meeting_transition(history,"MEETING_INVITE_SENT",invite)
+    history.append({"kind":"MEETING_INVITE_SENT","meeting_event":invite})
+
+    conflicting_calendar=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_event_id="conflict-calendar-001",
+        occurred_at="2026-12-27T15:03:00Z",scheduled_for="2026-12-28T18:00:00-08:00",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]),
+        "MEETING_BOOKED_CONFIRMED")
+    with pytest.raises(CorporateCRMError,match="MEETING_SCHEDULE_CONFLICT"):
+        validate_meeting_transition(history,"MEETING_BOOKED_CONFIRMED",conflicting_calendar)
+
+    clarification=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_CLARIFICATION_REQUIRED",source="EMAIL",
+        source_event_id="conflict-clarification-001",
+        occurred_at="2026-12-27T15:04:00Z"),"MEETING_CLARIFICATION_REQUIRED")
+    validate_meeting_transition(history,"MEETING_CLARIFICATION_REQUIRED",clarification)
+    history.append({"kind":"MEETING_CLARIFICATION_REQUIRED","meeting_event":clarification})
+
+    corrected_invite=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",source_event_id="conflict-invite-corrected-001",
+        occurred_at="2026-12-27T15:05:00Z",scheduled_for="2026-12-28T18:00:00-08:00",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]),
+        "MEETING_INVITE_SENT")
+    validate_meeting_transition(history,"MEETING_INVITE_SENT",corrected_invite)
+    history.append({"kind":"MEETING_INVITE_SENT","meeting_event":corrected_invite})
+
+    confirmed=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_event_id="conflict-calendar-corrected-001",
+        occurred_at="2026-12-27T15:06:00Z",scheduled_for="2026-12-29T02:00:00Z",
+        purpose=invite["purpose"],expected_outcome=invite["expected_outcome"]),
+        "MEETING_BOOKED_CONFIRMED")
+    validate_meeting_transition(history,"MEETING_BOOKED_CONFIRMED",confirmed)
+    assert datetime.fromisoformat(confirmed["scheduled_for"]).astimezone(timezone.utc).isoformat()=="2026-12-29T02:00:00+00:00"
+
+
+
+def test_operator_activity_cannot_self_assert_calendar_or_attendance_verification():
+    from noetfield_governance.corporate_crm import activity_create
+    calendar_event=_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+        source_event_id="operator-faked-calendar-001",
+        occurred_at="2026-12-27T15:00:00Z",
+        purpose="Confirm a material deployment question.",
+        expected_outcome="Identify the authorized deployment decision-maker.")
+    with pytest.raises(CorporateCRMError,match="MEETING_PROVIDER_RECEIPT_NOT_VERIFIED_BY_TRUSTED_ADAPTER"):
+        asyncio.run(activity_create(
+            object(),deal_id="5a8a3e45-7a1d-4f5b-a5d8-22aa7aef4123",
+            kind="MEETING_BOOKED_CONFIRMED",actor="Operator",
+            note="Caller supplied provider claim without verified receipt.",
+            evidence_url="https://evidence.noetfield.net/operator-faked-calendar-001",
+            meeting_event=calendar_event))
+
+    from noetfield_governance.api import CorporateActivityRequest
+    with pytest.raises(Exception):
+        CorporateActivityRequest(
+            kind="MEETING_BOOKED_CONFIRMED",actor="Operator",
+            note="Cannot supply internal verification flag.",
+            evidence_url="https://evidence.noetfield.net/operator-faked-calendar-001",
+            meeting_event=calendar_event,provider_receipt_validated=True)
+
+def test_meeting_source_adapters_write_idempotent_crm_lifecycle_and_gate_outcome():
+    from contextlib import asynccontextmanager
+    from datetime import datetime, timezone
+    from noetfield_governance import corporate_crm as crm
+
+    class FakeDB:
+        def __init__(self):
+            self.rows=[]
+            self.closed=False
+        @asynccontextmanager
+        async def transaction(self):
+            yield self
+        async def fetchval(self,query,*args):
+            if "SELECT decision_data->>'decision'" in query:
+                return getattr(self,"relationship_decision",None)
+            if "corp_crm_deals" in query:
+                return 1
+            raise AssertionError(query)
+        async def fetch(self,query,*args):
+            if "corp_crm_activities" in query:
+                deal_id=args[0]
+                return [{"kind":r["kind"],"decision_data":r["decision_data"]}
+                        for r in self.rows if r["deal_id"]==deal_id]
+            raise AssertionError(query)
+        async def fetchrow(self,query,*args):
+            if "WHERE external_event_id=$1" in query:
+                return next((r for r in self.rows if r["external_event_id"]==args[0]),None)
+            if "INSERT INTO noetfield.corp_crm_activities" in query:
+                (activity_id,deal_id,kind,actor,note,evidence_url,source_status,
+                 external_event_id,raw_json)=args
+                row={"id":activity_id,"deal_id":deal_id,"kind":kind,"actor":actor,
+                     "note":note,"evidence_url":evidence_url,"source_status":source_status,
+                     "external_event_id":external_event_id,"decision_data":json.loads(raw_json),
+                     "created_at":datetime.now(timezone.utc)}
+                self.rows.append(row)
+                return row
+            raise AssertionError(query)
+        async def close(self): self.closed=True
+
+    db=FakeDB()
+    async def connect(_url): return db
+    deal_id="5a8a3e45-7a1d-4f5b-a5d8-22aa7aef4123"
+
+    async def record(kind,event,*,note="Source event ingested.",outcome=None,target_deal=deal_id):
+        return await crm.activity_create(
+            object(),deal_id=target_deal,kind=kind,actor="E2E test adapter",
+            note=note,evidence_url="https://evidence.noetfield.net/"+event["source_event_id"],
+            meeting_event=event,meeting_outcome=outcome,
+            provider_receipt_validated=event["source_system"] in {
+                "GOOGLE_CALENDAR","OUTLOOK_CALENDAR","CALENDLY","GOOGLE_MEET","ZOOM","TEAMS"
+            })
+
+    timeline=[
+        ("MEETING_PROPOSED",_meeting_event_fixture(
+            "MEETING_PROPOSED",source="EMAIL",source_event_id="gmail-source-msg-0001",
+            occurred_at="2026-12-27T15:00:00Z")),
+        ("MEETING_CLARIFICATION_REQUIRED",_meeting_event_fixture(
+            "MEETING_CLARIFICATION_REQUIRED",source="LINKEDIN",
+            source_event_id="linkedin-source-msg-0001",
+            occurred_at="2026-12-27T15:02:00Z")),
+        ("MEETING_INVITE_SENT",_meeting_event_fixture(
+            "MEETING_INVITE_SENT",source="EMAIL",source_event_id="gmail-source-msg-0002",
+            occurred_at="2026-12-27T15:05:00Z",
+            purpose="Establish whether a deployment opportunity exists.",
+            expected_outcome="Resolve deployment authority and next evidence needed.")),
+        ("MEETING_BOOKED_REPORTED",_meeting_event_fixture(
+            "MEETING_BOOKED_REPORTED",source="OUTBOUNDOS",
+            source_event_id="outboundos-meeting-0001",occurred_at="2026-12-27T15:07:00Z",
+            purpose="Establish whether a deployment opportunity exists.",
+            expected_outcome="Resolve deployment authority and next evidence needed.")),
+        ("MEETING_BOOKED_CONFIRMED",_meeting_event_fixture(
+            "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",
+            source_event_id="calendar-event-confirmed-001",occurred_at="2026-12-27T15:08:00Z",
+            purpose="Establish whether a deployment opportunity exists.",
+            expected_outcome="Resolve deployment authority and next evidence needed.")),
+        ("MEETING_HELD",_meeting_event_fixture(
+            "MEETING_HELD",source="GOOGLE_MEET",
+            source_event_id="meet-attendance-receipt-001",
+            occurred_at="2026-12-27T15:30:00Z")),
+    ]
+
+    with patch.object(crm.asyncpg,"connect",side_effect=connect), \
+         patch.object(crm,"_database_url",return_value="postgresql://isolated-test"), \
+         patch.object(crm,"schema",new=AsyncMock()):
+        for kind,event in timeline:
+            result=asyncio.run(record(kind,event))
+            assert result["idempotent_replay"] is False
+
+        # Exact provider replay is harmless; changed payload with the same native event id conflicts.
+        replay=asyncio.run(record(timeline[2][0],timeline[2][1]))
+        assert replay["idempotent_replay"] is True
+        assert len(db.rows)==len(timeline)
+        with pytest.raises(CorporateCRMError,match="MEETING_EVENT_REPLAY_CONFLICT"):
+            asyncio.run(record(timeline[2][0],timeline[2][1],note="Altered replay"))
+        assert len(db.rows)==len(timeline)
+        with pytest.raises(CorporateCRMError,match="MEETING_EVENT_REPLAY_CONFLICT"):
+            asyncio.run(record(timeline[2][0],timeline[2][1],
+                target_deal="7b8a3e45-7a1d-4f5b-a5d8-22aa7aef4123"))
+        assert len(db.rows)==len(timeline)
+
+        db.relationship_decision="DO_NOT_REENGAGE"
+        inbound_after_terminal=_meeting_event_fixture(
+            "MEETING_PROPOSED",source="LINKEDIN",
+            meeting_reference="meeting:terminal-disposition",
+            source_event_id="terminal-inbound-observed-001",
+            occurred_at="2026-12-27T15:32:00Z")
+        recorded_inbound=asyncio.run(record("MEETING_PROPOSED",inbound_after_terminal))
+        assert recorded_inbound["idempotent_replay"] is False
+        blocked_outbound=_meeting_event_fixture(
+            "MEETING_INVITE_SENT",source="EMAIL",
+            meeting_reference="meeting:terminal-disposition",
+            source_event_id="terminal-outbound-invite-001",
+            occurred_at="2026-12-27T15:33:00Z",
+            purpose="Attempt to re-open a closed relationship.",
+            expected_outcome="This event must be blocked.")
+        with pytest.raises(CorporateCRMError,match="TERMINAL_RELATIONSHIP_BLOCKS_OUTBOUND_MEETING"):
+            asyncio.run(record("MEETING_INVITE_SENT",blocked_outbound))
+        db.relationship_decision=None
+
+        outcome_event=_meeting_event_fixture(
+            "MEETING_OUTCOME_CAPTURED",source="MANUAL",
+            source_event_id="founder-outcome-record-001",
+            occurred_at="2026-12-27T15:35:00Z")
+        outcome=asyncio.run(record(
+            "MEETING_OUTCOME_CAPTURED",outcome_event,outcome=_meeting_outcome_fixture()))
+        assert outcome["idempotent_replay"] is False
+        assert outcome["source_status"]=="OPERATOR_REPORTED"
+        outcome_replay=asyncio.run(record(
+            "MEETING_OUTCOME_CAPTURED",outcome_event,outcome=_meeting_outcome_fixture()))
+        assert outcome_replay["idempotent_replay"] is True
+        assert len(db.rows)==len(timeline)+2
+
+        # No matching MEETING_HELD event exists for a second meeting reference.
+        premature={**outcome_event,"meeting_reference":"gcal:event:another-meeting-456",
+                    "source_event_id":"founder-premature-outcome-001"}
+        with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
+            crm.validate_meeting_transition([], "MEETING_OUTCOME_CAPTURED",
+                crm.validate_meeting_event(premature,"MEETING_OUTCOME_CAPTURED"))
+    assert db.closed is True
+
+
+def test_meeting_purpose_scenarios_generic_linkedin_exploratory_obligation_and_outcomes():
+    def apply(history,kind,event):
+        clean=validate_meeting_event(event,kind)
+        validate_meeting_transition(history,kind,clean)
+        history.append({"kind":kind,"meeting_event":clean})
+        return clean
+
+    # A — A generic invitation requires clarification before an invitation is sent.
+    history_a=[]
+    proposed_a=apply(history_a,"MEETING_PROPOSED",_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",meeting_reference="meeting:scenario-a",
+        source_event_id="scenario-a-generic-001"))
+    apply(history_a,"MEETING_CLARIFICATION_REQUIRED",_meeting_event_fixture(
+        "MEETING_CLARIFICATION_REQUIRED",source="EMAIL",meeting_reference="meeting:scenario-a",
+        source_event_id="scenario-a-clarify-001",occurred_at="2026-12-27T15:02:00Z"))
+    purposeless_invite=_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",direction="OUTBOUND",
+        meeting_reference="meeting:scenario-a",source_event_id="scenario-a-premature-001",
+        occurred_at="2026-12-27T15:03:00Z",purpose="",expected_outcome="")
+    with pytest.raises(CorporateCRMError,match="MEETING_PURPOSE_AND_EXPECTED_OUTCOME_REQUIRED"):
+        validate_meeting_event(purposeless_invite,"MEETING_INVITE_SENT")
+
+    # B — Siroos/SiroOS remains LinkedIn-originated; no Gmail substitution.
+    linkedin=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_PROPOSED",source="LINKEDIN",meeting_reference="meeting:siroos-linkedin",
+        source_event_id="linkedin-siroos-message-001",
+        occurred_at="2026-12-27T15:04:00Z"),"MEETING_PROPOSED")
+    assert linkedin["source_system"]=="LINKEDIN"
+    assert linkedin["source_status"]=="SOURCE_REPORTED"
+    assert linkedin["source_event_id"]=="linkedin-siroos-message-001"
+
+    # C — A material exploratory conversation is allowed without a signed-deal prerequisite.
+    history_c=[]
+    proposed_c=apply(history_c,"MEETING_PROPOSED",_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-c-proposal-001"))
+    exploratory=apply(history_c,"MEETING_INVITE_SENT",_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-c-invite-001",occurred_at="2026-12-27T15:05:00Z",
+        purpose="Resolve whether the parties share a material deployment opportunity.",
+        expected_outcome="Identify one concrete unknown and decide whether further work is justified."))
+    assert exploratory["purpose"] and exploratory["expected_outcome"]
+    assert "signed_deal" not in exploratory
+
+    # D — A calendar provider confirms booking; independently verified attendance establishes held.
+    booked=apply(history_c,"MEETING_BOOKED_CONFIRMED",_meeting_event_fixture(
+        "MEETING_BOOKED_CONFIRMED",source="GOOGLE_CALENDAR",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-c-calendar-001",occurred_at="2026-12-27T15:07:00Z",
+        purpose=exploratory["purpose"],expected_outcome=exploratory["expected_outcome"]))
+    assert booked["source_status"]=="PROVIDER_CONFIRMED"
+    held=apply(history_c,"MEETING_HELD",_meeting_event_fixture(
+        "MEETING_HELD",source="GOOGLE_MEET",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-c-attendance-001",occurred_at="2026-12-27T15:30:00Z"))
+    assert held["source_status"]=="INDEPENDENTLY_VERIFIED"
+
+    # E — Mandatory contractual/operational meetings remain permitted without a commercial qualification.
+    history_e=[]
+    apply(history_e,"MEETING_PROPOSED",_meeting_event_fixture(
+        "MEETING_PROPOSED",source="EMAIL",meeting_reference="meeting:scenario-e",
+        source_event_id="scenario-e-proposal-001"))
+    obligation=apply(history_e,"MEETING_INVITE_SENT",_meeting_event_fixture(
+        "MEETING_INVITE_SENT",source="EMAIL",meeting_reference="meeting:scenario-e",
+        source_event_id="scenario-e-invite-001",occurred_at="2026-12-27T15:06:00Z",
+        purpose="Complete the existing contractual service review.",
+        expected_outcome="Resolve the contractual delivery checklist and outstanding risks."))
+    assert "contractual" in obligation["purpose"].lower()
+
+    # G — A booked meeting without attendance evidence cannot produce a meeting outcome.
+    booked_only=history_c[:-1]
+    early=validate_meeting_event(_meeting_event_fixture(
+        "MEETING_OUTCOME_CAPTURED",source="MANUAL",meeting_reference="meeting:scenario-c",
+        source_event_id="scenario-g-early-outcome-001",
+        occurred_at="2026-12-27T15:20:00Z"),"MEETING_OUTCOME_CAPTURED")
+    with pytest.raises(CorporateCRMError,match="INVALID_MEETING_TRANSITION"):
+        validate_meeting_transition(booked_only,"MEETING_OUTCOME_CAPTURED",early)
+
+    # H — No meaningful result is a valid source-linked outcome; no follow-up is forced.
+    no_result={
+        **_meeting_outcome_fixture(),
+        "commercial_outcome":"NO_MEANINGFUL_OUTCOME",
+        "decisions":[],
+        "counterparty_commitments":[],
+        "founder_decisions":["Do not spend more time without new evidence."],
+        "owners":[],
+        "next_actions":[],
+        "stop_conditions":["Reopen only on a new material counterparty event."],
+    }
+    assert validate_meeting_outcome(no_result)["commercial_outcome"]=="NO_MEANINGFUL_OUTCOME"
+
+    # I — A useful research insight is not automatically a qualified opportunity or revenue.
+    useful=validate_meeting_outcome(_meeting_outcome_fixture())
+    assert useful["commercial_outcome"]=="USEFUL_RESEARCH_INSIGHT"
+    assert useful["commercial_outcome"] not in {
+        "QUALIFIED_BUSINESS_OPPORTUNITY","COMMERCIAL_PROPOSAL_REQUESTED"
+    }
 
 def test_deduplicate_organization_case_and_whitespace():
     assert normalize_account("  Acme   Capital  ") == "acme capital"

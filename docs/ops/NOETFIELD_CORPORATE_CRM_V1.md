@@ -120,3 +120,58 @@ Observed incident: Google authorization requested the trailing-slash Noetfield c
 
 ## DEMAND TO DEAL — connected B2B venture intake
 See [DEMAND-TO-DEAL-CRM-INTEGRATION.md](DEMAND-TO-DEAL-CRM-INTEGRATION.md) for the versioned HMAC contract, event idempotency, native account/contact/deal mapping, notification boundaries, stage callback and private revenue summary. The native CRM remains the system of record; this external intake is a separate B2B source channel and never imports Web3 Fieldwork contacts.
+
+## Meeting lifecycle and outcome event contract — 2026-12-27
+
+Meeting coordination is stored as activity in the existing `noetfield.corp_crm_activities` ledger. No separate meeting database, scheduler, CRM, or approval service is created.
+
+The authenticated operator endpoint remains:
+
+`POST /api/corporate-crm/deals/{deal_id}/activities`
+
+For meeting events, `meeting_event` must use `noetfield.meeting-event.v1` with a stable `meeting_reference`, source system, native `source_event_id`, source status, direction, timezone-aware `occurred_at`, optional/required timezone-aware `scheduled_for`, purpose, and expected output. `MEETING_INVITE_SENT`, `MEETING_BOOKED_REPORTED`, `MEETING_BOOKED_CONFIRMED`, and `MEETING_HELD` require a scheduled time. Booking/invitation events also require purpose and expected output.
+
+The allowed transition path is proposal → clarification → invitation → reported/provider-confirmed booking → held / cancelled / no-show → outcome captured. A held meeting outcome must include factual evidence references, evidence classes, decisions, unresolved issues, commitments, owners, next actions, stop conditions and a controlled commercial-outcome category. A booking is not a held meeting; a held meeting is not a qualified opportunity, partnership, conversion, or revenue.
+
+**Provenance and authorization boundary:**
+
+- EMAIL and LinkedIn messages are `SOURCE_REPORTED`; they can evidence what was proposed or stated, not provider booking or attendance.
+- OutboundOS and manual records are `OPERATOR_REPORTED`; they do not establish calendar booking, availability, invitations or attendance.
+- A calendar or meeting-platform receipt is only `PROVIDER_CONFIRMED` / `INDEPENDENTLY_VERIFIED` after a trusted server-side provider adapter validates the receipt.
+- The public operator request model deliberately has no `provider_receipt_validated` field. A caller cannot self-assert provider confirmation. The internal `activity_create` parameter is reserved for a trusted server-side verifier; no live Google Calendar / Meet adapter is claimed by this PR.
+- Event replay uses the unique `external_event_id` on the existing activity ledger. Replaying an identical source event is idempotent; a changed payload or cross-deal replay conflicts.
+- Timestamps must be timezone-aware. Conflicting scheduled times raise `MEETING_SCHEDULE_CONFLICT`; a clarification event must be captured before a corrected invitation/booking is accepted.
+- The current relationship decision is checked while the deal row is locked. Terminal `ARCHIVE`, `EXCLUDE_PROJECT`, `DO_NOT_REENGAGE`, and `STOP_ADDRESS` decisions block new outbound meeting invitations. Inbound history and existing provider receipts remain recordable.
+- This source change and its isolated tests do not run a production schema migration or mutate production CRM records. Runtime adoption requires the existing authorized deployment and authenticated readback path.
+
+
+## Signed meeting-event source ingress — 2026-12-27
+
+Source adapters ingest through the existing Platform API, without browser/operator cookies:
+
+`POST /api/corporate-crm/integrations/meeting-events/webhook`
+
+The event envelope is `noetfield.meeting-event.ingest` version `1.0.0`; the nested event is the canonical `noetfield.meeting-event.v1`. The receiver accepts only an exact bounded shape and maps it into the existing `corp_crm_activities` ledger through `activity_create`.
+
+### Source-specific secrets
+
+Configure a distinct random secret of at least 32 bytes for each permitted adapter:
+
+- `MEETING_EVENT_WEBHOOK_SECRET_EMAIL`
+- `MEETING_EVENT_WEBHOOK_SECRET_LINKEDIN`
+- `MEETING_EVENT_WEBHOOK_SECRET_OUTBOUNDOS`
+- `MEETING_EVENT_WEBHOOK_SECRET_MANUAL`
+- `MEETING_EVENT_WEBHOOK_SECRET_GOOGLE_CALENDAR`
+- `MEETING_EVENT_WEBHOOK_SECRET_GOOGLE_MEET`
+- `MEETING_EVENT_WEBHOOK_SECRET_OUTLOOK_CALENDAR`
+- `MEETING_EVENT_WEBHOOK_SECRET_CALENDLY`
+- `MEETING_EVENT_WEBHOOK_SECRET_ZOOM`
+- `MEETING_EVENT_WEBHOOK_SECRET_TEAMS`
+
+Do not reuse one global secret across source systems. The signature is HMAC-SHA256 over the exact raw request bytes, prefixed by the 10-digit Unix timestamp and a period. Required headers are `X-Noetfield-Event: meeting.event`, `X-Noetfield-Version: 1.0.0`, `X-Noetfield-Timestamp`, `X-Noetfield-Signature: sha256=<hex>`, `X-Noetfield-Event-Id`, and `Idempotency-Key`. The signature window is five minutes; maximum request body is 32 KiB.
+
+The stable event/idempotency identity is `SOURCE_SYSTEM:source_event_id`. Reusing that ID with an identical event returns an idempotent replay; changed contents or cross-deal reuse are rejected by the native CRM ledger.
+
+**Provider secret custody is a security boundary.** Calendar and meeting-platform secrets must be available only to a trusted server-side adapter that independently validates the native provider receipt before signing. A generic caller cannot set `provider_receipt_validated`; that flag is not in the public request model. Gmail/LinkedIn/OutboundOS source secrets authorize only their declared reported evidence and cannot upgrade it to provider-confirmed/independently verified status.
+
+No source secret is included in Git or exposed to client applications. Production receipt verification remains disabled until the relevant source adapter, secret and authenticated runtime are configured and read back. A personal Google Calendar connection in a ChatGPT client is not a substitute for the Noetfield server-side provider adapter, OAuth credential custody, or the source-specific HMAC secret; those must be provisioned and read back in the service runtime. This source PR adds the receiver and synthetic integration tests; it does not deploy secret values or claim live provider connections.
