@@ -252,7 +252,7 @@ def test_signed_event_ingress_traverses_source_adapters_into_native_crm_ledger(m
         # provider identity and cross-deal reuse are conflicts.
         replay_event=envelope(
             {"meeting_event":proposal},kind="MEETING_PROPOSED",
-            note="Source event received.0")
+            note="Source-faithful meeting event 0")
         replay_raw,replay_headers=signed(replay_event,EMAIL_SECRET)
         replay=asyncio.run(adapter.ingest_event(object(),replay_raw,replay_headers))
         assert replay["idempotent_replay"] is True
