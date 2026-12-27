@@ -545,7 +545,7 @@ def test_meeting_purpose_scenarios_generic_linkedin_exploratory_obligation_and_o
         source_event_id="scenario-e-invite-001",occurred_at="2026-12-27T15:06:00Z",
         purpose="Complete the existing contractual service review.",
         expected_outcome="Resolve the contractual delivery checklist and outstanding risks."))
-    self.assertIn("contractual",obligation["purpose"].lower())
+    assert "contractual" in obligation["purpose"].lower()
 
     # G — A booked meeting without attendance evidence cannot produce a meeting outcome.
     booked_only=history_c[:-1]
