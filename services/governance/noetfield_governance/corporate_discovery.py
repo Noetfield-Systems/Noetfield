@@ -18,7 +18,8 @@ import httpx
 
 from noetfield_governance.commercial_pipeline import _database_url
 from noetfield_governance.corporate_crm import (
- CorporateCRMError, account_create, person_create, deal_create, schema, source_url,
+ CorporateCRMError, _ensure_column, _ensure_index, _ensure_table,
+ account_create, person_create, deal_create, schema, source_url,
 )
 
 _ALLOWED = {"fieldwork-outreach-arqant.up.railway.app"}
@@ -80,7 +81,7 @@ def _valid_source(item: dict[str,Any]) -> dict[str,Any] | None:
 
 async def _schema(db: asyncpg.Connection) -> None:
     await schema(db)
-    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_research_sources (
+    await _ensure_table(db, "corp_research_sources", """CREATE TABLE IF NOT EXISTS noetfield.corp_research_sources (
        source_key text PRIMARY KEY,
        organization text NOT NULL,
        lane text NOT NULL CHECK(lane IN('RWA','CORPORATE')),
@@ -100,14 +101,13 @@ async def _schema(db: asyncpg.Connection) -> None:
        publication_no_solicitation_confirmed boolean NOT NULL DEFAULT false,
        promoted_at timestamptz
     )""")
-    await db.execute("""ALTER TABLE noetfield.corp_research_sources
-       ADD COLUMN IF NOT EXISTS outreach_role_relevance text NOT NULL DEFAULT ''""")
-    await db.execute("""ALTER TABLE noetfield.corp_research_sources
-       ADD COLUMN IF NOT EXISTS publication_no_solicitation_confirmed boolean
-       NOT NULL DEFAULT false""")
-    await db.execute("""ALTER TABLE noetfield.corp_research_sources
-       ADD COLUMN IF NOT EXISTS engineering_proposal_json jsonb""")
-    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_contract_captures (
+    await _ensure_column(db, "corp_research_sources", "outreach_role_relevance",
+       "ALTER TABLE noetfield.corp_research_sources ADD COLUMN IF NOT EXISTS outreach_role_relevance text NOT NULL DEFAULT ''")
+    await _ensure_column(db, "corp_research_sources", "publication_no_solicitation_confirmed",
+       "ALTER TABLE noetfield.corp_research_sources ADD COLUMN IF NOT EXISTS publication_no_solicitation_confirmed boolean NOT NULL DEFAULT false")
+    await _ensure_column(db, "corp_research_sources", "engineering_proposal_json",
+       "ALTER TABLE noetfield.corp_research_sources ADD COLUMN IF NOT EXISTS engineering_proposal_json jsonb")
+    await _ensure_table(db, "corp_contract_captures", """CREATE TABLE IF NOT EXISTS noetfield.corp_contract_captures (
        capture_id text PRIMARY KEY,
        source_key text NOT NULL REFERENCES noetfield.corp_research_sources(source_key),
        award_id text NOT NULL,
@@ -115,7 +115,7 @@ async def _schema(db: asyncpg.Connection) -> None:
        updated_at timestamptz NOT NULL DEFAULT now(),
        UNIQUE(source_key,award_id)
     )""")
-    await db.execute("""CREATE INDEX IF NOT EXISTS corp_contract_captures_source_idx
+    await _ensure_index(db, "corp_contract_captures_source_idx", """CREATE INDEX IF NOT EXISTS corp_contract_captures_source_idx
        ON noetfield.corp_contract_captures(source_key)""")
     # Preserve old single-proposal records without erasing their original JSON.
     await db.execute("""INSERT INTO noetfield.corp_contract_captures

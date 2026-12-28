@@ -9,7 +9,9 @@ import asyncpg
 import httpx
 import jwt
 from noetfield_governance.commercial_pipeline import _database_url
-from noetfield_governance.corporate_crm import CorporateCRMError, source_url
+from noetfield_governance.corporate_crm import (
+    CorporateCRMError, _ensure_index, _ensure_table, source_url,
+)
 from noetfield_governance.corporate_engineering_proposals import matching_sources, _host
 
 ISSUER="https://token.actions.githubusercontent.com"
@@ -104,11 +106,12 @@ def validate(item):
     return x
 
 async def prepare(db):
-    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_problem_observations(
+    await _ensure_table(db, "corp_problem_observations", """CREATE TABLE IF NOT EXISTS noetfield.corp_problem_observations(
       observation_id text PRIMARY KEY,source_key text NOT NULL REFERENCES noetfield.corp_research_sources(source_key),
       observation_json jsonb NOT NULL, workflow_run text NOT NULL,
       recorded_at timestamptz NOT NULL DEFAULT now())""")
-    await db.execute("CREATE INDEX IF NOT EXISTS corp_problem_observation_source_idx ON noetfield.corp_problem_observations(source_key)")
+    await _ensure_index(db, "corp_problem_observation_source_idx",
+        "CREATE INDEX IF NOT EXISTS corp_problem_observation_source_idx ON noetfield.corp_problem_observations(source_key)")
 
 async def ingest(settings,items,workflow_run):
     if not isinstance(items,list) or not 1<=len(items)<=20:raise CorporateCRMError("INVALID_PROBLEM_BATCH")
