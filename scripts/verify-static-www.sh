@@ -38,7 +38,7 @@ check_absent() {
 
 # NOETFIELD_DOMAIN_CANONICAL_V2 protected corporate surfaces.
 check_file "protected corporate homepage" index.html \
-  '<title>Noetfield | Advanced Technology, AI & Intelligent Infrastructure</title>' \
+  '<title>Noetfield | AI Software & Business Automation for Companies</title>' \
   '<link rel="canonical" href="https://www.noetfield.com/" />' \
   '<body class="nf-corp nf-home nf-editorial nf-e-home">' '<main id="main">' \
   '/assets/noetfield-corporate-v1.css?v=5' \
@@ -67,7 +67,7 @@ check_file "protected corporate homepage" index.html \
   '/assets/noetfield-home-v2.css'
 # P0 customer-facing language: three buying paths and wallet-free community intake.
 check_file "market-language homepage and primary navigation" index.html \
-  'Build software.' 'Automate your work.' 'Engineering intelligence.' 'href="/solutions/"' \
+  'Software and AI systems' 'for real business work.' 'business owners, operators and product teams' 'href="/solutions/"' \
   'Build Software with AI' 'Automate Your Business' \
   'Real-World Assets &amp; Digital Capital' \
   'href="/community/"' 'Open the AI Software Builder' \
@@ -128,7 +128,7 @@ check_absent "protected homepage has no private or unsupported conversion" index
 check_file "protected ecosystem and investor surface" investors/index.html \
   '<title>Investors / Ecosystem — Noetfield Systems</title>' \
   '<link rel="canonical" href="https://www.noetfield.com/investors/" />' \
-  'Investment thesis and strategic partnerships' \
+  'For seed investors and strategic partners' 'The AI company layer' \
   'opportunities for partners across software' \
   'TrustField' 'Noetfield Systems Inc. product' 'technical evidence' \
   'href="/contact/?topic=program-funding"' 'href="/proof/"' \
@@ -245,7 +245,7 @@ check_absent "recovered frontier page has no workspace conversion" frontier-syst
 
 check_file "about corporate positioning and TrustField boundary" about/index.html \
   'Noetfield Systems Inc.' 'Sina Kazemnezhad' 'Corporate boundaries' \
-  'advanced technology, engineering and intelligent infrastructure company' 'Eight connected specialist practices.' \
+  'engineering and product company' 'Who we serve, and what we sell.' 'Eight connected specialist practices.' \
   'TrustField' 'product and service offering of Noetfield Systems Inc.' 'href="https://trustfield.ca/"' \
   'Explore our work'
 check_absent "about has no SourceB catalogue" about/index.html 'SourceB'

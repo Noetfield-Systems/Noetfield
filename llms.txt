@@ -1,5 +1,5 @@
 # Noetfield Systems Inc.
-> AI software creation, business automation, and digital infrastructure for real-world assets.
+> Noetfield Systems Inc. (Vancouver) builds software, automates business operations, and connects AI to existing systems for companies and product teams. Buyers start at /engineering/ or the products below; seed investors at /investors/; partners at /partners/; evidence and its limits at /proof/platforms.
 
 Noetfield Systems Inc. is a Canadian technology company developing an AI software builder, business operations services and digital asset technology for real-world organizations. The App, Company OS and Real-World Capital are distinct customer experiences. TrustField, MCP Foundry, BuildWorkflow, PAYABLE and Motive are Noetfield Systems Inc. products or operated brands at their individually stated maturity. BuildRelay, Cairn and VeridCode retain separate independent-venture or project boundaries. Public demos and products have different maturity levels.
 
