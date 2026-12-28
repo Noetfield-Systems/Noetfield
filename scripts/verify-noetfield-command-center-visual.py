@@ -26,10 +26,10 @@ try:
             assert response.status==200,response.status
             page.locator("#top .nf-group-hero-photo img").wait_for()
             title=page.locator("h1#hero-title").inner_text()
-            assert "engineering intelligence" in title.lower() and "building what" in title.lower(),title
+            assert "software and ai systems" in title.lower() and "real business work" in title.lower(),title
             assert page.locator("a[href='/solutions/']").count()>0
             lead=page.locator("#top .nf-ins-lead").inner_text()
-            assert all(term in lead.lower() for term in ("build software", "automate business operations", "real-world assets")),lead
+            assert all(term in lead.lower() for term in ("business owners", "operators", "product teams", "real-world work")),lead
             assert page.locator("#choose-your-path .nf-ins-path-card > .nf-v5-card-photo").count()==3
             assert page.locator("h1").count()==1
             paths=page.locator("#choose-your-path a.nf-ins-path-card")
