@@ -21,6 +21,88 @@ OBS_ID = re.compile(r"[0-9a-f]{64}")
 async def authorize(bearer):
     return await authenticate(bearer, audience=AUDIENCE)
 
+async def evidence_counts(db):
+    """Additive #401 evidence slice for the existing OIDC readback.
+
+    Read-only aggregates only: no person names/emails, no recipient data,
+    no send authority. Missing optional outreach tables report null with
+    table_present=false instead of failing the whole readback (a zero is
+    only reported when the native table exists and is actually empty).
+    """
+    async def grouped(sql):
+        return {r["k"]: r["n"] for r in await db.fetch(sql)}
+    research = {
+        "by_lane": await grouped(
+            "SELECT lane AS k,count(*) AS n FROM noetfield.corp_research_sources GROUP BY lane"),
+        "by_review_status": await grouped(
+            "SELECT review_status AS k,count(*) AS n FROM noetfield.corp_research_sources GROUP BY review_status"),
+        "by_provider": await grouped(
+            "SELECT provider AS k,count(*) AS n FROM noetfield.corp_research_sources GROUP BY provider"),
+        "promoted": await db.fetchval(
+            "SELECT count(*) FROM noetfield.corp_research_sources WHERE promoted_deal_id IS NOT NULL"),
+    }
+    dedupe = await db.fetchrow("""
+        SELECT count(*) AS total,
+               count(DISTINCT original_url) AS distinct_original_urls,
+               count(DISTINCT split_part(regexp_replace(lower(website),'^https?://(www\\.)?',''),'/',1))
+                   FILTER (WHERE website<>'') AS distinct_website_domains,
+               count(*) FILTER (WHERE website='') AS missing_website
+        FROM noetfield.corp_research_sources""")
+    research["dedupe"] = dict(dedupe) if dedupe else {}
+    fresh = await db.fetchrow("""
+        SELECT max(last_sync_at)::text AS max_last_sync_at,
+               min(last_sync_at)::text AS min_last_sync_at,
+               max(imported_at)::text AS max_imported_at,
+               max(reviewed_at) FILTER (WHERE reviewed_at<>'') AS max_reviewed_at
+        FROM noetfield.corp_research_sources""")
+    research["freshness"] = dict(fresh) if fresh else {}
+    sample = []
+    for lane in ("CORPORATE", "RWA"):
+        rows = await db.fetch("""
+            SELECT organization,lane,original_url,review_status,provider,
+                   last_sync_at::text AS last_sync_at,reviewed_at
+            FROM noetfield.corp_research_sources WHERE lane=$1
+            ORDER BY last_sync_at DESC,organization LIMIT 5""", lane)
+        sample.extend(dict(r) for r in rows)
+    research["sample_official_urls"] = sample
+    persons = await db.fetchrow("""
+        SELECT count(*) AS total,
+               count(*) FILTER (WHERE email<>'') AS with_email,
+               count(*) FILTER (WHERE role<>'') AS with_role,
+               count(*) FILTER (WHERE consent_marketing) AS consent_marketing,
+               count(DISTINCT account_id) AS accounts_with_people
+        FROM noetfield.corp_crm_people""")
+    activities = {
+        "by_kind": await grouped(
+            "SELECT kind AS k,count(*) AS n FROM noetfield.corp_crm_activities GROUP BY kind"),
+        "by_source_status": await grouped(
+            "SELECT source_status AS k,count(*) AS n FROM noetfield.corp_crm_activities GROUP BY source_status"),
+    }
+    outreach = {"table_present": False, "sends_by_status": None,
+                "provider_ack": None, "replies": None, "suppressions": None}
+    present = await db.fetchval(
+        "SELECT to_regclass('noetfield.corp_outreach_sends') IS NOT NULL")
+    if present:
+        outreach["table_present"] = True
+        outreach["sends_by_status"] = await grouped(
+            "SELECT status AS k,count(*) AS n FROM noetfield.corp_outreach_sends GROUP BY status")
+        outreach["provider_ack"] = await db.fetchval(
+            "SELECT count(*) FROM noetfield.corp_outreach_sends WHERE provider_ack_at IS NOT NULL")
+        if await db.fetchval("SELECT to_regclass('noetfield.corp_outreach_replies') IS NOT NULL"):
+            outreach["replies"] = await db.fetchval(
+                "SELECT count(*) FROM noetfield.corp_outreach_replies")
+        if await db.fetchval("SELECT to_regclass('noetfield.corp_outreach_suppression') IS NOT NULL"):
+            outreach["suppressions"] = await db.fetchval(
+                "SELECT count(*) FROM noetfield.corp_outreach_suppression")
+    return {"generated_at": await db.fetchval("SELECT now()::text"),
+            "research": research,
+            "persons": dict(persons) if persons else {},
+            "activities": activities,
+            "outreach": outreach,
+            "booked_reported": activities["by_kind"].get("MEETING_BOOKED_REPORTED", 0),
+            "reply_reported": activities["by_kind"].get("REPLY_REPORTED", 0),
+            "email_sent_reported": activities["by_kind"].get("EMAIL_SENT_REPORTED", 0)}
+
 async def readback(settings, observation_ids):
     if len(observation_ids) > 20 or any(not OBS_ID.fullmatch(x) for x in observation_ids):
         raise CorporateCRMError("INVALID_OBSERVATION_IDS")
@@ -47,6 +129,7 @@ async def readback(settings, observation_ids):
                 FROM noetfield.corp_problem_observations o
                 JOIN noetfield.corp_research_sources s ON s.source_key=o.source_key
                 WHERE o.observation_id=ANY($1::text[])""", observation_ids)
+            counts["evidence"] = await evidence_counts(db)
             return {"schema":"noetfield.corporate-crm.readback.v1",
                     "scope":"NOETFIELD_CORPORATE_ONLY","counts":counts,
                     "observations":[dict(r) for r in rows],
