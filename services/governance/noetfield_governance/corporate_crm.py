@@ -122,60 +122,50 @@ def as_row(row: Any) -> dict[str, Any]:
     return data
 
 
-async def schema(db: asyncpg.Connection) -> None:
-    """Isolated corporate identities with canonical intake and cash crossrefs."""
-    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_accounts (
-        id uuid PRIMARY KEY, normalized_name text NOT NULL UNIQUE,
-        name text NOT NULL, website text NOT NULL DEFAULT '',
-        kind text NOT NULL, sector text NOT NULL, country text NOT NULL DEFAULT '',
-        owner text NOT NULL, notes text NOT NULL DEFAULT '',
-        created_at timestamptz NOT NULL DEFAULT now(),
-        updated_at timestamptz NOT NULL DEFAULT now()
-    )""")
-    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_people (
-        id uuid PRIMARY KEY, account_id uuid NOT NULL
-          REFERENCES noetfield.corp_crm_accounts(id),
-        full_name text NOT NULL, email text NOT NULL DEFAULT '',
-        role text NOT NULL DEFAULT '', consent_marketing boolean NOT NULL DEFAULT false,
-        source_ref text NOT NULL DEFAULT '',
-        created_at timestamptz NOT NULL DEFAULT now()
-    )""")
-    await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_crm_people_email_unique
-        ON noetfield.corp_crm_people (account_id, lower(email)) WHERE email <> ''""")
-    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_deals (
-        id uuid PRIMARY KEY, account_id uuid NOT NULL REFERENCES noetfield.corp_crm_accounts(id),
-        person_id uuid REFERENCES noetfield.corp_crm_people(id),
-        source_intake_id text, referrer_account_id uuid REFERENCES noetfield.corp_crm_accounts(id),
-        offer text NOT NULL, stage text NOT NULL DEFAULT 'NEW',
-        estimated_minor bigint NOT NULL DEFAULT 0, currency text NOT NULL,
-        owner text NOT NULL, next_action text NOT NULL, next_date date,
-        source_channel text NOT NULL DEFAULT 'manual',
-        summary text NOT NULL DEFAULT '',
-        accepted_scope_url text NOT NULL DEFAULT '',
-        revision integer NOT NULL DEFAULT 0,
-        created_at timestamptz NOT NULL DEFAULT now(),
-        updated_at timestamptz NOT NULL DEFAULT now()
-    )""")
-    await db.execute("""ALTER TABLE noetfield.corp_crm_deals
-        ADD COLUMN IF NOT EXISTS engineering_stream text NOT NULL DEFAULT '',
-        ADD COLUMN IF NOT EXISTS engineering_practice text NOT NULL DEFAULT '',
-        ADD COLUMN IF NOT EXISTS engineering_offer text NOT NULL DEFAULT ''""")
-    await db.execute("""CREATE UNIQUE INDEX IF NOT EXISTS corp_crm_intake_offer_unique
-        ON noetfield.corp_crm_deals(source_intake_id,offer)
-        WHERE source_intake_id IS NOT NULL""")
-    await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_due_idx
-        ON noetfield.corp_crm_deals(stage,next_date,owner)""")
-    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_activities (
-        id uuid PRIMARY KEY, deal_id uuid NOT NULL REFERENCES noetfield.corp_crm_deals(id),
-        kind text NOT NULL, actor text NOT NULL,
-        note text NOT NULL, evidence_url text NOT NULL DEFAULT '',
-        source_status text NOT NULL DEFAULT 'OPERATOR_REPORTED',
-        created_at timestamptz NOT NULL DEFAULT now()
-    )""")
-    await db.execute("""ALTER TABLE noetfield.corp_crm_activities ADD COLUMN IF NOT EXISTS decision_data jsonb""")
-    await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
-        ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
-    await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
+async def _relation_exists(db, name: str) -> bool:
+    return bool(await db.fetchval("SELECT to_regclass($1) IS NOT NULL", "noetfield." + name))
+
+
+async def _column_exists(db, table: str, column: str) -> bool:
+    return bool(await db.fetchval(
+        "SELECT EXISTS(SELECT 1 FROM information_schema.columns"
+        " WHERE table_schema='noetfield' AND table_name=$1 AND column_name=$2)",
+        table, column))
+
+
+async def _index_exists(db, name: str) -> bool:
+    return bool(await db.fetchval(
+        "SELECT EXISTS(SELECT 1 FROM pg_indexes WHERE schemaname='noetfield' AND indexname=$1)",
+        name))
+
+
+async def _ensure_table(db, name: str, ddl: str) -> None:
+    # Existence first: CREATE TABLE IF NOT EXISTS still requires CREATE
+    # privilege on the schema even when the table already exists, so running
+    # DDL on every request breaks ingest for a DML-only application role on a
+    # pre-provisioned database (observed as opaque HTTP 500, issue #401).
+    if not await _relation_exists(db, name):
+        await db.execute(ddl)
+
+
+async def _ensure_index(db, name: str, ddl: str) -> None:
+    if not await _index_exists(db, name):
+        await db.execute(ddl)
+
+
+async def _ensure_column(db, table: str, column: str, ddl: str) -> None:
+    if not await _column_exists(db, table, column):
+        await db.execute(ddl)
+
+
+async def ensure_dtd_events(db) -> None:
+    """DEMAND TO DEAL integration table, created only on DTD paths.
+
+    It must not live in the shared CRM schema(): an unrelated integration
+    table whose creation fails (privilege, quota, FK state) must never break
+    problem-observation ingest or other native CRM routes.
+    """
+    await _ensure_table(db, "corp_crm_dtd_events", """CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
         event_id text PRIMARY KEY,
         source_system text NOT NULL,
         lead_id text NOT NULL UNIQUE,
@@ -193,8 +183,68 @@ async def schema(db: asyncpg.Connection) -> None:
         callback_attempted_at timestamptz,
         created_at timestamptz NOT NULL DEFAULT now()
     )""")
-    await db.execute("""CREATE INDEX IF NOT EXISTS corp_crm_dtd_deal_idx
+    await _ensure_index(db, "corp_crm_dtd_deal_idx", """CREATE INDEX IF NOT EXISTS corp_crm_dtd_deal_idx
         ON noetfield.corp_crm_dtd_events(deal_id)""")
+
+
+async def schema(db: asyncpg.Connection) -> None:
+    """Isolated corporate identities with canonical intake and cash crossrefs.
+
+    DDL runs only for objects that are actually missing, so a pre-provisioned
+    database works with a DML-only application role and no request pays for
+    (or fails on) redundant CREATE/ALTER statements.
+    """
+    await _ensure_table(db, "corp_crm_accounts", """CREATE TABLE IF NOT EXISTS noetfield.corp_crm_accounts (
+        id uuid PRIMARY KEY, normalized_name text NOT NULL UNIQUE,
+        name text NOT NULL, website text NOT NULL DEFAULT '',
+        kind text NOT NULL, sector text NOT NULL, country text NOT NULL DEFAULT '',
+        owner text NOT NULL, notes text NOT NULL DEFAULT '',
+        created_at timestamptz NOT NULL DEFAULT now(),
+        updated_at timestamptz NOT NULL DEFAULT now()
+    )""")
+    await _ensure_table(db, "corp_crm_people", """CREATE TABLE IF NOT EXISTS noetfield.corp_crm_people (
+        id uuid PRIMARY KEY, account_id uuid NOT NULL
+          REFERENCES noetfield.corp_crm_accounts(id),
+        full_name text NOT NULL, email text NOT NULL DEFAULT '',
+        role text NOT NULL DEFAULT '', consent_marketing boolean NOT NULL DEFAULT false,
+        source_ref text NOT NULL DEFAULT '',
+        created_at timestamptz NOT NULL DEFAULT now()
+    )""")
+    await _ensure_index(db, "corp_crm_people_email_unique", """CREATE UNIQUE INDEX IF NOT EXISTS corp_crm_people_email_unique
+        ON noetfield.corp_crm_people (account_id, lower(email)) WHERE email <> ''""")
+    await _ensure_table(db, "corp_crm_deals", """CREATE TABLE IF NOT EXISTS noetfield.corp_crm_deals (
+        id uuid PRIMARY KEY, account_id uuid NOT NULL REFERENCES noetfield.corp_crm_accounts(id),
+        person_id uuid REFERENCES noetfield.corp_crm_people(id),
+        source_intake_id text, referrer_account_id uuid REFERENCES noetfield.corp_crm_accounts(id),
+        offer text NOT NULL, stage text NOT NULL DEFAULT 'NEW',
+        estimated_minor bigint NOT NULL DEFAULT 0, currency text NOT NULL,
+        owner text NOT NULL, next_action text NOT NULL, next_date date,
+        source_channel text NOT NULL DEFAULT 'manual',
+        summary text NOT NULL DEFAULT '',
+        accepted_scope_url text NOT NULL DEFAULT '',
+        revision integer NOT NULL DEFAULT 0,
+        created_at timestamptz NOT NULL DEFAULT now(),
+        updated_at timestamptz NOT NULL DEFAULT now()
+    )""")
+    for column in ("engineering_stream", "engineering_practice", "engineering_offer"):
+        await _ensure_column(db, "corp_crm_deals", column,
+            f"ALTER TABLE noetfield.corp_crm_deals ADD COLUMN IF NOT EXISTS {column} text NOT NULL DEFAULT ''")
+    await _ensure_index(db, "corp_crm_intake_offer_unique", """CREATE UNIQUE INDEX IF NOT EXISTS corp_crm_intake_offer_unique
+        ON noetfield.corp_crm_deals(source_intake_id,offer)
+        WHERE source_intake_id IS NOT NULL""")
+    await _ensure_index(db, "corp_crm_due_idx", """CREATE INDEX IF NOT EXISTS corp_crm_due_idx
+        ON noetfield.corp_crm_deals(stage,next_date,owner)""")
+    await _ensure_table(db, "corp_crm_activities", """CREATE TABLE IF NOT EXISTS noetfield.corp_crm_activities (
+        id uuid PRIMARY KEY, deal_id uuid NOT NULL REFERENCES noetfield.corp_crm_deals(id),
+        kind text NOT NULL, actor text NOT NULL,
+        note text NOT NULL, evidence_url text NOT NULL DEFAULT '',
+        source_status text NOT NULL DEFAULT 'OPERATOR_REPORTED',
+        created_at timestamptz NOT NULL DEFAULT now()
+    )""")
+    await _ensure_column(db, "corp_crm_activities", "decision_data",
+        "ALTER TABLE noetfield.corp_crm_activities ADD COLUMN IF NOT EXISTS decision_data jsonb")
+    await _ensure_index(db, "corp_crm_activity_timeline", """CREATE INDEX IF NOT EXISTS corp_crm_activity_timeline
+        ON noetfield.corp_crm_activities(deal_id,created_at DESC)""")
     from noetfield_governance.crm_terminal_disposition import ensure_terminal_disposition
     await ensure_terminal_disposition(db)
 
@@ -661,6 +711,7 @@ async def demand_to_deal_summary(settings: object, *, days: int = 90) -> dict[st
     db=await asyncpg.connect(_database_url(settings))
     try:
         await schema(db)
+        await ensure_dtd_events(db)
         totals=await db.fetchrow("""SELECT
               count(*)::int AS inquiries,
               count(DISTINCT account_id)::int AS accounts,
