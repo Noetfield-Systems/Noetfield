@@ -101,3 +101,44 @@ def test_third_party_shared_source_preserves_distinct_identity_and_suppression()
             suppressed=await m.ingest(object(),[third_party_record(a)],"126")
             assert suppressed["items"][0]["state"]=="PRESERVE_SUPPRESSION"
     asyncio.run(scenario())
+
+@pytest.mark.skipif(not os.getenv("CONNECT_TEST_POSTGRES_URL"),reason="CI disposable PostgreSQL required")
+def test_ingest_works_with_dml_only_role_and_no_dtd_table():
+    """Regression #401: shared schema() must not run DDL for existing objects
+    nor create the unrelated DEMAND TO DEAL table. CREATE TABLE IF NOT EXISTS
+    requires CREATE privilege even when the table exists, so per-request DDL
+    turned ingest into an opaque HTTP 500 for a DML-only application role."""
+    async def scenario():
+        url=os.environ["CONNECT_TEST_POSTGRES_URL"]
+        r=record()
+        db=await asyncpg.connect(url)
+        try:
+            await db.execute("CREATE SCHEMA IF NOT EXISTS noetfield")
+            from noetfield_governance.corporate_discovery import _schema
+            await _schema(db)
+            await m.prepare(db)
+            await db.execute("DROP TABLE IF EXISTS noetfield.corp_crm_dtd_events")
+            role="nf_ingest_dml_"+uuid4().hex[:12]
+            await db.execute(f"CREATE ROLE {role} LOGIN PASSWORD 'x'")
+            await db.execute(f"GRANT USAGE ON SCHEMA noetfield TO {role}")
+            await db.execute(f"GRANT SELECT,INSERT,UPDATE,DELETE ON ALL TABLES IN SCHEMA noetfield TO {role}")
+        finally:
+            await db.close()
+        from urllib.parse import urlsplit,urlunsplit
+        u=urlsplit(url)
+        app_url=urlunsplit((u.scheme,f"{role}:x@{u.hostname}"+(f":{u.port}" if u.port else ""),u.path,u.query,""))
+        if "host=" in url:  # unix-socket test URLs carry host in the query
+            app_url=urlunsplit((u.scheme,f"{role}:x@",u.path,u.query,""))
+        with patch.object(m,"_database_url",return_value=app_url):
+            result=await m.ingest(object(),[r],"401")
+            assert result["verified"]==1 and result["deals_created"]==0
+        db=await asyncpg.connect(url)
+        try:
+            # Ingest must not have created the unrelated DTD table.
+            assert await db.fetchval(
+                "SELECT to_regclass('noetfield.corp_crm_dtd_events') IS NULL")
+            await db.execute(f"DROP OWNED BY {role}")
+            await db.execute(f"DROP ROLE {role}")
+        finally:
+            await db.close()
+    asyncio.run(scenario())

@@ -143,6 +143,10 @@ class FakeDB:
     async def fetchrow(self, sql, *args):
         return self.existing
 
+    async def fetchval(self, sql, *args):
+        # Existence checks for DDL: report missing so creation is exercised.
+        return False
+
     async def close(self):
         self.closed = True
 

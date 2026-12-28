@@ -21,7 +21,8 @@ from typing import Any
 from uuid import NAMESPACE_URL, uuid5
 
 from noetfield_governance.corporate_crm import (
-    account_create, person_create, deal_create, schema as crm_schema,
+    account_create, person_create, deal_create, ensure_dtd_events,
+    schema as crm_schema,
 )
 
 SOURCE = "demand-to-deal"
@@ -251,24 +252,7 @@ async def ingest_event(settings: Any, raw: bytes, headers: Any) -> dict[str, Any
     duplicate = False
     try:
         await crm_schema(db)
-        await db.execute("""CREATE TABLE IF NOT EXISTS noetfield.corp_crm_dtd_events (
-            event_id text PRIMARY KEY,
-            source_system text NOT NULL,
-            lead_id text NOT NULL UNIQUE,
-            payload_sha256 text NOT NULL,
-            account_id uuid NOT NULL REFERENCES noetfield.corp_crm_accounts(id),
-            person_id uuid REFERENCES noetfield.corp_crm_people(id),
-            deal_id uuid NOT NULL REFERENCES noetfield.corp_crm_deals(id),
-            callback_url text NOT NULL,
-            current_dtd_stage text NOT NULL DEFAULT 'new_inquiry',
-            notification_status text NOT NULL DEFAULT 'not_configured',
-            notification_message_id text NOT NULL DEFAULT '',
-            notification_error text NOT NULL DEFAULT '',
-            callback_status text NOT NULL DEFAULT 'not_attempted',
-            callback_http_status integer,
-            callback_attempted_at timestamptz,
-            created_at timestamptz NOT NULL DEFAULT now()
-        )""")
+        await ensure_dtd_events(db)
         async with db.transaction():
             await db.execute("SELECT pg_advisory_xact_lock(hashtext($1))", lead_id)
             existing = await db.fetchrow(

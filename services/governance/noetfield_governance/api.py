@@ -2937,6 +2937,13 @@ async def corporate_problem_observation_ingest(body:ProblemObservationBatchReque
         return await problems.ingest(settings,body.items,run)
     except CorporateCRMError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
+    except Exception as exc:
+        # Never an opaque 500 again (issue #401): surface the failure class
+        # so the scheduled handoff receipt is diagnosable without log access.
+        raise HTTPException(
+            status_code=503,
+            detail="PROBLEM_INGEST_UNAVAILABLE:"+type(exc).__name__,
+        ) from exc
 
 
 @app.post("/api/corporate-crm/research/promote",tags=["operations"],include_in_schema=False)
