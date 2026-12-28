@@ -1,16 +1,28 @@
 name: WWW PR GitHub auto-merge
 
-# Queue GitHub auto-merge when Noetfield PR checks go green.
-# This workflow is the merger. Agents must not squash-merge after the fact.
+# Only one exact first-party WWW pull request at its reviewed head is eligible.
+# Source/runtime PRs, main pushes and unrelated runs never authorize merging.
 
 on:
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Exact existing first-party WWW pull request number
+        required: true
+        type: string
+      head_sha:
+        description: Exact current reviewed WWW pull request head SHA
+        required: true
+        type: string
+      confirm_exact_www_pr:
+        description: Explicitly authorize the specified static WWW PR only
+        type: boolean
+        required: true
+        default: false
   workflow_run:
     workflows:
       - validate
       - Noetfield WWW CI
-      - Phase 3 Runtime Verification
-      - Platform CI (deploy-ready)
     types: [completed]
 
 permissions:
@@ -24,24 +36,28 @@ concurrency:
 
 jobs:
   queue:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirm_exact_www_pr)
+      || (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: refs/heads/main
+          persist-credentials: false
           sparse-checkout: |
             scripts/www_pr_automerge_v1.mjs
+            governance/www-public-artifact-v1.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Queue GitHub auto-merge on green PRs
+      - name: Queue only the exact reviewed first-party static WWW PR
         env:
           GH_TOKEN: ${{ github.token }}
-          TRIGGER_BRANCH: ${{ github.event.workflow_run.head_branch || '' }}
-          TRIGGER_NAME: ${{ github.event.workflow_run.name || 'workflow_dispatch' }}
-          TRIGGER_CONCLUSION: ${{ github.event.workflow_run.conclusion || 'success' }}
         run: node scripts/www_pr_automerge_v1.mjs
 
       - name: Publish actual main merge receipt only when verified
