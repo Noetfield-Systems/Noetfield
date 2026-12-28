@@ -986,7 +986,11 @@ $("#outreach-reconcile").addEventListener("click",async()=>{
  finally{button.disabled=false}
 });
 const growthStageLabels={
- research:"Original organization research",
+ research:"Original organization source records",
+ research_domain_hints:"Distinct domain hints",
+ research_domain_alias_rows:"Shared-domain source aliases · review",
+ research_suppressed:"Suppressed source records",
+ research_promoted_deals:"Distinct promoted CRM opportunities",
  qualified_contacts:"Qualified, sourced contacts",
  smtp_accepted:"SMTP provider-accepted deals",
  verified_replies:"Identity-matched email replies",
@@ -1004,8 +1008,9 @@ async function refreshGrowthFunnel(){
  try{
   const snap=await api("/api/corporate-crm/growth/funnel?limit=12");
   const stages=snap.stages||{},defs=snap.evidence_definitions||{};
+  const countStage=key=>Number.isInteger(stages[key])&&stages[key]>=0?stages[key].toLocaleString("en-CA"):"Unavailable";
   $("#growth-stage-grid").innerHTML=Object.entries(growthStageLabels).map(([key,label])=>
-   '<div class="growth-stage"><small>'+esc(label)+'</small><strong>'+Number(stages[key]||0).toLocaleString("en-CA")+
+   '<div class="growth-stage"><small>'+esc(label)+'</small><strong>'+countStage(key)+
    '</strong><em title="'+esc(defs[key]||"")+'">'+esc((defs[key]||"").slice(0,95))+'</em></div>'
   ).join("");
   const q=snap.priority_source_review||[];
@@ -1016,9 +1021,9 @@ async function refreshGrowthFunnel(){
    '" target="_blank" rel="noopener noreferrer">Review original organization source</a>'+
    '<small>Validate contact details and permission before promoting in the existing Research panel.</small></div>'
   ).join(""):'<p class="ops-note">No unscreened source records remain in the current review queue.</p>';
-  $("#growth-funnel-status").textContent=(stages.research||0)+" source records · "+
-   (stages.research_pending_review||0)+" awaiting contact qualification · "+
-   (stages.paid_live_checkouts||0)+" paid checkouts";
+  $("#growth-funnel-status").textContent=countStage("research")+" source records · "+
+   countStage("research_pending_review")+" awaiting source review · "+
+   countStage("paid_live_checkouts")+" paid checkouts";
  }catch(e){
   $("#growth-funnel-status").textContent="Evidence readback unavailable";
   $("#growth-stage-grid").textContent=e.message;

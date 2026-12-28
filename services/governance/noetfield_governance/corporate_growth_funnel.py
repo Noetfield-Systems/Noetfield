@@ -12,12 +12,17 @@ import asyncpg
 
 from noetfield_governance.commercial_pipeline import OFFER_TERMS, _database_url
 from noetfield_governance.corporate_discovery import _schema as prepare_research
+from noetfield_governance.corporate_source_identity import domain_hint_sql
 from noetfield_governance.corporate_outbound import _schema as prepare_outreach
 from noetfield_governance.corporate_workpacket import prepare_workpackets
 
 
 STAGE_EVIDENCE = {
-    "research": "Fieldwork original public organization source; no person inferred",
+    "research": "Original public organization source records; no person inferred",
+    "research_domain_hints": "Distinct normalized website host hints; not independently verified organizations",
+    "research_domain_alias_rows": "Extra public source rows sharing a website host; review, never auto-merge",
+    "research_suppressed": "Suppressed/disqualified original source records; not contact candidates",
+    "research_promoted_deals": "Distinct native deal IDs linked to original source records; not actual sends or payments",
     "qualified_contacts": "Human-reviewed contact evidence and documented contact basis",
     "smtp_accepted": "Google Workspace SMTP provider acknowledgment; not inbox delivery",
     "verified_replies": "IMAP headers linked to both sent Message-ID and recipient",
@@ -41,14 +46,23 @@ async def growth_funnel_snapshot(settings: object, *, limit: int = 12) -> dict[s
         await prepare_research(db)
         await prepare_outreach(db)
         await prepare_workpackets(db)
-        metrics = await db.fetchrow("""
+        metrics = await db.fetchrow(f"""
           SELECT
           (SELECT count(*)::int FROM noetfield.corp_research_sources) AS research,
+          (SELECT count(DISTINCT {domain_hint_sql("website")})::int
+            FROM noetfield.corp_research_sources) AS research_domain_hints,
+          (SELECT (count({domain_hint_sql("website")})-count(DISTINCT {domain_hint_sql("website")}))::int
+            FROM noetfield.corp_research_sources) AS research_domain_alias_rows,
           (SELECT count(*)::int FROM noetfield.corp_research_sources
-            WHERE promoted_deal_id IS NULL) AS research_pending_review,
-          (SELECT count(*)::int FROM noetfield.corp_research_sources r
+            WHERE review_status IN ('DO_NOT_CONTACT','DISQUALIFIED')) AS research_suppressed,
+          (SELECT count(DISTINCT promoted_deal_id)::int FROM noetfield.corp_research_sources)
+            AS research_promoted_deals,
+          (SELECT count(*)::int FROM noetfield.corp_research_sources
+            WHERE promoted_deal_id IS NULL
+              AND review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')) AS research_pending_review,
+          (SELECT count(DISTINCT p.id)::int FROM noetfield.corp_research_sources r
             JOIN noetfield.corp_crm_deals d ON d.id=r.promoted_deal_id
-            JOIN noetfield.corp_crm_people p ON p.id=d.person_id
+            JOIN noetfield.corp_crm_people p ON p.id=d.person_id AND p.account_id=d.account_id
             WHERE r.contact_basis <> '' AND r.contact_evidence <> ''
               AND p.email <> '' AND r.review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED'))
             AS qualified_contacts,

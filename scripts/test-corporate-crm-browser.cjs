@@ -131,7 +131,7 @@ const server=http.createServer(async(req,res)=>{
  if(key==="GET /api/corporate-crm/outreach/metrics"){json(res,{sending_status:{},provider_verified_replies:0,suppressed_recipients:0});return;}
  if(key==="GET /api/corporate-crm/operations/plan"){json(res,{actions:[],sample_is_complete:true,forecast_estimated_minor_sample:{},matched_paid_checkouts_minor_all:{},due_count_all:0});return;}
  if(key==="GET /api/corporate-crm/operations/cycle-status"){json(res,{configured:false});return;}
- if(key==="GET /api/corporate-crm/growth/funnel"){json(res,{stages:{research:research.length,paid_live_checkouts:0},evidence_definitions:{},priority_source_review:[]});return;}
+ if(key==="GET /api/corporate-crm/growth/funnel"){json(res,{stages:{research:research.length,research_domain_hints:18,research_domain_alias_rows:4,research_suppressed:0,research_promoted_deals:0,paid_live_checkouts:0},evidence_definitions:{},priority_source_review:[]});return;}
  if(key==="GET /api/corporate-crm/deals/"+dealId){json(res,{
   deal:{id:dealId,account_name:confirmed.organization,stage:"NEW",revision:0,source_channel:"CORPORATE_RESEARCH_QUALIFIED",
    source_intake_id:"",account_id:"a1111111-1111-4111-8111-111111111111",
@@ -168,18 +168,27 @@ const server=http.createServer(async(req,res)=>{
 const sleep=ms=>new Promise(done=>setTimeout(done,ms));
 async function run(){
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
- const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+ const browser=await chromium.launch({headless:true,args:["--no-sandbox"],executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||undefined});
  try{
   const base="http://127.0.0.1:"+server.address().port;
   for(const width of [320,390,768,1440]){
    const page=await browser.newPage({viewport:{width,height:800}});
    const errors=[];page.on("pageerror",error=>errors.push(error.message));
+   await page.route("**/*",route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
    await page.route("https://fonts.googleapis.com/**",route=>route.abort());
    await page.route("https://fonts.gstatic.com/**",route=>route.abort());
    // Optional intelligence outage must not hide native CRM research.
    if(width===390) await page.route("**/api/corporate-crm/research/status",route=>route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({detail:"OPTIONAL_SOURCE_UNAVAILABLE"})}));
    await page.goto(base+"/api/corporate-crm/app",{waitUntil:"domcontentloaded"});
    await page.waitForFunction(()=>document.querySelector("#fieldwork-status")?.textContent?.includes("22 public organization sources"),{timeout:15000});
+   await page.waitForFunction(()=>document.querySelector("#growth-stage-grid")?.textContent.includes("Distinct domain hints"));
+   const metric=label=>page.locator("#growth-stage-grid .growth-stage").filter({has:page.getByText(label,{exact:true})}).locator("strong").textContent();
+   assert.equal(await metric("Original organization source records"),"22");
+   assert.equal(await metric("Distinct domain hints"),"18");
+   assert.equal(await metric("Shared-domain source aliases · review"),"4");
+   assert.equal(await metric("Suppressed source records"),"0");
+   assert.equal(await metric("Qualified, sourced contacts"),"Unavailable","missing evidence is not zero");
+   assert.equal(await metric("Stripe live paid checkouts"),"0");
    if(width===390){
      await page.waitForFunction(()=>document.querySelector("#fieldwork-status")?.textContent?.includes("optional source status unavailable"));
      assert.equal(await page.locator("#fieldwork-items [data-promote]").count(),22);

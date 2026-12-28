@@ -12,6 +12,8 @@ from noetfield_governance.corporate_growth_funnel import (
 
 def test_independent_source_email_and_payment_stages_are_explicit():
     assert "research" in STAGE_EVIDENCE
+    assert "not independently verified organizations" in STAGE_EVIDENCE["research_domain_hints"]
+    assert "never auto-merge" in STAGE_EVIDENCE["research_domain_alias_rows"]
     assert "qualified_contacts" in STAGE_EVIDENCE
     assert "verified_replies" in STAGE_EVIDENCE
     assert "meetings_held_documented" in STAGE_EVIDENCE
@@ -78,6 +80,13 @@ def test_funnel_snapshot_uses_database_evidence_not_defaults_or_mock_outcomes():
         closed_sql=next(x for x,params in db.queries if "closed_paid_engagements" in x)
         assert "w.state='VERIFIED'" in closed_sql
         assert "corp_workpacket_acceptances" in closed_sql
+        assert "AS research_domain_alias_rows" in closed_sql
+        assert "count(DISTINCT p.id)" in closed_sql
+        assert "p.account_id=d.account_id" in closed_sql
+        assert "WHERE promoted_deal_id IS NULL" in closed_sql
+        assert "review_status NOT IN ('DO_NOT_CONTACT','DISQUALIFIED')" in closed_sql
+        assert result["stages"]["research_domain_hints"]==0
+        assert result["stages"]["research_domain_alias_rows"]==0
     asyncio.run(check())
 
 
@@ -111,3 +120,6 @@ def test_live_crm_renders_growth_metrics_without_claiming_automated_contact():
     assert "refreshGrowthFunnel()" in html
     assert "a draft artifact is not a delivered engagement" in html
     assert "permission before promoting" in html
+    assert "Shared-domain source aliases" in html
+    assert 'countStage=key=>Number.isInteger(stages[key])' in html
+    assert 'Number(stages[key]||0)' not in html

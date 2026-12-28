@@ -18,8 +18,9 @@ import httpx
 
 from noetfield_governance.commercial_pipeline import _database_url
 from noetfield_governance.corporate_crm import (
- CorporateCRMError, account_create, person_create, deal_create, schema, source_url,
+ CorporateCRMError, account_create, person_create, deal_create, schema, source_url, normalize_account,
 )
+from noetfield_governance.corporate_source_identity import promotion_identity_conflict
 
 _ALLOWED = {"fieldwork-outreach-arqant.up.railway.app"}
 _CONTACT_BASIS = frozenset({
@@ -261,6 +262,11 @@ async def promote_corporate_source(settings: object, *, source_key: str,
                         "outreach_sent":False,"payment_verified":False}
             if row["review_status"] in {"DO_NOT_CONTACT","DISQUALIFIED"}:
                 raise CorporateCRMError("SOURCE_SUPPRESSED")
+            conflict=await promotion_identity_conflict(
+                db, source_key=source_key, normalized_name=normalize_account(row["organization"]),
+                website=row["website"])
+            if conflict:
+                raise CorporateCRMError(conflict)
             from noetfield_governance.corporate_engineering_proposals import proposal_from_row
             engineering=proposal_from_row(dict(row))
             offer=("strategic_partnership" if engineering else
