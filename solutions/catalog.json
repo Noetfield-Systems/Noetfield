@@ -756,9 +756,9 @@
     }
   ],
   "intake": {
-    "url": "/work-with-us/#collab-apply",
+    "url": "/engineering/#project-enquiry",
     "endpoint": "/api/intake",
-    "vector": "work-with-us",
+    "vector": "web-intake",
     "sku": "general",
     "persistedSuccess": "intake_persisted=true and intake_id"
   },
