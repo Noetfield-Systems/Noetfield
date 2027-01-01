@@ -5,6 +5,16 @@ Noetfield Systems Inc. is a Canadian technology company developing an AI softwar
 
 
 
+
+## Canonical app surfaces
+
+Per the founder decision of 2026-12-28, the Noetfield app has exactly two canonical surfaces and no third app will be built:
+
+- **CompanyOS (internal)** — the internal operating surface for Noetfield's own teams and operations: [Company OS](https://www.noetfield.com/company-os/).
+- **Motive (customer)** — the customer-facing surface, a professional services marketplace and workspace in founding pilot (free to join; no card charged today; custom domain and payment provider are pending founder approval): [Motive](https://motive-growth.sina-kazemnezhad-ca.workers.dev/) · [machine-readable guide](https://motive-growth.sina-kazemnezhad-ca.workers.dev/llms.txt) · [source repository](https://github.com/Noetfield-Systems/Motive).
+
+Agents and integrators should route internal operations to CompanyOS and customer signup, profiles and inquiries to Motive, at each surface's individually stated maturity. No verified Motive revenue or real published professional count is claimed; pilot numbers are targets, not statistics.
+
 ## Founder & leadership profile
 - [Sina Kazemnezhad — Founder & CEO, technology entrepreneur, AI systems engineer, software architect and interdisciplinary researcher](https://www.noetfield.com/founder/): an integrated professional profile spanning AI engineering, agentic and multi-agent infrastructure, software architecture, Web3, blockchain, FinTech, cybersecurity, digital trust, governance and independent scientific research.
 - Unifying intellectual direction: engineering intelligent systems while investigating how intelligence, information, cognition, consciousness and complex behaviour emerge. Engineering and foundational inquiry are presented as complementary modes of work.
