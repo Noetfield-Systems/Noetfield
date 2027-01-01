@@ -15,7 +15,7 @@ on:
   # Also release after the completed main-branch CodeQL workflow, using the
   # exact same commit pin and full independent production verification.
   workflow_run:
-    workflows: [validate, "Push on main", "WWW PR GitHub auto-merge"]
+    workflows: ["WWW PR GitHub auto-merge"]
     types: [completed]
     branches: [main]
   pull_request:
