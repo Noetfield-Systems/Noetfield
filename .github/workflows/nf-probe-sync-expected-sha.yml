@@ -13,9 +13,14 @@ on:
       - "scripts/read_nf_platform_expected_sha.py"
       - ".github/workflows/nf-probe-sync-expected-sha.yml"
 
+concurrency:
+  group: nf-probe-sync-expected-sha
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
